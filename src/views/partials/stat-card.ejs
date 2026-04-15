@@ -1,0 +1,12 @@
+<article class="stat-card stats shadow-sm">
+  <div class="stat-card-top">
+    <p class="text-sm font-medium"><%= label %></p>
+    <% if (hint) { %>
+      <span class="badge badge-outline badge-sm"><%= hint %></span>
+    <% } %>
+  </div>
+  <strong class="text-4xl font-semibold"><%= value %></strong>
+  <% if (description) { %>
+    <small class="text-xs opacity-70"><%= description %></small>
+  <% } %>
+</article>

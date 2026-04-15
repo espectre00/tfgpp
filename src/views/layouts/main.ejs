@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <%- include('../partials/head', { pageTitle: pageTitle }) %>
+  </head>
+  <body data-theme="nord" class="app-body">
+    <div class="app-shell">
+      <%- include('../partials/sidebar') %>
+      <div class="app-main">
+        <%- include('../partials/topbar') %>
+        <main class="app-content">
+          <%- include('../partials/alerts') %>
+          <%- body %>
+        </main>
+      </div>
+    </div>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

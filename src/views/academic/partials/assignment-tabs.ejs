@@ -1,0 +1,7 @@
+<nav class="academic-tabs page-section">
+  <a class="academic-tab <%= activeTab === 'students' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/alumnos">Alumnos</a>
+  <a class="academic-tab <%= activeTab === 'tasks' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/tareas">Tareas evaluables</a>
+  <a class="academic-tab <%= activeTab === 'grades' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/calificaciones">Calificaciones</a>
+  <a class="academic-tab <%= activeTab === 'settings' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/configuracion">Configuracion de evaluacion</a>
+  <a class="academic-tab <%= activeTab === 'summary' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/resumen">Resumen</a>
+</nav>

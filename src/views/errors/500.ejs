@@ -1,0 +1,8 @@
+<section class="message-card">
+  <span class="eyebrow">Error 500</span>
+  <h1>Se ha producido un error interno</h1>
+  <p><%= errorMessage %></p>
+  <a class="button button-primary" href="<%= isAuthenticated ? '/dashboard' : '/login' %>">
+    <%= isAuthenticated ? 'Volver al dashboard' : 'Ir al login' %>
+  </a>
+</section>

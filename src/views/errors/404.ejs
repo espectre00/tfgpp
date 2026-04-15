@@ -1,0 +1,8 @@
+<section class="message-card">
+  <span class="eyebrow">Error 404</span>
+  <h1>La pagina solicitada no existe</h1>
+  <p>Comprueba la direccion o vuelve al panel principal.</p>
+  <a class="button button-primary" href="<%= isAuthenticated ? '/dashboard' : '/login' %>">
+    <%= isAuthenticated ? 'Volver al dashboard' : 'Ir al login' %>
+  </a>
+</section>

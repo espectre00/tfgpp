@@ -1,0 +1,58 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Detalle</span>
+    <h2><%= event.title %></h2>
+    <p>Evento privado asociado a tu calendario personal.</p>
+  </div>
+
+  <div class="inline-actions wrap-actions">
+    <a class="button button-secondary" href="/calendario/personal">Volver a mi calendario</a>
+    <a class="button button-primary" href="/calendario/personal/<%= event.id %>/editar">Editar evento</a>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel-card detail-card">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Informacion general</span>
+        <h3>Datos del evento</h3>
+      </div>
+    </div>
+
+    <dl class="detail-list">
+      <div><dt>Fecha</dt><dd><%= event.event_date %></dd></div>
+      <div><dt>Horario</dt><dd><%= event.start_time %> - <%= event.end_time %></dd></div>
+      <div><dt>Categoria</dt><dd><%= event.category || 'Sin categoria' %></dd></div>
+      <div><dt>Ultima actualizacion</dt><dd><%= helpers.formatDate(event.updated_at) %></dd></div>
+    </dl>
+  </article>
+
+  <article class="panel-card detail-card danger-zone">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Accion privada</span>
+        <h3>Eliminar evento</h3>
+      </div>
+    </div>
+
+    <p class="section-copy">Esta accion elimina el evento de tu calendario personal.</p>
+
+    <form method="post" action="/calendario/personal/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento personal?');">
+      <button type="submit" class="button button-danger button-block">Eliminar evento</button>
+    </form>
+  </article>
+</section>
+
+<section class="panel-card form-card description-card">
+  <div class="panel-card-header">
+    <div>
+      <span class="eyebrow">Descripcion</span>
+      <h3>Notas del evento</h3>
+    </div>
+  </div>
+
+  <p class="description-copy"><%= event.description || 'Sin descripcion adicional.' %></p>
+</section>

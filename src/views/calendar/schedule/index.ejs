@@ -1,0 +1,47 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Horario docente</span>
+    <h2>Mi horario semanal</h2>
+    <p>Consulta tus bloques de docencia semanales organizados por dia, grupo, asignatura y aula.</p>
+  </div>
+
+  <% if (currentUser.role === 'admin') { %>
+    <a class="button button-primary" href="/calendario/horario/gestion?userId=<%= currentUser.id %>">Gestionar horarios</a>
+  <% } %>
+</section>
+
+<section class="panel-card schedule-board">
+  <div class="panel-card-header">
+    <div>
+      <span class="eyebrow">Vista semanal</span>
+      <h3><%= scheduleUser ? scheduleUser.full_name : currentUser.fullName %></h3>
+    </div>
+  </div>
+
+  <div class="schedule-grid">
+    <% weekDays.forEach((day) => { %>
+      <section class="schedule-day-column">
+        <header>
+          <strong><%= helpers.getWeekdayLabel(day) %></strong>
+        </header>
+
+        <% if (groupedBlocks[day] && groupedBlocks[day].length) { %>
+          <div class="schedule-block-list">
+            <% groupedBlocks[day].forEach((block) => { %>
+              <article class="schedule-block-card">
+                <strong><%= block.subject_name %></strong>
+                <p><%= block.group_name %></p>
+                <span><%= block.start_time %> - <%= block.end_time %></span>
+                <small><%= block.classroom %></small>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="schedule-empty-day">Sin clases asignadas</div>
+        <% } %>
+      </section>
+    <% }) %>
+  </div>
+</section>

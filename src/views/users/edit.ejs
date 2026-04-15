@@ -1,0 +1,66 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Edicion</span>
+    <h2>Editar usuario</h2>
+    <p>
+      Modifica los datos generales, el rol y el estado del usuario sin cambiar la estructura actual del sistema.
+    </p>
+  </div>
+
+  <a class="button button-secondary" href="/usuarios">Volver al listado</a>
+</section>
+
+<section class="detail-grid detail-grid-single-users">
+  <article class="panel-card form-card no-top-margin">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Datos generales</span>
+        <h3>Informacion de la cuenta</h3>
+      </div>
+    </div>
+
+    <form method="post" action="/usuarios/<%= user.id %>" class="form-stack">
+      <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: false }) %>
+
+      <div class="inline-actions form-actions-end">
+        <a class="button button-secondary" href="/usuarios">Cancelar</a>
+        <button type="submit" class="button button-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel-card detail-card no-top-margin">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Seguridad</span>
+        <h3>Resetear contraseña</h3>
+      </div>
+    </div>
+
+    <p class="section-copy">
+      Define una nueva contraseña para la cuenta. Se almacenara hasheada en la base de datos.
+    </p>
+
+    <form method="post" action="/usuarios/<%= user.id %>/reset-password" class="form-stack top-gap">
+      <div class="form-group">
+        <label for="newPassword">Nueva contraseña</label>
+        <input id="newPassword" name="newPassword" type="password" value="<%= passwordValues.newPassword %>" />
+        <% if (passwordErrors.newPassword) { %>
+          <p class="field-error"><%= passwordErrors.newPassword.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar contraseña</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" value="<%= passwordValues.confirmPassword %>" />
+        <% if (passwordErrors.confirmPassword) { %>
+          <p class="field-error"><%= passwordErrors.confirmPassword.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="inline-actions form-actions-end">
+        <button type="submit" class="button button-danger">Restablecer contraseña</button>
+      </div>
+    </form>
+  </article>
+</section>

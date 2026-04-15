@@ -1,0 +1,25 @@
+<div class="module-aligned-shell">
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Edicion</span>
+    <h2>Editar comunicado</h2>
+    <p>
+      Ajusta el contenido del comunicado manteniendo la informacion clara para el resto del profesorado.
+    </p>
+  </div>
+
+  <div class="inline-actions wrap-actions">
+    <a class="button button-secondary" href="/comunicados/<%= announcement.id %>">Volver al detalle</a>
+  </div>
+</section>
+<section class="panel-card form-card">
+  <form method="post" action="/comunicados/<%= announcement.id %>" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/comunicados/<%= announcement.id %>">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar cambios</button>
+    </div>
+  </form>
+</section>
+</div>

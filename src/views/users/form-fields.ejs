@@ -1,0 +1,83 @@
+<div class="form-grid">
+  <div class="form-group form-group-full">
+    <label for="fullName">Nombre completo</label>
+    <input
+      id="fullName"
+      name="fullName"
+      type="text"
+      value="<%= values.fullName %>"
+      placeholder="Ej. Ana Martinez Ruiz"
+    />
+    <% if (fieldErrors.fullName) { %>
+      <p class="field-error"><%= fieldErrors.fullName.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="username">Nombre de usuario</label>
+    <input
+      id="username"
+      name="username"
+      type="text"
+      value="<%= values.username %>"
+      placeholder="Ej. amartinez"
+    />
+    <% if (fieldErrors.username) { %>
+      <p class="field-error"><%= fieldErrors.username.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="email">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      value="<%= values.email %>"
+      placeholder="Ej. amartinez@centro.local"
+    />
+    <% if (fieldErrors.email) { %>
+      <p class="field-error"><%= fieldErrors.email.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="role">Rol</label>
+    <select id="role" name="role">
+      <% roleOptions.forEach((option) => { %>
+        <option value="<%= option %>" <%= values.role === option ? 'selected' : '' %>>
+          <%= option === 'admin' ? 'Administrador' : 'Profesor' %>
+        </option>
+      <% }) %>
+    </select>
+    <% if (fieldErrors.role) { %>
+      <p class="field-error"><%= fieldErrors.role.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="isActive">Estado</label>
+    <select id="isActive" name="isActive">
+      <option value="1" <%= values.isActive === '1' ? 'selected' : '' %>>Activo</option>
+      <option value="0" <%= values.isActive === '0' ? 'selected' : '' %>>Inactivo</option>
+    </select>
+    <% if (fieldErrors.isActive) { %>
+      <p class="field-error"><%= fieldErrors.isActive.msg %></p>
+    <% } %>
+  </div>
+
+  <% if (typeof includePassword !== 'undefined' && includePassword) { %>
+    <div class="form-group form-group-full">
+      <label for="password">Contraseña</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Introduce una contraseña segura"
+      />
+      <% if (fieldErrors.password) { %>
+        <p class="field-error"><%= fieldErrors.password.msg %></p>
+      <% } %>
+    </div>
+  <% } %>
+</div>

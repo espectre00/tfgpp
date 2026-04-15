@@ -1,0 +1,22 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nuevo evento</span>
+    <h2>Crear evento general</h2>
+    <p>Registra un nuevo evento compartido para el conjunto del profesorado y administracion.</p>
+  </div>
+
+  <a class="button button-secondary" href="/calendario/general">Volver al calendario general</a>
+</section>
+
+<section class="panel-card form-card">
+  <form method="post" action="/calendario/general" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors, eventTypeOptions }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/calendario/general">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar evento</button>
+    </div>
+  </form>
+</section>

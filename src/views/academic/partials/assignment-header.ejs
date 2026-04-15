@@ -1,0 +1,14 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Gestion academica docente</span>
+    <h2><%= assignment.groupLabel %> · <%= assignment.subjectName %></h2>
+    <p>Profesor responsable: <strong><%= assignment.teacherName %></strong>. Gestiona alumnos, evaluacion y medias de esta asignatura.</p>
+  </div>
+
+  <div class="assignment-switcher">
+    <span class="soft-badge"><%= groupAssignments.length %> asignatura<%= groupAssignments.length === 1 ? '' : 's' %> en este grupo</span>
+    <% if (groupAssignments.length > 1) { %>
+      <a class="button button-secondary" href="/academico/cursos/<%= assignment.groupId %>">Cambiar asignatura</a>
+    <% } %>
+  </div>
+</section>

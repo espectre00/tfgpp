@@ -1,0 +1,37 @@
+<div class="form-grid">
+  <div class="form-group form-group-full">
+    <label for="title">Titulo</label>
+    <input id="title" name="title" type="text" value="<%= values.title %>" placeholder="Ej. Tutoría con familias" />
+    <% if (fieldErrors.title) { %><p class="field-error"><%= fieldErrors.title.msg %></p><% } %>
+  </div>
+
+  <div class="form-group form-group-full">
+    <label for="description">Descripcion</label>
+    <textarea id="description" name="description" rows="5" placeholder="Anotaciones o detalles opcionales."><%= values.description %></textarea>
+    <% if (fieldErrors.description) { %><p class="field-error"><%= fieldErrors.description.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="eventDate">Fecha</label>
+    <input id="eventDate" name="eventDate" type="date" value="<%= values.eventDate %>" />
+    <% if (fieldErrors.eventDate) { %><p class="field-error"><%= fieldErrors.eventDate.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="category">Categoria</label>
+    <input id="category" name="category" type="text" value="<%= values.category %>" placeholder="Ej. Preparacion, reunion, recordatorio" />
+    <% if (fieldErrors.category) { %><p class="field-error"><%= fieldErrors.category.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="startTime">Hora de inicio</label>
+    <input id="startTime" name="startTime" type="time" value="<%= values.startTime %>" />
+    <% if (fieldErrors.startTime) { %><p class="field-error"><%= fieldErrors.startTime.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="endTime">Hora de fin</label>
+    <input id="endTime" name="endTime" type="time" value="<%= values.endTime %>" />
+    <% if (fieldErrors.endTime) { %><p class="field-error"><%= fieldErrors.endTime.msg %></p><% } %>
+  </div>
+</div>

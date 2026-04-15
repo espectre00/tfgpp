@@ -1,0 +1,41 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Gestion academica</span>
+    <h2>Mis cursos</h2>
+    <p>Consulta los grupos que tienes asignados y accede a las asignaturas que impartes en cada uno de ellos.</p>
+  </div>
+</section>
+
+<section class="academic-course-grid">
+  <% if (courses.length) { %>
+    <% courses.forEach((course) => { %>
+      <article class="panel-card academic-course-card">
+        <div class="panel-card-header">
+          <div>
+            <span class="eyebrow">Curso asignado</span>
+            <h3><%= course.label %></h3>
+          </div>
+          <span class="soft-badge"><%= course.assignments.length %> asignatura<%= course.assignments.length === 1 ? '' : 's' %></span>
+        </div>
+
+        <div class="academic-subject-stack">
+          <% course.assignments.forEach((assignment) => { %>
+            <a class="academic-subject-card" href="/academico/asignaciones/<%= assignment.id %>/resumen">
+              <strong><%= assignment.subjectName %></strong>
+              <span>Acceder a la gestion de la asignatura</span>
+            </a>
+          <% }) %>
+        </div>
+
+        <div class="inline-actions form-actions-end top-gap-small">
+          <a class="button button-primary" href="/academico/cursos/<%= course.id %>">Abrir curso</a>
+        </div>
+      </article>
+    <% }) %>
+  <% } else { %>
+    <section class="panel-card empty-panel">
+      <h3>No tienes cursos asignados</h3>
+      <p>Cuando existan asignaciones docente-grupo-asignatura veras aqui tus cursos y materias.</p>
+    </section>
+  <% } %>
+</section>

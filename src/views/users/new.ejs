@@ -1,0 +1,22 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nueva cuenta</span>
+    <h2>Crear usuario</h2>
+    <p>
+      Registra una nueva cuenta con su rol, estado inicial y credenciales de acceso al panel.
+    </p>
+  </div>
+
+  <a class="button button-secondary" href="/usuarios">Volver al listado</a>
+</section>
+
+<section class="panel-card form-card">
+  <form method="post" action="/usuarios" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: true }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/usuarios">Cancelar</a>
+      <button type="submit" class="button button-primary">Crear usuario</button>
+    </div>
+  </form>
+</section>

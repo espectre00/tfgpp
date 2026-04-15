@@ -1,0 +1,23 @@
+<div class="module-aligned-shell">
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nuevo registro</span>
+    <h2>Registrar incidencia</h2>
+    <p>
+      Anota el problema detectado con la informacion suficiente para facilitar su seguimiento posterior.
+    </p>
+  </div>
+
+  <a class="button button-secondary" href="/incidencias">Volver al listado</a>
+</section>
+<section class="panel-card form-card">
+  <form method="post" action="/incidencias" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/incidencias">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar incidencia</button>
+    </div>
+  </form>
+</section>
+</div>

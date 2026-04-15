@@ -1,0 +1,80 @@
+<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+<section class="academic-settings-grid">
+  <article class="panel-card form-card no-top-margin">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Nueva categoria</span>
+        <h3>Configurar ponderacion</h3>
+      </div>
+      <span class="soft-badge <%= metrics.isWeightComplete ? 'soft-badge-success' : 'soft-badge-warning' %>">Total: <%= metrics.totalWeight %>%</span>
+    </div>
+
+    <form method="post" action="/academico/asignaciones/<%= assignment.id %>/categorias" class="form-stack">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name">Nombre</label>
+          <input id="name" name="name" type="text" value="<%= categoryValues.name %>" placeholder="Ej. Examenes" />
+          <% if (categoryErrors.name) { %><p class="field-error"><%= categoryErrors.name.msg %></p><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="weight">Ponderacion (%)</label>
+          <input id="weight" name="weight" type="number" step="0.01" min="0.01" max="100" value="<%= categoryValues.weight %>" />
+          <% if (categoryErrors.weight) { %><p class="field-error"><%= categoryErrors.weight.msg %></p><% } %>
+        </div>
+      </div>
+
+      <div class="inline-actions form-actions-end">
+        <button type="submit" class="button button-primary">Crear categoria</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel-card no-top-margin">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Categorias actuales</span>
+        <h3>Distribucion de evaluacion</h3>
+      </div>
+    </div>
+
+    <% if (categories.length) { %>
+      <div class="academic-category-list">
+        <% categories.forEach((category) => { %>
+          <article class="academic-category-card">
+            <form method="post" action="/academico/asignaciones/<%= assignment.id %>/categorias/<%= category.id %>" class="form-stack">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="name-<%= category.id %>">Nombre</label>
+                  <input id="name-<%= category.id %>" name="name" type="text" value="<%= editingCategoryId === category.id ? categoryValues.name : category.name %>" />
+                </div>
+                <div class="form-group">
+                  <label for="weight-<%= category.id %>">Ponderacion (%)</label>
+                  <input id="weight-<%= category.id %>" name="weight" type="number" step="0.01" min="0.01" max="100" value="<%= editingCategoryId === category.id ? categoryValues.weight : category.weight %>" />
+                </div>
+              </div>
+              <% if (editingCategoryId === category.id && (categoryErrors.name || categoryErrors.weight)) { %>
+                <% if (categoryErrors.name) { %><p class="field-error"><%= categoryErrors.name.msg %></p><% } %>
+                <% if (categoryErrors.weight) { %><p class="field-error"><%= categoryErrors.weight.msg %></p><% } %>
+              <% } %>
+              <div class="inline-actions table-actions-wrap">
+                <button type="submit" class="button button-secondary button-small">Guardar</button>
+              </div>
+            </form>
+
+            <form method="post" action="/academico/asignaciones/<%= assignment.id %>/categorias/<%= category.id %>/eliminar" onsubmit="return confirm('¿Seguro que quieres eliminar esta categoria?');">
+              <button type="submit" class="button button-danger button-small">Eliminar</button>
+            </form>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-panel">
+        <h3>No hay categorias configuradas</h3>
+        <p>Crea categorias de evaluacion para comenzar a registrar tareas y calcular medias.</p>
+      </div>
+    <% } %>
+  </article>
+</section>

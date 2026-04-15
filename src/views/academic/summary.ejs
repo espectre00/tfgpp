@@ -1,0 +1,64 @@
+<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+<section class="stats-grid compact-stats-grid-three">
+  <%- include('../partials/stat-card', {
+    label: 'Media global del grupo',
+    value: metrics.groupAverage != null ? metrics.groupAverage.toFixed(2) : '-',
+    description: 'Promedio general visible en esta asignatura',
+    hint: 'Grupo'
+  }) %>
+  <%- include('../partials/stat-card', {
+    label: 'Categorias',
+    value: categories.length,
+    description: metrics.isWeightComplete ? 'Configuracion completa al 100%' : `Ponderacion actual: ${metrics.totalWeight}%`,
+    hint: 'Evaluacion'
+  }) %>
+  <%- include('../partials/stat-card', {
+    label: 'Tareas evaluables',
+    value: tasks.length,
+    description: 'Actividades registradas en la asignatura',
+    hint: 'Seguimiento'
+  }) %>
+</section>
+
+<section class="panel-card table-card">
+  <div class="panel-card-header">
+    <div>
+      <span class="eyebrow">Resumen por alumno</span>
+      <h3>Medias y progreso</h3>
+    </div>
+  </div>
+
+  <% if (metrics.studentSummaries.length) { %>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <% categories.forEach((category) => { %>
+              <th><%= category.name %> (<%= category.weight %>%)</th>
+            <% }) %>
+            <th>Media actual</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% metrics.studentSummaries.forEach((student) => { %>
+            <tr>
+              <td><strong><%= student.fullName %></strong></td>
+              <% student.categoryAverages.forEach((categoryAverage) => { %>
+                <td><%= categoryAverage.average != null ? categoryAverage.average.toFixed(2) : '-' %></td>
+              <% }) %>
+              <td><strong><%= student.displayAverage != null ? student.displayAverage.toFixed(2) : '-' %></strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-panel">
+      <h3>No hay alumnos con datos disponibles</h3>
+      <p>Necesitas alumnado matriculado para visualizar medias y estadisticas.</p>
+    </div>
+  <% } %>
+</section>

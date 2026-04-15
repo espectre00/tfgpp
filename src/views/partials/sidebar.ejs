@@ -1,0 +1,87 @@
+<aside class="sidebar">
+  <div>
+    <a class="brand" href="/dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <img class="brand-mark-image" src="/img/navbar-logo.png" alt="" />
+      </span>
+      <div>
+        <strong><%= appName %></strong>
+        <small>Backoffice interno</small>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a class="nav-link <%= currentPath === '/dashboard' ? 'is-active' : '' %>" href="/dashboard">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 10.25 12 3l9 7.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5 9.75V21h5.5v-6h3V21H19V9.75" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-link-label">Dashboard</span>
+        </span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.75 21 19.25H3L12 3.75Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 9.25v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="12" cy="17.1" r="0.9" fill="currentColor" />
+          </svg>
+          <span class="nav-link-label">Incidencias</span>
+        </span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 12v-1.5a2 2 0 0 1 2-2h3l8-3v13l-8-3H6a2 2 0 0 1-2-2V12Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="m9 15.5 1.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-link-label">Comunicados</span>
+        </span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario/general">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="6.5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M7 3.5v3M17 3.5v3M4 10.5h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-link-label">Calendario</span>
+        </span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/academico') ? 'is-active' : '' %>" href="/academico">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H11v15H6.5A2.5 2.5 0 0 0 4 21V6.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H13v15h4.5A2.5 2.5 0 0 1 20 21V6.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-link-label">Academico</span>
+        </span>
+      </a>
+      <a class="nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>" href="/mensajeria">
+        <span class="nav-link-main">
+          <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5V16A1.5 1.5 0 0 1 20 17.5H12l-4.5 3v-3H4A1.5 1.5 0 0 1 2.5 16V6.5A1.5 1.5 0 0 1 4 5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="nav-link-label">Mensajeria</span>
+        </span>
+      </a>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
+          <span class="nav-link-main">
+            <svg class="nav-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M16 20v-1.25A3.75 3.75 0 0 0 12.25 15h-2.5A3.75 3.75 0 0 0 6 18.75V20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="11" cy="7.75" r="2.75" stroke="currentColor" stroke-width="1.9" />
+              <path d="M18 20v-1a3 3 0 0 0-2.2-2.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="16.25" cy="8" r="2.25" stroke="currentColor" stroke-width="1.9" />
+            </svg>
+            <span class="nav-link-label">Usuarios</span>
+          </span>
+        </a>
+      <% } %>
+    </nav>
+  </div>
+
+  <div class="sidebar-footer">
+    <p>Sistema preparado para ampliarse con nuevos modulos del centro.</p>
+  </div>
+</aside>

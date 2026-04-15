@@ -1,0 +1,321 @@
+const { getDb } = require('../database/connection');
+
+function buildPrivateKey(firstUserId, secondUserId) {
+  const [minId, maxId] = [firstUserId, secondUserId].sort((a, b) => a - b);
+  return `${minId}:${maxId}`;
+}
+
+async function listUserConversations(userId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      conversations.id,
+      conversations.type,
+      conversations.name,
+      conversations.created_by,
+      conversations.created_at,
+      conversations.updated_at,
+      conversations.last_message_at,
+      CASE
+        WHEN conversations.type = 'group' THEN conversations.name
+        ELSE (
+          SELECT users.full_name
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_name,
+      CASE
+        WHEN conversations.type = 'group' THEN (
+          SELECT COUNT(*)
+          FROM conversation_participants AS counted_participants
+          WHERE counted_participants.conversation_id = conversations.id
+        )
+        ELSE 2
+      END AS participant_count,
+      (
+        SELECT content
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+        ORDER BY messages.created_at DESC, messages.id DESC
+        LIMIT 1
+      ) AS last_message_content,
+      (
+        SELECT created_at
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+        ORDER BY messages.created_at DESC, messages.id DESC
+        LIMIT 1
+      ) AS last_message_created_at,
+      (
+        SELECT COUNT(*)
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+          AND messages.sender_id != ?
+          AND datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))
+      ) AS unread_count
+    FROM conversations
+    INNER JOIN conversation_participants
+      ON conversation_participants.conversation_id = conversations.id
+    WHERE conversation_participants.user_id = ?
+    ORDER BY COALESCE(conversations.last_message_at, conversations.created_at) DESC, conversations.id DESC
+  `,
+    [userId, userId, userId]
+  );
+}
+
+async function findConversationByIdForUser(conversationId, userId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT
+      conversations.id,
+      conversations.type,
+      conversations.name,
+      conversations.created_by,
+      conversations.created_at,
+      conversations.updated_at,
+      conversations.last_message_at,
+      CASE
+        WHEN conversations.type = 'group' THEN conversations.name
+        ELSE (
+          SELECT users.full_name
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_name,
+      CASE
+        WHEN conversations.type = 'group' THEN (
+          SELECT COUNT(*)
+          FROM conversation_participants AS counted_participants
+          WHERE counted_participants.conversation_id = conversations.id
+        )
+        ELSE 2
+      END AS participant_count,
+      (
+        SELECT COUNT(*)
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+          AND messages.sender_id != ?
+          AND datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))
+      ) AS unread_count
+    FROM conversations
+    INNER JOIN conversation_participants
+      ON conversation_participants.conversation_id = conversations.id
+    WHERE conversations.id = ?
+      AND conversation_participants.user_id = ?
+    LIMIT 1
+  `,
+    [userId, userId, conversationId, userId]
+  );
+}
+
+async function listConversationParticipants(conversationId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT users.id, users.full_name, users.username, users.email, users.role
+    FROM conversation_participants
+    INNER JOIN users ON users.id = conversation_participants.user_id
+    WHERE conversation_participants.conversation_id = ?
+    ORDER BY users.full_name ASC, users.username ASC
+  `,
+    [conversationId]
+  );
+}
+
+async function listConversationMessages(conversationId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      messages.id,
+      messages.content,
+      messages.created_at,
+      messages.sender_id,
+      users.full_name AS sender_name,
+      users.username AS sender_username
+    FROM messages
+    INNER JOIN users ON users.id = messages.sender_id
+    WHERE messages.conversation_id = ?
+    ORDER BY messages.created_at ASC, messages.id ASC
+  `,
+    [conversationId]
+  );
+}
+
+async function findPrivateConversationByKeyForUser(privateKey, userId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT conversations.id
+    FROM conversations
+    INNER JOIN conversation_participants
+      ON conversation_participants.conversation_id = conversations.id
+    WHERE conversations.private_key = ?
+      AND conversation_participants.user_id = ?
+    LIMIT 1
+  `,
+    [privateKey, userId]
+  );
+}
+
+async function createPrivateConversation(firstUserId, secondUserId) {
+  const db = await getDb();
+  const privateKey = buildPrivateKey(firstUserId, secondUserId);
+  const existingConversation = await findPrivateConversationByKeyForUser(privateKey, firstUserId);
+
+  if (existingConversation) {
+    return existingConversation.id;
+  }
+
+  try {
+    await db.exec('BEGIN TRANSACTION;');
+
+    const conversationResult = await db.run(
+      `
+      INSERT INTO conversations (type, name, private_key, created_by)
+      VALUES ('private', NULL, ?, ?)
+    `,
+      [privateKey, firstUserId]
+    );
+
+    const conversationId = conversationResult.lastID;
+
+    await db.run(
+      `
+      INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
+      VALUES (?, ?, CURRENT_TIMESTAMP), (?, ?, CURRENT_TIMESTAMP)
+    `,
+      [conversationId, firstUserId, conversationId, secondUserId]
+    );
+
+    await db.exec('COMMIT;');
+    return conversationId;
+  } catch (error) {
+    await db.exec('ROLLBACK;');
+
+    if (String(error.message || '').includes('UNIQUE')) {
+      const currentConversation = await findPrivateConversationByKeyForUser(privateKey, firstUserId);
+
+      if (currentConversation) {
+        return currentConversation.id;
+      }
+    }
+
+    throw error;
+  }
+}
+
+async function createGroupConversation(name, creatorId, memberIds) {
+  const db = await getDb();
+  const uniqueMembers = [...new Set([creatorId, ...memberIds])];
+
+  try {
+    await db.exec('BEGIN TRANSACTION;');
+
+    const conversationResult = await db.run(
+      `
+      INSERT INTO conversations (type, name, private_key, created_by)
+      VALUES ('group', ?, NULL, ?)
+    `,
+      [name, creatorId]
+    );
+
+    const conversationId = conversationResult.lastID;
+
+    for (const userId of uniqueMembers) {
+      await db.run(
+        `
+        INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+      `,
+        [conversationId, userId]
+      );
+    }
+
+    await db.exec('COMMIT;');
+    return conversationId;
+  } catch (error) {
+    await db.exec('ROLLBACK;');
+    throw error;
+  }
+}
+
+async function insertMessage(conversationId, senderId, content) {
+  const db = await getDb();
+
+  try {
+    await db.exec('BEGIN TRANSACTION;');
+
+    const messageResult = await db.run(
+      `
+      INSERT INTO messages (conversation_id, sender_id, content)
+      VALUES (?, ?, ?)
+    `,
+      [conversationId, senderId, content]
+    );
+
+    await db.run(
+      `
+      UPDATE conversations
+      SET
+        updated_at = CURRENT_TIMESTAMP,
+        last_message_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `,
+      [conversationId]
+    );
+
+    await db.run(
+      `
+      UPDATE conversation_participants
+      SET last_read_at = CURRENT_TIMESTAMP
+      WHERE conversation_id = ? AND user_id = ?
+    `,
+      [conversationId, senderId]
+    );
+
+    await db.exec('COMMIT;');
+    return messageResult.lastID;
+  } catch (error) {
+    await db.exec('ROLLBACK;');
+    throw error;
+  }
+}
+
+async function markConversationAsRead(conversationId, userId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversation_participants
+    SET last_read_at = CURRENT_TIMESTAMP
+    WHERE conversation_id = ? AND user_id = ?
+  `,
+    [conversationId, userId]
+  );
+}
+
+module.exports = {
+  buildPrivateKey,
+  listUserConversations,
+  findConversationByIdForUser,
+  listConversationParticipants,
+  listConversationMessages,
+  createPrivateConversation,
+  createGroupConversation,
+  insertMessage,
+  markConversationAsRead,
+};

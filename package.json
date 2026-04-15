@@ -1,0 +1,44 @@
+{
+  "name": "smr-centro-backoffice",
+  "version": "1.0.0",
+  "description": "Backoffice interno para profesorado de un centro educativo",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "seed": "node src/database/seed.js",
+    "css:build": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css",
+    "css:watch": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css --watch"
+  },
+  "keywords": [
+    "smr",
+    "express",
+    "sqlite",
+    "ejs",
+    "backoffice"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "connect-sqlite3": "^0.9.16",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "daisyui": "^5.5.19",
+    "nodemon": "^3.1.9",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,42 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nueva conversacion</span>
+    <h2>Iniciar chat privado</h2>
+    <p>
+      Selecciona un usuario activo del sistema para abrir o recuperar una conversacion privada existente.
+    </p>
+  </div>
+
+  <a class="button button-secondary" href="/mensajeria">Volver a mensajeria</a>
+</section>
+
+<section class="panel-card form-card">
+  <% if (selectableUsers.length) { %>
+    <form method="post" action="/mensajeria/privado" class="form-stack">
+      <div class="form-group form-group-full">
+        <label for="recipientId">Usuario destinatario</label>
+        <select id="recipientId" name="recipientId">
+          <option value="">Selecciona un usuario</option>
+          <% selectableUsers.forEach((user) => { %>
+            <option value="<%= user.id %>" <%= values.recipientId === String(user.id) ? 'selected' : '' %>>
+              <%= user.full_name %> · <%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (fieldErrors.recipientId) { %>
+          <p class="field-error"><%= fieldErrors.recipientId.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="inline-actions form-actions-end">
+        <a class="button button-secondary" href="/mensajeria">Cancelar</a>
+        <button type="submit" class="button button-primary">Abrir conversacion</button>
+      </div>
+    </form>
+  <% } else { %>
+    <div class="empty-panel">
+      <h3>No hay usuarios disponibles</h3>
+      <p>Necesitas al menos otro usuario activo en el sistema para iniciar un chat privado.</p>
+    </div>
+  <% } %>
+</section>

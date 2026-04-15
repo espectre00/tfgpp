@@ -1,0 +1,22 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nuevo bloque</span>
+    <h2>Crear bloque horario</h2>
+    <p>Define un nuevo bloque docente semanal para un profesor del sistema.</p>
+  </div>
+
+  <a class="button button-secondary" href="/calendario/horario/gestion<%= values.userId ? `?userId=${values.userId}` : '' %>">Volver a la gestion</a>
+</section>
+
+<section class="panel-card form-card">
+  <form method="post" action="/calendario/horario" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors, users, weekDays }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/calendario/horario/gestion<%= values.userId ? `?userId=${values.userId}` : '' %>">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar bloque</button>
+    </div>
+  </form>
+</section>

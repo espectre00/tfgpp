@@ -1,0 +1,22 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Edicion</span>
+    <h2>Editar evento personal</h2>
+    <p>Actualiza los detalles de tu evento privado manteniendo tu agenda personal organizada.</p>
+  </div>
+
+  <a class="button button-secondary" href="/calendario/personal/<%= event.id %>">Volver al detalle</a>
+</section>
+
+<section class="panel-card form-card">
+  <form method="post" action="/calendario/personal/<%= event.id %>" class="form-stack">
+    <%- include('./form-fields', { values, fieldErrors }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/calendario/personal/<%= event.id %>">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar cambios</button>
+    </div>
+  </form>
+</section>

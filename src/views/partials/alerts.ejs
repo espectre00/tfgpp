@@ -1,0 +1,9 @@
+<% if (flashMessages && flashMessages.length) { %>
+  <div class="alerts-stack">
+    <% flashMessages.forEach((item) => { %>
+      <div class="alert shadow-sm <%= item.type === 'success' ? 'alert-success' : '' %> <%= item.type === 'error' ? 'alert-error' : '' %> <%= item.type === 'warning' ? 'alert-warning' : '' %>">
+        <span><%= item.message %></span>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

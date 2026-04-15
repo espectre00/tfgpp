@@ -1,0 +1,135 @@
+const bcrypt = require('bcrypt');
+
+const userModel = require('../models/user.model');
+
+const USER_ROLES = ['admin', 'profesor'];
+
+function normalizeUserFilters(query = {}) {
+  const role = USER_ROLES.includes(query.role) ? query.role : '';
+  const status = query.status === '1' || query.status === '0' ? query.status : '';
+  const search = typeof query.search === 'string' ? query.search.trim().slice(0, 120) : '';
+
+  return {
+    role,
+    status,
+    search,
+  };
+}
+
+function getUserFormValues(input = {}) {
+  return {
+    fullName: typeof input.fullName === 'string' ? input.fullName.trim() : typeof input.full_name === 'string' ? input.full_name.trim() : '',
+    username: typeof input.username === 'string' ? input.username.trim() : '',
+    email: typeof input.email === 'string' ? input.email.trim() : '',
+    role: USER_ROLES.includes(input.role) ? input.role : 'profesor',
+    isActive:
+      input.isActive === '0' || input.is_active === 0 || input.is_active === '0'
+        ? '0'
+        : '1',
+  };
+}
+
+function getPasswordFormValues(input = {}) {
+  return {
+    newPassword: typeof input.newPassword === 'string' ? input.newPassword : '',
+    confirmPassword: typeof input.confirmPassword === 'string' ? input.confirmPassword : '',
+  };
+}
+
+async function getUserListData(query) {
+  const filters = normalizeUserFilters(query);
+
+  const [stats, users] = await Promise.all([userModel.getUserStats(), userModel.listUsers(filters)]);
+
+  return {
+    filters,
+    stats: {
+      total: stats.total || 0,
+      adminCount: stats.adminCount || 0,
+      teacherCount: stats.teacherCount || 0,
+      activeCount: stats.activeCount || 0,
+    },
+    users,
+  };
+}
+
+async function getUserById(id) {
+  return userModel.findById(id);
+}
+
+async function validateUniqueUserFields({ username, email, excludeId = null }) {
+  const conflict = await userModel.findUserConflict({ username, email, excludeId });
+
+  if (!conflict) {
+    return null;
+  }
+
+  if (conflict.username === username) {
+    return { field: 'username', message: 'El nombre de usuario ya esta en uso.' };
+  }
+
+  return { field: 'email', message: 'El email ya esta en uso.' };
+}
+
+async function createUser(data) {
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  return userModel.createUser({
+    fullName: data.fullName,
+    username: data.username,
+    email: data.email,
+    passwordHash,
+    role: data.role,
+    isActive: data.isActive,
+  });
+}
+
+async function updateUser(id, data) {
+  return userModel.updateUser(id, {
+    fullName: data.fullName,
+    username: data.username,
+    email: data.email,
+    role: data.role,
+    isActive: data.isActive,
+  });
+}
+
+async function toggleUserStatus(targetUser, currentUser) {
+  const nextStatus = targetUser.is_active ? 0 : 1;
+
+  if (targetUser.id === currentUser.id) {
+    return { error: 'No puedes desactivar tu propia cuenta.' };
+  }
+
+  await userModel.updateUserStatus(targetUser.id, nextStatus);
+  return { nextStatus };
+}
+
+async function resetUserPassword(id, newPassword) {
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  return userModel.updateUserPassword(id, passwordHash);
+}
+
+function canChangeOwnAdminRole(targetUser, currentUser, nextRole) {
+  return !(targetUser.id === currentUser.id && targetUser.role === 'admin' && nextRole !== 'admin');
+}
+
+function canChangeOwnActiveState(targetUser, currentUser, nextStatus) {
+  return !(targetUser.id === currentUser.id && Number(nextStatus) !== 1);
+}
+
+module.exports = {
+  USER_ROLES,
+  normalizeUserFilters,
+  getUserFormValues,
+  getPasswordFormValues,
+  getUserListData,
+  getUserById,
+  validateUniqueUserFields,
+  createUser,
+  updateUser,
+  toggleUserStatus,
+  resetUserPassword,
+  canChangeOwnAdminRole,
+  canChangeOwnActiveState,
+};

@@ -1,0 +1,31 @@
+const express = require('express');
+
+const academicRoutes = require('./academic.routes');
+const authRoutes = require('./auth.routes');
+const announcementRoutes = require('./announcement.routes');
+const calendarRoutes = require('./calendar.routes');
+const chatRoutes = require('./chat.routes');
+const dashboardRoutes = require('./dashboard.routes');
+const incidentRoutes = require('./incident.routes');
+const userRoutes = require('./user.routes');
+
+const router = express.Router();
+
+router.get('/', (req, res) => {
+  if (req.session.user) {
+    return res.redirect('/dashboard');
+  }
+
+  return res.redirect('/login');
+});
+
+router.use(academicRoutes);
+router.use(authRoutes);
+router.use(dashboardRoutes);
+router.use(calendarRoutes);
+router.use(incidentRoutes);
+router.use(announcementRoutes);
+router.use(chatRoutes);
+router.use(userRoutes);
+
+module.exports = router;

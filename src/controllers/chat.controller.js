@@ -1,0 +1,228 @@
+const { matchedData, validationResult } = require('express-validator');
+
+const chatService = require('../services/chat.service');
+
+function getFieldErrors(req) {
+  return validationResult(req).mapped();
+}
+
+function parseConversationId(value) {
+  const id = Number.parseInt(value, 10);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function renderChatNotFound(res) {
+  return res.status(404).render('errors/404', {
+    pageTitle: 'Conversacion no encontrada',
+  });
+}
+
+function renderMessagingView(res, data) {
+  return res.render('messages/index', {
+    pageTitle: 'Mensajeria interna',
+    conversations: data.conversations,
+    activeConversation: data.activeConversation || null,
+    participants: data.participants || [],
+    messages: data.messages || [],
+    messageValues: data.messageValues || chatService.getMessageFormValues(),
+    messageErrors: data.messageErrors || {},
+  });
+}
+
+async function listMessaging(req, res, next) {
+  try {
+    const conversations = await chatService.getConversationList(req.session.user.id);
+
+    return renderMessagingView(res, {
+      conversations,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function showConversation(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const thread = await chatService.getConversationThread(conversationId, req.session.user.id);
+
+    if (!thread) {
+      return renderChatNotFound(res);
+    }
+
+    const conversations = await chatService.getConversationList(req.session.user.id);
+
+    return renderMessagingView(res, {
+      conversations,
+      activeConversation: thread.conversation,
+      participants: thread.participants,
+      messages: thread.messages,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function showNewPrivateChat(req, res, next) {
+  try {
+    const selectableUsers = await chatService.getSelectableUsers(req.session.user.id);
+
+    return res.render('messages/new-private', {
+      pageTitle: 'Nuevo chat privado',
+      selectableUsers,
+      values: chatService.getPrivateChatFormValues(),
+      fieldErrors: {},
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function createPrivateChat(req, res, next) {
+  try {
+    const selectableUsers = await chatService.getSelectableUsers(req.session.user.id);
+    const errors = validationResult(req);
+    const values = chatService.getPrivateChatFormValues(req.body);
+
+    if (!errors.isEmpty()) {
+      return res.status(422).render('messages/new-private', {
+        pageTitle: 'Nuevo chat privado',
+        selectableUsers,
+        values,
+        fieldErrors: getFieldErrors(req),
+      });
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const conversation = await chatService.createOrGetPrivateConversation(Number(data.recipientId), req.session.user);
+
+    if (!conversation) {
+      return res.status(422).render('messages/new-private', {
+        pageTitle: 'Nuevo chat privado',
+        selectableUsers,
+        values,
+        fieldErrors: {
+          recipientId: { msg: 'Debes seleccionar un usuario valido para iniciar la conversacion.' },
+        },
+      });
+    }
+
+    return res.redirect(`/mensajeria/${conversation.id}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function showNewGroup(req, res, next) {
+  try {
+    const selectableUsers = await chatService.getSelectableUsers(req.session.user.id);
+
+    return res.render('messages/new-group', {
+      pageTitle: 'Nuevo grupo',
+      selectableUsers,
+      values: chatService.getGroupChatFormValues(),
+      fieldErrors: {},
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function createGroup(req, res, next) {
+  try {
+    const selectableUsers = await chatService.getSelectableUsers(req.session.user.id);
+    const errors = validationResult(req);
+    const values = chatService.getGroupChatFormValues(req.body);
+
+    if (!errors.isEmpty()) {
+      return res.status(422).render('messages/new-group', {
+        pageTitle: 'Nuevo grupo',
+        selectableUsers,
+        values,
+        fieldErrors: getFieldErrors(req),
+      });
+    }
+
+    const matched = matchedData(req, { locations: ['body'] });
+    const formValues = chatService.getGroupChatFormValues(req.body);
+    const data = {
+      name: matched.name,
+      memberIds: formValues.memberIds,
+    };
+    const conversation = await chatService.createGroupConversation(data, req.session.user);
+
+    if (!conversation) {
+      return res.status(422).render('messages/new-group', {
+        pageTitle: 'Nuevo grupo',
+        selectableUsers,
+        values,
+        fieldErrors: {
+          memberIds: { msg: 'Debes seleccionar al menos dos usuarios activos para crear un grupo.' },
+        },
+      });
+    }
+
+    req.flash('success', 'El grupo se ha creado correctamente.');
+    return res.redirect(`/mensajeria/${conversation.id}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function sendMessage(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      const thread = await chatService.getConversationThread(conversationId, req.session.user.id);
+
+      if (!thread) {
+        return renderChatNotFound(res);
+      }
+
+      const conversations = await chatService.getConversationList(req.session.user.id);
+
+      return res.status(422).render('messages/index', {
+        pageTitle: 'Mensajeria interna',
+        conversations,
+        activeConversation: thread.conversation,
+        participants: thread.participants,
+        messages: thread.messages,
+        messageValues: chatService.getMessageFormValues(req.body),
+        messageErrors: getFieldErrors(req),
+      });
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const conversation = await chatService.sendMessage(conversationId, req.session.user.id, data.content);
+
+    if (!conversation) {
+      return renderChatNotFound(res);
+    }
+
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  listMessaging,
+  showConversation,
+  showNewPrivateChat,
+  createPrivateChat,
+  showNewGroup,
+  createGroup,
+  sendMessage,
+};

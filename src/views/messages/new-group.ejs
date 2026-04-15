@@ -1,0 +1,60 @@
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Nuevo grupo</span>
+    <h2>Crear grupo de chat</h2>
+    <p>
+      Crea un espacio compartido para coordinar informacion y mensajes entre varios miembros del centro.
+    </p>
+  </div>
+
+  <a class="button button-secondary" href="/mensajeria">Volver a mensajeria</a>
+</section>
+
+<section class="panel-card form-card">
+  <% if (selectableUsers.length) { %>
+    <form method="post" action="/mensajeria/grupos" class="form-stack">
+      <div class="form-grid">
+        <div class="form-group form-group-full">
+          <label for="name">Nombre del grupo</label>
+          <input id="name" name="name" type="text" value="<%= values.name %>" placeholder="Ej. Coordinacion aula TIC" />
+          <% if (fieldErrors.name) { %>
+            <p class="field-error"><%= fieldErrors.name.msg %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label>Participantes</label>
+        <div class="member-picker-grid">
+          <% selectableUsers.forEach((user) => { %>
+            <label class="member-picker-card">
+              <input
+                type="checkbox"
+                name="memberIds"
+                value="<%= user.id %>"
+                <%= values.memberIds.includes(String(user.id)) ? 'checked' : '' %>
+              />
+              <div>
+                <strong><%= user.full_name %></strong>
+                <span><%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %></span>
+              </div>
+            </label>
+          <% }) %>
+        </div>
+        <% if (fieldErrors.memberIds) { %>
+          <p class="field-error"><%= fieldErrors.memberIds.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="inline-actions form-actions-end">
+        <a class="button button-secondary" href="/mensajeria">Cancelar</a>
+        <button type="submit" class="button button-primary">Crear grupo</button>
+      </div>
+    </form>
+  <% } else { %>
+    <div class="empty-panel">
+      <h3>No hay suficientes usuarios disponibles</h3>
+      <p>Necesitas varios usuarios activos en el sistema para crear un grupo de chat.</p>
+    </div>
+  <% } %>
+</section>

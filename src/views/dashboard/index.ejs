@@ -1,0 +1,175 @@
+<section class="page-section page-header-card dashboard-header">
+  <div>
+    <span class="eyebrow">Panel diario</span>
+    <h2>Hola, <%= currentUser.fullName %></h2>
+    <p>
+      Revisa lo importante de hoy en un vistazo: comunicados recientes, agenda del dia, mensajes pendientes e incidencias relevantes.
+    </p>
+  </div>
+  <div class="role-badge role-<%= currentUser.role %>">
+    <span>Rol activo</span>
+    <strong><%= currentUser.role === 'admin' ? 'Administrador' : 'Profesor' %></strong>
+  </div>
+</section>
+
+<section class="dashboard-grid dashboard-grid-balanced">
+  <article class="panel-card dashboard-block dashboard-block-messages">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Mensajeria interna</span>
+        <h3>Mensajes pendientes</h3>
+      </div>
+      <a class="soft-badge soft-badge-link" href="/mensajeria">Abrir mensajeria</a>
+    </div>
+
+    <% if (pendingConversations.length) { %>
+      <div class="list-stack">
+        <% pendingConversations.forEach((conversation) => { %>
+          <article class="list-item dashboard-list-item">
+            <div>
+              <strong>
+                <a class="text-link text-link-strong" href="/mensajeria/<%= conversation.id %>">
+                  <%= conversation.display_name || 'Conversacion' %>
+                </a>
+              </strong>
+              <p>
+                <%= conversation.type === 'group' ? `Grupo · ${conversation.participant_count} participantes` : 'Chat privado' %>
+                · <%= helpers.formatDate(conversation.last_message_created_at || conversation.last_message_at || conversation.created_at) %>
+              </p>
+              <% if (conversation.last_message_content) { %>
+                <p><%= conversation.last_message_content.length > 88 ? `${conversation.last_message_content.slice(0, 88)}...` : conversation.last_message_content %></p>
+              <% } %>
+            </div>
+            <div class="list-item-meta">
+              <% if (conversation.unread_count > 0) { %>
+                <span class="badge badge-unread"><%= conversation.unread_count %> sin leer</span>
+              <% } %>
+              <% if (conversation.needs_reply) { %>
+                <span class="badge status-en_proceso">Pendiente de respuesta</span>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-panel dashboard-empty-panel">
+        <h3>Sin conversaciones pendientes</h3>
+        <p>No tienes mensajes sin leer ni chats pendientes de respuesta.</p>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="panel-card dashboard-block dashboard-block-announcements">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Comunicacion interna</span>
+        <h3>Ultimos comunicados</h3>
+      </div>
+      <a class="soft-badge soft-badge-link" href="/comunicados">Ver todos</a>
+    </div>
+
+    <% if (recentAnnouncements.length) { %>
+      <div class="list-stack">
+        <% recentAnnouncements.forEach((announcement) => { %>
+          <article class="list-item dashboard-list-item">
+            <div>
+              <strong><a class="text-link text-link-strong" href="/comunicados/<%= announcement.id %>"><%= announcement.title %></a></strong>
+              <p><%= announcement.author_name %> · <%= helpers.formatDate(announcement.created_at) %></p>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-panel dashboard-empty-panel">
+        <h3>Sin comunicados recientes</h3>
+        <p>No hay publicaciones nuevas por ahora.</p>
+      </div>
+    <% } %>
+  </article>
+</section>
+
+<section class="dashboard-grid dashboard-grid-balanced">
+  <article class="panel-card dashboard-block dashboard-block-agenda">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Agenda del dia</span>
+        <h3>Hoy en calendario</h3>
+      </div>
+      <a class="soft-badge soft-badge-link" href="/calendario/personal">Abrir calendario</a>
+    </div>
+
+    <% if (todayAgenda.items.length) { %>
+      <ol class="dashboard-agenda-list">
+        <% todayAgenda.items.forEach((item) => { %>
+          <li class="dashboard-agenda-item <%= item.isUpcomingWindow || item.isOngoing ? 'is-priority' : '' %>">
+            <div class="dashboard-agenda-time">
+              <strong><%= item.startTime %></strong>
+              <span><%= item.endTime %></span>
+            </div>
+            <div class="dashboard-agenda-content">
+              <p class="dashboard-agenda-title">
+                <a class="text-link text-link-strong" href="<%= item.url %>"><%= item.title %></a>
+              </p>
+              <p class="dashboard-agenda-meta">
+                <% if (item.eventType) { %>
+                  <span><%= helpers.getCalendarEventTypeLabel(item.eventType) %></span>
+                <% } else if (item.category) { %>
+                  <span><%= item.category %></span>
+                <% } else { %>
+                  <span><%= item.sourceLabel %></span>
+                <% } %>
+                <% if (item.location) { %>
+                  <span>· <%= item.location %></span>
+                <% } %>
+              </p>
+            </div>
+          </li>
+        <% }) %>
+      </ol>
+      <% if (!todayAgenda.hasUpcomingWindow) { %>
+        <p class="empty-copy dashboard-inline-note">No hay eventos en las proximas 4 horas. Se muestran los siguientes del dia.</p>
+      <% } %>
+    <% } else { %>
+      <div class="empty-panel dashboard-empty-panel">
+        <h3>Agenda despejada</h3>
+        <p>No tienes eventos programados para hoy.</p>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="panel-card dashboard-block dashboard-block-incidents">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Seguimiento tecnico</span>
+        <h3>Incidencias relevantes</h3>
+      </div>
+      <a class="soft-badge soft-badge-link" href="/incidencias">Abrir incidencias</a>
+    </div>
+
+    <% if (relevantIncidents.length) { %>
+      <div class="list-stack">
+        <% relevantIncidents.forEach((incident) => { %>
+          <article class="list-item dashboard-list-item">
+            <div>
+              <strong><a class="text-link text-link-strong" href="/incidencias/<%= incident.id %>"><%= incident.title %></a></strong>
+              <p>
+                <%= incident.location %>
+                · <%= incident.is_mine ? 'Registrada por ti' : `Reportada por ${incident.created_by_name}` %>
+                · <%= helpers.formatDate(incident.updated_at) %>
+              </p>
+            </div>
+            <div class="list-item-meta">
+              <span class="badge priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+              <span class="badge status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-panel dashboard-empty-panel">
+        <h3>No hay incidencias pendientes</h3>
+        <p>No hay incidencias abiertas o en seguimiento para mostrar ahora mismo.</p>
+      </div>
+    <% } %>
+  </article>
+</section>

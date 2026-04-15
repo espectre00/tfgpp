@@ -1,0 +1,51 @@
+<div class="form-grid">
+  <div class="form-group">
+    <label for="userId">Profesor</label>
+    <select id="userId" name="userId">
+      <% users.forEach((user) => { %>
+        <option value="<%= user.id %>" <%= values.userId === String(user.id) ? 'selected' : '' %>><%= user.full_name %> · <%= user.username %></option>
+      <% }) %>
+    </select>
+    <% if (fieldErrors.userId) { %><p class="field-error"><%= fieldErrors.userId.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="dayOfWeek">Dia de la semana</label>
+    <select id="dayOfWeek" name="dayOfWeek">
+      <% weekDays.forEach((day) => { %>
+        <option value="<%= day %>" <%= values.dayOfWeek === String(day) ? 'selected' : '' %>><%= helpers.getWeekdayLabel(day) %></option>
+      <% }) %>
+    </select>
+    <% if (fieldErrors.dayOfWeek) { %><p class="field-error"><%= fieldErrors.dayOfWeek.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="startTime">Hora de inicio</label>
+    <input id="startTime" name="startTime" type="time" value="<%= values.startTime %>" />
+    <% if (fieldErrors.startTime) { %><p class="field-error"><%= fieldErrors.startTime.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="endTime">Hora de fin</label>
+    <input id="endTime" name="endTime" type="time" value="<%= values.endTime %>" />
+    <% if (fieldErrors.endTime) { %><p class="field-error"><%= fieldErrors.endTime.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="groupName">Grupo</label>
+    <input id="groupName" name="groupName" type="text" value="<%= values.groupName %>" placeholder="Ej. 2º SMR" />
+    <% if (fieldErrors.groupName) { %><p class="field-error"><%= fieldErrors.groupName.msg %></p><% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="subjectName">Asignatura</label>
+    <input id="subjectName" name="subjectName" type="text" value="<%= values.subjectName %>" placeholder="Ej. Redes locales" />
+    <% if (fieldErrors.subjectName) { %><p class="field-error"><%= fieldErrors.subjectName.msg %></p><% } %>
+  </div>
+
+  <div class="form-group form-group-full">
+    <label for="classroom">Aula</label>
+    <input id="classroom" name="classroom" type="text" value="<%= values.classroom %>" placeholder="Ej. Aula TIC 1" />
+    <% if (fieldErrors.classroom) { %><p class="field-error"><%= fieldErrors.classroom.msg %></p><% } %>
+  </div>
+</div>

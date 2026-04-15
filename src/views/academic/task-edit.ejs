@@ -1,0 +1,20 @@
+<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+<section class="panel-card form-card">
+  <div class="panel-card-header">
+    <div>
+      <span class="eyebrow">Edicion</span>
+      <h3>Editar tarea evaluable</h3>
+    </div>
+  </div>
+
+  <form method="post" action="/academico/asignaciones/<%= assignment.id %>/tareas/<%= task.id %>" class="form-stack">
+    <%- include('./task-form-fields', { values, fieldErrors, categories }) %>
+
+    <div class="inline-actions form-actions-end">
+      <a class="button button-secondary" href="/academico/asignaciones/<%= assignment.id %>/tareas">Cancelar</a>
+      <button type="submit" class="button button-primary">Guardar cambios</button>
+    </div>
+  </form>
+</section>

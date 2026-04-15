@@ -1,0 +1,63 @@
+<%- include('../partials/nav', { section }) %>
+
+<section class="page-section page-header-card">
+  <div>
+    <span class="eyebrow">Detalle</span>
+    <h2><%= event.title %></h2>
+    <p>Evento general creado por <strong><%= event.author_name %></strong>.</p>
+  </div>
+
+  <div class="inline-actions wrap-actions">
+    <a class="button button-secondary" href="/calendario/general">Volver al calendario general</a>
+    <% if (currentUser.role === 'admin') { %>
+      <a class="button button-primary" href="/calendario/general/<%= event.id %>/editar">Editar evento</a>
+    <% } %>
+  </div>
+</section>
+
+<section class="detail-grid <%= currentUser.role === 'admin' ? '' : 'detail-grid-single' %>">
+  <article class="panel-card detail-card">
+    <div class="panel-card-header">
+      <div>
+        <span class="eyebrow">Informacion general</span>
+        <h3>Datos del evento</h3>
+      </div>
+    </div>
+
+    <dl class="detail-list">
+      <div><dt>Fecha</dt><dd><%= event.event_date %></dd></div>
+      <div><dt>Horario</dt><dd><%= event.start_time %> - <%= event.end_time %></dd></div>
+      <div><dt>Tipo</dt><dd><span class="badge badge-calendar"><%= helpers.getCalendarEventTypeLabel(event.event_type) %></span></dd></div>
+      <div><dt>Ubicacion</dt><dd><%= event.location || 'Sin ubicacion' %></dd></div>
+      <div><dt>Autor</dt><dd><%= event.author_name %> (<%= event.author_username %>)</dd></div>
+    </dl>
+  </article>
+
+  <% if (currentUser.role === 'admin') { %>
+    <article class="panel-card detail-card danger-zone">
+      <div class="panel-card-header">
+        <div>
+          <span class="eyebrow">Accion administrativa</span>
+          <h3>Eliminar evento</h3>
+        </div>
+      </div>
+
+      <p class="section-copy">Esta accion elimina el evento general del calendario compartido.</p>
+
+      <form method="post" action="/calendario/general/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento?');">
+        <button type="submit" class="button button-danger button-block">Eliminar evento</button>
+      </form>
+    </article>
+  <% } %>
+</section>
+
+<section class="panel-card form-card description-card">
+  <div class="panel-card-header">
+    <div>
+      <span class="eyebrow">Descripcion</span>
+      <h3>Detalle del evento</h3>
+    </div>
+  </div>
+
+  <p class="description-copy"><%= event.description %></p>
+</section>
