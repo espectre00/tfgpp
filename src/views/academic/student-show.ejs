@@ -1,0 +1,139 @@
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+  <section class="academic-metric-grid academic-metric-grid-four">
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-primary"><span class="material-symbols-outlined">person</span></span>
+        <div>
+          <p class="academic-metric-label">Alumno</p>
+          <h3><%= `${studentProfile.firstName} ${studentProfile.lastName}` %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Ficha academica individual dentro de esta clase.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-secondary"><span class="material-symbols-outlined">bar_chart</span></span>
+        <div>
+          <p class="academic-metric-label">Media actual</p>
+          <h3><%= studentProfile.currentAverage != null ? studentProfile.currentAverage.toFixed(2) : '-' %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy"><%= studentProfile.finalAverage != null ? `Nota final estimada: ${studentProfile.finalAverage.toFixed(2)}` : 'Pendiente de cierre de ponderacion al 100%.' %></p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-tertiary"><span class="material-symbols-outlined">assignment</span></span>
+        <div>
+          <p class="academic-metric-label">Actividades</p>
+          <h3><%= `${studentProfile.gradedTasksTotal}/${studentProfile.totalTasks}` %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Actividades con nota registradas para este alumno.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-warning"><span class="material-symbols-outlined">event_available</span></span>
+        <div>
+          <p class="academic-metric-label">Asistencia</p>
+          <h3><%= studentProfile.attendance && studentProfile.attendance.attendanceRate != null ? `${studentProfile.attendance.attendanceRate.toFixed(2)}%` : '-' %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">
+        <% if (studentProfile.attendance) { %>
+          <%= `${studentProfile.attendance.presentCount} presentes · ${studentProfile.attendance.absentCount} ausencias · ${studentProfile.attendance.lateCount} retrasos` %>
+        <% } else { %>
+          Sin sesiones de asistencia para este alumno.
+        <% } %>
+      </p>
+    </article>
+  </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Resumen por categorias</span>
+        <h3>Progreso por ponderacion</h3>
+      </div>
+      <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/alumnos">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+    </div>
+
+    <% if (studentProfile.categoryRows.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Ponderacion</th>
+              <th>Actividades calificadas</th>
+              <th>Media (0-10)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% studentProfile.categoryRows.forEach((row) => { %>
+              <tr>
+                <td><strong><%= row.name %></strong></td>
+                <td><%= row.weight %>%</td>
+                <td><%= `${row.gradedTasks}/${row.totalTasks}` %></td>
+                <td><%= row.average != null ? row.average.toFixed(2) : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">tune</span></div>
+        <h3>No hay categorias configuradas</h3>
+        <p>Configura categorias de evaluacion para ver el progreso por ponderaciones.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Detalle de actividades</span>
+        <h3>Notas registradas</h3>
+      </div>
+    </div>
+
+    <% if (studentProfile.taskRows.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Categoria</th>
+              <th>Fecha</th>
+              <th>Nota</th>
+              <th>Escala 0-10</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% studentProfile.taskRows.forEach((row) => { %>
+              <tr>
+                <td><strong><%= row.title %></strong></td>
+                <td><%= row.categoryName || '-' %></td>
+                <td><%= row.taskDate %></td>
+                <td><%= row.score != null ? `${row.score.toFixed(2)} / ${row.maxScore}` : '-' %></td>
+                <td><%= row.normalizedScore != null ? row.normalizedScore.toFixed(2) : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">assignment</span></div>
+        <h3>No hay actividades registradas</h3>
+        <p>Cuando existan actividades y notas, veras aqui el desglose individual.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

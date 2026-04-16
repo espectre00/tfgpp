@@ -1,0 +1,167 @@
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+  <section class="academic-metric-grid academic-metric-grid-four">
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-primary"><span class="material-symbols-outlined">groups</span></span>
+        <div>
+          <p class="academic-metric-label">Alumnado</p>
+          <h3><%= reportData.headline.totalStudents %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Alumnos matriculados en esta clase.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-secondary"><span class="material-symbols-outlined">assignment</span></span>
+        <div>
+          <p class="academic-metric-label">Actividades</p>
+          <h3><%= reportData.headline.totalTasks %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy"><%= reportData.headline.latestTask ? `Ultima: ${reportData.headline.latestTask.title} (${reportData.headline.latestTask.task_date})` : 'Sin actividades registradas.' %></p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-tertiary"><span class="material-symbols-outlined">bar_chart</span></span>
+        <div>
+          <p class="academic-metric-label">Media global</p>
+          <h3><%= reportData.headline.groupAverage != null ? reportData.headline.groupAverage.toFixed(2) : '-' %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Promedio visible segun datos actuales de calificacion.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-warning"><span class="material-symbols-outlined">tune</span></span>
+        <div>
+          <p class="academic-metric-label">Ponderacion</p>
+          <h3><%= `${reportData.headline.totalWeight}%` %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy"><%= reportData.headline.isWeightComplete ? 'Modelo completo al 100%.' : 'Modelo incompleto: revisa categorias.' %></p>
+    </article>
+  </section>
+
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Calificacion</span>
+        <h3>Actividades con notas pendientes</h3>
+      </div>
+    </div>
+
+    <% if (reportData.ungradedByTask.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Categoria</th>
+              <th>Fecha</th>
+              <th>Sin nota</th>
+              <th>Con nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% reportData.ungradedByTask.forEach((task) => { %>
+              <tr>
+                <td><strong><%= task.title %></strong></td>
+                <td><%= task.categoryName || '-' %></td>
+                <td><%= task.taskDate %></td>
+                <td><%= task.pendingCount %></td>
+                <td><%= task.gradedCount %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">grading</span></div>
+        <h3>No hay actividades para auditar</h3>
+        <p>Crea actividades para empezar a monitorizar pendientes de calificacion.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Seguimiento</span>
+        <h3>Alumnado con categorias incompletas</h3>
+      </div>
+    </div>
+
+    <% if (reportData.pendingGradeStudents.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Categorias completas</th>
+              <th>Media visible</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% reportData.pendingGradeStudents.forEach((student) => { %>
+              <tr>
+                <td><strong><%= student.fullName %></strong></td>
+                <td><%= `${student.gradedCategories}/${student.totalCategories}` %></td>
+                <td><%= student.average != null ? student.average.toFixed(2) : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">task_alt</span></div>
+        <h3>Sin alertas de calificacion</h3>
+        <p>Todo el alumnado tiene el mismo nivel de cobertura de categorias o no hay datos suficientes.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Asistencia</span>
+        <h3>Riesgo por ausencias y retrasos</h3>
+      </div>
+    </div>
+
+    <% if (reportData.attendanceRiskStudents.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Asistencia</th>
+              <th>Ausencias</th>
+              <th>Retrasos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% reportData.attendanceRiskStudents.forEach((student) => { %>
+              <tr>
+                <td><strong><%= student.fullName %></strong></td>
+                <td><%= `${student.attendanceRate.toFixed(2)}%` %></td>
+                <td><%= student.absentCount %></td>
+                <td><%= student.lateCount %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">event_available</span></div>
+        <h3>Sin riesgo de asistencia detectado</h3>
+        <p>No hay alumnos por debajo del umbral de asistencia del 80%.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

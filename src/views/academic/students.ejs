@@ -1,40 +1,36 @@
-<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
-<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
 
-<section class="panel-card table-card">
-  <div class="panel-card-header">
-    <div>
-      <span class="eyebrow">Alumnos matriculados</span>
-      <h3>Listado del grupo</h3>
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Alumnado matriculado</span>
+        <h3>Listado del grupo</h3>
+      </div>
+      <span class="academic-summary-chip"><%= metrics.studentSummaries.length %> alumno<%= metrics.studentSummaries.length === 1 ? '' : 's' %></span>
     </div>
-    <span class="soft-badge"><%= metrics.studentSummaries.length %> alumno<%= metrics.studentSummaries.length === 1 ? '' : 's' %></span>
-  </div>
 
-  <% if (metrics.studentSummaries.length) { %>
-    <div class="table-responsive">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Alumno</th>
-            <th>Media actual</th>
-            <th>Categorias con nota</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% metrics.studentSummaries.forEach((student) => { %>
-            <tr>
-              <td><strong><%= student.fullName %></strong></td>
-              <td><%= student.currentAverage != null ? student.currentAverage.toFixed(2) : '-' %></td>
-              <td><%= student.categoryAverages.filter((category) => category.average != null).length %> / <%= categories.length %></td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  <% } else { %>
-    <div class="empty-panel">
-      <h3>No hay alumnos matriculados en este grupo</h3>
-      <p>Añade alumnado al grupo para poder gestionar tareas y calificaciones.</p>
-    </div>
-  <% } %>
-</section>
+    <% if (metrics.studentSummaries.length) { %>
+      <div class="academic-student-grid">
+        <% metrics.studentSummaries.forEach((student) => { %>
+          <article class="academic-student-card">
+            <div class="academic-student-avatar" aria-hidden="true"><%= student.firstName.charAt(0).toUpperCase() %><%= student.lastName.charAt(0).toUpperCase() %></div>
+            <div>
+              <h4><%= student.fullName %></h4>
+              <p>Media actual: <strong><%= student.currentAverage != null ? student.currentAverage.toFixed(2) : '-' %></strong></p>
+              <p>Categorias con nota: <strong><%= student.categoryAverages.filter((category) => category.average != null).length %> / <%= categories.length %></strong></p>
+              <a class="academic-inline-link" href="/academico/clases/<%= assignment.id %>/alumnado/<%= student.id %>">Ver ficha</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">group_off</span></div>
+        <h3>No hay alumnos matriculados en este grupo</h3>
+        <p>Añade alumnado al grupo para poder gestionar tareas, asistencia y calificaciones.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

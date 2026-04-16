@@ -1,42 +1,74 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Nueva conversacion</span>
-    <h2>Iniciar chat privado</h2>
-    <p>
-      Selecciona un usuario activo del sistema para abrir o recuperar una conversacion privada existente.
-    </p>
-  </div>
-
-  <a class="button button-secondary" href="/mensajeria">Volver a mensajeria</a>
-</section>
-
-<section class="panel-card form-card">
-  <% if (selectableUsers.length) { %>
-    <form method="post" action="/mensajeria/privado" class="form-stack">
-      <div class="form-group form-group-full">
-        <label for="recipientId">Usuario destinatario</label>
-        <select id="recipientId" name="recipientId">
-          <option value="">Selecciona un usuario</option>
-          <% selectableUsers.forEach((user) => { %>
-            <option value="<%= user.id %>" <%= values.recipientId === String(user.id) ? 'selected' : '' %>>
-              <%= user.full_name %> · <%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %>
-            </option>
-          <% }) %>
-        </select>
-        <% if (fieldErrors.recipientId) { %>
-          <p class="field-error"><%= fieldErrors.recipientId.msg %></p>
-        <% } %>
-      </div>
-
-      <div class="inline-actions form-actions-end">
-        <a class="button button-secondary" href="/mensajeria">Cancelar</a>
-        <button type="submit" class="button button-primary">Abrir conversacion</button>
-      </div>
-    </form>
-  <% } else { %>
-    <div class="empty-panel">
-      <h3>No hay usuarios disponibles</h3>
-      <p>Necesitas al menos otro usuario activo en el sistema para iniciar un chat privado.</p>
+<div class="messaging-form-page">
+  <section class="messaging-form-hero">
+    <div>
+      <span class="dashboard-kicker">Nueva conversacion</span>
+      <h2>Iniciar chat privado</h2>
+      <p>Selecciona un usuario activo del sistema para abrir o recuperar una conversacion privada existente.</p>
     </div>
-  <% } %>
-</section>
+
+    <div class="messaging-hero-actions">
+      <a class="messaging-ghost-action" href="/mensajeria">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver a mensajeria</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="messaging-form-layout">
+    <article class="messaging-form-card">
+      <div class="messaging-card-header">
+        <div>
+          <span class="messaging-section-kicker">Destinatario</span>
+          <h3>Nuevo chat privado</h3>
+        </div>
+      </div>
+
+      <% if (selectableUsers.length) { %>
+        <form method="post" action="/mensajeria/privado" class="form-stack messaging-form-stack">
+          <div class="form-group form-group-full">
+            <label for="recipientId">Usuario destinatario</label>
+            <select id="recipientId" name="recipientId">
+              <option value="">Selecciona un usuario</option>
+              <% selectableUsers.forEach((user) => { %>
+                <option value="<%= user.id %>" <%= values.recipientId === String(user.id) ? 'selected' : '' %>>
+                  <%= user.full_name %> · <%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (fieldErrors.recipientId) { %>
+              <p class="field-error"><%= fieldErrors.recipientId.msg %></p>
+            <% } %>
+          </div>
+
+          <div class="messaging-form-actions">
+            <a class="messaging-ghost-action" href="/mensajeria">Cancelar</a>
+            <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+              <span>Abrir conversacion</span>
+            </button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="messaging-empty-panel messaging-empty-panel-form">
+          <div class="messaging-empty-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">person_off</span>
+          </div>
+          <h3>No hay usuarios disponibles</h3>
+          <p>Necesitas al menos otro usuario activo en el sistema para iniciar un chat privado.</p>
+        </div>
+      <% } %>
+    </article>
+
+    <aside class="messaging-side-stack">
+      <article class="messaging-info-card">
+        <div class="messaging-card-header">
+          <div>
+            <span class="messaging-section-kicker">Como funciona</span>
+            <h3>Conversacion privada</h3>
+          </div>
+        </div>
+        <p>Si ya existe un chat entre ambos usuarios, el sistema reutilizara esa conversacion en lugar de crear una nueva.</p>
+      </article>
+    </aside>
+  </section>
+</div>

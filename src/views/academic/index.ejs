@@ -1,41 +1,272 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Gestion academica</span>
-    <h2>Mis cursos</h2>
-    <p>Consulta los grupos que tienes asignados y accede a las asignaturas que impartes en cada uno de ellos.</p>
-  </div>
-</section>
+<%
+  const availableCourses = Array.isArray(courses) ? courses : [];
+  const normalizedSelectedCourseId = Number(selectedCourseId);
+  const selectedCourse = availableCourses.find((course) => Number(course.id) === normalizedSelectedCourseId) || null;
+  const defaultCourse = !selectedCourse && availableCourses.length === 1 ? availableCourses[0] : null;
+  const activeWorkspaceCourse = selectedCourse || defaultCourse || null;
+  const workspaceAssignments = activeWorkspaceCourse ? activeWorkspaceCourse.assignments || [] : [];
+  const preferredEntryClassId = workspaceAssignments.length ? workspaceAssignments[0].id : null;
+  const workspaceSubjectCount = workspaceAssignments.length;
+%>
+<div class="academic-page">
+  <section class="academic-hero">
+    <div>
+      <span class="dashboard-kicker">Gestion academica</span>
+      <h2>Panel academico</h2>
+      <p>Consulta de un vistazo tus clases activas, la configuracion de evaluacion, las ultimas actividades registradas y el estado general del seguimiento docente.</p>
+    </div>
 
-<section class="academic-course-grid">
-  <% if (courses.length) { %>
-    <% courses.forEach((course) => { %>
-      <article class="panel-card academic-course-card">
-        <div class="panel-card-header">
+    <div class="academic-hero-actions">
+      <span class="academic-summary-chip"><%= stats.totalClasses %> clase<%= stats.totalClasses === 1 ? '' : 's' %></span>
+      <a
+        class="academic-primary-action"
+        data-workspace-primary-action
+        href="<%= preferredEntryClassId ? `/academico/clases/${preferredEntryClassId}/resumen` : '/academico' %>"
+        <%= preferredEntryClassId ? '' : 'hidden' %>
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        <span>Abrir primera clase</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="academic-metric-grid academic-metric-grid-four">
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-primary"><span class="material-symbols-outlined">school</span></span>
+        <div>
+          <p class="academic-metric-label">Clases</p>
+          <h3><%= stats.totalClasses %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Clases o materias activas a tu cargo.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-secondary"><span class="material-symbols-outlined">groups</span></span>
+        <div>
+          <p class="academic-metric-label">Alumnado</p>
+          <h3><%= stats.totalStudents %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Alumnos unicos bajo seguimiento docente.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-tertiary"><span class="material-symbols-outlined">assignment</span></span>
+        <div>
+          <p class="academic-metric-label">Actividades</p>
+          <h3><%= stats.totalActivities %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Actividades evaluables registradas.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-warning"><span class="material-symbols-outlined">tune</span></span>
+        <div>
+          <p class="academic-metric-label">Pendientes</p>
+          <h3><%= stats.pendingEvaluationCount %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Clases con evaluacion sin completar al 100%.</p>
+    </article>
+  </section>
+
+  <% if (assignments.length) { %>
+    <section class="academic-dashboard-grid">
+      <section class="academic-surface-card academic-surface-card-padless">
+        <div class="academic-card-header">
           <div>
-            <span class="eyebrow">Curso asignado</span>
-            <h3><%= course.label %></h3>
+            <span class="academic-section-kicker">Clases activas</span>
+            <h3>Workspace docente</h3>
           </div>
-          <span class="soft-badge"><%= course.assignments.length %> asignatura<%= course.assignments.length === 1 ? '' : 's' %></span>
+          <div class="academic-row-actions academic-row-actions-wrap">
+            <span class="academic-summary-chip"><%= availableCourses.length %> curso<%= availableCourses.length === 1 ? '' : 's' %></span>
+            <span class="academic-summary-chip" data-workspace-subject-count <%= activeWorkspaceCourse ? '' : 'hidden' %>><%= workspaceSubjectCount %> asignatura<%= workspaceSubjectCount === 1 ? '' : 's' %></span>
+          </div>
         </div>
 
-        <div class="academic-subject-stack">
-          <% course.assignments.forEach((assignment) => { %>
-            <a class="academic-subject-card" href="/academico/asignaciones/<%= assignment.id %>/resumen">
-              <strong><%= assignment.subjectName %></strong>
-              <span>Acceder a la gestion de la asignatura</span>
-            </a>
+        <div class="academic-workspace-grid">
+          <section class="academic-workspace-pane">
+            <p class="academic-workspace-pane-title">Cursos</p>
+            <div class="academic-dashboard-compact-list academic-workspace-course-list">
+              <% availableCourses.forEach((course) => { %>
+                <a
+                  class="academic-workspace-course-row <%= activeWorkspaceCourse && Number(activeWorkspaceCourse.id) === Number(course.id) ? 'is-active' : '' %>"
+                  href="/academico?curso=<%= course.id %>"
+                  data-course-selector
+                  data-no-page-transition
+                  data-course-id="<%= course.id %>"
+                  data-course-label="<%= course.label %>"
+                  data-course-assignment-count="<%= course.assignmentCount %>"
+                  data-course-first-class-id="<%= course.assignmentCount ? course.assignments[0].id : '' %>"
+                >
+                  <div>
+                    <strong><%= course.label %></strong>
+                    <span><%= course.assignmentCount %> asignatura<%= course.assignmentCount === 1 ? '' : 's' %> · <%= course.studentCount %> alumno<%= course.studentCount === 1 ? '' : 's' %></span>
+                  </div>
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </a>
+              <% }) %>
+            </div>
+          </section>
+
+          <section class="academic-workspace-pane">
+            <div class="academic-workspace-pane-heading">
+              <p class="academic-workspace-pane-title">Asignaturas</p>
+              <div class="academic-row-actions academic-row-actions-wrap">
+                <span class="academic-pill is-secondary" data-workspace-course-label <%= activeWorkspaceCourse ? '' : 'hidden' %>><%= activeWorkspaceCourse ? activeWorkspaceCourse.label : '' %></span>
+              </div>
+            </div>
+
+            <% availableCourses.forEach((course) => { %>
+              <% const isActiveCoursePanel = activeWorkspaceCourse && Number(activeWorkspaceCourse.id) === Number(course.id); %>
+              <div class="academic-workspace-subject-panel" data-course-panel="<%= course.id %>" <%= isActiveCoursePanel ? '' : 'hidden' %>>
+                <% if (course.assignmentCount) { %>
+                  <div class="academic-list-stack academic-dashboard-list-stack academic-workspace-subject-list">
+                    <% course.assignments.forEach((assignment) => { %>
+                      <article class="academic-activity-card academic-dashboard-class-card">
+                        <div>
+                          <div class="academic-activity-topline">
+                            <h4><%= assignment.subjectName %></h4>
+                            <span class="academic-summary-chip <%= assignment.isEvaluationReady ? 'is-success' : 'is-warning' %>"><%= assignment.isEvaluationReady ? '100%' : assignment.totalWeight + '%' %></span>
+                          </div>
+                          <p><%= assignment.studentCount %> alumno<%= assignment.studentCount === 1 ? '' : 's' %> · <%= assignment.taskCount %> actividad<%= assignment.taskCount === 1 ? '' : 'es' %> · <%= assignment.attendanceSessionCount %> sesion<%= assignment.attendanceSessionCount === 1 ? '' : 'es' %> de asistencia</p>
+                          <div class="academic-activity-meta">
+                            <span class="academic-pill is-secondary"><%= assignment.categoryCount %> categorias</span>
+                            <% if (assignment.lastTaskDate) { %>
+                              <span class="academic-pill">Ultima actividad: <%= assignment.lastTaskDate %></span>
+                            <% } %>
+                          </div>
+                        </div>
+                        <div class="academic-row-actions academic-row-actions-wrap">
+                          <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/calificaciones">Calificaciones</a>
+                          <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/resumen">Entrar</a>
+                        </div>
+                      </article>
+                    <% }) %>
+                  </div>
+                <% } else { %>
+                  <div class="academic-empty-state-card academic-empty-state-inline academic-empty-state-tight academic-workspace-empty">
+                    <div class="academic-empty-icon"><span class="material-symbols-outlined">menu_book</span></div>
+                    <h3>Sin asignaturas</h3>
+                    <p>Este curso no tiene asignaturas disponibles en tu workspace.</p>
+                  </div>
+                <% } %>
+              </div>
+            <% }) %>
+
+            <div class="academic-empty-state-card academic-empty-state-inline academic-empty-state-tight academic-workspace-empty" data-course-panel-empty <%= activeWorkspaceCourse ? 'hidden' : '' %>>
+              <div class="academic-empty-icon"><span class="material-symbols-outlined">menu_book</span></div>
+              <h3>Selecciona un curso</h3>
+              <p>Elige un curso para cargar sus asignaturas y abrir su workspace docente.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="academic-side-stack">
+        <section class="academic-surface-card academic-side-card">
+          <div class="academic-card-header">
+            <div>
+              <span class="academic-section-kicker">Configuracion</span>
+              <h3>Alertas de evaluacion</h3>
+            </div>
+          </div>
+          <% if (alerts.length) { %>
+            <div class="academic-dashboard-alerts">
+              <% alerts.forEach((alert) => { %>
+                <a class="academic-alert-card" href="/academico/clases/<%= alert.id %>/configuracion">
+                  <strong><%= alert.label %></strong>
+                  <span><%= alert.reason %></span>
+                </a>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="academic-empty-state-card academic-empty-state-inline academic-empty-state-tight">
+              <div class="academic-empty-icon"><span class="material-symbols-outlined">task_alt</span></div>
+              <h3>Todo listo</h3>
+              <p>No hay clases con configuracion de evaluacion pendiente.</p>
+            </div>
+          <% } %>
+        </section>
+
+        <section class="academic-surface-card academic-side-card">
+          <div class="academic-card-header">
+            <div>
+              <span class="academic-section-kicker">Asistencia</span>
+              <h3>Ultimas sesiones</h3>
+            </div>
+          </div>
+          <% if (recentAttendance.length) { %>
+            <div class="academic-dashboard-compact-list">
+              <% recentAttendance.forEach((session) => { %>
+                <a class="academic-compact-row" href="/academico/clases/<%= session.assignment_id %>/asistencia/<%= session.id %>">
+                  <div>
+                    <strong><%= session.groupLabel %> · <%= session.subject_name %></strong>
+                    <span><%= session.session_date %> · <%= session.present_count || 0 %> presentes · <%= session.absent_count || 0 %> ausentes</span>
+                  </div>
+                </a>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="academic-empty-state-card academic-empty-state-inline academic-empty-state-tight">
+              <div class="academic-empty-icon"><span class="material-symbols-outlined">event_busy</span></div>
+              <h3>Sin sesiones recientes</h3>
+              <p>Todavia no hay pases de lista registrados.</p>
+            </div>
+          <% } %>
+        </section>
+      </aside>
+    </section>
+
+    <section class="academic-surface-card academic-surface-card-padless academic-top-gap">
+      <div class="academic-card-header">
+        <div>
+          <span class="academic-section-kicker">Actividad reciente</span>
+          <h3>Ultimas actividades registradas</h3>
+        </div>
+      </div>
+
+      <% if (recentTasks.length) { %>
+        <div class="academic-list-stack academic-dashboard-list-stack">
+          <% recentTasks.forEach((task) => { %>
+            <article class="academic-activity-card">
+              <div>
+                <div class="academic-activity-topline">
+                  <h4><%= task.title %></h4>
+                  <span class="academic-summary-chip"><%= task.task_date %></span>
+                </div>
+                <p><%= task.groupLabel %> · <%= task.subject_name %></p>
+                <div class="academic-activity-meta">
+                  <% if (task.category_name) { %>
+                    <span class="academic-pill is-secondary"><%= task.category_name %></span>
+                  <% } %>
+                  <span class="academic-pill"><%= task.max_score %> puntos</span>
+                </div>
+              </div>
+              <div class="academic-row-actions">
+                <a class="academic-primary-action" href="/academico/clases/<%= task.assignment_id %>/tareas/<%= task.id %>/editar">Abrir</a>
+              </div>
+            </article>
           <% }) %>
         </div>
-
-        <div class="inline-actions form-actions-end top-gap-small">
-          <a class="button button-primary" href="/academico/cursos/<%= course.id %>">Abrir curso</a>
+      <% } else { %>
+        <div class="academic-empty-state-card academic-empty-state-inline">
+          <div class="academic-empty-icon"><span class="material-symbols-outlined">assignment</span></div>
+          <h3>No hay actividades recientes</h3>
+          <p>Crea actividades en tus clases para empezar a construir el seguimiento academico.</p>
         </div>
-      </article>
-    <% }) %>
+      <% } %>
+    </section>
   <% } else { %>
-    <section class="panel-card empty-panel">
-      <h3>No tienes cursos asignados</h3>
-      <p>Cuando existan asignaciones docente-grupo-asignatura veras aqui tus cursos y materias.</p>
+    <section class="academic-empty-state-card">
+      <div class="academic-empty-icon">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+      </div>
+      <h3>No tienes clases asignadas</h3>
+      <p>Cuando existan clases asignadas veras aqui tus cursos, materias y accesos de trabajo diario.</p>
     </section>
   <% } %>
-</section>
+</div>

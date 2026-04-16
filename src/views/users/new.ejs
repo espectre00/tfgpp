@@ -1,22 +1,65 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Nueva cuenta</span>
-    <h2>Crear usuario</h2>
-    <p>
-      Registra una nueva cuenta con su rol, estado inicial y credenciales de acceso al panel.
-    </p>
-  </div>
-
-  <a class="button button-secondary" href="/usuarios">Volver al listado</a>
-</section>
-
-<section class="panel-card form-card">
-  <form method="post" action="/usuarios" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: true }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/usuarios">Cancelar</a>
-      <button type="submit" class="button button-primary">Crear usuario</button>
+<div class="users-form-page">
+  <section class="users-form-hero">
+    <div>
+      <span class="dashboard-kicker">Nueva cuenta</span>
+      <h2>Crear usuario</h2>
+      <p>Registra una nueva cuenta con su rol, estado inicial y credenciales de acceso para que quede operativa desde el primer momento.</p>
     </div>
-  </form>
-</section>
+
+    <div class="users-hero-actions">
+      <a class="users-ghost-action" href="/usuarios">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="users-form-layout">
+    <article class="users-form-card">
+      <div class="users-card-header">
+        <div>
+          <span class="users-section-kicker">Datos de acceso</span>
+          <h3>Nueva cuenta de usuario</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/usuarios" class="form-stack users-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: true }) %>
+
+        <div class="users-form-actions">
+          <a class="users-ghost-action" href="/usuarios">Cancelar</a>
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Crear usuario</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="users-side-stack">
+      <article class="users-info-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Configuracion inicial</span>
+            <h3>Que defines aqui</h3>
+          </div>
+        </div>
+        <ul class="users-hint-list">
+          <li>Identidad completa del usuario.</li>
+          <li>Credenciales de acceso al panel.</li>
+          <li>Rol y estado inicial de la cuenta.</li>
+        </ul>
+      </article>
+
+      <article class="users-info-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Recomendacion</span>
+            <h3>Seguridad</h3>
+          </div>
+        </div>
+        <p>Usa una contraseña segura y comunica el acceso por un canal interno fiable antes de activar la cuenta para uso habitual.</p>
+      </article>
+    </aside>
+  </section>
+</div>

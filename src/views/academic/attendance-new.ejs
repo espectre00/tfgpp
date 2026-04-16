@@ -1,0 +1,47 @@
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+  <section class="academic-form-layout">
+    <article class="academic-surface-card academic-form-card">
+      <div class="academic-card-header">
+        <div>
+          <span class="academic-section-kicker">Nueva sesion</span>
+          <h3>Pasar lista</h3>
+        </div>
+      </div>
+      <% if (students.length) { %>
+        <form method="post" action="/academico/clases/<%= assignment.id %>/asistencia" class="form-stack academic-form-stack">
+          <%- include('./attendance-form-fields', { attendanceValues, attendanceErrors, attendanceStatusLabels }) %>
+          <div class="academic-card-actions academic-card-actions-end">
+            <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/asistencia">Cancelar</a>
+            <button type="submit" class="academic-primary-action">Guardar sesion</button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="academic-empty-state-card academic-empty-state-inline">
+          <div class="academic-empty-icon"><span class="material-symbols-outlined">group_off</span></div>
+          <h3>No hay alumnos matriculados</h3>
+          <p>No puedes registrar asistencia hasta que existan alumnos en el grupo.</p>
+        </div>
+      <% } %>
+    </article>
+
+    <aside class="academic-side-stack">
+      <article class="academic-surface-card academic-side-card">
+        <div class="academic-card-header">
+          <div>
+            <span class="academic-section-kicker">Estados disponibles</span>
+            <h3>Interpretacion</h3>
+          </div>
+        </div>
+        <dl class="academic-definition-list">
+          <div><dt>Presente</dt><dd>El alumno asiste con normalidad.</dd></div>
+          <div><dt>Ausente</dt><dd>No asiste a la sesion y no consta justificacion.</dd></div>
+          <div><dt>Retraso</dt><dd>Asiste, pero entra tarde a la sesion.</dd></div>
+          <div><dt>Justificada</dt><dd>La ausencia consta como justificada.</dd></div>
+        </dl>
+      </article>
+    </aside>
+  </section>
+</div>

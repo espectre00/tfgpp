@@ -1,20 +1,36 @@
-<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
-<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
 
-<section class="panel-card form-card">
-  <div class="panel-card-header">
-    <div>
-      <span class="eyebrow">Edicion</span>
-      <h3>Editar tarea evaluable</h3>
-    </div>
-  </div>
-
-  <form method="post" action="/academico/asignaciones/<%= assignment.id %>/tareas/<%= task.id %>" class="form-stack">
-    <%- include('./task-form-fields', { values, fieldErrors, categories }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/academico/asignaciones/<%= assignment.id %>/tareas">Cancelar</a>
-      <button type="submit" class="button button-primary">Guardar cambios</button>
-    </div>
-  </form>
-</section>
+  <section class="academic-form-layout">
+    <article class="academic-surface-card academic-form-card">
+      <div class="academic-card-header">
+        <div>
+          <span class="academic-section-kicker">Edicion</span>
+          <h3>Editar <%= taskTypeOptions.find((taskType) => taskType.id === values.taskType)?.label.toLowerCase() || 'actividad evaluable' %></h3>
+        </div>
+      </div>
+      <form method="post" action="/academico/clases/<%= assignment.id %>/tareas/<%= task.id %>" class="form-stack academic-form-stack">
+        <%- include('./task-form-fields', { values, fieldErrors, categories, taskTypeOptions }) %>
+        <div class="academic-card-actions academic-card-actions-end">
+          <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/tareas">Cancelar</a>
+          <button type="submit" class="academic-primary-action">Guardar cambios</button>
+        </div>
+      </form>
+    </article>
+    <aside class="academic-side-stack">
+      <article class="academic-surface-card academic-side-card">
+        <div class="academic-card-header">
+          <div>
+            <span class="academic-section-kicker">Actividad actual</span>
+            <h3><%= task.title %></h3>
+          </div>
+        </div>
+        <p class="academic-side-copy">Tipo: <strong><%= taskTypeOptions.find((taskType) => taskType.id === values.taskType)?.label || 'Tarea' %></strong>. Categoria vinculada: <strong><%= taskTypeOptions.find((taskType) => taskType.id === values.taskType)?.categoryName || '-' %></strong>. Fecha: <strong><%= task.task_date %></strong>. Nota maxima: <strong><%= task.max_score %></strong>.</p>
+        <% if (taskTypeErrors[values.taskType]) { %>
+          <p class="academic-side-copy"><strong><%= taskTypeErrors[values.taskType] %></strong></p>
+        <% } %>
+      </article>
+    </aside>
+  </section>
+</div>

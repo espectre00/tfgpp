@@ -1,23 +1,36 @@
-<header class="topbar">
-  <div>
-    <p class="eyebrow">Panel principal</p>
-    <h1><%= pageTitle || 'Dashboard' %></h1>
-  </div>
+<%
+  const headerTitle = pageTitle || 'Dashboard';
+  const headerRole = currentUser ? currentUser.role.toUpperCase() : '';
+%>
 
-  <div class="topbar-actions">
-    <div class="user-menu">
-      <div class="user-chip">
-        <span class="user-chip-name"><%= currentUser ? currentUser.fullName : '' %></span>
-        <span class="user-chip-role"><%= currentUser ? currentUser.role.toUpperCase() : '' %></span>
+<header class="topbar dashboard-topbar">
+  <div class="dashboard-topbar-inner">
+    <div class="dashboard-topbar-copy">
+      <div class="dashboard-topbar-title">
+        <h1><%= headerTitle %></h1>
+      </div>
+    </div>
+
+    <div class="topbar-actions dashboard-topbar-actions">
+      <div class="dashboard-topbar-icon-group" aria-hidden="true">
+        <button type="button" class="dashboard-icon-button" title="Notificaciones">
+          <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button type="button" class="dashboard-icon-button" title="Ajustes">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
       </div>
 
-      <form method="post" action="/logout" class="logout-popover">
-        <button type="submit" class="button button-secondary logout-icon-button" aria-label="Cerrar sesion" title="Cerrar sesion">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="m14 8 4 4-4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8 12h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+      <div class="dashboard-topbar-divider" aria-hidden="true"></div>
+
+      <div class="dashboard-topbar-user">
+        <strong><%= currentUser ? currentUser.fullName : '' %></strong>
+        <span><%= headerRole %></span>
+      </div>
+
+      <form method="post" action="/logout">
+        <button type="submit" class="button button-secondary dashboard-logout-button" aria-label="Cerrar sesion" title="Cerrar sesion">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
         </button>
       </form>
     </div>

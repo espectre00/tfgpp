@@ -1,25 +1,78 @@
-<div class="module-aligned-shell">
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Edicion</span>
-    <h2>Editar comunicado</h2>
-    <p>
-      Ajusta el contenido del comunicado manteniendo la informacion clara para el resto del profesorado.
-    </p>
-  </div>
-
-  <div class="inline-actions wrap-actions">
-    <a class="button button-secondary" href="/comunicados/<%= announcement.id %>">Volver al detalle</a>
-  </div>
-</section>
-<section class="panel-card form-card">
-  <form method="post" action="/comunicados/<%= announcement.id %>" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/comunicados/<%= announcement.id %>">Cancelar</a>
-      <button type="submit" class="button button-primary">Guardar cambios</button>
+<div class="announcements-form-page">
+  <section class="announcements-form-hero">
+    <div>
+      <span class="dashboard-kicker">Edicion</span>
+      <h2>Editar comunicado</h2>
+      <p>Ajusta el contenido del comunicado manteniendo la informacion clara, actualizada y facil de consultar para el resto del profesorado.</p>
     </div>
-  </form>
-</section>
+
+    <div class="announcements-hero-actions">
+      <a class="announcements-ghost-action" href="/comunicados/<%= announcement.id %>">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al detalle</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="announcements-form-layout">
+    <article class="announcements-form-card">
+      <div class="announcements-card-header">
+        <div>
+          <span class="announcements-section-kicker">Contenido principal</span>
+          <h3>Actualizar comunicado</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/comunicados/<%= announcement.id %>" class="form-stack announcements-form-stack">
+        <%- include('./form-fields', { values, fieldErrors }) %>
+
+        <div class="announcements-form-actions">
+          <a class="announcements-ghost-action" href="/comunicados/<%= announcement.id %>">Cancelar</a>
+          <button type="submit" class="announcements-secondary-action announcements-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="announcements-side-stack">
+      <article class="announcements-info-card">
+        <div class="announcements-card-header">
+          <div>
+            <span class="announcements-section-kicker">Resumen actual</span>
+            <h3>Metadatos</h3>
+          </div>
+        </div>
+        <dl class="announcements-detail-list">
+          <div>
+            <dt>Autor</dt>
+            <dd><%= announcement.author_name %></dd>
+          </div>
+          <div>
+            <dt>Publicado</dt>
+            <dd><%= helpers.formatDate(announcement.created_at) %></dd>
+          </div>
+          <div>
+            <dt>Actualizado</dt>
+            <dd><%= helpers.formatDate(announcement.updated_at) %></dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="announcements-info-card">
+        <div class="announcements-card-header">
+          <div>
+            <span class="announcements-section-kicker">Acceso rapido</span>
+            <h3>Siguiente paso</h3>
+          </div>
+        </div>
+        <p>Si quieres revisar como lo vera el resto del personal, abre el detalle del comunicado antes de guardar nuevos cambios.</p>
+        <a class="announcements-secondary-action" href="/comunicados/<%= announcement.id %>">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span>Ir al detalle</span>
+        </a>
+      </article>
+    </aside>
+  </section>
 </div>

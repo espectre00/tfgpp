@@ -1,30 +1,42 @@
 # Panel Interno del Centro
 
-Aplicacion web interna para profesorado y administracion de un centro educativo. Esta construida como backoffice SSR clasico (Node + Express + EJS + SQLite), con arquitectura por capas y modulos independientes para crecer sin mezclar responsabilidades.
+Aplicacion web interna para profesorado y administracion de un centro educativo.
+Esta construida como backoffice SSR clasico con Node.js + Express + EJS + SQLite,
+organizada por capas (routes/controllers/services/models/views).
+
+## Estado actual (abril 2026)
+
+- Rediseño visual aplicado y unificado en:
+  - Dashboard
+  - Usuarios
+  - Incidencias
+  - Comunicados
+  - Mensajeria
+  - Academico
+- Modulo Academico evolucionado a enfoque `clase/materia` (`classId`) con compatibilidad legacy.
+- Asistencia integrada dentro de Academico (sesiones + registros + resumenes).
+- Workspace docente en `/academico` con selector curso -> asignaturas sin recarga completa del panel.
 
 ## Caracteristicas principales
 
 - Autenticacion por usuario o email, sesiones persistentes y logout.
 - Dashboard operativo orientado al dia a dia docente:
-  - mensajes pendientes,
-  - ultimos comunicados,
-  - agenda del dia (con prioridad a proximas horas),
-  - incidencias relevantes.
+  - mensajes pendientes
+  - ultimos comunicados
+  - agenda del dia
+  - incidencias relevantes
 - Incidencias internas con filtros, detalle, edicion y cambio de estado.
 - Comunicados internos con busqueda, detalle, edicion y borrado restringido a admin.
 - Usuarios (admin): alta, edicion, activacion/desactivacion, rol y reset de contraseña.
 - Mensajeria interna: conversaciones privadas y grupos con control de participantes.
-- Calendario:
-  - general del centro,
-  - personal por docente,
-  - horario docente (gestion por admin).
+- Calendario general, personal y horario docente (gestion por admin).
 - Gestion academica docente:
-  - cursos y asignaciones,
-  - alumnado,
-  - tareas evaluables,
-  - calificaciones,
-  - categorias ponderadas,
-  - resumen de resultados.
+  - panel global y workspace por clase
+  - alumnado
+  - actividades evaluables
+  - calificaciones
+  - modelo de evaluacion con ponderaciones
+  - asistencia por sesion
 
 ## Stack tecnico
 
@@ -34,10 +46,7 @@ Aplicacion web interna para profesorado y administracion de un centro educativo.
 - SQLite (`sqlite3` + `sqlite`)
 - Sesiones: `express-session` + `connect-sqlite3`
 - Seguridad y utilidades: `helmet`, `morgan`, `express-validator`, `bcrypt`
-- UI:
-  - CSS base del proyecto,
-  - Tailwind CSS,
-  - daisyUI (integrado en pipeline de Tailwind)
+- UI: CSS propio + Tailwind CSS + daisyUI
 
 ## Estructura del proyecto
 
@@ -58,6 +67,7 @@ Aplicacion web interna para profesorado y administracion de un centro educativo.
 │  ├─ services/
 │  ├─ validators/
 │  └─ views/
+├─ ACADEMICO_REDISENO.md
 ├─ .env.example
 ├─ package.json
 ├─ tailwind.config.js
@@ -72,38 +82,64 @@ Aplicacion web interna para profesorado y administracion de un centro educativo.
 - Comunicados: `/comunicados`
 - Mensajeria: `/mensajeria`
 - Calendario: `/calendario/general`, `/calendario/personal`, `/calendario/horario`
-- Academico: `/academico`
 - Usuarios (admin): `/usuarios`
+- Academico:
+  - Global: `/academico`
+  - Clases (ruta nueva): `/academico/clases/:classId/...`
+  - Legacy compatible: `/academico/asignaciones/:assignmentId/...`
+
+### Rutas academicas activas (clases)
+
+- `GET /academico/clases/:classId`
+- `GET /academico/clases/:classId/resumen`
+- `GET /academico/clases/:classId/alumnos`
+- `GET /academico/clases/:classId/tareas`
+- `GET /academico/clases/:classId/tareas/nueva`
+- `POST /academico/clases/:classId/tareas`
+- `GET /academico/clases/:classId/tareas/:taskId/editar`
+- `POST /academico/clases/:classId/tareas/:taskId`
+- `POST /academico/clases/:classId/tareas/:taskId/eliminar`
+- `GET /academico/clases/:classId/calificaciones`
+- `POST /academico/clases/:classId/calificaciones`
+- `GET /academico/clases/:classId/asistencia`
+- `GET /academico/clases/:classId/asistencia/nueva`
+- `POST /academico/clases/:classId/asistencia`
+- `GET /academico/clases/:classId/asistencia/:sessionId`
+- `POST /academico/clases/:classId/asistencia/:sessionId`
+- `GET /academico/clases/:classId/configuracion`
+- `POST /academico/clases/:classId/categorias`
+- `POST /academico/clases/:classId/categorias/:categoryId`
+- `POST /academico/clases/:classId/categorias/:categoryId/eliminar`
 
 ## Instalacion local
 
-1. Instalar dependencias
+1) Instalar dependencias
 
 ```bash
 npm install
 ```
 
-2. Crear entorno
+2) Crear entorno
 
-En Windows PowerShell:
+En PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-3. Inicializar datos de demo
+3) Inicializar datos de demo
 
 ```bash
 npm run seed
 ```
 
-4. Compilar estilos
+4) Compilar estilos
 
 ```bash
 npm run css:build
 ```
 
-5. Levantar aplicacion
+5) Levantar aplicacion
 
 ```bash
 npm run dev
@@ -111,13 +147,24 @@ npm run dev
 
 Disponible por defecto en `http://localhost:3000`.
 
-## Scripts
+## Scripts npm
 
 - `npm run dev`: servidor con nodemon
 - `npm start`: servidor en modo normal
 - `npm run seed`: reinicia DB con datos de ejemplo
-- `npm run css:build`: compila `src/public/css/tailwind.input.css` -> `src/public/css/tailwind.css`
+- `npm run css:build`: compila Tailwind
 - `npm run css:watch`: compila Tailwind en watch
+
+## Scripts auxiliares de base de datos
+
+Se ejecutan directamente con `node`:
+
+- `node src/database/grant-admin-academic.js`
+  - asigna al admin todas las combinaciones grupo x asignatura (si no existen)
+- `node src/database/check-admin-academic.js`
+  - muestra por consola la carga academica actual del admin
+- `node src/database/make-admin-courses-distinct.js`
+  - deja asignaturas diferenciadas por curso para probar el selector del workspace
 
 ## Variables de entorno
 
@@ -151,6 +198,7 @@ El esquema incluye, entre otras, estas tablas:
 - `academic_groups`, `academic_subjects`, `teaching_assignments`
 - `students`, `group_students`
 - `evaluation_categories`, `evaluation_tasks`, `student_grades`
+- `attendance_sessions`, `attendance_records`
 
 ## Seguridad y control de acceso
 
@@ -159,13 +207,23 @@ El esquema incluye, entre otras, estas tablas:
 - Restricciones por rol (`admin` / `profesor`)
 - Validacion server-side en formularios
 - Control de acceso en conversaciones de mensajeria
+- Rehidratacion de usuario de sesion contra DB para evitar sesiones obsoletas tras reseed
 
-## Estado actual de UI
+## Academico: documentacion y estado
 
-- Tema base activo: Nord (daisyUI + capas CSS propias)
-- Navbar lateral con iconografia SVG
-- Logo de marca en sidebar mediante imagen (`src/public/img/navbar-logo.png`)
-- Topbar con accion de logout contextual en hover
+- Documento funcional/tecnico: `ACADEMICO_REDISENO.md`
+- Implementado actualmente:
+  - panel academico global y workspace clase/materia
+  - resumen de clase
+  - alumnado (listado)
+  - actividades evaluables
+  - calificaciones
+  - modelo de evaluacion
+  - asistencia integrada
+- Pendiente en roadmap:
+  - informes de clase
+  - ficha individual de alumno
+  - mejoras adicionales de reporting/exportacion
 
 ## Notas importantes
 
@@ -173,47 +231,23 @@ El esquema incluye, entre otras, estas tablas:
 - Puede aparecer warning `DEP0169` asociado a dependencias de sesion SQLite en Node moderno; no bloquea la app.
 - Este proyecto esta preparado para entorno local o red interna educativa.
 
-## Trabajar desde casa y oficina sin copiar archivos manualmente
+## Trabajo en varios equipos (recomendado)
 
-La forma correcta es usar Git con repositorio remoto privado (GitHub/GitLab/Bitbucket).
+Usa Git con remoto privado (GitHub/GitLab/Bitbucket).
 
-### 1) Crear `.gitignore` (obligatorio)
-
-Guarda al menos esto:
+`.gitignore` recomendado minimo:
 
 ```gitignore
 node_modules/
 .env
 data/*.db
+data/*.db-wal
+data/*.db-shm
 data/sessions.sqlite
 src/public/css/tailwind.css
 ```
 
-### 2) Inicializar y subir por primera vez
-
-```bash
-git init
-git add .
-git commit -m "Initial project"
-git branch -M main
-git remote add origin <URL_PRIVADA>
-git push -u origin main
-```
-
-### 3) En el equipo de la oficina
-
-```bash
-git clone <URL_PRIVADA>
-cd aplicacion
-npm install
-npm run css:build
-```
-
-Y crear `.env` local desde `.env.example`.
-
-### 4) Flujo diario recomendado
-
-- Antes de cambiar de equipo:
+Flujo diario:
 
 ```bash
 git add .
@@ -221,16 +255,8 @@ git commit -m "mensaje"
 git push
 ```
 
-- Al llegar al otro equipo:
+En el otro equipo:
 
 ```bash
 git pull
 ```
-
-### 5) Sobre "subir todo tal cual"
-
-Se puede, pero no es recomendable subir `node_modules`, `.env` o `.db` al remoto.
-Si quieres exactamente el mismo estado de datos entre equipos, lo ideal es:
-
-- migrar a DB remota compartida, o
-- aceptar sincronizar el `.db` por otro canal controlado.

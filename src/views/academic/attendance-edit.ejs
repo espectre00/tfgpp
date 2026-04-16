@@ -1,0 +1,35 @@
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+  <section class="academic-form-layout">
+    <article class="academic-surface-card academic-form-card">
+      <div class="academic-card-header">
+        <div>
+          <span class="academic-section-kicker">Edicion</span>
+          <h3>Actualizar sesion de asistencia</h3>
+        </div>
+        <span class="academic-summary-chip"><%= attendanceSession.session_date %></span>
+      </div>
+      <form method="post" action="/academico/clases/<%= assignment.id %>/asistencia/<%= attendanceSession.id %>" class="form-stack academic-form-stack">
+        <%- include('./attendance-form-fields', { attendanceValues, attendanceErrors, attendanceStatusLabels }) %>
+        <div class="academic-card-actions academic-card-actions-end">
+          <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/asistencia">Cancelar</a>
+          <button type="submit" class="academic-primary-action">Guardar cambios</button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="academic-side-stack">
+      <article class="academic-surface-card academic-side-card">
+        <div class="academic-card-header">
+          <div>
+            <span class="academic-section-kicker">Control de sesion</span>
+            <h3>Notas internas</h3>
+          </div>
+        </div>
+        <p class="academic-side-copy">Usa el campo de nota interna de cada alumno para dejar contexto breve sobre la ausencia, retraso o justificante recibido.</p>
+      </article>
+    </aside>
+  </section>
+</div>

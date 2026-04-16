@@ -1,8 +1,50 @@
+const userModel = require('../models/user.model');
+
+function mapSessionUser(user) {
+  return {
+    id: user.id,
+    fullName: user.full_name,
+    username: user.username,
+    email: user.email,
+    role: user.role,
+  };
+}
+
 function localsMiddleware(req, res, next) {
-  res.locals.currentUser = req.session.user || null;
-  res.locals.isAuthenticated = Boolean(req.session.user);
   res.locals.currentPath = req.path;
-  next();
+
+  if (!req.session.user) {
+    res.locals.currentUser = null;
+    res.locals.isAuthenticated = false;
+    return next();
+  }
+
+  (async () => {
+    const currentUser = await userModel.findById(req.session.user.id);
+
+    if (currentUser && currentUser.is_active) {
+      const sessionUser = mapSessionUser(currentUser);
+      req.session.user = sessionUser;
+      res.locals.currentUser = sessionUser;
+      res.locals.isAuthenticated = true;
+      return next();
+    }
+
+    const fallbackUser = await userModel.findByIdentity(req.session.user.username || req.session.user.email || '');
+
+    if (fallbackUser && fallbackUser.is_active) {
+      const sessionUser = mapSessionUser(fallbackUser);
+      req.session.user = sessionUser;
+      res.locals.currentUser = sessionUser;
+      res.locals.isAuthenticated = true;
+      return next();
+    }
+
+    req.session.user = null;
+    res.locals.currentUser = null;
+    res.locals.isAuthenticated = false;
+    return next();
+  })().catch(next);
 }
 
 module.exports = {

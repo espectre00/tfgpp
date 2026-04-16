@@ -1,23 +1,65 @@
-<div class="module-aligned-shell">
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Nuevo registro</span>
-    <h2>Registrar incidencia</h2>
-    <p>
-      Anota el problema detectado con la informacion suficiente para facilitar su seguimiento posterior.
-    </p>
-  </div>
-
-  <a class="button button-secondary" href="/incidencias">Volver al listado</a>
-</section>
-<section class="panel-card form-card">
-  <form method="post" action="/incidencias" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/incidencias">Cancelar</a>
-      <button type="submit" class="button button-primary">Guardar incidencia</button>
+<div class="incidents-form-page">
+  <section class="incidents-form-hero">
+    <div>
+      <span class="dashboard-kicker">Nuevo registro</span>
+      <h2>Registrar incidencia</h2>
+      <p>Anota el problema detectado con suficiente contexto para facilitar su diagnostico y seguimiento posterior.</p>
     </div>
-  </form>
-</section>
+
+    <div class="incidents-hero-actions">
+      <a class="incidents-ghost-action" href="/incidencias">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="incidents-form-layout">
+    <article class="incidents-form-card">
+      <div class="incidents-card-header">
+        <div>
+          <span class="incidents-section-kicker">Datos principales</span>
+          <h3>Nueva incidencia</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/incidencias" class="form-stack incidents-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
+
+        <div class="incidents-form-actions">
+          <a class="incidents-ghost-action" href="/incidencias">Cancelar</a>
+          <button type="submit" class="incidents-secondary-action incidents-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar incidencia</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="incidents-side-stack">
+      <article class="incidents-info-card">
+        <div class="incidents-card-header">
+          <div>
+            <span class="incidents-section-kicker">Estado inicial</span>
+            <h3>Seguimiento</h3>
+          </div>
+        </div>
+        <p>Las incidencias nuevas se registran automaticamente como <strong>Abiertas</strong>.</p>
+      </article>
+
+      <article class="incidents-info-card">
+        <div class="incidents-card-header">
+          <div>
+            <span class="incidents-section-kicker">Buenas practicas</span>
+            <h3>Que incluir</h3>
+          </div>
+        </div>
+        <ul class="incidents-hint-list">
+          <li>Ubicacion exacta o aula afectada.</li>
+          <li>Sintomas observados y momento en que ocurren.</li>
+          <li>Cualquier prueba o intento previo de resolucion.</li>
+        </ul>
+      </article>
+    </aside>
+  </section>
 </div>

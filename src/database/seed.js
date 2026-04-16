@@ -15,6 +15,8 @@ async function seed() {
   try {
     await db.exec('BEGIN TRANSACTION;');
     await db.exec(`
+      DELETE FROM attendance_records;
+      DELETE FROM attendance_sessions;
       DELETE FROM student_grades;
       DELETE FROM evaluation_tasks;
       DELETE FROM evaluation_categories;
@@ -32,6 +34,7 @@ async function seed() {
       DELETE FROM announcements;
       DELETE FROM incidents;
       DELETE FROM users;
+      DELETE FROM sqlite_sequence;
     `);
 
     const insertUser = await db.prepare(`
@@ -262,6 +265,20 @@ async function seed() {
     const assignmentFour = await insertTeachingAssignment.run(teacherTwo.lastID, groupThree.lastID, subjectRedes.lastID);
     const assignmentFive = await insertTeachingAssignment.run(teacherThree.lastID, groupThree.lastID, subjectSistemas.lastID);
 
+    const academicGroups = [groupOne.lastID, groupTwo.lastID, groupThree.lastID];
+    const academicSubjects = [
+      subjectInformatica.lastID,
+      subjectTecnologia.lastID,
+      subjectRedes.lastID,
+      subjectSistemas.lastID,
+    ];
+
+    for (const groupId of academicGroups) {
+      for (const subjectId of academicSubjects) {
+        await insertTeachingAssignment.run(admin.lastID, groupId, subjectId);
+      }
+    }
+
     await insertTeachingAssignment.finalize();
 
     const insertStudent = await db.prepare(`
@@ -309,25 +326,29 @@ async function seed() {
       VALUES (?, ?, ?)
     `);
 
-    const categoryExamenes = await insertCategory.run(assignmentOne.lastID, 'Examenes', 50);
-    const categoryPracticas = await insertCategory.run(assignmentOne.lastID, 'Practicas', 30);
-    const categoryParticipacion = await insertCategory.run(assignmentOne.lastID, 'Participacion', 20);
-    await insertCategory.run(assignmentTwo.lastID, 'Proyectos', 60);
-    await insertCategory.run(assignmentTwo.lastID, 'Participacion', 40);
-    await insertCategory.run(assignmentThree.lastID, 'Examenes', 40);
-    await insertCategory.run(assignmentThree.lastID, 'Practicas', 40);
-    await insertCategory.run(assignmentThree.lastID, 'Deberes', 20);
+    const categoryExamenes = await insertCategory.run(assignmentOne.lastID, 'Examenes', 0);
+    const categoryProyectos = await insertCategory.run(assignmentOne.lastID, 'Proyectos', 0);
+    const categoryTareas = await insertCategory.run(assignmentOne.lastID, 'Tareas', 0);
+
+    await insertCategory.run(assignmentTwo.lastID, 'Examenes', 0);
+    await insertCategory.run(assignmentTwo.lastID, 'Proyectos', 0);
+    await insertCategory.run(assignmentTwo.lastID, 'Tareas', 0);
+
+    await insertCategory.run(assignmentThree.lastID, 'Examenes', 0);
+    await insertCategory.run(assignmentThree.lastID, 'Proyectos', 0);
+    await insertCategory.run(assignmentThree.lastID, 'Tareas', 0);
 
     await insertCategory.finalize();
 
     const insertTask = await db.prepare(`
-      INSERT INTO evaluation_tasks (assignment_id, category_id, title, description, task_date, max_score, observations)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO evaluation_tasks (assignment_id, category_id, task_type, title, description, task_date, max_score, observations)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const taskOne = await insertTask.run(
       assignmentOne.lastID,
       categoryExamenes.lastID,
+      'examen',
       'Prueba diagnostica',
       'Primer control de conceptos basicos de hardware y software.',
       '2026-04-18',
@@ -337,7 +358,8 @@ async function seed() {
 
     const taskTwo = await insertTask.run(
       assignmentOne.lastID,
-      categoryPracticas.lastID,
+      categoryProyectos.lastID,
+      'proyecto',
       'Montaje de equipo basico',
       'Practica de identificacion de componentes y montaje guiado.',
       '2026-04-22',
@@ -347,7 +369,8 @@ async function seed() {
 
     const taskThree = await insertTask.run(
       assignmentOne.lastID,
-      categoryParticipacion.lastID,
+      categoryTareas.lastID,
+      'tarea',
       'Participacion del mes',
       'Seguimiento del trabajo diario, actitud y colaboracion.',
       '2026-04-30',
@@ -376,6 +399,33 @@ async function seed() {
     await insertGrade.run(taskThree.lastID, studentFour.lastID, 7.75);
 
     await insertGrade.finalize();
+
+    const insertAttendanceSession = await db.prepare(`
+      INSERT INTO attendance_sessions (assignment_id, session_date, created_by)
+      VALUES (?, ?, ?)
+    `);
+
+    const attendanceSessionOne = await insertAttendanceSession.run(assignmentOne.lastID, '2026-04-14', teacherOne.lastID);
+    const attendanceSessionTwo = await insertAttendanceSession.run(assignmentOne.lastID, '2026-04-16', teacherOne.lastID);
+
+    await insertAttendanceSession.finalize();
+
+    const insertAttendanceRecord = await db.prepare(`
+      INSERT INTO attendance_records (session_id, student_id, status, note)
+      VALUES (?, ?, ?, ?)
+    `);
+
+    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentOne.lastID, 'present', '');
+    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentTwo.lastID, 'late', 'Llega cinco minutos tarde');
+    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentThree.lastID, 'present', '');
+    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentFour.lastID, 'absent', 'Sin justificar');
+
+    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentOne.lastID, 'present', '');
+    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentTwo.lastID, 'present', '');
+    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentThree.lastID, 'justified', 'Cita medica');
+    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentFour.lastID, 'present', '');
+
+    await insertAttendanceRecord.finalize();
 
     await db.exec('COMMIT;');
   } catch (error) {

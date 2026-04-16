@@ -1,66 +1,112 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Edicion</span>
-    <h2>Editar usuario</h2>
-    <p>
-      Modifica los datos generales, el rol y el estado del usuario sin cambiar la estructura actual del sistema.
-    </p>
-  </div>
+<%
+  const roleLabel = user.role === 'admin' ? 'Administrador' : 'Profesor';
+  const statusLabel = user.is_active ? 'Activo' : 'Inactivo';
+%>
 
-  <a class="button button-secondary" href="/usuarios">Volver al listado</a>
-</section>
-
-<section class="detail-grid detail-grid-single-users">
-  <article class="panel-card form-card no-top-margin">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Datos generales</span>
-        <h3>Informacion de la cuenta</h3>
-      </div>
+<div class="users-form-page">
+  <section class="users-form-hero">
+    <div>
+      <span class="dashboard-kicker">Edicion</span>
+      <h2>Editar usuario</h2>
+      <p>Modifica los datos generales, el rol y el estado del usuario manteniendo el control de acceso y la seguridad de la cuenta.</p>
     </div>
 
-    <form method="post" action="/usuarios/<%= user.id %>" class="form-stack">
-      <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: false }) %>
-
-      <div class="inline-actions form-actions-end">
-        <a class="button button-secondary" href="/usuarios">Cancelar</a>
-        <button type="submit" class="button button-primary">Guardar cambios</button>
-      </div>
-    </form>
-  </article>
-
-  <article class="panel-card detail-card no-top-margin">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Seguridad</span>
-        <h3>Resetear contraseña</h3>
-      </div>
+    <div class="users-hero-actions">
+      <a class="users-ghost-action" href="/usuarios">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
     </div>
+  </section>
 
-    <p class="section-copy">
-      Define una nueva contraseña para la cuenta. Se almacenara hasheada en la base de datos.
-    </p>
-
-    <form method="post" action="/usuarios/<%= user.id %>/reset-password" class="form-stack top-gap">
-      <div class="form-group">
-        <label for="newPassword">Nueva contraseña</label>
-        <input id="newPassword" name="newPassword" type="password" value="<%= passwordValues.newPassword %>" />
-        <% if (passwordErrors.newPassword) { %>
-          <p class="field-error"><%= passwordErrors.newPassword.msg %></p>
-        <% } %>
+  <section class="users-form-layout users-form-layout-edit">
+    <article class="users-form-card">
+      <div class="users-card-header">
+        <div>
+          <span class="users-section-kicker">Datos generales</span>
+          <h3>Informacion de la cuenta</h3>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="confirmPassword">Confirmar contraseña</label>
-        <input id="confirmPassword" name="confirmPassword" type="password" value="<%= passwordValues.confirmPassword %>" />
-        <% if (passwordErrors.confirmPassword) { %>
-          <p class="field-error"><%= passwordErrors.confirmPassword.msg %></p>
-        <% } %>
-      </div>
+      <form method="post" action="/usuarios/<%= user.id %>" class="form-stack users-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: false }) %>
 
-      <div class="inline-actions form-actions-end">
-        <button type="submit" class="button button-danger">Restablecer contraseña</button>
-      </div>
-    </form>
-  </article>
-</section>
+        <div class="users-form-actions">
+          <a class="users-ghost-action" href="/usuarios">Cancelar</a>
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="users-side-stack">
+      <article class="users-info-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Resumen actual</span>
+            <h3>Estado de la cuenta</h3>
+          </div>
+        </div>
+        <div class="users-info-pills">
+          <span class="users-role-badge <%= user.role === 'admin' ? 'is-admin' : 'is-profesor' %>"><%= roleLabel %></span>
+          <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">
+            <span class="users-status-dot" aria-hidden="true"></span>
+            <span><%= statusLabel %></span>
+          </span>
+        </div>
+        <dl class="users-detail-list">
+          <div>
+            <dt>Usuario</dt>
+            <dd><%= user.username %></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><%= user.email %></dd>
+          </div>
+          <div>
+            <dt>Actualizado</dt>
+            <dd><%= helpers.formatDate(user.updated_at) %></dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="users-info-card users-security-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Seguridad</span>
+            <h3>Resetear contraseña</h3>
+          </div>
+        </div>
+
+        <p>Define una nueva contraseña para la cuenta. Se almacenara hasheada en la base de datos.</p>
+
+        <form method="post" action="/usuarios/<%= user.id %>/reset-password" class="form-stack users-security-form">
+          <div class="form-group">
+            <label for="newPassword">Nueva contraseña</label>
+            <input id="newPassword" name="newPassword" type="password" value="<%= passwordValues.newPassword %>" />
+            <% if (passwordErrors.newPassword) { %>
+              <p class="field-error"><%= passwordErrors.newPassword.msg %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirmar contraseña</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" value="<%= passwordValues.confirmPassword %>" />
+            <% if (passwordErrors.confirmPassword) { %>
+              <p class="field-error"><%= passwordErrors.confirmPassword.msg %></p>
+            <% } %>
+          </div>
+
+          <div class="users-form-actions users-form-actions-start">
+            <button type="submit" class="users-danger-action">
+              <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+              <span>Restablecer contraseña</span>
+            </button>
+          </div>
+        </form>
+      </article>
+    </aside>
+  </section>
+</div>

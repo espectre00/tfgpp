@@ -1,175 +1,288 @@
-<section class="page-section page-header-card dashboard-header">
-  <div>
-    <span class="eyebrow">Panel diario</span>
-    <h2>Hola, <%= currentUser.fullName %></h2>
-    <p>
-      Revisa lo importante de hoy en un vistazo: comunicados recientes, agenda del dia, mensajes pendientes e incidencias relevantes.
-    </p>
-  </div>
-  <div class="role-badge role-<%= currentUser.role %>">
-    <span>Rol activo</span>
-    <strong><%= currentUser.role === 'admin' ? 'Administrador' : 'Profesor' %></strong>
-  </div>
-</section>
+<%
+  const roleLabel = currentUser.role === 'admin' ? 'Administrador' : 'Profesor';
+  const openIncidentsCount = relevantIncidents.length;
 
-<section class="dashboard-grid dashboard-grid-balanced">
-  <article class="panel-card dashboard-block dashboard-block-messages">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Mensajeria interna</span>
-        <h3>Mensajes pendientes</h3>
-      </div>
-      <a class="soft-badge soft-badge-link" href="/mensajeria">Abrir mensajeria</a>
+  function truncateText(value, maxLength) {
+    if (!value || value.length <= maxLength) {
+      return value;
+    }
+
+    return `${value.slice(0, maxLength - 3)}...`;
+  }
+
+  function isSameDay(firstDate, secondDate) {
+    return (
+      firstDate.getFullYear() === secondDate.getFullYear() &&
+      firstDate.getMonth() === secondDate.getMonth() &&
+      firstDate.getDate() === secondDate.getDate()
+    );
+  }
+
+  function getCalendarLabel(item) {
+    if (item.eventType) {
+      return helpers.getCalendarEventTypeLabel(item.eventType);
+    }
+
+    if (item.category) {
+      return item.category;
+    }
+
+    return item.sourceLabel;
+  }
+
+  function getDayTag(value) {
+    if (!value) {
+      return '';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    if (isSameDay(date, now)) {
+      return 'HOY';
+    }
+
+    if (isSameDay(date, yesterday)) {
+      return 'AYER';
+    }
+
+    return date
+      .toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+      .replace('.', '')
+      .toUpperCase();
+  }
+
+  function getRelativeTime(value) {
+    if (!value) {
+      return 'Actualizado recientemente';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Actualizado recientemente';
+    }
+
+    const diffMinutes = Math.max(1, Math.round((Date.now() - date.getTime()) / 60000));
+
+    if (diffMinutes < 60) {
+      return diffMinutes === 1 ? 'Hace 1 minuto' : `Hace ${diffMinutes} minutos`;
+    }
+
+    const diffHours = Math.round(diffMinutes / 60);
+
+    if (diffHours < 24) {
+      return diffHours === 1 ? 'Hace 1 hora' : `Hace ${diffHours} horas`;
+    }
+
+    const diffDays = Math.round(diffHours / 24);
+
+    return diffDays === 1 ? 'Ayer' : `Hace ${diffDays} dias`;
+  }
+%>
+
+<div class="dashboard-page">
+  <section class="dashboard-hero">
+    <div class="dashboard-hero-copy">
+      <span class="dashboard-kicker">Bienvenido de nuevo</span>
+      <h2>Hola, <%= currentUser.fullName %></h2>
+      <p>
+        Tu resumen diario esta listo. Tienes accesos directos a mensajes, comunicados, calendario e incidencias en una sola vista.
+      </p>
     </div>
 
-    <% if (pendingConversations.length) { %>
-      <div class="list-stack">
-        <% pendingConversations.forEach((conversation) => { %>
-          <article class="list-item dashboard-list-item">
-            <div>
-              <strong>
-                <a class="text-link text-link-strong" href="/mensajeria/<%= conversation.id %>">
-                  <%= conversation.display_name || 'Conversacion' %>
-                </a>
-              </strong>
-              <p>
-                <%= conversation.type === 'group' ? `Grupo · ${conversation.participant_count} participantes` : 'Chat privado' %>
-                · <%= helpers.formatDate(conversation.last_message_created_at || conversation.last_message_at || conversation.created_at) %>
-              </p>
-              <% if (conversation.last_message_content) { %>
-                <p><%= conversation.last_message_content.length > 88 ? `${conversation.last_message_content.slice(0, 88)}...` : conversation.last_message_content %></p>
-              <% } %>
-            </div>
-            <div class="list-item-meta">
-              <% if (conversation.unread_count > 0) { %>
-                <span class="badge badge-unread"><%= conversation.unread_count %> sin leer</span>
-              <% } %>
-              <% if (conversation.needs_reply) { %>
-                <span class="badge status-en_proceso">Pendiente de respuesta</span>
-              <% } %>
-            </div>
-          </article>
-        <% }) %>
-      </div>
-    <% } else { %>
-      <div class="empty-panel dashboard-empty-panel">
-        <h3>Sin conversaciones pendientes</h3>
-        <p>No tienes mensajes sin leer ni chats pendientes de respuesta.</p>
-      </div>
-    <% } %>
-  </article>
-
-  <article class="panel-card dashboard-block dashboard-block-announcements">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Comunicacion interna</span>
-        <h3>Ultimos comunicados</h3>
-      </div>
-      <a class="soft-badge soft-badge-link" href="/comunicados">Ver todos</a>
+    <div class="dashboard-role-chip">
+      <span class="dashboard-role-dot" aria-hidden="true"></span>
+      <span>Rol activo: <strong><%= roleLabel %></strong></span>
     </div>
+  </section>
 
-    <% if (recentAnnouncements.length) { %>
-      <div class="list-stack">
-        <% recentAnnouncements.forEach((announcement) => { %>
-          <article class="list-item dashboard-list-item">
-            <div>
-              <strong><a class="text-link text-link-strong" href="/comunicados/<%= announcement.id %>"><%= announcement.title %></a></strong>
-              <p><%= announcement.author_name %> · <%= helpers.formatDate(announcement.created_at) %></p>
-            </div>
-          </article>
-        <% }) %>
+  <section class="dashboard-grid-modern">
+    <article class="dashboard-card-modern">
+      <div class="dashboard-card-header">
+        <div class="dashboard-card-title-row">
+          <span class="dashboard-card-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">mail</span>
+          </span>
+          <h3 class="dashboard-card-title">Mensajes pendientes</h3>
+        </div>
+        <a class="dashboard-card-link" href="/mensajeria">Ver todo</a>
       </div>
-    <% } else { %>
-      <div class="empty-panel dashboard-empty-panel">
-        <h3>Sin comunicados recientes</h3>
-        <p>No hay publicaciones nuevas por ahora.</p>
-      </div>
-    <% } %>
-  </article>
-</section>
 
-<section class="dashboard-grid dashboard-grid-balanced">
-  <article class="panel-card dashboard-block dashboard-block-agenda">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Agenda del dia</span>
-        <h3>Hoy en calendario</h3>
-      </div>
-      <a class="soft-badge soft-badge-link" href="/calendario/personal">Abrir calendario</a>
-    </div>
-
-    <% if (todayAgenda.items.length) { %>
-      <ol class="dashboard-agenda-list">
-        <% todayAgenda.items.forEach((item) => { %>
-          <li class="dashboard-agenda-item <%= item.isUpcomingWindow || item.isOngoing ? 'is-priority' : '' %>">
-            <div class="dashboard-agenda-time">
-              <strong><%= item.startTime %></strong>
-              <span><%= item.endTime %></span>
-            </div>
-            <div class="dashboard-agenda-content">
-              <p class="dashboard-agenda-title">
-                <a class="text-link text-link-strong" href="<%= item.url %>"><%= item.title %></a>
-              </p>
-              <p class="dashboard-agenda-meta">
-                <% if (item.eventType) { %>
-                  <span><%= helpers.getCalendarEventTypeLabel(item.eventType) %></span>
-                <% } else if (item.category) { %>
-                  <span><%= item.category %></span>
-                <% } else { %>
-                  <span><%= item.sourceLabel %></span>
+      <% if (pendingConversations.length) { %>
+        <div class="dashboard-card-list">
+          <% pendingConversations.forEach((conversation) => { %>
+            <a class="dashboard-message-row" href="/mensajeria/<%= conversation.id %>">
+              <div>
+                <p class="dashboard-list-heading"><%= conversation.display_name || 'Conversacion' %></p>
+                <p class="dashboard-list-meta">
+                  <%= conversation.type === 'group' ? `Grupo · ${conversation.participant_count} participantes` : 'Chat privado' %>
+                  · <%= helpers.formatDate(conversation.last_message_created_at || conversation.last_message_at || conversation.created_at) %>
+                </p>
+                <% if (conversation.last_message_content) { %>
+                  <p class="dashboard-list-copy"><%= truncateText(conversation.last_message_content, 96) %></p>
                 <% } %>
-                <% if (item.location) { %>
-                  <span>· <%= item.location %></span>
+              </div>
+
+              <div class="dashboard-pill-stack">
+                <% if (conversation.unread_count > 0) { %>
+                  <span class="dashboard-pill dashboard-pill-unread"><%= conversation.unread_count %> sin leer</span>
                 <% } %>
-              </p>
-            </div>
-          </li>
-        <% }) %>
-      </ol>
-      <% if (!todayAgenda.hasUpcomingWindow) { %>
-        <p class="empty-copy dashboard-inline-note">No hay eventos en las proximas 4 horas. Se muestran los siguientes del dia.</p>
+                <% if (conversation.needs_reply) { %>
+                  <span class="dashboard-pill dashboard-pill-warning">Pendiente</span>
+                <% } %>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="dashboard-empty-state">
+          <div class="dashboard-empty-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          </div>
+          <p class="dashboard-empty-title">Sin conversaciones pendientes</p>
+          <p class="dashboard-empty-copy">Todo al dia. No tienes mensajes sin leer ni respuestas pendientes.</p>
+        </div>
       <% } %>
-    <% } else { %>
-      <div class="empty-panel dashboard-empty-panel">
-        <h3>Agenda despejada</h3>
-        <p>No tienes eventos programados para hoy.</p>
-      </div>
-    <% } %>
-  </article>
+    </article>
 
-  <article class="panel-card dashboard-block dashboard-block-incidents">
-    <div class="panel-card-header">
-      <div>
-        <span class="eyebrow">Seguimiento tecnico</span>
-        <h3>Incidencias relevantes</h3>
+    <article class="dashboard-card-modern">
+      <div class="dashboard-card-header">
+        <div class="dashboard-card-title-row">
+          <span class="dashboard-card-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">campaign</span>
+          </span>
+          <h3 class="dashboard-card-title">Ultimos comunicados</h3>
+        </div>
+        <a class="dashboard-card-link" href="/comunicados">Ver historial</a>
       </div>
-      <a class="soft-badge soft-badge-link" href="/incidencias">Abrir incidencias</a>
-    </div>
 
-    <% if (relevantIncidents.length) { %>
-      <div class="list-stack">
-        <% relevantIncidents.forEach((incident) => { %>
-          <article class="list-item dashboard-list-item">
-            <div>
-              <strong><a class="text-link text-link-strong" href="/incidencias/<%= incident.id %>"><%= incident.title %></a></strong>
-              <p>
-                <%= incident.location %>
-                · <%= incident.is_mine ? 'Registrada por ti' : `Reportada por ${incident.created_by_name}` %>
-                · <%= helpers.formatDate(incident.updated_at) %>
-              </p>
-            </div>
-            <div class="list-item-meta">
-              <span class="badge priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
-              <span class="badge status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
-            </div>
-          </article>
-        <% }) %>
+      <% if (recentAnnouncements.length) { %>
+        <div class="dashboard-card-list">
+          <% recentAnnouncements.forEach((announcement) => { %>
+            <a class="dashboard-announcement-row" href="/comunicados/<%= announcement.id %>">
+              <div>
+                <div class="dashboard-announcement-topline">
+                  <p class="dashboard-list-heading"><%= announcement.title %></p>
+                  <span class="dashboard-date-tag"><%= getDayTag(announcement.created_at) %></span>
+                </div>
+                <p class="dashboard-list-meta"><%= announcement.author_name %> · <%= helpers.formatDate(announcement.created_at) %></p>
+              </div>
+              <span class="material-symbols-outlined dashboard-inline-arrow" aria-hidden="true">arrow_forward</span>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="dashboard-empty-state">
+          <div class="dashboard-empty-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
+          </div>
+          <p class="dashboard-empty-title">Sin comunicados recientes</p>
+          <p class="dashboard-empty-copy">No hay publicaciones nuevas por ahora.</p>
+        </div>
+      <% } %>
+    </article>
+
+    <article class="dashboard-card-modern">
+      <div class="dashboard-card-header">
+        <div class="dashboard-card-title-row">
+          <span class="dashboard-card-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">calendar_month</span>
+          </span>
+          <h3 class="dashboard-card-title">Hoy en calendario</h3>
+        </div>
+        <a class="dashboard-circle-button" href="/calendario/personal/nuevo" aria-label="Nuevo evento">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        </a>
       </div>
-    <% } else { %>
-      <div class="empty-panel dashboard-empty-panel">
-        <h3>No hay incidencias pendientes</h3>
-        <p>No hay incidencias abiertas o en seguimiento para mostrar ahora mismo.</p>
+
+      <% if (todayAgenda.items.length) { %>
+        <div class="dashboard-card-list">
+          <% todayAgenda.items.forEach((item) => { %>
+            <a class="dashboard-agenda-row <%= item.isUpcomingWindow || item.isOngoing ? 'is-priority' : '' %>" href="<%= item.url %>">
+              <div class="dashboard-agenda-time">
+                <strong><%= item.startTime %></strong>
+                <span><%= item.endTime %></span>
+              </div>
+              <div class="dashboard-agenda-copy">
+                <p class="dashboard-list-heading"><%= item.title %></p>
+                <p class="dashboard-list-meta">
+                  <%= getCalendarLabel(item) %>
+                  <% if (item.location) { %>
+                    · <%= item.location %>
+                  <% } %>
+                </p>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+
+        <% if (!todayAgenda.hasUpcomingWindow) { %>
+          <p class="dashboard-inline-note">No hay eventos en las proximas 4 horas. Se muestran los siguientes del dia.</p>
+        <% } %>
+      <% } else { %>
+        <div class="dashboard-empty-state">
+          <div class="dashboard-empty-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+          </div>
+          <p class="dashboard-empty-title">Agenda despejada</p>
+          <p class="dashboard-empty-copy">No hay eventos programados para hoy.</p>
+        </div>
+      <% } %>
+    </article>
+
+    <article class="dashboard-card-modern">
+      <div class="dashboard-card-header">
+        <div class="dashboard-card-title-row">
+          <span class="dashboard-card-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">report</span>
+          </span>
+          <h3 class="dashboard-card-title">Incidencias relevantes</h3>
+        </div>
+
+        <div class="dashboard-incident-chip">
+          <span class="dashboard-role-dot dashboard-role-dot-error" aria-hidden="true"></span>
+          <span><%= openIncidentsCount %> activas</span>
+        </div>
       </div>
-    <% } %>
-  </article>
-</section>
+
+      <% if (relevantIncidents.length) { %>
+        <div class="dashboard-card-list">
+          <% relevantIncidents.forEach((incident) => { %>
+            <a class="dashboard-incident-row" href="/incidencias/<%= incident.id %>">
+              <div class="dashboard-incident-main">
+                <span class="dashboard-severity-bar priority-<%= incident.priority %>" aria-hidden="true"></span>
+                <div>
+                  <p class="dashboard-list-heading"><%= incident.title %></p>
+                  <p class="dashboard-list-meta"><%= incident.location %> · <%= incident.is_mine ? 'Registrada por ti' : `Reportada por ${incident.created_by_name}` %></p>
+                  <p class="dashboard-list-meta dashboard-list-meta-tight"><%= getRelativeTime(incident.updated_at || incident.created_at) %></p>
+                </div>
+              </div>
+
+              <div class="dashboard-pill-stack">
+                <span class="dashboard-pill priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+                <span class="dashboard-pill status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="dashboard-empty-state">
+          <div class="dashboard-empty-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+          </div>
+          <p class="dashboard-empty-title">Sin incidencias pendientes</p>
+          <p class="dashboard-empty-copy">No hay incidencias abiertas o en seguimiento para mostrar ahora mismo.</p>
+        </div>
+      <% } %>
+    </article>
+  </section>
+
+</div>

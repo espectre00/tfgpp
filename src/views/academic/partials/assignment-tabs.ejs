@@ -1,7 +1,9 @@
-<nav class="academic-tabs page-section">
-  <a class="academic-tab <%= activeTab === 'students' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/alumnos">Alumnos</a>
-  <a class="academic-tab <%= activeTab === 'tasks' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/tareas">Tareas evaluables</a>
-  <a class="academic-tab <%= activeTab === 'grades' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/calificaciones">Calificaciones</a>
-  <a class="academic-tab <%= activeTab === 'settings' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/configuracion">Configuracion de evaluacion</a>
-  <a class="academic-tab <%= activeTab === 'summary' ? 'is-active' : '' %>" href="/academico/asignaciones/<%= assignment.id %>/resumen">Resumen</a>
+<nav class="academic-tabbar">
+  <a class="academic-tab-pill <%= activeTab === 'summary' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/resumen">Resumen</a>
+  <a class="academic-tab-pill <%= activeTab === 'students' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/alumnos">Alumnado</a>
+  <a class="academic-tab-pill <%= activeTab === 'tasks' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/tareas">Actividades</a>
+  <a class="academic-tab-pill <%= activeTab === 'grades' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/calificaciones">Calificaciones</a>
+  <a class="academic-tab-pill <%= activeTab === 'attendance' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/asistencia">Asistencia</a>
+  <a class="academic-tab-pill <%= activeTab === 'settings' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/configuracion">Modelo de evaluacion</a>
+  <a class="academic-tab-pill <%= activeTab === 'reports' ? 'is-active' : '' %>" href="/academico/clases/<%= assignment.id %>/informes">Informes</a>
 </nav>

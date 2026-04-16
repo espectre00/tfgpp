@@ -1,23 +1,65 @@
-<div class="module-aligned-shell">
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Nueva publicacion</span>
-    <h2>Crear comunicado</h2>
-    <p>
-      Publica una informacion interna para que el profesorado pueda consultarla desde el panel del centro.
-    </p>
-  </div>
-
-  <a class="button button-secondary" href="/comunicados">Volver al listado</a>
-</section>
-<section class="panel-card form-card">
-  <form method="post" action="/comunicados" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/comunicados">Cancelar</a>
-      <button type="submit" class="button button-primary">Publicar comunicado</button>
+<div class="announcements-form-page">
+  <section class="announcements-form-hero">
+    <div>
+      <span class="dashboard-kicker">Nueva publicacion</span>
+      <h2>Crear comunicado</h2>
+      <p>Publica una informacion interna para que el profesorado pueda consultarla desde el panel del centro con un formato claro y directo.</p>
     </div>
-  </form>
-</section>
+
+    <div class="announcements-hero-actions">
+      <a class="announcements-ghost-action" href="/comunicados">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="announcements-form-layout">
+    <article class="announcements-form-card">
+      <div class="announcements-card-header">
+        <div>
+          <span class="announcements-section-kicker">Contenido principal</span>
+          <h3>Nuevo comunicado</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/comunicados" class="form-stack announcements-form-stack">
+        <%- include('./form-fields', { values, fieldErrors }) %>
+
+        <div class="announcements-form-actions">
+          <a class="announcements-ghost-action" href="/comunicados">Cancelar</a>
+          <button type="submit" class="announcements-secondary-action announcements-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+            <span>Publicar comunicado</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="announcements-side-stack">
+      <article class="announcements-info-card">
+        <div class="announcements-card-header">
+          <div>
+            <span class="announcements-section-kicker">Recomendacion</span>
+            <h3>Antes de publicar</h3>
+          </div>
+        </div>
+        <p>Utiliza un titulo reconocible y redacta el contenido en bloques claros para facilitar la lectura del profesorado.</p>
+      </article>
+
+      <article class="announcements-info-card">
+        <div class="announcements-card-header">
+          <div>
+            <span class="announcements-section-kicker">Buenas practicas</span>
+            <h3>Que conviene incluir</h3>
+          </div>
+        </div>
+        <ul class="announcements-hint-list">
+          <li>Motivo del aviso o cambio comunicado.</li>
+          <li>Fechas, horas o plazos importantes.</li>
+          <li>Instrucciones o responsables implicados.</li>
+        </ul>
+      </article>
+    </aside>
+  </section>
 </div>

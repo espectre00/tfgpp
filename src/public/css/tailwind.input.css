@@ -32,35 +32,34 @@
       radial-gradient(circle at 8% 8%, rgba(94, 129, 172, 0.14), transparent 30%),
       radial-gradient(circle at 92% 12%, rgba(136, 192, 208, 0.12), transparent 34%),
       linear-gradient(180deg, #f2f5fb 0%, #eceff4 44%, #e7ebf3 100%);
+  }
+
+  .app-content {
     animation: page-enter 220ms ease-out both;
   }
 
-  body.page-leaving {
+  body.page-leaving .app-content {
     opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 180ms ease, transform 180ms ease;
+    transition: opacity 180ms ease;
   }
 
   @keyframes page-enter {
     from {
       opacity: 0;
-      transform: translateY(10px);
     }
 
     to {
       opacity: 1;
-      transform: translateY(0);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    body {
+    .app-content {
       animation: none;
     }
 
-    body.page-leaving {
+    body.page-leaving .app-content {
       transition: none;
-      transform: none;
     }
   }
 

@@ -1,135 +1,166 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Comunicacion interna</span>
-    <h2>Mensajeria interna</h2>
-    <p>
-      Conversa en privado con otros usuarios o coordina tareas mediante grupos internos del centro.
-    </p>
-  </div>
+<%
+  function getInitials(value) {
+    return String(value || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'C';
+  }
 
-  <div class="inline-actions wrap-actions">
-    <a class="button button-secondary" href="/mensajeria/privado/nuevo">Nuevo chat privado</a>
-    <a class="button button-primary" href="/mensajeria/grupos/nuevo">Nuevo grupo</a>
-  </div>
-</section>
+  function truncateText(value, maxLength = 72) {
+    if (!value || value.length <= maxLength) {
+      return value;
+    }
 
-<section class="messaging-layout">
-  <aside class="panel-card messaging-sidebar-panel">
-    <div class="panel-card-header messaging-sidebar-header">
-      <div>
-        <span class="eyebrow">Conversaciones</span>
-        <h3>Tus chats</h3>
-      </div>
-      <span class="soft-badge"><%= conversations.length %></span>
+    return `${value.slice(0, maxLength - 3)}...`;
+  }
+
+  const participantNames = participants
+    .filter((participant) => participant.id !== currentUser.id)
+    .map((participant) => participant.full_name);
+%>
+
+<div class="messaging-page">
+  <section class="messaging-hero">
+    <div>
+      <span class="dashboard-kicker">Comunicacion interna</span>
+      <h2>Mensajeria interna</h2>
+      <p>Conversa en privado con otros usuarios o coordina tareas mediante grupos internos del centro desde una bandeja unificada.</p>
     </div>
 
-    <div class="messaging-conversation-list">
-      <% if (conversations.length) { %>
-        <% conversations.forEach((conversation) => { %>
-          <a
-            class="conversation-link <%= activeConversation && activeConversation.id === conversation.id ? 'is-active' : '' %>"
-            href="/mensajeria/<%= conversation.id %>"
-          >
-            <div class="conversation-link-main">
-              <div>
-                <strong><%= conversation.display_name || 'Conversacion privada' %></strong>
-                <p>
-                  <% if (conversation.type === 'group') { %>
-                    Grupo · <%= conversation.participant_count %> miembros
-                  <% } else { %>
-                    Chat privado
-                  <% } %>
-                </p>
-              </div>
-              <% if (conversation.unread_count > 0) { %>
-                <span class="badge badge-unread"><%= conversation.unread_count %></span>
-              <% } %>
-            </div>
-
-            <div class="conversation-link-preview">
-              <span>
-                <%= conversation.last_message_content ? (conversation.last_message_content.length > 70 ? `${conversation.last_message_content.slice(0, 70)}...` : conversation.last_message_content) : 'Sin mensajes aun' %>
-              </span>
-              <time><%= helpers.formatDate(conversation.last_message_created_at || conversation.created_at) %></time>
-            </div>
-          </a>
-        <% }) %>
-      <% } else { %>
-        <div class="empty-panel empty-panel-tight">
-          <h3>No tienes conversaciones todavia</h3>
-          <p>Inicia un chat privado o crea un grupo para empezar a usar la mensajeria interna.</p>
-        </div>
-      <% } %>
+    <div class="messaging-hero-actions">
+      <a class="messaging-ghost-action" href="/mensajeria/privado/nuevo">
+        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+        <span>Nuevo chat privado</span>
+      </a>
+      <a class="messaging-secondary-action messaging-secondary-action-primary" href="/mensajeria/grupos/nuevo">
+        <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+        <span>Nuevo grupo</span>
+      </a>
     </div>
-  </aside>
+  </section>
 
-  <section class="panel-card messaging-thread-panel">
-    <% if (activeConversation) { %>
-      <div class="messaging-thread-header">
+  <section class="messaging-layout-modern">
+    <aside class="messaging-sidebar-card">
+      <div class="messaging-card-header">
         <div>
-          <span class="eyebrow"><%= activeConversation.type === 'group' ? 'Grupo' : 'Chat privado' %></span>
-          <h3><%= activeConversation.display_name || 'Conversacion privada' %></h3>
-          <p>
-            <% if (activeConversation.type === 'group') { %>
-              Participantes: <%= participants.map((participant) => participant.full_name).join(', ') %>
-            <% } else { %>
-              Conversacion vinculada a usuarios autenticados del sistema.
-            <% } %>
-          </p>
+          <span class="messaging-section-kicker">Conversaciones</span>
+          <h3>Tus chats</h3>
         </div>
+        <span class="messaging-summary-chip"><%= conversations.length %></span>
       </div>
 
-      <div class="messaging-thread-body">
-        <% if (messages.length) { %>
-          <% messages.forEach((message) => { %>
-            <article class="message-row <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
-              <div class="message-bubble <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
-                <div class="message-meta">
-                  <strong><%= message.sender_id === currentUser.id ? 'Tu' : message.sender_name %></strong>
-                  <time><%= helpers.formatDate(message.created_at) %></time>
+      <div class="messaging-conversation-list-modern">
+        <% if (conversations.length) { %>
+          <% conversations.forEach((conversation) => { %>
+            <a class="messaging-conversation-card <%= activeConversation && activeConversation.id === conversation.id ? 'is-active' : '' %>" href="/mensajeria/<%= conversation.id %>">
+              <div class="messaging-conversation-top">
+                <div class="messaging-conversation-identity">
+                  <span class="messaging-avatar" aria-hidden="true"><%= getInitials(conversation.display_name || 'Conversacion') %></span>
+                  <div>
+                    <p class="messaging-conversation-name"><%= conversation.display_name || 'Conversacion privada' %></p>
+                    <p class="messaging-conversation-meta">
+                      <%= conversation.type === 'group' ? `Grupo · ${conversation.participant_count} miembros` : 'Chat privado' %>
+                    </p>
+                  </div>
                 </div>
-                <p><%= message.content %></p>
+                <% if (conversation.unread_count > 0) { %>
+                  <span class="messaging-unread-chip"><%= conversation.unread_count %></span>
+                <% } %>
               </div>
-            </article>
+
+              <div class="messaging-conversation-preview">
+                <span><%= conversation.last_message_content ? truncateText(conversation.last_message_content, 84) : 'Sin mensajes aun' %></span>
+                <time><%= helpers.formatDate(conversation.last_message_created_at || conversation.created_at) %></time>
+              </div>
+            </a>
           <% }) %>
         <% } else { %>
-          <div class="empty-panel empty-panel-chat">
-            <h3>Sin mensajes todavia</h3>
-            <p>Escribe el primer mensaje para iniciar la conversacion.</p>
+          <div class="messaging-empty-panel">
+            <div class="messaging-empty-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+            </div>
+            <h3>No tienes conversaciones todavia</h3>
+            <p>Inicia un chat privado o crea un grupo para empezar a usar la mensajeria interna.</p>
           </div>
         <% } %>
       </div>
+    </aside>
 
-      <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer">
-        <div class="form-group form-group-full">
-          <label for="content">Nuevo mensaje</label>
-          <textarea
-            id="content"
-            name="content"
-            rows="4"
-            placeholder="Escribe tu mensaje aqui"
-          ><%= messageValues.content %></textarea>
-          <% if (messageErrors.content) { %>
-            <p class="field-error"><%= messageErrors.content.msg %></p>
+    <section class="messaging-thread-card">
+      <% if (activeConversation) { %>
+        <div class="messaging-card-header messaging-thread-header-modern">
+          <div>
+            <span class="messaging-section-kicker"><%= activeConversation.type === 'group' ? 'Grupo' : 'Chat privado' %></span>
+            <h3><%= activeConversation.display_name || 'Conversacion privada' %></h3>
+            <p>
+              <% if (activeConversation.type === 'group') { %>
+                Participantes: <%= participantNames.join(', ') %>
+              <% } else { %>
+                Conversacion vinculada a usuarios autenticados del sistema.
+              <% } %>
+            </p>
+          </div>
+        </div>
+
+        <div class="messaging-thread-body-modern">
+          <% if (messages.length) { %>
+            <% messages.forEach((message) => { %>
+              <article class="messaging-message-row <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
+                <div class="messaging-message-bubble <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
+                  <div class="messaging-message-meta">
+                    <strong><%= message.sender_id === currentUser.id ? 'Tu' : message.sender_name %></strong>
+                    <time><%= helpers.formatDate(message.created_at) %></time>
+                  </div>
+                  <p><%= message.content %></p>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="messaging-empty-panel messaging-empty-panel-chat">
+              <div class="messaging-empty-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+              </div>
+              <h3>Sin mensajes todavia</h3>
+              <p>Escribe el primer mensaje para iniciar la conversacion.</p>
+            </div>
           <% } %>
         </div>
 
-        <div class="inline-actions form-actions-end">
-          <button type="submit" class="button button-primary">Enviar mensaje</button>
+        <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer-modern">
+          <div class="form-group form-group-full">
+            <label for="content">Nuevo mensaje</label>
+            <textarea id="content" name="content" rows="4" placeholder="Escribe tu mensaje aqui"><%= messageValues.content %></textarea>
+            <% if (messageErrors.content) { %>
+              <p class="field-error"><%= messageErrors.content.msg %></p>
+            <% } %>
+          </div>
+
+          <div class="messaging-composer-actions">
+            <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">send</span>
+              <span>Enviar mensaje</span>
+            </button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="messaging-thread-empty-state">
+          <span class="messaging-section-kicker">Selecciona una conversacion</span>
+          <h3>Tu espacio de mensajeria esta listo</h3>
+          <p>Elige un chat existente desde la lista lateral o crea una nueva conversacion para empezar.</p>
+          <div class="messaging-hero-actions messaging-hero-actions-start">
+            <a class="messaging-ghost-action" href="/mensajeria/privado/nuevo">
+              <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              <span>Nuevo chat privado</span>
+            </a>
+            <a class="messaging-secondary-action messaging-secondary-action-primary" href="/mensajeria/grupos/nuevo">
+              <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+              <span>Nuevo grupo</span>
+            </a>
+          </div>
         </div>
-      </form>
-    <% } else { %>
-      <div class="messaging-empty-state">
-        <span class="eyebrow">Selecciona una conversacion</span>
-        <h3>Tu espacio de mensajeria esta listo</h3>
-        <p>
-          Elige un chat existente desde la lista lateral o crea una nueva conversacion para empezar.
-        </p>
-        <div class="inline-actions wrap-actions">
-          <a class="button button-secondary" href="/mensajeria/privado/nuevo">Nuevo chat privado</a>
-          <a class="button button-primary" href="/mensajeria/grupos/nuevo">Nuevo grupo</a>
-        </div>
-      </div>
-    <% } %>
+      <% } %>
+    </section>
   </section>
-</section>
+</div>

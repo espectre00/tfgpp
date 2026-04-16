@@ -1,18 +1,31 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Seleccion de asignatura</span>
-    <h2><%= groupLabel %></h2>
-    <p>Selecciona la asignatura que quieres gestionar dentro de este grupo.</p>
-  </div>
+<div class="academic-page">
+  <section class="academic-hero">
+    <div>
+      <span class="dashboard-kicker">Seleccion de asignatura</span>
+      <h2><%= groupLabel %></h2>
+      <p>Elige la asignatura que quieres gestionar dentro de este grupo para acceder a alumnado, evaluacion, notas y asistencia.</p>
+    </div>
 
-  <a class="button button-secondary" href="/academico">Volver a mis cursos</a>
-</section>
+    <div class="academic-hero-actions">
+      <a class="academic-ghost-action" href="/academico">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver a mis clases</span>
+      </a>
+    </div>
+  </section>
 
-<section class="academic-subject-selector-grid">
-  <% assignments.forEach((assignment) => { %>
-    <a class="panel-card academic-subject-selector" href="/academico/asignaciones/<%= assignment.id %>/resumen">
-      <strong><%= assignment.subjectName %></strong>
-      <p>Gestion completa de alumnos, tareas, notas y resumen.</p>
-    </a>
-  <% }) %>
-</section>
+  <section class="academic-subject-selector-grid-modern">
+    <% assignments.forEach((assignment) => { %>
+      <a class="academic-class-card academic-subject-selector-card" href="/academico/clases/<%= assignment.id %>/resumen">
+        <div class="academic-card-header">
+          <div>
+            <span class="academic-section-kicker">Asignatura</span>
+            <h3><%= assignment.subjectName %></h3>
+          </div>
+        </div>
+        <p>Gestion completa de alumnado, actividades, asistencia y calificaciones.</p>
+        <span class="academic-inline-link">Entrar</span>
+      </a>
+    <% }) %>
+  </section>
+</div>

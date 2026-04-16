@@ -1,14 +1,17 @@
-<section class="page-section page-header-card">
+<section class="academic-assignment-hero">
   <div>
-    <span class="eyebrow">Gestion academica docente</span>
+    <span class="dashboard-kicker">Gestion academica docente</span>
     <h2><%= assignment.groupLabel %> · <%= assignment.subjectName %></h2>
-    <p>Profesor responsable: <strong><%= assignment.teacherName %></strong>. Gestiona alumnos, evaluacion y medias de esta asignatura.</p>
+    <p>Profesor responsable: <strong><%= assignment.teacherName %></strong>. Gestiona alumnado, evaluacion, asistencia y seguimiento de esta asignatura desde un mismo espacio.</p>
   </div>
 
-  <div class="assignment-switcher">
-    <span class="soft-badge"><%= groupAssignments.length %> asignatura<%= groupAssignments.length === 1 ? '' : 's' %> en este grupo</span>
+  <div class="academic-assignment-hero-side">
+    <span class="academic-summary-chip"><%= groupAssignments.length %> asignatura<%= groupAssignments.length === 1 ? '' : 's' %> en este grupo</span>
     <% if (groupAssignments.length > 1) { %>
-      <a class="button button-secondary" href="/academico/cursos/<%= assignment.groupId %>">Cambiar asignatura</a>
+      <a class="academic-ghost-action" href="/academico?curso=<%= assignment.groupId %>">
+        <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+        <span>Cambiar asignatura</span>
+      </a>
     <% } %>
   </div>
 </section>

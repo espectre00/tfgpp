@@ -176,6 +176,7 @@ async function ensureSchema() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       assignment_id INTEGER NOT NULL,
       category_id INTEGER NOT NULL,
+      task_type TEXT NOT NULL DEFAULT 'tarea' CHECK(task_type IN ('examen', 'proyecto', 'practica', 'tarea', 'oral')),
       title TEXT NOT NULL,
       description TEXT,
       task_date TEXT NOT NULL,
@@ -199,6 +200,30 @@ async function ensureSchema() {
       FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS attendance_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      assignment_id INTEGER NOT NULL,
+      session_date TEXT NOT NULL,
+      created_by INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (assignment_id) REFERENCES teaching_assignments (id) ON DELETE CASCADE,
+      FOREIGN KEY (created_by) REFERENCES users (id)
+    );
+
+    CREATE TABLE IF NOT EXISTS attendance_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id INTEGER NOT NULL,
+      student_id INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('present', 'absent', 'late', 'justified')),
+      note TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(session_id, student_id),
+      FOREIGN KEY (session_id) REFERENCES attendance_sessions (id) ON DELETE CASCADE,
+      FOREIGN KEY (student_id) REFERENCES students (id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_users_role ON users (role);
     CREATE INDEX IF NOT EXISTS idx_users_active ON users (is_active);
     CREATE INDEX IF NOT EXISTS idx_incidents_status ON incidents (status);
@@ -218,6 +243,23 @@ async function ensureSchema() {
     CREATE INDEX IF NOT EXISTS idx_evaluation_categories_assignment ON evaluation_categories (assignment_id);
     CREATE INDEX IF NOT EXISTS idx_evaluation_tasks_assignment ON evaluation_tasks (assignment_id, task_date);
     CREATE INDEX IF NOT EXISTS idx_student_grades_task ON student_grades (task_id, student_id);
+    CREATE INDEX IF NOT EXISTS idx_attendance_sessions_assignment_date ON attendance_sessions (assignment_id, session_date);
+    CREATE INDEX IF NOT EXISTS idx_attendance_records_session_student ON attendance_records (session_id, student_id);
+  `);
+
+  const taskColumns = await db.all('PRAGMA table_info(evaluation_tasks);');
+  const hasTaskTypeColumn = taskColumns.some((column) => column.name === 'task_type');
+
+  if (!hasTaskTypeColumn) {
+    await db.exec("ALTER TABLE evaluation_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'tarea';");
+  }
+
+  await db.exec(`
+    UPDATE evaluation_tasks
+    SET task_type = 'tarea'
+    WHERE task_type IS NULL
+      OR TRIM(task_type) = ''
+      OR task_type NOT IN ('examen', 'proyecto', 'practica', 'tarea', 'oral');
   `);
 }
 

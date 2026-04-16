@@ -1,0 +1,127 @@
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+
+  <section class="academic-metric-grid academic-metric-grid-three">
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-primary"><span class="material-symbols-outlined">calendar_month</span></span>
+        <div>
+          <p class="academic-metric-label">Sesiones registradas</p>
+          <h3><%= attendance.totalSessions %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Pases de lista guardados en esta asignatura.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-danger"><span class="material-symbols-outlined">person_off</span></span>
+        <div>
+          <p class="academic-metric-label">Ausencias</p>
+          <h3><%= attendance.totals.absentCount %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Acumuladas entre todas las sesiones.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-warning"><span class="material-symbols-outlined">schedule</span></span>
+        <div>
+          <p class="academic-metric-label">Retrasos</p>
+          <h3><%= attendance.totals.lateCount %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Entradas tardias detectadas en el grupo.</p>
+    </article>
+  </section>
+
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Pases de lista</span>
+        <h3>Historial de sesiones</h3>
+      </div>
+      <div class="academic-hero-actions">
+        <span class="academic-summary-chip"><%= attendanceSessions.length %> sesion<%= attendanceSessions.length === 1 ? '' : 'es' %></span>
+        <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/asistencia/nueva">Nueva sesion</a>
+      </div>
+    </div>
+    <% if (attendanceSessions.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Presentes</th>
+              <th>Ausentes</th>
+              <th>Retrasos</th>
+              <th>Justificadas</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% attendanceSessions.forEach((session) => { %>
+              <tr>
+                <td><strong><%= session.session_date %></strong></td>
+                <td><%= session.present_count || 0 %></td>
+                <td><%= session.absent_count || 0 %></td>
+                <td><%= session.late_count || 0 %></td>
+                <td><%= session.justified_count || 0 %></td>
+                <td><a class="academic-inline-link" href="/academico/clases/<%= assignment.id %>/asistencia/<%= session.id %>">Editar</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">event_busy</span></div>
+        <h3>No hay sesiones de asistencia registradas</h3>
+        <p>Crea la primera sesion para empezar a pasar lista en esta asignatura.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Resumen por alumno</span>
+        <h3>Acumulado de asistencia</h3>
+      </div>
+    </div>
+    <% if (attendance.studentRows.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Presentes</th>
+              <th>Ausentes</th>
+              <th>Retrasos</th>
+              <th>Justificadas</th>
+              <th>Asistencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% attendance.studentRows.forEach((student) => { %>
+              <tr>
+                <td><strong><%= student.fullName %></strong></td>
+                <td><%= student.presentCount %></td>
+                <td><%= student.absentCount %></td>
+                <td><%= student.lateCount %></td>
+                <td><%= student.justifiedCount %></td>
+                <td><%= student.attendanceRate != null ? `${student.attendanceRate.toFixed(2)}%` : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">group_off</span></div>
+        <h3>No hay alumnos disponibles para mostrar asistencia</h3>
+        <p>Necesitas alumnado matriculado para utilizar el control de asistencia.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

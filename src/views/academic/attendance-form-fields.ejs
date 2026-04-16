@@ -1,0 +1,41 @@
+<div class="form-grid">
+  <div class="form-group form-group-full">
+    <label for="sessionDate">Fecha de la sesion</label>
+    <input id="sessionDate" name="sessionDate" type="date" value="<%= attendanceValues.sessionDate %>" />
+    <% if (attendanceErrors.sessionDate) { %>
+      <p class="field-error"><%= attendanceErrors.sessionDate.msg %></p>
+    <% } %>
+    <% if (attendanceErrors.attendance) { %>
+      <p class="field-error"><%= attendanceErrors.attendance.msg %></p>
+    <% } %>
+  </div>
+</div>
+
+<div class="academic-table-wrap">
+  <table class="academic-table academic-grade-table-modern">
+    <thead>
+      <tr>
+        <th>Alumno</th>
+        <th>Estado</th>
+        <th>Nota interna</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% attendanceValues.records.forEach((record) => { %>
+        <tr>
+          <td><strong><%= record.fullName %></strong></td>
+          <td>
+            <select name="<%= record.statusField %>">
+              <% Object.entries(attendanceStatusLabels).forEach(([statusKey, statusLabel]) => { %>
+                <option value="<%= statusKey %>" <%= record.status === statusKey ? 'selected' : '' %>><%= statusLabel %></option>
+              <% }) %>
+            </select>
+          </td>
+          <td>
+            <input name="<%= record.noteField %>" type="text" value="<%= record.note %>" placeholder="Opcional" />
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

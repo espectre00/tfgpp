@@ -1,145 +1,219 @@
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Administracion</span>
-    <h2>Gestion de usuarios</h2>
-    <p>
-      Administra cuentas, roles y estados de acceso del personal que utiliza el panel interno del centro.
-    </p>
-  </div>
+<%
+  const inactiveCount = Math.max(0, Number(stats.total || 0) - Number(stats.activeCount || 0));
 
-  <a class="button button-primary" href="/usuarios/nuevo">Nuevo usuario</a>
-</section>
+  function getRoleLabel(role) {
+    return role === 'admin' ? 'Administrador' : 'Profesor';
+  }
 
-<section class="stats-grid compact-stats-grid">
-  <%- include('../partials/stat-card', {
-    label: 'Usuarios totales',
-    value: stats.total,
-    description: 'Cuentas registradas en el sistema',
-    hint: 'Listado'
-  }) %>
-  <%- include('../partials/stat-card', {
-    label: 'Administradores',
-    value: stats.adminCount,
-    description: 'Con permisos de gestion completa',
-    hint: 'Rol'
-  }) %>
-  <%- include('../partials/stat-card', {
-    label: 'Profesores',
-    value: stats.teacherCount,
-    description: 'Usuarios de uso habitual del panel',
-    hint: 'Rol'
-  }) %>
-  <%- include('../partials/stat-card', {
-    label: 'Activos',
-    value: stats.activeCount,
-    description: 'Cuentas habilitadas para acceder',
-    hint: 'Estado'
-  }) %>
-</section>
+  function getInitials(fullName) {
+    return String(fullName || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'U';
+  }
+%>
 
-<section class="panel-card filters-card">
-  <div class="panel-card-header no-margin-bottom">
+<div class="users-page">
+  <section class="users-hero">
     <div>
-      <span class="eyebrow">Filtros</span>
-      <h3>Buscar y filtrar usuarios</h3>
-    </div>
-  </div>
-
-  <form method="get" action="/usuarios" class="filter-grid">
-    <div class="form-group">
-      <label for="search">Busqueda</label>
-      <input id="search" name="search" type="text" value="<%= filters.search %>" placeholder="Nombre, usuario o email" />
+      <span class="dashboard-kicker">Administracion</span>
+      <h2>Gestion de usuarios</h2>
+      <p>
+        Administra cuentas, roles y estados de acceso del personal que utiliza el panel interno del centro desde una sola vista.
+      </p>
     </div>
 
-    <div class="form-group">
-      <label for="role">Rol</label>
-      <select id="role" name="role">
-        <option value="">Todos</option>
-        <% roleOptions.forEach((option) => { %>
-          <option value="<%= option %>" <%= filters.role === option ? 'selected' : '' %>>
-            <%= option === 'admin' ? 'Administrador' : 'Profesor' %>
-          </option>
-        <% }) %>
-      </select>
+    <div class="users-hero-actions">
+      <a class="users-primary-action" href="/usuarios/nuevo">
+        <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+        <span>Nuevo usuario</span>
+      </a>
     </div>
+  </section>
 
-    <div class="form-group">
-      <label for="status">Estado</label>
-      <select id="status" name="status">
-        <option value="">Todos</option>
-        <option value="1" <%= filters.status === '1' ? 'selected' : '' %>>Activo</option>
-        <option value="0" <%= filters.status === '0' ? 'selected' : '' %>>Inactivo</option>
-      </select>
-    </div>
+  <section class="users-stats-grid">
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true">
+          <span class="material-symbols-outlined">group</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Usuarios totales</p>
+          <h3><%= stats.total %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Cuentas registradas en el sistema.</p>
+    </article>
 
-    <div class="filter-actions">
-      <button type="submit" class="button button-primary">Aplicar filtros</button>
-      <a class="button button-secondary" href="/usuarios">Limpiar</a>
-    </div>
-  </form>
-</section>
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true">
+          <span class="material-symbols-outlined">admin_panel_settings</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Administradores</p>
+          <h3><%= stats.adminCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Con permisos de gestion completa.</p>
+    </article>
 
-<section class="panel-card table-card">
-  <div class="panel-card-header">
-    <div>
-      <span class="eyebrow">Listado</span>
-      <h3>Usuarios registrados</h3>
-    </div>
-    <span class="soft-badge"><%= users.length %> resultado<%= users.length === 1 ? '' : 's' %></span>
-  </div>
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true">
+          <span class="material-symbols-outlined">school</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Profesores</p>
+          <h3><%= stats.teacherCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Usuarios docentes activos en el panel.</p>
+    </article>
 
-  <% if (users.length) { %>
-    <div class="table-responsive">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Usuario</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% users.forEach((user) => { %>
-            <tr>
-              <td><strong><%= user.full_name %></strong></td>
-              <td><%= user.username %></td>
-              <td><%= user.email %></td>
-              <td>
-                <span class="badge <%= user.role === 'admin' ? 'badge-role-admin' : 'badge-role-profesor' %>">
-                  <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %>
-                </span>
-              </td>
-              <td>
-                <span class="badge <%= user.is_active ? 'badge-active' : 'badge-inactive' %>">
-                  <%= user.is_active ? 'Activo' : 'Inactivo' %>
-                </span>
-              </td>
-              <td>
-                <div class="table-actions table-actions-wrap">
-                  <a class="text-link" href="/usuarios/<%= user.id %>/editar">Editar</a>
-                  <form method="post" action="/usuarios/<%= user.id %>/toggle">
-                    <button type="submit" class="button button-secondary button-small">
-                      <%= user.is_active ? 'Desactivar' : 'Activar' %>
-                    </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  <% } else { %>
-    <div class="empty-panel">
-      <h3>No hay usuarios que coincidan con los filtros</h3>
-      <p>Ajusta la busqueda o crea una nueva cuenta para el personal del centro.</p>
-      <div class="inline-actions">
-        <a class="button button-primary" href="/usuarios/nuevo">Crear usuario</a>
-        <a class="button button-secondary" href="/usuarios">Ver todos</a>
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-success" aria-hidden="true">
+          <span class="material-symbols-outlined">verified_user</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Estado de acceso</p>
+          <h3><%= stats.activeCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy"><%= inactiveCount %> cuenta<%= inactiveCount === 1 ? '' : 's' %> inactiva<%= inactiveCount === 1 ? '' : 's' %>.</p>
+    </article>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Listado maestro</span>
+        <h3>Directorio de usuarios</h3>
+        <p>Filtra por texto, rol o estado y accede a las acciones de gestion directamente desde la tabla.</p>
+      </div>
+
+      <div class="users-directory-summary">
+        <span><%= users.length %> resultado<%= users.length === 1 ? '' : 's' %></span>
       </div>
     </div>
-  <% } %>
-</section>
+
+    <form method="get" action="/usuarios" class="users-filter-bar">
+      <div class="users-search-field">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="search" name="search" type="text" value="<%= filters.search %>" placeholder="Buscar por nombre, usuario o email" />
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+        <select id="role" name="role">
+          <option value="">Todos los roles</option>
+          <% roleOptions.forEach((option) => { %>
+            <option value="<%= option %>" <%= filters.role === option ? 'selected' : '' %>><%= getRoleLabel(option) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">circle</span>
+        <select id="status" name="status">
+          <option value="">Cualquier estado</option>
+          <option value="1" <%= filters.status === '1' ? 'selected' : '' %>>Activo</option>
+          <option value="0" <%= filters.status === '0' ? 'selected' : '' %>>Inactivo</option>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+        <a class="users-ghost-action" href="/usuarios">
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </a>
+        <a class="users-secondary-action users-secondary-action-primary" href="/usuarios/nuevo">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Nuevo usuario</span>
+        </a>
+      </div>
+    </form>
+
+    <% if (users.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th class="users-table-actions-head">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach((user) => { %>
+              <tr>
+                <td>
+                  <div class="users-user-cell">
+                    <span class="users-avatar" aria-hidden="true"><%= getInitials(user.full_name) %></span>
+                    <div>
+                      <p class="users-user-name"><%= user.full_name %></p>
+                      <p class="users-user-meta">Actualizado <%= helpers.formatDate(user.updated_at || user.created_at) %></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="users-muted-cell"><%= user.username %></td>
+                <td class="users-muted-cell"><%= user.email %></td>
+                <td>
+                  <span class="users-role-badge <%= user.role === 'admin' ? 'is-admin' : 'is-profesor' %>">
+                    <%= getRoleLabel(user.role) %>
+                  </span>
+                </td>
+                <td>
+                  <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">
+                    <span class="users-status-dot" aria-hidden="true"></span>
+                    <span><%= user.is_active ? 'Activo' : 'Inactivo' %></span>
+                  </span>
+                </td>
+                <td>
+                  <div class="users-row-actions">
+                    <a class="users-icon-action" href="/usuarios/<%= user.id %>/editar" aria-label="Editar usuario <%= user.full_name %>" title="Editar usuario">
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    </a>
+                    <form method="post" action="/usuarios/<%= user.id %>/toggle">
+                      <button type="submit" class="users-icon-action users-toggle-action" aria-label="<%= user.is_active ? 'Desactivar' : 'Activar' %> usuario <%= user.full_name %>" title="<%= user.is_active ? 'Desactivar' : 'Activar' %>">
+                        <span class="material-symbols-outlined" aria-hidden="true"><%= user.is_active ? 'person_off' : 'check_circle' %></span>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
+        </div>
+        <h3>No hay usuarios que coincidan con los filtros</h3>
+        <p>Ajusta la busqueda o crea una nueva cuenta para el personal del centro.</p>
+        <div class="users-empty-actions">
+          <a class="users-secondary-action users-secondary-action-primary" href="/usuarios/nuevo">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Crear usuario</span>
+          </a>
+          <a class="users-ghost-action" href="/usuarios">
+            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+            <span>Ver todos</span>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </section>
+</div>

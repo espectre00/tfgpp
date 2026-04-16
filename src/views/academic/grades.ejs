@@ -1,62 +1,110 @@
-<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
-<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
 
-<section class="panel-card academic-note-card">
-  <% if (!metrics.isWeightComplete) { %>
-    <div class="alert alert-error">
-      La configuracion de categorias no suma 100%. La media final no se mostrara como cerrada hasta completar la ponderacion.
+  <%
+    const summaryByStudentId = new Map(
+      metrics.studentSummaries.map((summary) => [Number(summary.id), summary])
+    );
+  %>
+
+  <section class="academic-surface-card academic-note-surface">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Libro de calificaciones</span>
+        <h3>Tabla general de notas</h3>
+      </div>
+      <% if (!metrics.isWeightComplete) { %>
+        <span class="academic-warning-chip">Ponderacion incompleta: <%= metrics.totalWeight %>%</span>
+      <% } %>
     </div>
-  <% } %>
 
-  <% if (tasks.length && students.length) { %>
-    <form method="post" action="/academico/asignaciones/<%= assignment.id %>/calificaciones">
-      <div class="table-responsive">
-        <table class="data-table academic-grade-table">
-          <thead>
-            <tr>
-              <th>Alumno</th>
-              <% tasks.forEach((task) => { %>
-                <th>
-                  <div class="table-main-cell">
-                    <strong><%= task.title %></strong>
-                    <span><%= task.max_score %> puntos</span>
+    <% if (gradeMatrix.tasks.length && gradeMatrix.rows.length) { %>
+      <div class="academic-gradebook-filter-row" data-grade-filter-row>
+        <button type="button" class="academic-gradebook-filter-button is-active" data-grade-filter="all">Todas</button>
+        <% gradeMatrix.filters.forEach((filter) => { %>
+          <button type="button" class="academic-gradebook-filter-button" data-grade-filter="<%= filter.id %>">
+            <span><%= filter.label %></span>
+            <small><%= filter.taskCount %></small>
+          </button>
+        <% }) %>
+      </div>
+
+      <form method="post" action="<%= gradeSubmitUrl %>" class="academic-form-stack" data-grade-auto-save-form>
+        <div class="academic-table-wrap academic-grade-table-wrap-modern">
+          <table class="academic-table academic-gradebook-table">
+            <thead>
+              <tr class="academic-gradebook-band-row">
+                <th class="academic-gradebook-student-head" rowspan="2">
+                  <div class="academic-gradebook-class-meta">
+                    <strong><%= assignment.subjectName %></strong>
+                    <span><%= assignment.groupLabel %></span>
                   </div>
                 </th>
-              <% }) %>
-            </tr>
-          </thead>
-          <tbody>
-            <% students.forEach((student) => { %>
+                <th class="academic-gradebook-band-title" colspan="<%= gradeMatrix.tasks.length %>" data-grade-band-title>Periodo actual</th>
+                <th class="academic-gradebook-final-head" rowspan="2">Media final</th>
+              </tr>
               <tr>
-                <td><strong><%= `${student.first_name} ${student.last_name}` %></strong></td>
-                <% tasks.forEach((task) => { %>
-                  <% const currentGrade = grades.find((grade) => grade.student_id === student.id && grade.task_id === task.id) %>
-                  <td>
-                    <input
-                      class="grade-input"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="<%= task.max_score %>"
-                      name="grade_<%= student.id %>_<%= task.id %>"
-                      value="<%= currentGrade ? currentGrade.score : '' %>"
-                    />
-                  </td>
+                <% gradeMatrix.tasks.forEach((task) => { %>
+                  <th class="academic-gradebook-task-head" data-grade-column="<%= task.categoryId %>">
+                    <div class="academic-gradebook-task-title">
+                      <strong title="<%= task.title %>"><%= task.title %></strong>
+                      <span><%= task.categoryName %></span>
+                    </div>
+                  </th>
                 <% }) %>
               </tr>
-            <% }) %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <% gradeMatrix.rows.forEach((row, rowIndex) => { %>
+                <% const studentSummary = summaryByStudentId.get(Number(row.studentId)) || null; %>
+                <% const finalAverage = studentSummary && studentSummary.displayAverage != null ? Number(studentSummary.displayAverage) : null; %>
+                <% const finalStatus = finalAverage == null ? 'empty' : finalAverage < 5 ? 'fail' : finalAverage === 5 ? 'warn' : 'pass'; %>
+                <tr>
+                  <td class="academic-gradebook-student-cell">
+                    <div class="academic-gradebook-student-wrap">
+                      <span class="academic-gradebook-student-index"><%= rowIndex + 1 %>.</span>
+                      <strong><%= row.fullName %></strong>
+                    </div>
+                  </td>
+                  <% row.cells.forEach((cell) => { %>
+                    <td class="academic-gradebook-score-cell" data-grade-status="<%= cell.status %>" data-grade-column="<%= cell.categoryId %>">
+                      <input
+                        class="academic-gradebook-input"
+                        data-grade-input
+                        data-max-score="<%= cell.maxScore %>"
+                        data-student-id="<%= row.studentId %>"
+                        data-task-id="<%= cell.taskId %>"
+                        data-save-url="<%= singleGradeUrl %>"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="<%= cell.maxScore %>"
+                        name="grade_<%= row.studentId %>_<%= cell.taskId %>"
+                        value="<%= cell.rawScore %>"
+                      />
+                    </td>
+                  <% }) %>
+                  <td
+                    class="academic-gradebook-final-cell"
+                    data-grade-final-cell
+                    data-student-id="<%= row.studentId %>"
+                    data-grade-status="<%= finalStatus %>"
+                  >
+                    <%= finalAverage != null ? finalAverage.toFixed(2) : '-' %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </form>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">grading</span></div>
+        <h3>No hay datos suficientes para calificar</h3>
+        <p>Necesitas al menos alumnado matriculado y actividades evaluables registradas para introducir notas.</p>
       </div>
-
-      <div class="inline-actions form-actions-end top-gap">
-        <button type="submit" class="button button-primary">Guardar calificaciones</button>
-      </div>
-    </form>
-  <% } else { %>
-    <div class="empty-panel">
-      <h3>No hay datos suficientes para calificar</h3>
-      <p>Necesitas al menos alumnos matriculados y tareas evaluables registradas para introducir notas.</p>
-    </div>
-  <% } %>
-</section>
+    <% } %>
+  </section>
+</div>

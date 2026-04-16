@@ -16,6 +16,12 @@ const categoryValidator = [
 ];
 
 const taskValidator = [
+  body('taskType')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes seleccionar un tipo de actividad.')
+    .isInt({ gt: 0 })
+    .withMessage('Debes seleccionar un modelo de evaluacion valido.'),
   body('title')
     .trim()
     .notEmpty()
@@ -42,15 +48,25 @@ const taskValidator = [
     .trim()
     .notEmpty()
     .withMessage('Debes indicar la nota maxima.')
-    .isFloat({ gt: 0, lte: 100 })
-    .withMessage('La nota maxima debe estar entre 0 y 100.'),
+    .isFloat({ gt: 0, lte: 10 })
+    .withMessage('La nota maxima debe estar entre 0 y 10.'),
   body('observations')
     .trim()
     .isLength({ max: 3000 })
     .withMessage('Las observaciones no pueden superar los 3000 caracteres.'),
 ];
 
+const attendanceSessionValidator = [
+  body('sessionDate')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la fecha de la sesion.')
+    .isISO8601()
+    .withMessage('Debes indicar una fecha valida.'),
+];
+
 module.exports = {
   categoryValidator,
   taskValidator,
+  attendanceSessionValidator,
 };

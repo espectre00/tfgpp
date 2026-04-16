@@ -1,64 +1,79 @@
-<%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
-<%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
+<div class="academic-page">
+  <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
+  <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
 
-<section class="stats-grid compact-stats-grid-three">
-  <%- include('../partials/stat-card', {
-    label: 'Media global del grupo',
-    value: metrics.groupAverage != null ? metrics.groupAverage.toFixed(2) : '-',
-    description: 'Promedio general visible en esta asignatura',
-    hint: 'Grupo'
-  }) %>
-  <%- include('../partials/stat-card', {
-    label: 'Categorias',
-    value: categories.length,
-    description: metrics.isWeightComplete ? 'Configuracion completa al 100%' : `Ponderacion actual: ${metrics.totalWeight}%`,
-    hint: 'Evaluacion'
-  }) %>
-  <%- include('../partials/stat-card', {
-    label: 'Tareas evaluables',
-    value: tasks.length,
-    description: 'Actividades registradas en la asignatura',
-    hint: 'Seguimiento'
-  }) %>
-</section>
+  <section class="academic-metric-grid academic-metric-grid-three">
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-primary"><span class="material-symbols-outlined">bar_chart</span></span>
+        <div>
+          <p class="academic-metric-label">Media global</p>
+          <h3><%= metrics.groupAverage != null ? metrics.groupAverage.toFixed(2) : '-' %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Promedio general visible en esta asignatura.</p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-secondary"><span class="material-symbols-outlined">tune</span></span>
+        <div>
+          <p class="academic-metric-label">Categorias</p>
+          <h3><%= categories.length %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy"><%= metrics.isWeightComplete ? 'Configuracion completa al 100%.' : `Ponderacion actual: ${metrics.totalWeight}%` %></p>
+    </article>
+    <article class="academic-metric-card">
+      <div class="academic-metric-top">
+        <span class="academic-metric-icon is-tertiary"><span class="material-symbols-outlined">assignment</span></span>
+        <div>
+          <p class="academic-metric-label">Actividades</p>
+          <h3><%= tasks.length %></h3>
+        </div>
+      </div>
+      <p class="academic-metric-copy">Actividades registradas para seguimiento y evaluacion.</p>
+    </article>
+  </section>
 
-<section class="panel-card table-card">
-  <div class="panel-card-header">
-    <div>
-      <span class="eyebrow">Resumen por alumno</span>
-      <h3>Medias y progreso</h3>
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Resumen por alumno</span>
+        <h3>Medias y progreso</h3>
+      </div>
     </div>
-  </div>
 
-  <% if (metrics.studentSummaries.length) { %>
-    <div class="table-responsive">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Alumno</th>
-            <% categories.forEach((category) => { %>
-              <th><%= category.name %> (<%= category.weight %>%)</th>
-            <% }) %>
-            <th>Media actual</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% metrics.studentSummaries.forEach((student) => { %>
+    <% if (metrics.studentSummaries.length) { %>
+      <div class="academic-table-wrap">
+        <table class="academic-table">
+          <thead>
             <tr>
-              <td><strong><%= student.fullName %></strong></td>
-              <% student.categoryAverages.forEach((categoryAverage) => { %>
-                <td><%= categoryAverage.average != null ? categoryAverage.average.toFixed(2) : '-' %></td>
+              <th>Alumno</th>
+              <% categories.forEach((category) => { %>
+                <th><%= category.name %> (<%= category.weight %>%)</th>
               <% }) %>
-              <td><strong><%= student.displayAverage != null ? student.displayAverage.toFixed(2) : '-' %></strong></td>
+              <th>Media actual</th>
             </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  <% } else { %>
-    <div class="empty-panel">
-      <h3>No hay alumnos con datos disponibles</h3>
-      <p>Necesitas alumnado matriculado para visualizar medias y estadisticas.</p>
-    </div>
-  <% } %>
-</section>
+          </thead>
+          <tbody>
+            <% metrics.studentSummaries.forEach((student) => { %>
+              <tr>
+                <td><strong><%= student.fullName %></strong></td>
+                <% student.categoryAverages.forEach((categoryAverage) => { %>
+                  <td><%= categoryAverage.average != null ? categoryAverage.average.toFixed(2) : '-' %></td>
+                <% }) %>
+                <td><strong><%= student.displayAverage != null ? student.displayAverage.toFixed(2) : '-' %></strong></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">school</span></div>
+        <h3>No hay alumnos con datos disponibles</h3>
+        <p>Necesitas alumnado matriculado para visualizar medias y estadisticas.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

@@ -1,5 +1,148 @@
 const academicModel = require('../models/academic.model');
 
+const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'justified'];
+
+const ATTENDANCE_STATUS_LABELS = {
+  present: 'Presente',
+  absent: 'Ausente',
+  late: 'Retraso',
+  justified: 'Justificada',
+};
+
+const TASK_TYPES = ['examen', 'proyecto', 'practica', 'tarea', 'oral'];
+
+const TASK_TYPE_LABELS = {
+  examen: 'Examen',
+  proyecto: 'Proyecto',
+  practica: 'Practica',
+  tarea: 'Tarea',
+  oral: 'Oral',
+};
+
+const TASK_TYPE_CTA = {
+  examen: 'Nuevo examen',
+  proyecto: 'Nuevo proyecto',
+  practica: 'Nueva practica',
+  tarea: 'Nueva tarea',
+  oral: 'Nueva oral',
+};
+
+const TASK_TYPE_HELP = {
+  examen: 'Control escrito o prueba objetiva con calificacion directa.',
+  proyecto: 'Trabajo de desarrollo sostenido, individual o grupal.',
+  practica: 'Actividad aplicada de laboratorio o resolucion guiada.',
+  tarea: 'Trabajo habitual de clase o para casa con seguimiento continuo.',
+  oral: 'Exposicion, lectura, defensa o intervencion oral evaluable.',
+};
+
+const DEFAULT_CATEGORY_TEMPLATES = ['Examenes', 'Proyectos', 'Tareas'];
+
+const TASK_TYPE_ALIASES = {
+  examen: 'examen',
+  examenes: 'examen',
+  control: 'examen',
+  controles: 'examen',
+  prueba: 'examen',
+  pruebas: 'examen',
+  proyecto: 'proyecto',
+  proyectos: 'proyecto',
+  practica: 'practica',
+  practicas: 'practica',
+  laboratorio: 'practica',
+  laboratorios: 'practica',
+  tarea: 'tarea',
+  tareas: 'tarea',
+  deber: 'tarea',
+  deberes: 'tarea',
+  oral: 'oral',
+  orales: 'oral',
+  participacion: 'oral',
+};
+
+function normalizeLabel(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function normalizeTaskType(value) {
+  const normalized = normalizeLabel(value);
+  const nextType = TASK_TYPE_ALIASES[normalized] || normalized;
+  return TASK_TYPES.includes(nextType) ? nextType : 'tarea';
+}
+
+function inferTaskTypeFromCategoryName(categoryName) {
+  const normalized = normalizeLabel(categoryName);
+
+  if (!normalized) {
+    return null;
+  }
+
+  if (TASK_TYPE_ALIASES[normalized]) {
+    return TASK_TYPE_ALIASES[normalized];
+  }
+
+  if (normalized.includes('examen') || normalized.includes('control') || normalized.includes('prueba')) {
+    return 'examen';
+  }
+
+  if (normalized.includes('proyect')) {
+    return 'proyecto';
+  }
+
+  if (normalized.includes('practic') || normalized.includes('laboratorio')) {
+    return 'practica';
+  }
+
+  if (normalized.includes('oral') || normalized.includes('particip')) {
+    return 'oral';
+  }
+
+  if (normalized.includes('tarea') || normalized.includes('deber') || normalized.includes('trabajo')) {
+    return 'tarea';
+  }
+
+  return null;
+}
+
+function resolveCategoryForTaskType(categories, taskType) {
+  const normalizedTaskType = normalizeTaskType(taskType);
+  return (categories || []).find((category) => inferTaskTypeFromCategoryName(category.name) === normalizedTaskType) || null;
+}
+
+function getTaskTypeOptions() {
+  return TASK_TYPES.map((type) => ({
+    id: type,
+    label: TASK_TYPE_LABELS[type],
+    cta: TASK_TYPE_CTA[type],
+    help: TASK_TYPE_HELP[type],
+  }));
+}
+
+function getTaskTypeOptionsForCategories(categories) {
+  return (categories || []).map((category) => ({
+    id: String(category.id),
+    label: category.name,
+    cta: `Nuevo ${category.name}`,
+    help: `Actividad vinculada a la categoria ${category.name}.`,
+    categoryId: Number(category.id),
+    categoryName: category.name,
+    categoryWeight: Number(category.weight || 0),
+    isConfigured: true,
+  }));
+}
+
+function getDefaultCategoryTemplates() {
+  return [...DEFAULT_CATEGORY_TEMPLATES];
+}
+
+function getPendingDefaultCategoryTemplates(categories) {
+  const existingNames = new Set((categories || []).map((category) => normalizeLabel(category.name)));
+  return DEFAULT_CATEGORY_TEMPLATES.filter((templateName) => !existingNames.has(normalizeLabel(templateName)));
+}
+
 function formatGroupLabel(group) {
   return `${group.level_name} ${group.section_name}`;
 }
@@ -17,12 +160,114 @@ function getCategoryFormValues(input = {}) {
 
 function getTaskFormValues(input = {}) {
   return {
+    taskType:
+      typeof input.taskType === 'string'
+        ? input.taskType.trim()
+        : typeof input.categoryId === 'string'
+          ? input.categoryId
+          : input.category_id != null
+            ? String(input.category_id)
+            : typeof input.task_type === 'string'
+              ? normalizeTaskType(input.task_type)
+              : '',
     title: typeof input.title === 'string' ? input.title.trim() : '',
     description: typeof input.description === 'string' ? input.description.trim() : '',
     taskDate: typeof input.taskDate === 'string' ? input.taskDate : typeof input.task_date === 'string' ? input.task_date : '',
     categoryId: typeof input.categoryId === 'string' ? input.categoryId : input.category_id != null ? String(input.category_id) : '',
     maxScore: typeof input.maxScore === 'string' ? input.maxScore : input.max_score != null ? String(input.max_score) : '10',
     observations: typeof input.observations === 'string' ? input.observations.trim() : '',
+  };
+}
+
+function getAttendanceSessionFormValues(students, input = {}, session = null, records = []) {
+  const recordMap = new Map(records.map((record) => [record.student_id, record]));
+
+  return {
+    sessionDate:
+      typeof input.sessionDate === 'string'
+        ? input.sessionDate
+        : typeof input.session_date === 'string'
+          ? input.session_date
+          : session && typeof session.session_date === 'string'
+            ? session.session_date
+            : '',
+    records: students.map((student) => {
+      const existingRecord = recordMap.get(student.id);
+      const statusField = `status_${student.id}`;
+      const noteField = `note_${student.id}`;
+
+      return {
+        studentId: student.id,
+        fullName: `${student.first_name} ${student.last_name}`,
+        statusField,
+        noteField,
+        status:
+          typeof input[statusField] === 'string'
+            ? input[statusField]
+            : existingRecord && typeof existingRecord.status === 'string'
+              ? existingRecord.status
+              : 'present',
+        note:
+          typeof input[noteField] === 'string'
+            ? input[noteField].trim()
+            : existingRecord && typeof existingRecord.note === 'string'
+              ? existingRecord.note
+              : '',
+      };
+    }),
+  };
+}
+
+function buildAttendanceSummary(students, sessions, records) {
+  const studentRows = students.map((student) => ({
+    id: student.id,
+    fullName: `${student.first_name} ${student.last_name}`,
+    presentCount: 0,
+    absentCount: 0,
+    lateCount: 0,
+    justifiedCount: 0,
+  }));
+  const studentMap = new Map(studentRows.map((student) => [student.id, student]));
+
+  for (const record of records) {
+    const student = studentMap.get(record.student_id);
+
+    if (!student) {
+      continue;
+    }
+
+    if (record.status === 'present') student.presentCount += 1;
+    if (record.status === 'absent') student.absentCount += 1;
+    if (record.status === 'late') student.lateCount += 1;
+    if (record.status === 'justified') student.justifiedCount += 1;
+  }
+
+  const totalSessions = sessions.length;
+  const rowsWithRates = studentRows.map((student) => {
+    const attendanceRate = totalSessions
+      ? roundGrade(((student.presentCount + student.lateCount) / totalSessions) * 100)
+      : null;
+
+    return {
+      ...student,
+      attendanceRate,
+    };
+  });
+
+  const totals = rowsWithRates.reduce(
+    (accumulator, student) => ({
+      presentCount: accumulator.presentCount + student.presentCount,
+      absentCount: accumulator.absentCount + student.absentCount,
+      lateCount: accumulator.lateCount + student.lateCount,
+      justifiedCount: accumulator.justifiedCount + student.justifiedCount,
+    }),
+    { presentCount: 0, absentCount: 0, lateCount: 0, justifiedCount: 0 }
+  );
+
+  return {
+    totalSessions,
+    studentRows: rowsWithRates,
+    totals,
   };
 }
 
@@ -48,6 +293,60 @@ function groupTeacherCourses(rows) {
   }
 
   return [...groupsMap.values()];
+}
+
+function buildTeacherDashboardOverview(rows) {
+  const rowByAssignmentId = new Map(rows.map((row) => [row.assignment_id, row]));
+
+  const courses = groupTeacherCourses(rows).map((course) => {
+    const assignments = course.assignments.map((assignment) => {
+      const overview = rowByAssignmentId.get(assignment.id);
+
+      return {
+        ...assignment,
+        studentCount: Number((overview && overview.student_count) || 0),
+        taskCount: Number((overview && overview.task_count) || 0),
+        categoryCount: Number((overview && overview.category_count) || 0),
+        totalWeight: Number((overview && overview.total_weight) || 0),
+        attendanceSessionCount: Number((overview && overview.attendance_session_count) || 0),
+        lastAttendanceDate: (overview && overview.last_attendance_date) || null,
+        lastTaskDate: (overview && overview.last_task_date) || null,
+        isEvaluationReady: Number((overview && overview.total_weight) || 0) === 100,
+      };
+    });
+
+    return {
+      ...course,
+      assignments,
+      assignmentCount: assignments.length,
+      studentCount: assignments.reduce((max, assignment) => Math.max(max, assignment.studentCount), 0),
+      activityCount: assignments.reduce((accumulator, assignment) => accumulator + assignment.taskCount, 0),
+      attendanceSessionCount: assignments.reduce(
+        (accumulator, assignment) => accumulator + assignment.attendanceSessionCount,
+        0
+      ),
+      pendingEvaluationCount: assignments.filter((assignment) => !assignment.isEvaluationReady).length,
+      isEvaluationReady: assignments.length > 0 && assignments.every((assignment) => assignment.isEvaluationReady),
+    };
+  });
+
+  const assignments = rows.map((row) => ({
+    id: row.assignment_id,
+    groupId: row.group_id,
+    groupLabel: formatGroupLabel(row),
+    subjectId: row.subject_id,
+    subjectName: row.subject_name,
+    studentCount: Number(row.student_count || 0),
+    taskCount: Number(row.task_count || 0),
+    categoryCount: Number(row.category_count || 0),
+    totalWeight: Number(row.total_weight || 0),
+    attendanceSessionCount: Number(row.attendance_session_count || 0),
+    lastAttendanceDate: row.last_attendance_date || null,
+    lastTaskDate: row.last_task_date || null,
+    isEvaluationReady: Number(row.total_weight || 0) === 100,
+  }));
+
+  return { courses, assignments };
 }
 
 function buildAcademicMetrics(students, categories, tasks, grades) {
@@ -140,9 +439,317 @@ function buildAcademicMetrics(students, categories, tasks, grades) {
   };
 }
 
+function sortTasksByCreation(tasks) {
+  return [...tasks].sort((left, right) => {
+    const leftCreatedAt = String(left.created_at || '');
+    const rightCreatedAt = String(right.created_at || '');
+
+    if (leftCreatedAt !== rightCreatedAt) {
+      return leftCreatedAt.localeCompare(rightCreatedAt);
+    }
+
+    return Number(left.id) - Number(right.id);
+  });
+}
+
+function buildGradeMatrix(context) {
+  const orderedTasks = sortTasksByCreation(context.tasks);
+  const gradeMap = new Map(
+    context.grades.map((grade) => [`${Number(grade.student_id)}:${Number(grade.task_id)}`, Number(grade.score)])
+  );
+  const taskCountsByCategory = orderedTasks.reduce((accumulator, task) => {
+    const categoryId = Number(task.category_id);
+    accumulator.set(categoryId, (accumulator.get(categoryId) || 0) + 1);
+    return accumulator;
+  }, new Map());
+
+  const filters = context.categories
+    .map((category) => ({
+      id: Number(category.id),
+      label: category.name,
+      taskCount: taskCountsByCategory.get(Number(category.id)) || 0,
+    }))
+    .filter((filter) => filter.taskCount > 0);
+
+  const tasks = orderedTasks.map((task) => ({
+    id: Number(task.id),
+    title: task.title,
+    categoryId: Number(task.category_id),
+    categoryName: task.category_name,
+    taskType: normalizeTaskType(task.task_type),
+    taskTypeLabel: TASK_TYPE_LABELS[normalizeTaskType(task.task_type)],
+    maxScore: Number(task.max_score),
+    createdAt: task.created_at,
+  }));
+
+  const rows = context.students.map((student) => {
+    const cells = tasks.map((task) => {
+      const rawScore = gradeMap.get(`${Number(student.id)}:${Number(task.id)}`);
+      const normalizedScore =
+        rawScore != null && Number(task.maxScore) > 0 ? roundGrade((Number(rawScore) / Number(task.maxScore)) * 10) : null;
+
+      let status = 'empty';
+
+      if (normalizedScore != null) {
+        if (normalizedScore < 5) {
+          status = 'fail';
+        } else if (normalizedScore === 5) {
+          status = 'warn';
+        } else {
+          status = 'pass';
+        }
+      }
+
+      return {
+        taskId: Number(task.id),
+        categoryId: Number(task.categoryId),
+        maxScore: Number(task.maxScore),
+        rawScore: rawScore != null ? String(rawScore) : '',
+        normalizedScore,
+        status,
+      };
+    });
+
+    return {
+      studentId: Number(student.id),
+      fullName: `${student.first_name} ${student.last_name}`,
+      cells,
+    };
+  });
+
+  return {
+    tasks,
+    filters,
+    rows,
+  };
+}
+
+function buildStudentProfile(context, studentId) {
+  const normalizedStudentId = Number(studentId);
+  const student = context.students.find((row) => Number(row.id) === normalizedStudentId);
+
+  if (!student) {
+    return null;
+  }
+
+  const gradesByTask = new Map();
+
+  for (const grade of context.grades) {
+    if (Number(grade.student_id) === normalizedStudentId) {
+      gradesByTask.set(Number(grade.task_id), Number(grade.score));
+    }
+  }
+
+  const tasksByCategory = new Map();
+
+  for (const category of context.categories) {
+    tasksByCategory.set(Number(category.id), []);
+  }
+
+  for (const task of context.tasks) {
+    const categoryId = Number(task.category_id);
+
+    if (!tasksByCategory.has(categoryId)) {
+      tasksByCategory.set(categoryId, []);
+    }
+
+    tasksByCategory.get(categoryId).push(task);
+  }
+
+  const categoryRows = context.categories.map((category) => {
+    const categoryId = Number(category.id);
+    const categoryTasks = tasksByCategory.get(categoryId) || [];
+    const gradedTasks = categoryTasks.filter((task) => gradesByTask.has(Number(task.id)));
+    const average = gradedTasks.length
+      ? roundGrade(
+          gradedTasks.reduce((accumulator, task) => {
+            const score = gradesByTask.get(Number(task.id));
+            const normalized = Number(task.max_score) > 0 ? (Number(score) / Number(task.max_score)) * 10 : null;
+            return normalized == null ? accumulator : accumulator + normalized;
+          }, 0) / gradedTasks.length
+        )
+      : null;
+
+    return {
+      id: categoryId,
+      name: category.name,
+      weight: Number(category.weight),
+      totalTasks: categoryTasks.length,
+      gradedTasks: gradedTasks.length,
+      average,
+    };
+  });
+
+  const gradedTasksTotal = context.tasks.filter((task) => gradesByTask.has(Number(task.id))).length;
+  const attendanceRow = context.attendance.studentRows.find((row) => Number(row.id) === normalizedStudentId) || null;
+  const weighted = categoryRows
+    .filter((row) => row.average != null)
+    .reduce(
+      (accumulator, row) => ({
+        total: accumulator.total + Number(row.average) * Number(row.weight),
+        weight: accumulator.weight + Number(row.weight),
+      }),
+      { total: 0, weight: 0 }
+    );
+  const totalWeight = roundGrade(context.categories.reduce((accumulator, row) => accumulator + Number(row.weight || 0), 0));
+  const finalAverage = totalWeight === 100 && weighted.weight ? roundGrade(weighted.total / 100) : null;
+  const currentAverage = weighted.weight ? roundGrade(weighted.total / weighted.weight) : null;
+
+  const taskRows = context.tasks.map((task) => {
+    const score = gradesByTask.get(Number(task.id));
+    const normalizedScore = score != null && Number(task.max_score) > 0 ? roundGrade((Number(score) / Number(task.max_score)) * 10) : null;
+
+    return {
+      id: Number(task.id),
+      title: task.title,
+      categoryName: task.category_name,
+      taskDate: task.task_date,
+      maxScore: Number(task.max_score),
+      score: score != null ? Number(score) : null,
+      normalizedScore,
+    };
+  });
+
+  return {
+    id: Number(student.id),
+    fullName: `${student.first_name} ${student.last_name}`,
+    firstName: student.first_name,
+    lastName: student.last_name,
+    gradedTasksTotal,
+    totalTasks: context.tasks.length,
+    currentAverage,
+    finalAverage,
+    attendance: attendanceRow,
+    categoryRows,
+    taskRows,
+  };
+}
+
+function buildClassReport(context) {
+  const totalStudents = context.students.length;
+  const totalTasks = context.tasks.length;
+  const totalCategories = context.categories.length;
+  const totalWeight = context.metrics.totalWeight;
+  const isWeightComplete = context.metrics.isWeightComplete;
+  const latestTask = context.tasks.length ? context.tasks[context.tasks.length - 1] : null;
+  const latestAttendance = context.attendanceSessions.length ? context.attendanceSessions[0] : null;
+
+  const gradeMap = new Map();
+
+  for (const grade of context.grades) {
+    gradeMap.set(`${grade.student_id}:${grade.task_id}`, Number(grade.score));
+  }
+
+  const ungradedByTask = context.tasks.map((task) => {
+    let pendingCount = 0;
+
+    for (const student of context.students) {
+      if (!gradeMap.has(`${student.id}:${task.id}`)) {
+        pendingCount += 1;
+      }
+    }
+
+    return {
+      id: Number(task.id),
+      title: task.title,
+      categoryName: task.category_name,
+      taskDate: task.task_date,
+      pendingCount,
+      gradedCount: Math.max(totalStudents - pendingCount, 0),
+    };
+  });
+
+  const pendingGradeStudents = context.metrics.studentSummaries
+    .map((student) => {
+      const gradedCategories = student.categoryAverages.filter((category) => category.average != null).length;
+      return {
+        id: Number(student.id),
+        fullName: student.fullName,
+        gradedCategories,
+        totalCategories,
+        average: student.displayAverage,
+      };
+    })
+    .filter((student) => student.gradedCategories < totalCategories)
+    .sort((a, b) => a.gradedCategories - b.gradedCategories || a.fullName.localeCompare(b.fullName));
+
+  const attendanceRiskStudents = context.attendance.studentRows
+    .filter((student) => student.attendanceRate != null && student.attendanceRate < 80)
+    .map((student) => ({
+      id: Number(student.id),
+      fullName: student.fullName,
+      attendanceRate: Number(student.attendanceRate),
+      absentCount: Number(student.absentCount),
+      lateCount: Number(student.lateCount),
+    }))
+    .sort((a, b) => a.attendanceRate - b.attendanceRate || b.absentCount - a.absentCount);
+
+  return {
+    headline: {
+      totalStudents,
+      totalTasks,
+      totalCategories,
+      totalWeight,
+      isWeightComplete,
+      groupAverage: context.metrics.groupAverage,
+      latestTask,
+      latestAttendance,
+    },
+    ungradedByTask,
+    pendingGradeStudents,
+    attendanceRiskStudents,
+  };
+}
+
 async function getTeacherCourses(teacherId) {
   const rows = await academicModel.listTeacherGroups(teacherId);
   return groupTeacherCourses(rows);
+}
+
+async function getTeacherAcademicDashboardData(teacherId) {
+  const [overviewRows, uniqueStudentsResult, recentTasks, recentAttendance] = await Promise.all([
+    academicModel.listTeacherAssignmentsOverview(teacherId),
+    academicModel.countTeacherUniqueStudents(teacherId),
+    academicModel.listRecentTasksForTeacher(teacherId, 6),
+    academicModel.listRecentAttendanceSessionsForTeacher(teacherId, 6),
+  ]);
+
+  const { courses, assignments } = buildTeacherDashboardOverview(overviewRows);
+
+  const stats = {
+    totalClasses: assignments.length,
+    totalGroups: courses.length,
+    totalStudents: Number(uniqueStudentsResult.count || 0),
+    totalActivities: assignments.reduce((accumulator, assignment) => accumulator + assignment.taskCount, 0),
+    totalAttendanceSessions: assignments.reduce((accumulator, assignment) => accumulator + assignment.attendanceSessionCount, 0),
+    pendingEvaluationCount: assignments.filter((assignment) => !assignment.isEvaluationReady).length,
+  };
+
+  const alerts = assignments
+    .filter((assignment) => !assignment.isEvaluationReady || assignment.categoryCount === 0)
+    .map((assignment) => ({
+      id: assignment.id,
+      label: `${assignment.groupLabel} · ${assignment.subjectName}`,
+      reason:
+        assignment.categoryCount === 0
+          ? 'Sin categorias de evaluacion configuradas.'
+          : `Ponderacion actual: ${assignment.totalWeight}%`,
+    }));
+
+  return {
+    stats,
+    courses,
+    assignments,
+    alerts,
+    recentTasks: recentTasks.map((task) => ({
+      ...task,
+      groupLabel: formatGroupLabel(task),
+    })),
+    recentAttendance: recentAttendance.map((session) => ({
+      ...session,
+      groupLabel: formatGroupLabel(session),
+    })),
+  };
 }
 
 async function getTeacherGroupAssignments(teacherId, groupId) {
@@ -157,6 +764,35 @@ async function getTeacherGroupAssignments(teacherId, groupId) {
   }));
 }
 
+async function ensureDefaultCategoriesForAssignment(assignmentId, categories) {
+  if (Array.isArray(categories) && categories.length > 0) {
+    return categories;
+  }
+
+  const pendingTemplates = getDefaultCategoryTemplates();
+
+  if (!pendingTemplates.length) {
+    return categories;
+  }
+
+  const existingByName = new Set((categories || []).map((category) => normalizeLabel(category.name)));
+
+  for (const templateName of pendingTemplates) {
+    if (existingByName.has(normalizeLabel(templateName))) {
+      continue;
+    }
+
+    await academicModel.createCategory(assignmentId, {
+      name: templateName,
+      weight: 0,
+    });
+
+    existingByName.add(normalizeLabel(templateName));
+  }
+
+  return academicModel.listCategoriesByAssignment(assignmentId);
+}
+
 async function getAssignmentContext(teacherId, assignmentId) {
   const assignment = await academicModel.findTeachingAssignmentForTeacher(assignmentId, teacherId);
 
@@ -164,16 +800,21 @@ async function getAssignmentContext(teacherId, assignmentId) {
     return null;
   }
 
-  const [students, categories, tasks, grades, groupAssignments, courses] = await Promise.all([
+  const [students, categories, tasks, grades, groupAssignments, courses, attendanceSessions, attendanceRecords] = await Promise.all([
     academicModel.listStudentsByGroup(assignment.group_id),
     academicModel.listCategoriesByAssignment(assignment.id),
     academicModel.listTasksByAssignment(assignment.id),
     academicModel.listGradesByAssignment(assignment.id),
     getTeacherGroupAssignments(teacherId, assignment.group_id),
     getTeacherCourses(teacherId),
+    academicModel.listAttendanceSessionsByAssignment(assignment.id),
+    academicModel.listAttendanceRecordsByAssignment(assignment.id),
   ]);
 
-  const metrics = buildAcademicMetrics(students, categories, tasks, grades);
+  const ensuredCategories = await ensureDefaultCategoriesForAssignment(assignment.id, categories);
+
+  const metrics = buildAcademicMetrics(students, ensuredCategories, tasks, grades);
+  const attendance = buildAttendanceSummary(students, attendanceSessions, attendanceRecords);
 
   return {
     assignment: {
@@ -187,10 +828,13 @@ async function getAssignmentContext(teacherId, assignmentId) {
       teacherUsername: assignment.teacher_username,
     },
     students,
-    categories,
+    categories: ensuredCategories,
     tasks,
     grades,
     metrics,
+    attendanceSessions,
+    attendanceRecords,
+    attendance,
     groupAssignments,
     courses,
   };
@@ -239,6 +883,7 @@ async function getTask(assignmentId, taskId) {
 async function createTask(assignmentId, data) {
   return academicModel.createTask(assignmentId, {
     categoryId: Number(data.categoryId),
+    taskType: normalizeTaskType(data.taskType),
     title: data.title,
     description: data.description || '',
     taskDate: data.taskDate,
@@ -247,9 +892,14 @@ async function createTask(assignmentId, data) {
   });
 }
 
+function getTaskTypeCategoryErrors(categories) {
+  return {};
+}
+
 async function updateTask(assignmentId, taskId, data) {
   return academicModel.updateTask(assignmentId, taskId, {
     categoryId: Number(data.categoryId),
+    taskType: normalizeTaskType(data.taskType),
     title: data.title,
     description: data.description || '',
     taskDate: data.taskDate,
@@ -291,10 +941,148 @@ async function saveGrades(context, body) {
   return { error: null };
 }
 
+async function saveSingleGrade(context, payload) {
+  const studentId = Number(payload.studentId);
+  const taskId = Number(payload.taskId);
+  const rawValue = String(payload.score == null ? '' : payload.score).trim();
+
+  const student = context.students.find((entry) => Number(entry.id) === studentId);
+  if (!student) {
+    return { error: 'Alumno no valido para esta clase.' };
+  }
+
+  const task = context.tasks.find((entry) => Number(entry.id) === taskId);
+  if (!task) {
+    return { error: 'Actividad no valida para esta clase.' };
+  }
+
+  let normalizedScore = null;
+
+  if (rawValue === '') {
+    await academicModel.deleteGrade(taskId, studentId);
+  } else {
+    const parsedNumericValue = Number(rawValue.replace(',', '.'));
+    const numericValue = Math.min(10, Math.max(0, parsedNumericValue));
+
+    if (!Number.isFinite(parsedNumericValue) || numericValue > Number(task.max_score)) {
+      return {
+        error: `La nota de ${student.first_name} ${student.last_name} para ${task.title} no es valida.`,
+      };
+    }
+
+    await academicModel.upsertGrade(taskId, studentId, numericValue);
+    normalizedScore = numericValue;
+  }
+
+  const mergedGrades = context.grades.filter(
+    (grade) => !(Number(grade.student_id) === studentId && Number(grade.task_id) === taskId)
+  );
+
+  if (normalizedScore != null) {
+    mergedGrades.push({
+      student_id: studentId,
+      task_id: taskId,
+      score: normalizedScore,
+    });
+  }
+
+  const metrics = buildAcademicMetrics(context.students, context.categories, context.tasks, mergedGrades);
+  const studentSummary = metrics.studentSummaries.find((entry) => Number(entry.id) === studentId) || null;
+  const displayAverage = studentSummary && studentSummary.displayAverage != null ? Number(studentSummary.displayAverage) : null;
+  const finalStatus = displayAverage == null ? 'empty' : displayAverage < 5 ? 'fail' : displayAverage === 5 ? 'warn' : 'pass';
+
+  return {
+    error: null,
+    displayAverage,
+    finalStatus,
+  };
+}
+
+async function getAttendanceSession(assignmentId, sessionId) {
+  return academicModel.findAttendanceSessionById(assignmentId, sessionId);
+}
+
+async function getAttendanceSessionThread(assignmentId, sessionId) {
+  const session = await academicModel.findAttendanceSessionById(assignmentId, sessionId);
+
+  if (!session) {
+    return null;
+  }
+
+  const records = await academicModel.listAttendanceRecordsBySession(sessionId);
+
+  return {
+    session,
+    records,
+  };
+}
+
+function validateAttendanceForm(students, input) {
+  const values = getAttendanceSessionFormValues(students, input);
+  const fieldErrors = {};
+
+  if (!values.sessionDate) {
+    fieldErrors.sessionDate = { msg: 'Debes indicar la fecha de la sesion.' };
+  }
+
+  for (const record of values.records) {
+    if (!ATTENDANCE_STATUSES.includes(record.status)) {
+      fieldErrors.attendance = { msg: 'Hay estados de asistencia no validos en la sesion.' };
+      break;
+    }
+  }
+
+  return {
+    values,
+    fieldErrors,
+    isValid: Object.keys(fieldErrors).length === 0,
+  };
+}
+
+async function createAttendanceSession(assignmentId, currentUserId, values) {
+  return academicModel.createAttendanceSession(assignmentId, {
+    sessionDate: values.sessionDate,
+    createdBy: currentUserId,
+    records: values.records.map((record) => ({
+      studentId: record.studentId,
+      status: record.status,
+      note: record.note,
+    })),
+  });
+}
+
+async function updateAttendanceSession(assignmentId, sessionId, values) {
+  return academicModel.updateAttendanceSession(assignmentId, sessionId, {
+    sessionDate: values.sessionDate,
+    records: values.records.map((record) => ({
+      studentId: record.studentId,
+      status: record.status,
+      note: record.note,
+    })),
+  });
+}
+
 module.exports = {
+  ATTENDANCE_STATUSES,
+  ATTENDANCE_STATUS_LABELS,
+  TASK_TYPES,
+  TASK_TYPE_LABELS,
+  getTaskTypeOptions,
+  getTaskTypeOptionsForCategories,
+  getDefaultCategoryTemplates,
+  getPendingDefaultCategoryTemplates,
+  normalizeTaskType,
+  inferTaskTypeFromCategoryName,
+  resolveCategoryForTaskType,
+  getTaskTypeCategoryErrors,
   getCategoryFormValues,
   getTaskFormValues,
+  getAttendanceSessionFormValues,
+  buildGradeMatrix,
+  buildStudentProfile,
+  buildClassReport,
   getTeacherCourses,
+  getTeacherAcademicDashboardData,
   getTeacherGroupAssignments,
   getAssignmentContext,
   validateCategoryWeight,
@@ -307,4 +1095,10 @@ module.exports = {
   updateTask,
   deleteTask,
   saveGrades,
+  saveSingleGrade,
+  getAttendanceSession,
+  getAttendanceSessionThread,
+  validateAttendanceForm,
+  createAttendanceSession,
+  updateAttendanceSession,
 };

@@ -1,25 +1,69 @@
-<div class="module-aligned-shell">
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Edicion</span>
-    <h2>Editar incidencia</h2>
-    <p>
-      Revisa y actualiza la informacion general de la incidencia. El cambio de estado se mantiene como accion separada.
-    </p>
-  </div>
-
-  <div class="inline-actions wrap-actions">
-    <a class="button button-secondary" href="/incidencias/<%= incident.id %>">Volver al detalle</a>
-  </div>
-</section>
-<section class="panel-card form-card">
-  <form method="post" action="/incidencias/<%= incident.id %>" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/incidencias/<%= incident.id %>">Cancelar</a>
-      <button type="submit" class="button button-primary">Guardar cambios</button>
+<div class="incidents-form-page">
+  <section class="incidents-form-hero">
+    <div>
+      <span class="dashboard-kicker">Edicion</span>
+      <h2>Editar incidencia</h2>
+      <p>Revisa y actualiza la informacion general de la incidencia. El cambio de estado se mantiene como accion separada.</p>
     </div>
-  </form>
-</section>
+
+    <div class="incidents-hero-actions">
+      <a class="incidents-ghost-action" href="/incidencias/<%= incident.id %>">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al detalle</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="incidents-form-layout">
+    <article class="incidents-form-card">
+      <div class="incidents-card-header">
+        <div>
+          <span class="incidents-section-kicker">Datos principales</span>
+          <h3>Actualizar incidencia</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/incidencias/<%= incident.id %>" class="form-stack incidents-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
+
+        <div class="incidents-form-actions">
+          <a class="incidents-ghost-action" href="/incidencias/<%= incident.id %>">Cancelar</a>
+          <button type="submit" class="incidents-secondary-action incidents-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="incidents-side-stack">
+      <article class="incidents-info-card">
+        <div class="incidents-card-header">
+          <div>
+            <span class="incidents-section-kicker">Resumen actual</span>
+            <h3>Estado de la incidencia</h3>
+          </div>
+        </div>
+        <div class="incidents-info-pills">
+          <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+          <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+        </div>
+        <p>Ultima actualizacion: <strong><%= helpers.formatDate(incident.updated_at) %></strong></p>
+      </article>
+
+      <article class="incidents-info-card">
+        <div class="incidents-card-header">
+          <div>
+            <span class="incidents-section-kicker">Acceso rapido</span>
+            <h3>Siguiente paso</h3>
+          </div>
+        </div>
+        <p>Si necesitas avanzar el seguimiento, cambia el estado desde la pantalla de detalle.</p>
+        <a class="incidents-secondary-action" href="/incidencias/<%= incident.id %>">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span>Ir al detalle</span>
+        </a>
+      </article>
+    </aside>
+  </section>
 </div>
