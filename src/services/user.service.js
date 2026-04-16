@@ -110,6 +110,14 @@ async function resetUserPassword(id, newPassword) {
   return userModel.updateUserPassword(id, passwordHash);
 }
 
+async function updateUserProfilePhoto(id, profilePhotoMimeType, profilePhotoData) {
+  return userModel.updateUserProfilePhoto(id, profilePhotoMimeType, profilePhotoData);
+}
+
+async function getUserProfilePhotoById(id) {
+  return userModel.findProfilePhotoByUserId(id);
+}
+
 function canChangeOwnAdminRole(targetUser, currentUser, nextRole) {
   return !(targetUser.id === currentUser.id && targetUser.role === 'admin' && nextRole !== 'admin');
 }
@@ -130,6 +138,8 @@ module.exports = {
   updateUser,
   toggleUserStatus,
   resetUserPassword,
+  updateUserProfilePhoto,
+  getUserProfilePhotoById,
   canChangeOwnAdminRole,
   canChangeOwnActiveState,
 };

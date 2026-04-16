@@ -133,7 +133,7 @@ async function getTodayAgenda(userId, hoursWindow = 4) {
       eventType: null,
       category: event.category,
       location: null,
-      url: `/calendario/personal/${event.id}`,
+      url: `/calendario/agenda/eventos/${event.id}`,
     })),
     ...generalEvents.map((event) => ({
       source: 'general',
@@ -145,7 +145,7 @@ async function getTodayAgenda(userId, hoursWindow = 4) {
       eventType: event.event_type,
       category: null,
       location: event.location,
-      url: `/calendario/general/${event.id}`,
+      url: `/calendario/agenda/centro/${event.id}`,
     })),
     ...scheduleBlocks.map((block) => ({
       source: 'schedule',

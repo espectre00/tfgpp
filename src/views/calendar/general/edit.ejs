@@ -7,15 +7,15 @@
     <p>Actualiza la informacion del evento manteniendo el calendario comun del centro al dia.</p>
   </div>
 
-  <a class="button button-secondary" href="/calendario/general/<%= event.id %>">Volver al detalle</a>
+  <a class="button button-secondary" href="/calendario/agenda/centro/<%= event.id %>">Volver al detalle</a>
 </section>
 
 <section class="panel-card form-card">
-  <form method="post" action="/calendario/general/<%= event.id %>" class="form-stack">
+  <form method="post" action="/calendario/agenda/centro/<%= event.id %>" class="form-stack">
     <%- include('./form-fields', { values, fieldErrors, eventTypeOptions }) %>
 
     <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/calendario/general/<%= event.id %>">Cancelar</a>
+      <a class="button button-secondary" href="/calendario/agenda/centro/<%= event.id %>">Cancelar</a>
       <button type="submit" class="button button-primary">Guardar cambios</button>
     </div>
   </form>

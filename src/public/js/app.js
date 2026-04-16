@@ -310,6 +310,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const profilePhotoInput = document.querySelector('[data-profile-photo-input]');
+
+  if (profilePhotoInput) {
+    profilePhotoInput.addEventListener('change', () => {
+      if (!profilePhotoInput.files || !profilePhotoInput.files.length) {
+        return;
+      }
+
+      const form = profilePhotoInput.closest('form');
+
+      if (form) {
+        form.submit();
+      }
+    });
+  }
+
   document.querySelectorAll('a[href]').forEach((link) => {
     link.addEventListener('click', (event) => {
       if (prefersReducedMotion) {

@@ -14,13 +14,167 @@ const GENERAL_EVENT_TYPES = [
 ];
 
 const WEEK_DAYS = [1, 2, 3, 4, 5];
+const AGENDA_SOURCE_FILTERS = ['all', 'personal', 'global'];
+const SCHEDULE_VIEW_CONFIG = {
+  days: WEEK_DAYS,
+  dayLabels: {
+    1: 'Lunes',
+    2: 'Martes',
+    3: 'Miercoles',
+    4: 'Jueves',
+    5: 'Viernes',
+  },
+  startMinute: 0,
+  endMinute: 1440,
+  minutesPerHour: 60,
+  slotHeightPx: 72,
+  nowRefreshMs: 30000,
+  initialScrollOffsetPx: 180,
+  minBlockHeightPx: 44,
+};
+const SCHEDULE_SIMULATED_BLOCKS = [
+  { dayOfWeek: 1, startTime: '08:00', endTime: '09:00', groupName: '1A', subjectName: 'Matematicas', classroom: 'Aula 3' },
+  { dayOfWeek: 1, startTime: '09:00', endTime: '10:00', groupName: '2B', subjectName: 'Fisica', classroom: 'Lab 1' },
+  { dayOfWeek: 1, startTime: '10:30', endTime: '11:30', groupName: '3A', subjectName: 'Tutoria', classroom: 'Aula 5' },
+  { dayOfWeek: 1, startTime: '12:15', endTime: '13:15', groupName: '1A', subjectName: 'Matematicas', classroom: 'Aula 3' },
+  { dayOfWeek: 1, startTime: '13:00', endTime: '14:00', groupName: '4B', subjectName: 'Tecnologia', classroom: 'Taller 2' },
+  { dayOfWeek: 1, startTime: '15:00', endTime: '16:00', groupName: '2C', subjectName: 'Refuerzo', classroom: 'Aula 2' },
+  { dayOfWeek: 2, startTime: '08:30', endTime: '09:30', groupName: '3B', subjectName: 'Quimica', classroom: 'Lab 2' },
+  { dayOfWeek: 2, startTime: '09:30', endTime: '10:30', groupName: '1B', subjectName: 'Matematicas', classroom: 'Aula 4' },
+  { dayOfWeek: 2, startTime: '10:45', endTime: '11:45', groupName: '2A', subjectName: 'Fisica', classroom: 'Lab 1' },
+  { dayOfWeek: 2, startTime: '12:15', endTime: '13:15', groupName: '2A', subjectName: 'Laboratorio', classroom: 'Lab 1' },
+  { dayOfWeek: 2, startTime: '15:30', endTime: '16:30', groupName: '4A', subjectName: 'TIC', classroom: 'Aula Info' },
+  { dayOfWeek: 3, startTime: '08:00', endTime: '09:00', groupName: '1C', subjectName: 'Matematicas', classroom: 'Aula 1' },
+  { dayOfWeek: 3, startTime: '10:00', endTime: '11:00', groupName: '3A', subjectName: 'Fisica', classroom: 'Lab 1' },
+  { dayOfWeek: 3, startTime: '12:15', endTime: '13:15', groupName: '4C', subjectName: 'Robotica', classroom: 'Taller 1' },
+  { dayOfWeek: 3, startTime: '15:00', endTime: '16:00', groupName: '2B', subjectName: 'Refuerzo', classroom: 'Aula 6' },
+  { dayOfWeek: 4, startTime: '08:00', endTime: '09:00', groupName: '2C', subjectName: 'Matematicas', classroom: 'Aula 2' },
+  { dayOfWeek: 4, startTime: '09:00', endTime: '10:00', groupName: '3C', subjectName: 'Fisica', classroom: 'Lab 1' },
+  { dayOfWeek: 4, startTime: '10:30', endTime: '11:30', groupName: '1B', subjectName: 'Matematicas', classroom: 'Aula 4' },
+  { dayOfWeek: 4, startTime: '12:30', endTime: '13:30', groupName: '4B', subjectName: 'Proyecto', classroom: 'Aula Multi' },
+  { dayOfWeek: 4, startTime: '16:00', endTime: '17:00', groupName: '1C', subjectName: 'Refuerzo', classroom: 'Aula 1' },
+  { dayOfWeek: 5, startTime: '08:00', endTime: '09:00', groupName: '4A', subjectName: 'Tecnologia', classroom: 'Taller 2' },
+  { dayOfWeek: 5, startTime: '09:00', endTime: '10:00', groupName: '2A', subjectName: 'Fisica', classroom: 'Lab 1' },
+  { dayOfWeek: 5, startTime: '10:30', endTime: '11:30', groupName: '3B', subjectName: 'Tutoria', classroom: 'Aula 5' },
+  { dayOfWeek: 5, startTime: '12:15', endTime: '13:15', groupName: '1A', subjectName: 'Matematicas', classroom: 'Aula 3' },
+  { dayOfWeek: 5, startTime: '15:00', endTime: '16:00', groupName: '4C', subjectName: 'Proyecto', classroom: 'Aula Multi' },
+];
 
-function sortByDateAndTime(items) {
+function toDateKey(value) {
+  if (!value) {
+    return '';
+  }
+
+  if (value instanceof Date) {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  const rawValue = String(value);
+
+  if (/^\d{4}-\d{2}-\d{2}T/.test(rawValue)) {
+    return rawValue.slice(0, 10);
+  }
+
+  return rawValue.length >= 10 ? rawValue.slice(0, 10) : rawValue;
+}
+
+function toDateFromKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+
+  const [year, month, day] = value.split('-').map((token) => Number.parseInt(token, 10));
+  const parsedDate = new Date(year, month - 1, day);
+
+  if (
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.getFullYear() !== year ||
+    parsedDate.getMonth() !== month - 1 ||
+    parsedDate.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return parsedDate;
+}
+
+function addDays(date, amount) {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + amount);
+  return nextDate;
+}
+
+function getDateRangeKeys(startDate, endDate) {
+  const startKey = toDateKey(startDate);
+  const endKey = toDateKey(endDate);
+  const dayKeys = [];
+  let cursor = toDateFromKey(startKey);
+  const limit = toDateFromKey(endKey);
+
+  while (cursor && limit && cursor <= limit) {
+    dayKeys.push(toDateKey(cursor));
+    cursor = addDays(cursor, 1);
+  }
+
+  return dayKeys;
+}
+
+function normalizeGeneralEvent(event) {
+  return {
+    id: event.id,
+    source: 'global',
+    title: event.title,
+    description: event.description || '',
+    eventDate: toDateKey(event.event_date),
+    startTime: event.start_time,
+    endTime: event.end_time,
+    categoryOrType: event.event_type,
+    categoryLabel: 'Centro',
+    location: event.location || '',
+    isEditable: false,
+    detailUrl: `/calendario/agenda/centro/${event.id}`,
+  };
+}
+
+function normalizePersonalEvent(event) {
+  return {
+    id: event.id,
+    source: 'personal',
+    title: event.title,
+    description: event.description || '',
+    eventDate: toDateKey(event.event_date),
+    startTime: event.start_time,
+    endTime: event.end_time,
+    categoryOrType: event.category || '',
+    categoryLabel: event.category || 'Personal',
+    location: '',
+    isEditable: true,
+    detailUrl: `/calendario/agenda/eventos/${event.id}`,
+  };
+}
+
+function sortNormalizedEvents(items) {
   return [...items].sort((first, second) => {
-    const firstValue = `${first.event_date || ''} ${first.start_time || ''}`;
-    const secondValue = `${second.event_date || ''} ${second.start_time || ''}`;
+    const firstValue = `${first.eventDate || ''} ${first.startTime || ''} ${String(first.id)}`;
+    const secondValue = `${second.eventDate || ''} ${second.startTime || ''} ${String(second.id)}`;
     return firstValue.localeCompare(secondValue);
   });
+}
+
+function normalizeAgendaSourceFilter(value) {
+  const source = typeof value === 'string' ? value.toLowerCase() : 'all';
+  return AGENDA_SOURCE_FILTERS.includes(source) ? source : 'all';
+}
+
+function normalizeGlobalTypeFilter(value) {
+  if (typeof value !== 'string') {
+    return '';
+  }
+
+  return GENERAL_EVENT_TYPES.includes(value) ? value : '';
 }
 
 function groupScheduleBlocksByDay(blocks) {
@@ -38,6 +192,115 @@ function groupScheduleBlocksByDay(blocks) {
   }
 
   return initial;
+}
+
+function timeStringToMinutes(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const matchedTime = value.trim().match(/^(\d{2}):(\d{2})$/);
+
+  if (!matchedTime) {
+    return null;
+  }
+
+  const hours = Number.parseInt(matchedTime[1], 10);
+  const minutes = Number.parseInt(matchedTime[2], 10);
+
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+}
+
+function buildHourTicks() {
+  const ticks = [];
+
+  for (let hour = 0; hour < 24; hour += 1) {
+    ticks.push({
+      minute: hour * 60,
+      label: `${String(hour).padStart(2, '0')}:00`,
+    });
+  }
+
+  return ticks;
+}
+
+function buildSimulatedScheduleBlocks(userId) {
+  return SCHEDULE_SIMULATED_BLOCKS.map((block, index) => ({
+    id: -(index + 1),
+    user_id: userId,
+    day_of_week: block.dayOfWeek,
+    start_time: block.startTime,
+    end_time: block.endTime,
+    group_name: block.groupName,
+    subject_name: block.subjectName,
+    classroom: block.classroom,
+    teacher_name: '',
+    teacher_username: '',
+  }));
+}
+
+function getScheduleBlockTone(block) {
+  const seed = `${block.subject_name || ''}-${block.group_name || ''}`;
+  let hash = 0;
+
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash << 5) - hash + seed.charCodeAt(index);
+    hash |= 0;
+  }
+
+  const toneIndex = Math.abs(hash % 6) + 1;
+  return `tone-${toneIndex}`;
+}
+
+function buildWeeklyScheduleViewModel(groupedBlocks, config = SCHEDULE_VIEW_CONFIG) {
+  const viewModel = config.days.reduce((accumulator, day) => {
+    const dayBlocks = groupedBlocks[day] || [];
+
+    accumulator[day] = dayBlocks
+      .map((block) => {
+        const startMinute = timeStringToMinutes(block.start_time);
+        let endMinute = timeStringToMinutes(block.end_time);
+
+        if (startMinute === null || endMinute === null) {
+          return null;
+        }
+
+        if (endMinute <= startMinute) {
+          endMinute = startMinute + 1;
+        }
+
+        const durationMinutes = endMinute - startMinute;
+        const topPx = (startMinute / config.minutesPerHour) * config.slotHeightPx;
+        const rawHeight = (durationMinutes / config.minutesPerHour) * config.slotHeightPx;
+        const heightPx = Math.max(config.minBlockHeightPx, rawHeight);
+
+        return {
+          id: block.id,
+          dayOfWeek: day,
+          startTime: block.start_time,
+          endTime: block.end_time,
+          startMinute,
+          endMinute,
+          durationMinutes,
+          topPx,
+          heightPx,
+          subjectName: block.subject_name,
+          groupName: block.group_name,
+          classroom: block.classroom,
+          teacherName: block.teacher_name || '',
+          toneClass: getScheduleBlockTone(block),
+        };
+      })
+      .filter(Boolean);
+
+    return accumulator;
+  }, {});
+
+  return viewModel;
 }
 
 function getGeneralEventFormValues(input = {}) {
@@ -79,18 +342,6 @@ function getScheduleBlockFormValues(input = {}) {
   };
 }
 
-async function getGeneralCalendarData() {
-  const [events, upcomingEvents] = await Promise.all([
-    generalEventModel.listGeneralEvents(),
-    generalEventModel.getUpcomingGeneralEvents(5),
-  ]);
-
-  return {
-    events: sortByDateAndTime(events),
-    upcomingEvents,
-  };
-}
-
 async function getGeneralEventById(id) {
   return generalEventModel.findGeneralEventById(id);
 }
@@ -108,18 +359,6 @@ async function updateGeneralEvent(id, data) {
 
 async function deleteGeneralEvent(id) {
   return generalEventModel.deleteGeneralEvent(id);
-}
-
-async function getPersonalCalendarData(userId) {
-  const [events, upcomingEvents] = await Promise.all([
-    personalEventModel.listPersonalEvents(userId),
-    personalEventModel.getUpcomingPersonalEvents(userId, 5),
-  ]);
-
-  return {
-    events: sortByDateAndTime(events),
-    upcomingEvents,
-  };
 }
 
 async function getPersonalEventById(id, userId) {
@@ -141,17 +380,27 @@ async function deletePersonalEvent(id, userId) {
   return personalEventModel.deletePersonalEvent(id, userId);
 }
 
-async function getOwnScheduleData(userId) {
-  const [user, blocks] = await Promise.all([
+async function getOwnScheduleData(userId, options = {}) {
+  const [user, blocksRaw] = await Promise.all([
     userModel.findById(userId),
     scheduleModel.listScheduleBlocksByUser(userId),
   ]);
+  const shouldUseSimulated = options.forceSimulated === true || !blocksRaw.length;
+  const blocks = shouldUseSimulated ? buildSimulatedScheduleBlocks(userId) : blocksRaw;
+  const groupedBlocks = groupScheduleBlocksByDay(blocks);
+  const viewConfig = { ...SCHEDULE_VIEW_CONFIG };
+  const viewModel = buildWeeklyScheduleViewModel(groupedBlocks, viewConfig);
+  const hourTicks = buildHourTicks();
 
   return {
     user,
     blocks,
-    groupedBlocks: groupScheduleBlocksByDay(blocks),
+    groupedBlocks,
     weekDays: WEEK_DAYS,
+    viewConfig,
+    viewModel,
+    hourTicks,
+    isSimulated: shouldUseSimulated,
   };
 }
 
@@ -194,18 +443,113 @@ async function getScheduleSelectableUsers() {
   return userModel.listActiveUsers();
 }
 
+function getAgendaDefaultStartDate() {
+  return new Date();
+}
+
+async function getUnifiedAgendaData(userId, options = {}) {
+  const includeGlobal = options.includeGlobal !== false;
+  const agendaView = options.view === 'month' ? 'month' : 'week';
+  const sourceFilter = normalizeAgendaSourceFilter(options.source);
+  const globalTypeFilter = normalizeGlobalTypeFilter(options.globalType);
+  const startDate = options.startDate instanceof Date ? options.startDate : new Date();
+  const endDate = options.endDate instanceof Date ? options.endDate : addDays(startDate, 6);
+  const dayKeys = getDateRangeKeys(startDate, endDate);
+  const rangeStartKey = dayKeys[0] || toDateKey(startDate);
+  const rangeEndKey = dayKeys[dayKeys.length - 1] || toDateKey(endDate);
+
+  const [personalEventsRaw, generalEventsRaw] = await Promise.all([
+    personalEventModel.listPersonalEvents(userId),
+    includeGlobal ? generalEventModel.listGeneralEvents() : Promise.resolve([]),
+  ]);
+
+  const personalEvents = personalEventsRaw
+    .map(normalizePersonalEvent)
+    .filter((event) => event.eventDate >= rangeStartKey && event.eventDate <= rangeEndKey);
+
+  const globalEvents = generalEventsRaw
+    .map(normalizeGeneralEvent)
+    .filter((event) => event.eventDate >= rangeStartKey && event.eventDate <= rangeEndKey)
+    .filter((event) => !globalTypeFilter || event.categoryOrType === globalTypeFilter);
+
+  const filteredPersonalEvents = sourceFilter === 'global' ? [] : personalEvents;
+  const filteredGlobalEvents = sourceFilter === 'personal' ? [] : globalEvents;
+  const events = sortNormalizedEvents([...filteredPersonalEvents, ...filteredGlobalEvents]);
+  const eventsByDay = dayKeys.reduce((accumulator, key) => {
+    accumulator[key] = [];
+    return accumulator;
+  }, {});
+
+  for (const event of events) {
+    if (!eventsByDay[event.eventDate]) {
+      eventsByDay[event.eventDate] = [];
+    }
+
+    eventsByDay[event.eventDate].push(event);
+  }
+
+  return {
+    startDate,
+    endDate,
+    dayKeys,
+    events,
+    eventsByDay,
+    counts: {
+      total: events.length,
+      personal: filteredPersonalEvents.length,
+      global: filteredGlobalEvents.length,
+    },
+    filtersApplied: {
+      view: agendaView,
+      source: sourceFilter,
+      globalType: globalTypeFilter,
+      includeGlobal,
+    },
+  };
+}
+
+async function getCalendarOverviewData(userId, options = {}) {
+  const includeGlobal = options.includeGlobal !== false;
+  const today = new Date();
+  const todayKey = toDateKey(today);
+  const endDate = addDays(today, 6);
+
+  const [agendaData, upcomingGlobalEventsRaw, scheduleData] = await Promise.all([
+    getUnifiedAgendaData(userId, {
+      includeGlobal,
+      startDate: today,
+      endDate,
+    }),
+    generalEventModel.getUpcomingGeneralEvents(5),
+    getOwnScheduleData(userId),
+  ]);
+
+  const dayOfWeek = today.getDay();
+  const mondayBasedDay = dayOfWeek === 0 ? 7 : dayOfWeek;
+  const todayScheduleBlocks = (scheduleData.groupedBlocks[mondayBasedDay] || []).map((block) => ({
+    ...block,
+    eventDate: todayKey,
+  }));
+
+  return {
+    todayKey,
+    todayEvents: agendaData.eventsByDay[todayKey] || [],
+    weekEvents: agendaData.events,
+    upcomingGlobalEvents: upcomingGlobalEventsRaw.map(normalizeGeneralEvent),
+    todayScheduleBlocks,
+  };
+}
+
 module.exports = {
   GENERAL_EVENT_TYPES,
   WEEK_DAYS,
   getGeneralEventFormValues,
   getPersonalEventFormValues,
   getScheduleBlockFormValues,
-  getGeneralCalendarData,
   getGeneralEventById,
   createGeneralEvent,
   updateGeneralEvent,
   deleteGeneralEvent,
-  getPersonalCalendarData,
   getPersonalEventById,
   createPersonalEvent,
   updatePersonalEvent,
@@ -217,4 +561,9 @@ module.exports = {
   updateScheduleBlock,
   deleteScheduleBlock,
   getScheduleSelectableUsers,
+  getAgendaDefaultStartDate,
+  getUnifiedAgendaData,
+  getCalendarOverviewData,
+  buildWeeklyScheduleViewModel,
+  timeStringToMinutes,
 };

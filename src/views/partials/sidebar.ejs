@@ -1,4 +1,4 @@
-<%
+<% 
   const fullName = currentUser ? currentUser.fullName : 'Usuario';
   const initials = fullName
     .split(/\s+/)
@@ -7,6 +7,7 @@
     .map((part) => part.charAt(0).toUpperCase())
     .join('') || 'U';
   const roleLabel = currentUser && currentUser.role === 'admin' ? 'ADMIN' : 'PROFESOR';
+  const profilePhotoUrl = currentUser && currentUser.profilePhotoUrl ? currentUser.profilePhotoUrl : null;
 %>
 
 <aside class="sidebar dashboard-sidebar">
@@ -16,7 +17,8 @@
         <img class="dashboard-brand-logo" src="/img/navbar-logo.png" alt="" />
       </span>
       <div class="dashboard-brand-copy">
-        <strong><%= appName %></strong>
+        <strong>Colegio Santa Gema Galgani</strong>
+        <span class="dashboard-brand-subtitle">Backoffice Interno</span>
       </div>
     </a>
 
@@ -24,7 +26,7 @@
       <a class="nav-link dashboard-nav-link <%= currentPath === '/dashboard' ? 'is-active' : '' %>" href="/dashboard">
         <span class="nav-link-main">
           <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
-          <span class="nav-link-label">Dashboard</span>
+          <span class="nav-link-label">Inicio</span>
         </span>
       </a>
       <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
@@ -39,7 +41,7 @@
           <span class="nav-link-label">Comunicados</span>
         </span>
       </a>
-      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario/general">
+      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
         <span class="nav-link-main">
           <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
           <span class="nav-link-label">Calendario</span>
@@ -54,7 +56,7 @@
       <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>" href="/mensajeria">
         <span class="nav-link-main">
           <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-          <span class="nav-link-label">Mensajeria</span>
+          <span class="nav-link-label">Mensajes</span>
         </span>
       </a>
       <% if (currentUser && currentUser.role === 'admin') { %>
@@ -69,7 +71,24 @@
   </div>
 
   <div class="dashboard-sidebar-profile">
-    <div class="dashboard-sidebar-avatar" aria-hidden="true"><%= initials %></div>
+    <form method="post" action="/perfil/foto" enctype="multipart/form-data" class="dashboard-sidebar-avatar-form">
+      <input
+        id="sidebarProfilePhotoInput"
+        class="dashboard-sidebar-avatar-input"
+        type="file"
+        name="profilePhoto"
+        accept="image/jpeg,image/png,image/webp"
+        data-profile-photo-input
+      />
+      <label for="sidebarProfilePhotoInput" class="dashboard-sidebar-avatar-button" title="Cambiar foto de perfil">
+        <% if (profilePhotoUrl) { %>
+          <img class="dashboard-sidebar-avatar-image" src="<%= profilePhotoUrl %>" alt="Foto de perfil de <%= fullName %>" />
+        <% } else { %>
+          <span class="dashboard-sidebar-avatar" aria-hidden="true"><%= initials %></span>
+        <% } %>
+        <span class="material-symbols-outlined dashboard-sidebar-avatar-edit" aria-hidden="true">photo_camera</span>
+      </label>
+    </form>
     <div class="dashboard-sidebar-user">
       <p class="dashboard-sidebar-name"><%= fullName %></p>
       <p class="dashboard-sidebar-role"><%= roleLabel %></p>

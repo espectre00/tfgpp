@@ -43,6 +43,20 @@ async function listUserConversations(userId) {
         )
       END AS display_name,
       CASE
+        WHEN conversations.type = 'group' THEN NULL
+        ELSE (
+          SELECT CASE
+            WHEN users.profile_photo_data IS NULL THEN NULL
+            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+          END
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_avatar_url,
+      CASE
         WHEN conversations.type = 'group' THEN (
           SELECT COUNT(*)
           FROM conversation_participants AS counted_participants
@@ -77,7 +91,7 @@ async function listUserConversations(userId) {
     WHERE conversation_participants.user_id = ?
     ORDER BY COALESCE(conversations.last_message_at, conversations.created_at) DESC, conversations.id DESC
   `,
-    [userId, userId, userId]
+    [userId, userId, userId, userId]
   );
 }
 
@@ -107,6 +121,20 @@ async function findConversationByIdForUser(conversationId, userId) {
         )
       END AS display_name,
       CASE
+        WHEN conversations.type = 'group' THEN NULL
+        ELSE (
+          SELECT CASE
+            WHEN users.profile_photo_data IS NULL THEN NULL
+            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+          END
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_avatar_url,
+      CASE
         WHEN conversations.type = 'group' THEN (
           SELECT COUNT(*)
           FROM conversation_participants AS counted_participants
@@ -128,7 +156,7 @@ async function findConversationByIdForUser(conversationId, userId) {
       AND conversation_participants.user_id = ?
     LIMIT 1
   `,
-    [userId, userId, conversationId, userId]
+    [userId, userId, userId, conversationId, userId]
   );
 }
 
@@ -137,7 +165,11 @@ async function listConversationParticipants(conversationId) {
 
   return db.all(
     `
-    SELECT users.id, users.full_name, users.username, users.email, users.role
+    SELECT users.id, users.full_name, users.username, users.email, users.role,
+      CASE
+        WHEN users.profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url
     FROM conversation_participants
     INNER JOIN users ON users.id = conversation_participants.user_id
     WHERE conversation_participants.conversation_id = ?
@@ -158,7 +190,11 @@ async function listConversationMessages(conversationId) {
       messages.created_at,
       messages.sender_id,
       users.full_name AS sender_name,
-      users.username AS sender_username
+      users.username AS sender_username,
+      CASE
+        WHEN users.profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+      END AS sender_profile_photo_url
     FROM messages
     INNER JOIN users ON users.id = messages.sender_id
     WHERE messages.conversation_id = ?

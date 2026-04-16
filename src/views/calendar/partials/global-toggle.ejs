@@ -1,0 +1,18 @@
+<form method="post" action="/calendario/preferencias" class="calendar-toggle-form">
+  <input type="hidden" name="returnTo" value="<%= returnTo %>" />
+  <input type="hidden" name="showGlobalEvents" value="0" />
+  <label class="calendar-toggle-switch">
+    <input
+      type="checkbox"
+      name="showGlobalEvents"
+      value="1"
+      <%= includeGlobalEvents ? 'checked' : '' %>
+      onchange="this.form.submit()"
+    />
+    <span class="calendar-toggle-track" aria-hidden="true"><span class="calendar-toggle-thumb"></span></span>
+    <span class="calendar-toggle-copy">
+      <strong>Mostrar eventos del centro</strong>
+      <small><%= includeGlobalEvents ? 'Agenda combinada (personal + centro)' : 'Solo eventos personales' %></small>
+    </span>
+  </label>
+</form>

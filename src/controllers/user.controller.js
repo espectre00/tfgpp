@@ -1,6 +1,7 @@
 const { matchedData, validationResult } = require('express-validator');
 
 const userService = require('../services/user.service');
+const profilePhotoService = require('../services/profile-photo.service');
 
 function getFieldErrors(req) {
   return validationResult(req).mapped();
@@ -257,6 +258,89 @@ async function resetUserPassword(req, res, next) {
   }
 }
 
+async function updateOwnProfilePhoto(req, res, next) {
+  try {
+    const backPath = req.profilePhotoBackPath || '/dashboard';
+
+    if (!req.session.user || !req.session.user.id) {
+      req.flash('error', 'Debes iniciar sesion para actualizar la foto de perfil.');
+      return res.redirect('/login');
+    }
+
+    if (!req.file) {
+      req.flash('error', 'Debes seleccionar una imagen para actualizar la foto de perfil.');
+      return res.redirect(backPath);
+    }
+
+    const currentUser = await userService.getUserById(req.session.user.id);
+
+    if (!currentUser || !currentUser.is_active) {
+      req.session.user = null;
+      req.flash('error', 'No se pudo actualizar la foto de perfil. Inicia sesion de nuevo.');
+      return res.redirect('/login');
+    }
+
+    const validatedPhoto = profilePhotoService.validateProfilePhoto(req.file);
+
+    if (validatedPhoto.error) {
+      req.flash('error', validatedPhoto.error);
+      return res.redirect(backPath);
+    }
+
+    const updatedUser = await userService.updateUserProfilePhoto(
+      currentUser.id,
+      validatedPhoto.mimeType,
+      validatedPhoto.photoBuffer
+    );
+
+    const nextProfilePhotoUrl = updatedUser && updatedUser.profile_photo_url
+      ? updatedUser.profile_photo_url
+      : profilePhotoService.getProfilePhotoPublicUrl(currentUser.id);
+
+    req.session.user = {
+      ...req.session.user,
+      profilePhotoUrl: nextProfilePhotoUrl,
+    };
+
+    req.flash('success', 'La foto de perfil se ha actualizado correctamente.');
+    return res.redirect(backPath);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function serveProfilePhoto(req, res, next) {
+  try {
+    const userId = parseUserId(req.params.id);
+
+    if (!userId) {
+      return res.status(404).end();
+    }
+
+    const photoRow = await userService.getUserProfilePhotoById(userId);
+
+    if (!photoRow || !photoRow.profile_photo_data || !photoRow.profile_photo_mime_type) {
+      return res.status(404).end();
+    }
+
+    if (!photoRow.is_active) {
+      return res.status(404).end();
+    }
+
+    const mimeType = String(photoRow.profile_photo_mime_type || '').trim().toLowerCase();
+
+    if (!mimeType) {
+      return res.status(404).end();
+    }
+
+    res.set('Content-Type', mimeType);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(photoRow.profile_photo_data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   listUsers,
   showNewUser,
@@ -265,4 +349,6 @@ module.exports = {
   updateUser,
   toggleUserStatus,
   resetUserPassword,
+  updateOwnProfilePhoto,
+  serveProfilePhoto,
 };

@@ -8,8 +8,8 @@
   </div>
 
   <div class="inline-actions wrap-actions">
-    <a class="button button-secondary" href="/calendario/personal">Volver a mi calendario</a>
-    <a class="button button-primary" href="/calendario/personal/<%= event.id %>/editar">Editar evento</a>
+    <a class="button button-secondary" href="/calendario/agenda">Volver a la agenda</a>
+    <a class="button button-primary" href="/calendario/agenda/eventos/<%= event.id %>/editar">Editar evento</a>
   </div>
 </section>
 
@@ -40,7 +40,7 @@
 
     <p class="section-copy">Esta accion elimina el evento de tu calendario personal.</p>
 
-    <form method="post" action="/calendario/personal/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento personal?');">
+    <form method="post" action="/calendario/agenda/eventos/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento personal?');">
       <button type="submit" class="button button-danger button-block">Eliminar evento</button>
     </form>
   </article>

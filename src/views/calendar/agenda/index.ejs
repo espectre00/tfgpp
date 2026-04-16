@@ -1,0 +1,137 @@
+<div class="calendar-page calendar-page-agenda">
+  <%- include('../partials/nav', { section, includeGlobalEvents, returnToPath }) %>
+
+  <script src="/vendor/fullcalendar/index.global.min.js"></script>
+  <script src="/js/calendar-agenda.js"></script>
+
+  <section class="calendar-agenda-stage" data-calendar-agenda>
+    <input type="hidden" name="start" value="<%= currentStartKey %>" data-calendar-state-start />
+    <input type="hidden" name="view" value="<%= agendaCalendarConfig.initialView === 'timeGridWeek' ? 'week' : 'month' %>" data-calendar-state-view />
+    <input type="hidden" name="day" value="<%= agendaCalendarConfig.initialDate %>" data-calendar-state-day />
+
+    <div class="calendar-live-toolbar" aria-label="Controles de calendario">
+      <div class="calendar-live-toolbar-nav">
+        <button type="button" class="calendar-live-toolbar-button is-icon" data-calendar-prev aria-label="Anterior">
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </button>
+        <button type="button" class="calendar-live-toolbar-button is-icon" data-calendar-next aria-label="Siguiente">
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+
+      <h2 class="calendar-live-toolbar-title" data-calendar-title></h2>
+
+      <div class="calendar-live-toolbar-views">
+        <button type="button" class="calendar-live-toolbar-button" data-calendar-view="dayGridMonth">Mes</button>
+        <button type="button" class="calendar-live-toolbar-button" data-calendar-view="timeGridWeek">Semana</button>
+      </div>
+    </div>
+
+    <div class="calendar-live-root calendar-live-root-agenda" data-calendar-root aria-label="Calendario de agenda"></div>
+
+    <div class="calendar-floating-popover is-hidden" data-calendar-preview-popover role="dialog" aria-modal="false" aria-label="Resumen del evento">
+      <button type="button" class="calendar-popover-close" data-calendar-close-popovers aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+
+      <div class="calendar-popover-eyebrow" data-calendar-preview-source></div>
+      <h3 data-calendar-preview-title></h3>
+      <p class="calendar-popover-meta" data-calendar-preview-datetime></p>
+      <p class="calendar-popover-meta" data-calendar-preview-type></p>
+      <p class="calendar-popover-meta" data-calendar-preview-location hidden></p>
+      <p class="calendar-popover-copy" data-calendar-preview-description hidden></p>
+
+      <div class="calendar-popover-actions">
+        <a class="calendar-secondary-action" href="#" data-calendar-preview-view data-no-page-transition>
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span>Ver detalle</span>
+        </a>
+        <a class="calendar-ghost-action" href="#" data-calendar-preview-edit data-no-page-transition hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          <span>Editar</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="calendar-floating-popover is-hidden" data-calendar-create-popover role="dialog" aria-modal="false" aria-label="Creacion rapida de evento">
+      <button type="button" class="calendar-popover-close" data-calendar-close-popovers aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+
+      <div class="calendar-popover-eyebrow">Creacion rapida</div>
+      <h3>Nuevo evento</h3>
+      <p class="calendar-popover-meta" data-calendar-create-context></p>
+
+      <form class="calendar-quick-create-form" data-calendar-create-form>
+        <input type="hidden" name="eventDate" data-calendar-create-date />
+
+        <label class="calendar-quick-field">
+          <span>Titulo</span>
+          <input type="text" name="title" maxlength="140" placeholder="Escribe un titulo" data-calendar-create-title />
+          <small data-calendar-field-error="title"></small>
+        </label>
+
+        <div class="calendar-quick-field-row">
+          <label class="calendar-quick-field">
+            <span>Inicio</span>
+            <input type="time" name="startTime" data-calendar-create-start />
+            <small data-calendar-field-error="startTime"></small>
+          </label>
+
+          <label class="calendar-quick-field">
+            <span>Fin</span>
+            <input type="time" name="endTime" data-calendar-create-end />
+            <small data-calendar-field-error="endTime"></small>
+          </label>
+        </div>
+
+        <label class="calendar-quick-field" data-calendar-admin-scope-field hidden>
+          <span>Destino</span>
+          <select name="scope" data-calendar-create-scope>
+            <option value="personal">Personal</option>
+            <option value="global">Centro</option>
+          </select>
+        </label>
+
+        <label class="calendar-quick-field" data-calendar-personal-field>
+          <span>Categoria</span>
+          <input type="text" name="category" maxlength="120" placeholder="Opcional" data-calendar-create-category />
+          <small data-calendar-field-error="category"></small>
+        </label>
+
+        <div data-calendar-global-fields hidden>
+          <label class="calendar-quick-field">
+            <span>Tipo global</span>
+            <select name="eventType" data-calendar-create-event-type>
+              <% agendaCalendarConfig.generalEventTypeOptions.forEach((option) => { %>
+                <option value="<%= option.value %>"><%= option.label %></option>
+              <% }) %>
+            </select>
+            <small data-calendar-field-error="eventType"></small>
+          </label>
+
+          <label class="calendar-quick-field">
+            <span>Ubicacion</span>
+            <input type="text" name="location" maxlength="160" placeholder="Opcional" data-calendar-create-location />
+            <small data-calendar-field-error="location"></small>
+          </label>
+        </div>
+
+        <p class="calendar-quick-form-error" data-calendar-create-error hidden></p>
+
+        <div class="calendar-popover-actions">
+          <button type="submit" class="calendar-primary-action" data-calendar-create-submit>
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            <span>Crear</span>
+          </button>
+          <a class="calendar-ghost-action" href="<%= agendaCalendarConfig.personalFormUrl %>" data-calendar-create-full-link data-no-page-transition>
+            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            <span>Abrir formulario completo</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script type="application/json" data-calendar-config><%- JSON.stringify(agendaCalendarConfig).replace(/</g, '\\u003c') %></script>
+</div>

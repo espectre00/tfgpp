@@ -1,0 +1,134 @@
+<div class="calendar-page">
+  <%- include('./partials/nav', { section }) %>
+
+  <section class="calendar-overview-hero">
+    <div>
+      <span class="dashboard-kicker">Planificacion integrada</span>
+      <h2>Calendario</h2>
+      <p>Visualiza tu dia, combina agenda personal con avisos del centro y entra rapido a tu horario docente.</p>
+    </div>
+
+    <div class="calendar-overview-hero-actions">
+      <a class="calendar-primary-action" href="/calendario/agenda/eventos/nuevo">
+        <span class="material-symbols-outlined" aria-hidden="true">add_task</span>
+        <span>Nuevo evento personal</span>
+      </a>
+      <a class="calendar-ghost-action" href="/calendario/agenda">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_view_week</span>
+        <span>Ir a calendario de agenda</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="calendar-overview-grid">
+    <article class="calendar-overview-card calendar-overview-card-main">
+    <div class="calendar-overview-card-header">
+      <div>
+        <span class="calendar-section-kicker">Hoy</span>
+        <h3>Tu jornada</h3>
+      </div>
+      <span class="calendar-overview-chip"><%= todayEvents.length %></span>
+    </div>
+
+    <% if (todayEvents.length) { %>
+      <div class="calendar-overview-list">
+        <% todayEvents.forEach((event) => { %>
+          <a class="calendar-overview-event-card" href="<%= event.detailUrl %>">
+            <div class="calendar-overview-event-main">
+              <span class="calendar-event-source-pill is-<%= event.source %>"><%= event.source === 'global' ? 'Centro' : 'Personal' %></span>
+              <strong><%= event.title %></strong>
+              <p><%= event.startTime %> - <%= event.endTime %><%= event.location ? ` · ${event.location}` : '' %></p>
+            </div>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="calendar-overview-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+        <p>No tienes eventos para hoy.</p>
+      </div>
+    <% } %>
+    </article>
+
+    <article class="calendar-overview-card">
+    <div class="calendar-overview-card-header">
+      <div>
+        <span class="calendar-section-kicker">Vista rapida</span>
+        <h3>Agenda de la semana</h3>
+      </div>
+      <span class="calendar-overview-chip"><%= weekEvents.length %></span>
+    </div>
+
+    <%- include('./partials/global-toggle', { includeGlobalEvents, returnTo: '/calendario' }) %>
+
+    <% if (weekEvents.length) { %>
+      <div class="calendar-overview-list compact">
+        <% weekEvents.slice(0, 6).forEach((event) => { %>
+          <a class="calendar-overview-event-card is-compact" href="<%= event.detailUrl %>">
+            <div class="calendar-overview-event-main">
+              <strong><%= event.title %></strong>
+              <p><%= event.eventDate %> · <%= event.startTime %></p>
+            </div>
+            <span class="calendar-event-source-pill is-<%= event.source %>"><%= event.source === 'global' ? 'Centro' : 'Personal' %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="calendar-overview-copy">No hay eventos en los proximos 7 dias.</p>
+    <% } %>
+    </article>
+
+    <article class="calendar-overview-card">
+    <div class="calendar-overview-card-header">
+      <div>
+        <span class="calendar-section-kicker">Centro</span>
+        <h3>Publicaciones globales</h3>
+      </div>
+      <span class="calendar-overview-chip"><%= upcomingGlobalEvents.length %></span>
+    </div>
+
+    <% if (upcomingGlobalEvents.length) { %>
+      <div class="calendar-overview-list compact">
+        <% upcomingGlobalEvents.forEach((event) => { %>
+          <a class="calendar-overview-event-card is-compact" href="<%= event.detailUrl %>">
+            <div class="calendar-overview-event-main">
+              <strong><%= event.title %></strong>
+              <p><%= event.eventDate %> · <%= event.startTime %> - <%= event.endTime %></p>
+            </div>
+            <span class="calendar-event-source-pill is-global">Centro</span>
+          </a>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="calendar-overview-copy">No hay eventos globales publicados por el centro.</p>
+    <% } %>
+    </article>
+
+    <article class="calendar-overview-card">
+    <div class="calendar-overview-card-header">
+      <div>
+        <span class="calendar-section-kicker">Horario de hoy</span>
+        <h3>Bloques docentes</h3>
+      </div>
+      <span class="calendar-overview-chip"><%= todayScheduleBlocks.length %></span>
+    </div>
+
+    <% if (todayScheduleBlocks.length) { %>
+      <div class="calendar-overview-list compact">
+        <% todayScheduleBlocks.forEach((block) => { %>
+          <article class="calendar-overview-event-card is-compact is-static">
+            <div class="calendar-overview-event-main">
+              <strong><%= block.subject_name %></strong>
+              <p><%= block.group_name %> · <%= block.start_time %> - <%= block.end_time %></p>
+            </div>
+            <span class="calendar-overview-blockroom"><%= block.classroom %></span>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="calendar-overview-copy">No tienes bloques docentes para hoy.</p>
+    <% } %>
+    </article>
+  </section>
+</div>

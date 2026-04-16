@@ -8,9 +8,9 @@
   </div>
 
   <div class="inline-actions wrap-actions">
-    <a class="button button-secondary" href="/calendario/general">Volver al calendario general</a>
+    <a class="button button-secondary" href="/calendario/agenda">Volver a la agenda</a>
     <% if (currentUser.role === 'admin') { %>
-      <a class="button button-primary" href="/calendario/general/<%= event.id %>/editar">Editar evento</a>
+      <a class="button button-primary" href="/calendario/agenda/centro/<%= event.id %>/editar">Editar evento</a>
     <% } %>
   </div>
 </section>
@@ -44,7 +44,7 @@
 
       <p class="section-copy">Esta accion elimina el evento general del calendario compartido.</p>
 
-      <form method="post" action="/calendario/general/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento?');">
+      <form method="post" action="/calendario/agenda/centro/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento?');">
         <button type="submit" class="button button-danger button-block">Eliminar evento</button>
       </form>
     </article>

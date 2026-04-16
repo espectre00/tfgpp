@@ -7,15 +7,15 @@
     <p>Registra un nuevo evento compartido para el conjunto del profesorado y administracion.</p>
   </div>
 
-  <a class="button button-secondary" href="/calendario/general">Volver al calendario general</a>
+  <a class="button button-secondary" href="/calendario/agenda">Volver</a>
 </section>
 
 <section class="panel-card form-card">
-  <form method="post" action="/calendario/general" class="form-stack">
+  <form method="post" action="/calendario/agenda/centro" class="form-stack">
     <%- include('./form-fields', { values, fieldErrors, eventTypeOptions }) %>
 
     <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/calendario/general">Cancelar</a>
+      <a class="button button-secondary" href="/calendario/agenda">Cancelar</a>
       <button type="submit" class="button button-primary">Guardar evento</button>
     </div>
   </form>

@@ -13,7 +13,12 @@ async function findByIdentity(identity) {
 
   return db.get(
     `
-    SELECT id, full_name, username, email, password_hash, role, is_active, created_at
+    SELECT id, full_name, username, email, password_hash, role, is_active,
+      CASE
+        WHEN profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url,
+      created_at
     FROM users
     WHERE username = ? OR email = ?
     LIMIT 1
@@ -27,7 +32,13 @@ async function findById(id) {
 
   return db.get(
     `
-    SELECT id, full_name, username, email, role, is_active, created_at, updated_at
+    SELECT id, full_name, username, email, role, is_active,
+      CASE
+        WHEN profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url,
+      created_at,
+      updated_at
     FROM users
     WHERE id = ?
   `,
@@ -40,7 +51,11 @@ async function listActiveUsersExcluding(userId) {
 
   return db.all(
     `
-    SELECT id, full_name, username, email, role
+    SELECT id, full_name, username, email, role,
+      CASE
+        WHEN profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url
     FROM users
     WHERE is_active = true AND id != ?
     ORDER BY full_name ASC, username ASC
@@ -53,7 +68,11 @@ async function listActiveUsers() {
   const db = await getDb();
 
   return db.all(`
-    SELECT id, full_name, username, email, role
+    SELECT id, full_name, username, email, role,
+      CASE
+        WHEN profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url
     FROM users
     WHERE is_active = true
     ORDER BY full_name ASC, username ASC
@@ -89,7 +108,13 @@ async function listUsers(filters = {}) {
 
   return db.all(
     `
-    SELECT id, full_name, username, email, role, is_active, created_at, updated_at
+    SELECT id, full_name, username, email, role, is_active,
+      CASE
+        WHEN profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
+      END AS profile_photo_url,
+      created_at,
+      updated_at
     FROM users
     ${whereClause}
     ORDER BY is_active DESC, full_name ASC, id ASC
@@ -202,6 +227,37 @@ async function updateUserPassword(id, passwordHash) {
   return findById(id);
 }
 
+async function updateUserProfilePhoto(id, profilePhotoMimeType, profilePhotoData) {
+  const db = await getDb();
+  await db.run(
+    `
+    UPDATE users
+    SET
+      profile_photo_mime_type = ?,
+      profile_photo_data = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `,
+    [profilePhotoMimeType, profilePhotoData, id]
+  );
+
+  return findById(id);
+}
+
+async function findProfilePhotoByUserId(id) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, is_active, profile_photo_mime_type, profile_photo_data
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [id]
+  );
+}
+
 async function countUsers() {
   const db = await getDb();
   const result = await db.get('SELECT COUNT(*) AS total FROM users');
@@ -220,5 +276,7 @@ module.exports = {
   updateUser,
   updateUserStatus,
   updateUserPassword,
+  updateUserProfilePhoto,
+  findProfilePhotoByUserId,
   countUsers,
 };

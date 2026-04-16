@@ -1,11 +1,35 @@
-<nav class="calendar-nav page-section">
-  <a class="calendar-nav-link <%= section === 'general' ? 'is-active' : '' %>" href="/calendario/general">
-    Calendario general
-  </a>
-  <a class="calendar-nav-link <%= section === 'personal' ? 'is-active' : '' %>" href="/calendario/personal">
-    Mi calendario
-  </a>
-  <a class="calendar-nav-link <%= section === 'schedule' ? 'is-active' : '' %>" href="/calendario/horario">
-    Mi horario
-  </a>
-</nav>
+<%
+  const agendaReturnToPath = typeof returnToPath === 'string' && returnToPath ? returnToPath : '/calendario/agenda';
+  const agendaIncludeGlobalEvents = typeof includeGlobalEvents === 'boolean' ? includeGlobalEvents : false;
+%>
+
+<section class="calendar-tabbar-shell">
+  <nav class="calendar-tabbar" aria-label="Navegacion de calendario">
+    <div class="calendar-tabbar-links">
+      <a class="calendar-tab-pill <%= section === 'overview' ? 'is-active' : '' %>" href="/calendario">
+        <span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span>
+        <span>Resumen</span>
+      </a>
+      <a class="calendar-tab-pill <%= section === 'agenda' ? 'is-active' : '' %>" href="/calendario/agenda">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_view_week</span>
+        <span>Agenda</span>
+      </a>
+      <a class="calendar-tab-pill <%= section === 'schedule' ? 'is-active' : '' %>" href="/calendario/horario">
+        <span class="material-symbols-outlined" aria-hidden="true">table_view</span>
+        <span>Horario</span>
+      </a>
+    </div>
+
+    <% if (section === 'agenda') { %>
+      <form method="post" action="/calendario/preferencias" class="calendar-toggle-inline-form calendar-tabbar-toggle">
+        <input type="hidden" name="returnTo" value="<%= agendaReturnToPath %>" />
+        <input type="hidden" name="showGlobalEvents" value="0" />
+        <label class="calendar-toggle-inline">
+          <input type="checkbox" name="showGlobalEvents" value="1" <%= agendaIncludeGlobalEvents ? 'checked' : '' %> onchange="this.form.submit()" />
+          <span class="calendar-toggle-track" aria-hidden="true"><span class="calendar-toggle-thumb"></span></span>
+          <span>Globales</span>
+        </label>
+      </form>
+    <% } %>
+  </nav>
+</section>

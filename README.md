@@ -16,6 +16,11 @@ organizada por capas (routes/controllers/services/models/views).
 - Modulo Academico evolucionado a enfoque `clase/materia` (`classId`) con compatibilidad legacy.
 - Asistencia integrada dentro de Academico (sesiones + registros + resumenes).
 - Workspace docente en `/academico` con selector curso -> asignaturas sin recarga completa del panel.
+- Calendario de agenda rehecho con `FullCalendar`:
+  - vista mensual y semanal real
+  - preview rapido de eventos
+  - creacion rapida desde el propio calendario
+  - mezcla de eventos personales y globales con permisos por rol
 
 ## Caracteristicas principales
 
@@ -29,7 +34,11 @@ organizada por capas (routes/controllers/services/models/views).
 - Comunicados internos con busqueda, detalle, edicion y borrado restringido a admin.
 - Usuarios (admin): alta, edicion, activacion/desactivacion, rol y reset de contraseña.
 - Mensajeria interna: conversaciones privadas y grupos con control de participantes.
-- Calendario general, personal y horario docente (gestion por admin).
+- Calendario integrado:
+  - resumen en `/calendario`
+  - agenda real en `/calendario/agenda`
+  - horario docente en `/calendario/horario`
+  - eventos personales y globales del centro en la misma vista de agenda
 - Gestion academica docente:
   - panel global y workspace por clase
   - alumnado
@@ -46,6 +55,7 @@ organizada por capas (routes/controllers/services/models/views).
 - SQLite (`sqlite3` + `sqlite`)
 - Sesiones: `express-session` + `connect-sqlite3`
 - Seguridad y utilidades: `helmet`, `morgan`, `express-validator`, `bcrypt`
+- Calendario UI: `fullcalendar`
 - UI: CSS propio + Tailwind CSS + daisyUI
 
 ## Estructura del proyecto
@@ -81,7 +91,10 @@ organizada por capas (routes/controllers/services/models/views).
 - Incidencias: `/incidencias`
 - Comunicados: `/comunicados`
 - Mensajeria: `/mensajeria`
-- Calendario: `/calendario/general`, `/calendario/personal`, `/calendario/horario`
+- Calendario:
+  - `/calendario`
+  - `/calendario/agenda`
+  - `/calendario/horario`
 - Usuarios (admin): `/usuarios`
 - Academico:
   - Global: `/academico`

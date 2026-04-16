@@ -19,7 +19,9 @@ function renderNotFound(res) {
 
 async function showOwnSchedule(req, res, next) {
   try {
-    const data = await calendarService.getOwnScheduleData(req.session.user.id);
+    const data = await calendarService.getOwnScheduleData(req.session.user.id, {
+      forceSimulated: true,
+    });
 
     return res.render('calendar/schedule/index', {
       pageTitle: 'Mi horario docente',
@@ -27,6 +29,9 @@ async function showOwnSchedule(req, res, next) {
       scheduleUser: data.user,
       groupedBlocks: data.groupedBlocks,
       weekDays: data.weekDays,
+      scheduleViewConfig: data.viewConfig,
+      scheduleViewModel: data.viewModel,
+      hourTicks: data.hourTicks,
     });
   } catch (error) {
     return next(error);

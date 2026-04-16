@@ -24,17 +24,35 @@
       </div>
 
       <% if (selectableUsers.length) { %>
+        <%
+          function getInitials(value) {
+            return String(value || '')
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((part) => part.charAt(0).toUpperCase())
+              .join('') || 'U';
+          }
+        %>
         <form method="post" action="/mensajeria/privado" class="form-stack messaging-form-stack">
           <div class="form-group form-group-full">
             <label for="recipientId">Usuario destinatario</label>
-            <select id="recipientId" name="recipientId">
-              <option value="">Selecciona un usuario</option>
+            <div class="messaging-private-user-list" role="radiogroup" aria-label="Selecciona un usuario destinatario">
               <% selectableUsers.forEach((user) => { %>
-                <option value="<%= user.id %>" <%= values.recipientId === String(user.id) ? 'selected' : '' %>>
-                  <%= user.full_name %> · <%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %>
-                </option>
+                <label class="messaging-private-user-card">
+                  <input type="radio" name="recipientId" value="<%= user.id %>" <%= values.recipientId === String(user.id) ? 'checked' : '' %> />
+                  <% if (user.profile_photo_url) { %>
+                    <img class="messaging-avatar-image" src="<%= user.profile_photo_url %>" alt="Foto de perfil de <%= user.full_name %>" />
+                  <% } else { %>
+                    <span class="messaging-avatar" aria-hidden="true"><%= getInitials(user.full_name) %></span>
+                  <% } %>
+                  <span class="messaging-private-user-copy">
+                    <strong><%= user.full_name %></strong>
+                    <span><%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %></span>
+                  </span>
+                </label>
               <% }) %>
-            </select>
+            </div>
             <% if (fieldErrors.recipientId) { %>
               <p class="field-error"><%= fieldErrors.recipientId.msg %></p>
             <% } %>

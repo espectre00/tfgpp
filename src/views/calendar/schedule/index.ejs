@@ -1,47 +1,81 @@
-<%- include('../partials/nav', { section }) %>
+<div class="calendar-page calendar-page-schedule">
+  <%- include('../partials/nav', { section }) %>
 
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Horario docente</span>
-    <h2>Mi horario semanal</h2>
-    <p>Consulta tus bloques de docencia semanales organizados por dia, grupo, asignatura y aula.</p>
-  </div>
+  <script src="/js/calendar-schedule.js"></script>
 
-  <% if (currentUser.role === 'admin') { %>
-    <a class="button button-primary" href="/calendario/horario/gestion?userId=<%= currentUser.id %>">Gestionar horarios</a>
-  <% } %>
-</section>
+  <% const totalHeight = ((scheduleViewConfig.endMinute - scheduleViewConfig.startMinute) / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx; %>
+  <% const breakTop = (((11 * 60) + 45 - scheduleViewConfig.startMinute) / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx; %>
+  <% const breakHeight = (30 / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx; %>
+  <% const lunchTop = (((14 * 60) - scheduleViewConfig.startMinute) / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx; %>
 
-<section class="panel-card schedule-board">
-  <div class="panel-card-header">
-    <div>
-      <span class="eyebrow">Vista semanal</span>
-      <h3><%= scheduleUser ? scheduleUser.full_name : currentUser.fullName %></h3>
-    </div>
-  </div>
+  <section class="schedule-stage" data-schedule-board>
+    <div class="schedule-shell">
+      <header class="schedule-header-row">
+        <div class="schedule-header-corner" aria-hidden="true"></div>
+        <div class="schedule-header-days" data-schedule-header-days>
+          <% weekDays.forEach((day) => { %>
+            <div class="schedule-day-head" data-schedule-day-header="<%= day %>">
+              <strong><%= helpers.getWeekdayLabel(day) %></strong>
+            </div>
+          <% }) %>
+        </div>
+      </header>
 
-  <div class="schedule-grid">
-    <% weekDays.forEach((day) => { %>
-      <section class="schedule-day-column">
-        <header>
-          <strong><%= helpers.getWeekdayLabel(day) %></strong>
-        </header>
-
-        <% if (groupedBlocks[day] && groupedBlocks[day].length) { %>
-          <div class="schedule-block-list">
-            <% groupedBlocks[day].forEach((block) => { %>
-              <article class="schedule-block-card">
-                <strong><%= block.subject_name %></strong>
-                <p><%= block.group_name %></p>
-                <span><%= block.start_time %> - <%= block.end_time %></span>
-                <small><%= block.classroom %></small>
-              </article>
+      <div class="schedule-scroll" data-schedule-scroll>
+        <div
+          class="schedule-grid-layout"
+          style="--schedule-axis-width: 92px; --schedule-slot-height: <%= scheduleViewConfig.slotHeightPx %>px; --schedule-total-height: <%= totalHeight %>px;"
+        >
+          <aside class="schedule-time-axis" aria-label="Escala horaria">
+            <% hourTicks.forEach((tick) => { %>
+              <span class="schedule-time-label" style="top: <%= (tick.minute / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx %>px;"><%= tick.label %></span>
             <% }) %>
+          </aside>
+
+          <div class="schedule-week-grid" data-schedule-grid>
+            <div class="schedule-hour-lines" aria-hidden="true">
+              <% hourTicks.forEach((tick) => { %>
+                <span class="schedule-hour-line" style="top: <%= (tick.minute / scheduleViewConfig.minutesPerHour) * scheduleViewConfig.slotHeightPx %>px;"></span>
+              <% }) %>
+            </div>
+
+            <div class="schedule-day-columns" aria-hidden="true">
+              <% weekDays.forEach((day) => { %>
+                <span class="schedule-week-column-bg" data-schedule-day-column="<%= day %>"></span>
+              <% }) %>
+            </div>
+
+            <div class="schedule-lunch-band" style="top: <%= lunchTop %>px; height: <%= scheduleViewConfig.slotHeightPx %>px;">
+              <span>Comida · 14:00 - 15:00</span>
+            </div>
+
+            <div class="schedule-break-band" style="top: <%= breakTop %>px; height: <%= breakHeight %>px;">
+              <span>Patio · 11:45 - 12:15</span>
+            </div>
+
+            <% weekDays.forEach((day, dayIndex) => { %>
+              <% const blocks = scheduleViewModel[day] || []; %>
+              <% blocks.forEach((block) => { %>
+                <article
+                  class="schedule-block <%= block.toneClass %>"
+                  style="--schedule-day-index: <%= dayIndex + 1 %>; top: <%= block.topPx %>px; height: <%= block.heightPx %>px;"
+                >
+                  <span class="schedule-block-time"><%= block.startTime %> - <%= block.endTime %></span>
+                  <strong class="schedule-block-subject"><%= block.subjectName %></strong>
+                  <p class="schedule-block-meta"><%= block.groupName %> · <%= block.classroom %></p>
+                </article>
+              <% }) %>
+            <% }) %>
+
+            <div class="schedule-now-line" data-schedule-now-line hidden>
+              <span class="schedule-now-dot" aria-hidden="true"></span>
+              <span class="schedule-now-label" data-schedule-now-label>Ahora</span>
+            </div>
           </div>
-        <% } else { %>
-          <div class="schedule-empty-day">Sin clases asignadas</div>
-        <% } %>
-      </section>
-    <% }) %>
-  </div>
-</section>
+        </div>
+      </div>
+    </div>
+
+    <script type="application/json" data-schedule-config><%- JSON.stringify(scheduleViewConfig).replace(/</g, '\\u003c') %></script>
+  </section>
+</div>

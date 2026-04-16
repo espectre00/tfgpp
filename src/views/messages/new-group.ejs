@@ -24,6 +24,16 @@
       </div>
 
       <% if (selectableUsers.length) { %>
+        <%
+          function getInitials(value) {
+            return String(value || '')
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((part) => part.charAt(0).toUpperCase())
+              .join('') || 'U';
+          }
+        %>
         <form method="post" action="/mensajeria/grupos" class="form-stack messaging-form-stack">
           <div class="form-grid">
             <div class="form-group form-group-full">
@@ -41,6 +51,11 @@
               <% selectableUsers.forEach((user) => { %>
                 <label class="messaging-member-card">
                   <input type="checkbox" name="memberIds" value="<%= user.id %>" <%= values.memberIds.includes(String(user.id)) ? 'checked' : '' %> />
+                  <% if (user.profile_photo_url) { %>
+                    <img class="messaging-avatar-image" src="<%= user.profile_photo_url %>" alt="Foto de perfil de <%= user.full_name %>" />
+                  <% } else { %>
+                    <span class="messaging-avatar" aria-hidden="true"><%= getInitials(user.full_name) %></span>
+                  <% } %>
                   <div>
                     <strong><%= user.full_name %></strong>
                     <span><%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %></span>

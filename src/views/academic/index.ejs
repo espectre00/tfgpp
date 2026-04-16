@@ -127,22 +127,18 @@
                   <div class="academic-list-stack academic-dashboard-list-stack academic-workspace-subject-list">
                     <% course.assignments.forEach((assignment) => { %>
                       <article class="academic-activity-card academic-dashboard-class-card">
-                        <div>
+                        <div class="academic-dashboard-class-info">
                           <div class="academic-activity-topline">
                             <h4><%= assignment.subjectName %></h4>
-                            <span class="academic-summary-chip <%= assignment.isEvaluationReady ? 'is-success' : 'is-warning' %>"><%= assignment.isEvaluationReady ? '100%' : assignment.totalWeight + '%' %></span>
                           </div>
-                          <p><%= assignment.studentCount %> alumno<%= assignment.studentCount === 1 ? '' : 's' %> · <%= assignment.taskCount %> actividad<%= assignment.taskCount === 1 ? '' : 'es' %> · <%= assignment.attendanceSessionCount %> sesion<%= assignment.attendanceSessionCount === 1 ? '' : 'es' %> de asistencia</p>
+                          <p><%= assignment.subjectName %> · <%= course.label %></p>
                           <div class="academic-activity-meta">
-                            <span class="academic-pill is-secondary"><%= assignment.categoryCount %> categorias</span>
-                            <% if (assignment.lastTaskDate) { %>
-                              <span class="academic-pill">Ultima actividad: <%= assignment.lastTaskDate %></span>
-                            <% } %>
+                            <span class="academic-pill is-secondary"><%= assignment.studentCount %> alumno<%= assignment.studentCount === 1 ? '' : 's' %></span>
                           </div>
                         </div>
-                        <div class="academic-row-actions academic-row-actions-wrap">
-                          <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/calificaciones">Calificaciones</a>
+                        <div class="academic-row-actions academic-row-actions-wrap academic-dashboard-class-actions">
                           <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/resumen">Entrar</a>
+                          <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/calificaciones">Calificaciones</a>
                         </div>
                       </article>
                     <% }) %>

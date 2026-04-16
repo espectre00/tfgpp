@@ -34,7 +34,7 @@
         <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
         <span>Nuevo chat privado</span>
       </a>
-      <a class="messaging-secondary-action messaging-secondary-action-primary" href="/mensajeria/grupos/nuevo">
+      <a class="messaging-secondary-action messaging-secondary-action-primary messaging-new-group-action" href="/mensajeria/grupos/nuevo">
         <span class="material-symbols-outlined" aria-hidden="true">groups</span>
         <span>Nuevo grupo</span>
       </a>
@@ -57,7 +57,11 @@
             <a class="messaging-conversation-card <%= activeConversation && activeConversation.id === conversation.id ? 'is-active' : '' %>" href="/mensajeria/<%= conversation.id %>">
               <div class="messaging-conversation-top">
                 <div class="messaging-conversation-identity">
-                  <span class="messaging-avatar" aria-hidden="true"><%= getInitials(conversation.display_name || 'Conversacion') %></span>
+                  <% if (conversation.display_avatar_url) { %>
+                    <img class="messaging-avatar-image" src="<%= conversation.display_avatar_url %>" alt="Foto de perfil de <%= conversation.display_name || 'Conversacion' %>" />
+                  <% } else { %>
+                    <span class="messaging-avatar" aria-hidden="true"><%= getInitials(conversation.display_name || 'Conversacion') %></span>
+                  <% } %>
                   <div>
                     <p class="messaging-conversation-name"><%= conversation.display_name || 'Conversacion privada' %></p>
                     <p class="messaging-conversation-meta">
@@ -110,7 +114,14 @@
               <article class="messaging-message-row <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
                 <div class="messaging-message-bubble <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
                   <div class="messaging-message-meta">
-                    <strong><%= message.sender_id === currentUser.id ? 'Tu' : message.sender_name %></strong>
+                    <span class="messaging-message-author">
+                      <% if (message.sender_profile_photo_url) { %>
+                        <img class="messaging-message-avatar-image" src="<%= message.sender_profile_photo_url %>" alt="Foto de perfil de <%= message.sender_name %>" />
+                      <% } else { %>
+                        <span class="messaging-message-avatar" aria-hidden="true"><%= getInitials(message.sender_name || 'Usuario') %></span>
+                      <% } %>
+                      <strong><%= message.sender_id === currentUser.id ? 'Tu' : message.sender_name %></strong>
+                    </span>
                     <time><%= helpers.formatDate(message.created_at) %></time>
                   </div>
                   <p><%= message.content %></p>
@@ -154,7 +165,7 @@
               <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
               <span>Nuevo chat privado</span>
             </a>
-            <a class="messaging-secondary-action messaging-secondary-action-primary" href="/mensajeria/grupos/nuevo">
+            <a class="messaging-secondary-action messaging-secondary-action-primary messaging-new-group-action" href="/mensajeria/grupos/nuevo">
               <span class="material-symbols-outlined" aria-hidden="true">groups</span>
               <span>Nuevo grupo</span>
             </a>

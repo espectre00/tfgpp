@@ -4,7 +4,7 @@
   "description": "Backoffice interno para profesorado de un centro educativo",
   "main": "server.js",
   "scripts": {
-    "dev": "nodemon server.js",
+    "dev": "nodemon --watch server.js --watch src --ext js,ejs,css,json server.js",
     "start": "node server.js",
     "seed": "node src/database/seed.js",
     "smoke:postgres": "node scripts/validate-postgres-smoke.js",
@@ -32,12 +32,17 @@
     "express-ejs-layouts": "^2.5.1",
     "express-session": "^1.18.1",
     "express-validator": "^7.2.1",
+    "fullcalendar": "^6.1.20",
     "helmet": "^8.0.0",
+    "image-size": "^2.0.2",
     "morgan": "^1.10.0",
+    "multer": "^2.1.1",
     "pg": "^8.20.0"
   },
   "devDependencies": {
+    "connect-livereload": "^0.6.1",
     "daisyui": "^5.5.19",
+    "livereload": "^0.10.3",
     "nodemon": "^3.1.9",
     "tailwindcss": "^3.4.17"
   }

@@ -14,6 +14,8 @@ const { errorMiddleware } = require('./middleware/error.middleware');
 const indexRoutes = require('./routes/index.routes');
 
 const app = express();
+const isDevelopment = process.env.NODE_ENV !== 'production';
+const connectLivereload = isDevelopment ? require('connect-livereload') : null;
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -30,7 +32,11 @@ app.use(
 app.use(morgan('dev'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+if (isDevelopment) {
+  app.use(connectLivereload());
+}
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/vendor/fullcalendar', express.static(path.join(__dirname, '..', 'node_modules', 'fullcalendar')));
 app.use(expressLayouts);
 app.use(sessionMiddleware);
 app.use(flashMiddleware);

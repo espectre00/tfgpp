@@ -17,25 +17,10 @@ function renderNotFound(res) {
   });
 }
 
-async function listGeneralCalendar(req, res, next) {
-  try {
-    const { events, upcomingEvents } = await calendarService.getGeneralCalendarData();
-
-    return res.render('calendar/general/index', {
-      pageTitle: 'Calendario general',
-      section: 'general',
-      events,
-      upcomingEvents,
-    });
-  } catch (error) {
-    return next(error);
-  }
-}
-
 function showNewGeneralEvent(req, res) {
   return res.render('calendar/general/new', {
-    pageTitle: 'Nuevo evento general',
-    section: 'general',
+    pageTitle: 'Nuevo evento del centro',
+    section: 'agenda',
     values: calendarService.getGeneralEventFormValues(),
     fieldErrors: {},
     eventTypeOptions: calendarService.GENERAL_EVENT_TYPES,
@@ -49,8 +34,8 @@ async function createGeneralEvent(req, res, next) {
 
     if (!errors.isEmpty()) {
       return res.status(422).render('calendar/general/new', {
-        pageTitle: 'Nuevo evento general',
-        section: 'general',
+        pageTitle: 'Nuevo evento del centro',
+        section: 'agenda',
         values,
         fieldErrors: getFieldErrors(req),
         eventTypeOptions: calendarService.GENERAL_EVENT_TYPES,
@@ -60,8 +45,8 @@ async function createGeneralEvent(req, res, next) {
     const data = matchedData(req, { locations: ['body'] });
     const event = await calendarService.createGeneralEvent(data, req.session.user);
 
-    req.flash('success', 'El evento general se ha creado correctamente.');
-    return res.redirect(`/calendario/general/${event.id}`);
+    req.flash('success', 'El evento del centro se ha creado correctamente.');
+    return res.redirect(`/calendario/agenda/centro/${event.id}`);
   } catch (error) {
     return next(error);
   }
@@ -82,8 +67,8 @@ async function showGeneralEvent(req, res, next) {
     }
 
     return res.render('calendar/general/show', {
-      pageTitle: 'Detalle de evento general',
-      section: 'general',
+      pageTitle: 'Detalle de evento del centro',
+      section: 'agenda',
       event,
     });
   } catch (error) {
@@ -106,8 +91,8 @@ async function showEditGeneralEvent(req, res, next) {
     }
 
     return res.render('calendar/general/edit', {
-      pageTitle: 'Editar evento general',
-      section: 'general',
+      pageTitle: 'Editar evento del centro',
+      section: 'agenda',
       event,
       values: calendarService.getGeneralEventFormValues(event),
       fieldErrors: {},
@@ -137,8 +122,8 @@ async function updateGeneralEvent(req, res, next) {
 
     if (!errors.isEmpty()) {
       return res.status(422).render('calendar/general/edit', {
-        pageTitle: 'Editar evento general',
-        section: 'general',
+        pageTitle: 'Editar evento del centro',
+        section: 'agenda',
         event,
         values,
         fieldErrors: getFieldErrors(req),
@@ -149,8 +134,8 @@ async function updateGeneralEvent(req, res, next) {
     const data = matchedData(req, { locations: ['body'] });
     await calendarService.updateGeneralEvent(eventId, data);
 
-    req.flash('success', 'El evento general se ha actualizado correctamente.');
-    return res.redirect(`/calendario/general/${eventId}`);
+    req.flash('success', 'El evento del centro se ha actualizado correctamente.');
+    return res.redirect(`/calendario/agenda/centro/${eventId}`);
   } catch (error) {
     return next(error);
   }
@@ -172,15 +157,14 @@ async function deleteGeneralEvent(req, res, next) {
 
     await calendarService.deleteGeneralEvent(eventId);
 
-    req.flash('success', 'El evento general se ha eliminado correctamente.');
-    return res.redirect('/calendario/general');
+    req.flash('success', 'El evento del centro se ha eliminado correctamente.');
+    return res.redirect('/calendario/agenda');
   } catch (error) {
     return next(error);
   }
 }
 
 module.exports = {
-  listGeneralCalendar,
   showNewGeneralEvent,
   createGeneralEvent,
   showGeneralEvent,

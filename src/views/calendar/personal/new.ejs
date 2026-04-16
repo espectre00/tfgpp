@@ -7,15 +7,15 @@
     <p>Registra un evento privado asociado exclusivamente a tu cuenta.</p>
   </div>
 
-  <a class="button button-secondary" href="/calendario/personal">Volver a mi calendario</a>
+  <a class="button button-secondary" href="/calendario/agenda">Volver</a>
 </section>
 
 <section class="panel-card form-card">
-  <form method="post" action="/calendario/personal" class="form-stack">
+  <form method="post" action="/calendario/agenda/eventos" class="form-stack">
     <%- include('./form-fields', { values, fieldErrors }) %>
 
     <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/calendario/personal">Cancelar</a>
+      <a class="button button-secondary" href="/calendario/agenda">Cancelar</a>
       <button type="submit" class="button button-primary">Guardar evento</button>
     </div>
   </form>

@@ -7,6 +7,7 @@ function mapSessionUser(user) {
     username: user.username,
     email: user.email,
     role: user.role,
+    profilePhotoUrl: user.profile_photo_url || null,
   };
 }
 

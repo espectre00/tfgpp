@@ -17,25 +17,10 @@ function renderNotFound(res) {
   });
 }
 
-async function listPersonalCalendar(req, res, next) {
-  try {
-    const { events, upcomingEvents } = await calendarService.getPersonalCalendarData(req.session.user.id);
-
-    return res.render('calendar/personal/index', {
-      pageTitle: 'Mi calendario',
-      section: 'personal',
-      events,
-      upcomingEvents,
-    });
-  } catch (error) {
-    return next(error);
-  }
-}
-
 function showNewPersonalEvent(req, res) {
   return res.render('calendar/personal/new', {
     pageTitle: 'Nuevo evento personal',
-    section: 'personal',
+    section: 'agenda',
     values: calendarService.getPersonalEventFormValues(),
     fieldErrors: {},
   });
@@ -49,7 +34,7 @@ async function createPersonalEvent(req, res, next) {
     if (!errors.isEmpty()) {
       return res.status(422).render('calendar/personal/new', {
         pageTitle: 'Nuevo evento personal',
-        section: 'personal',
+        section: 'agenda',
         values,
         fieldErrors: getFieldErrors(req),
       });
@@ -59,7 +44,7 @@ async function createPersonalEvent(req, res, next) {
     const event = await calendarService.createPersonalEvent(data, req.session.user);
 
     req.flash('success', 'El evento personal se ha creado correctamente.');
-    return res.redirect(`/calendario/personal/${event.id}`);
+    return res.redirect(`/calendario/agenda/eventos/${event.id}`);
   } catch (error) {
     return next(error);
   }
@@ -81,7 +66,7 @@ async function showPersonalEvent(req, res, next) {
 
     return res.render('calendar/personal/show', {
       pageTitle: 'Detalle de evento personal',
-      section: 'personal',
+      section: 'agenda',
       event,
     });
   } catch (error) {
@@ -105,7 +90,7 @@ async function showEditPersonalEvent(req, res, next) {
 
     return res.render('calendar/personal/edit', {
       pageTitle: 'Editar evento personal',
-      section: 'personal',
+      section: 'agenda',
       event,
       values: calendarService.getPersonalEventFormValues(event),
       fieldErrors: {},
@@ -135,7 +120,7 @@ async function updatePersonalEvent(req, res, next) {
     if (!errors.isEmpty()) {
       return res.status(422).render('calendar/personal/edit', {
         pageTitle: 'Editar evento personal',
-        section: 'personal',
+        section: 'agenda',
         event,
         values,
         fieldErrors: getFieldErrors(req),
@@ -146,7 +131,7 @@ async function updatePersonalEvent(req, res, next) {
     await calendarService.updatePersonalEvent(eventId, req.session.user.id, data);
 
     req.flash('success', 'El evento personal se ha actualizado correctamente.');
-    return res.redirect(`/calendario/personal/${eventId}`);
+    return res.redirect(`/calendario/agenda/eventos/${eventId}`);
   } catch (error) {
     return next(error);
   }
@@ -169,14 +154,13 @@ async function deletePersonalEvent(req, res, next) {
     await calendarService.deletePersonalEvent(eventId, req.session.user.id);
 
     req.flash('success', 'El evento personal se ha eliminado correctamente.');
-    return res.redirect('/calendario/personal');
+    return res.redirect('/calendario/agenda');
   } catch (error) {
     return next(error);
   }
 }
 
 module.exports = {
-  listPersonalCalendar,
   showNewPersonalEvent,
   createPersonalEvent,
   showPersonalEvent,
