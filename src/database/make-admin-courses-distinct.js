@@ -45,13 +45,11 @@ async function makeAdminCoursesDistinct() {
     }
   });
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
-    await db.run('DELETE FROM teaching_assignments WHERE teacher_id = ?', [admin.id]);
+  await db.transaction(async (transactionDb) => {
+    await transactionDb.run('DELETE FROM teaching_assignments WHERE teacher_id = ?', [admin.id]);
 
     for (const pair of targetPairs) {
-      await db.run(
+      await transactionDb.run(
         `
           INSERT INTO teaching_assignments (teacher_id, group_id, subject_id)
           VALUES (?, ?, ?)
@@ -59,12 +57,7 @@ async function makeAdminCoursesDistinct() {
         [admin.id, pair.group.id, pair.subject.id]
       );
     }
-
-    await db.exec('COMMIT;');
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+  });
 
   const assignments = await db.all(
     `

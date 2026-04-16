@@ -25,6 +25,10 @@ async function listGeneralEvents() {
 
 async function getUpcomingGeneralEvents(limit = 5) {
   const db = await getDb();
+  const upcomingCondition =
+    db.dialect === 'postgres'
+      ? "(general_events.event_date + general_events.end_time) >= now()"
+      : "datetime(general_events.event_date || ' ' || general_events.end_time) >= datetime('now', 'localtime')";
 
   return db.all(
     `
@@ -39,7 +43,7 @@ async function getUpcomingGeneralEvents(limit = 5) {
       users.full_name AS author_name
     FROM general_events
     INNER JOIN users ON users.id = general_events.created_by
-    WHERE datetime(general_events.event_date || ' ' || general_events.end_time) >= datetime('now', 'localtime')
+    WHERE ${upcomingCondition}
     ORDER BY general_events.event_date ASC, general_events.start_time ASC, general_events.id ASC
     LIMIT ?
   `,
@@ -80,7 +84,7 @@ async function createGeneralEvent(data) {
   const result = await db.run(
     `
     INSERT INTO general_events (title, description, event_date, start_time, end_time, event_type, location, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [
       data.title,

@@ -40,6 +40,11 @@ async function getRecentAnnouncements(limit = 6) {
 
 async function getRelevantIncidents(userId, limit = 6) {
   const db = await getDb();
+  const recentIncidentCondition =
+    db.dialect === 'postgres'
+      ? "incidents.updated_at >= now() - interval '14 days'"
+      : "datetime(incidents.updated_at) >= datetime('now', 'localtime', '-14 day')";
+  const recentIncidentOrder = db.dialect === 'postgres' ? 'incidents.updated_at DESC' : 'datetime(incidents.updated_at) DESC';
 
   return db.all(
     `
@@ -60,7 +65,7 @@ async function getRelevantIncidents(userId, limit = 6) {
       incidents.status IN ('abierta', 'en_proceso')
       OR (
         incidents.created_by = ?
-        AND datetime(incidents.updated_at) >= datetime('now', 'localtime', '-14 day')
+        AND ${recentIncidentCondition}
       )
     ORDER BY
       CASE incidents.status
@@ -74,7 +79,7 @@ async function getRelevantIncidents(userId, limit = 6) {
         WHEN 'media' THEN 1
         ELSE 2
       END,
-      datetime(incidents.updated_at) DESC,
+      ${recentIncidentOrder},
       incidents.id DESC
     LIMIT ?
   `,
@@ -181,6 +186,10 @@ async function getTodayAgenda(userId, hoursWindow = 4) {
 
 async function getPendingConversations(userId, limit = 5) {
   const db = await getDb();
+  const unreadComparison =
+    db.dialect === 'postgres'
+      ? "messages.created_at > COALESCE(conversation_participants.last_read_at, TIMESTAMPTZ '1970-01-01 00:00:00+00')"
+      : "datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))";
 
   const rows = await db.all(
     `
@@ -236,7 +245,7 @@ async function getPendingConversations(userId, limit = 5) {
         FROM messages
         WHERE messages.conversation_id = conversations.id
           AND messages.sender_id != ?
-          AND datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))
+          AND ${unreadComparison}
       ) AS unread_count
     FROM conversations
     INNER JOIN conversation_participants

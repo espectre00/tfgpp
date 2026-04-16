@@ -16,13 +16,17 @@ async function listPersonalEvents(userId) {
 
 async function getUpcomingPersonalEvents(userId, limit = 5) {
   const db = await getDb();
+  const upcomingCondition =
+    db.dialect === 'postgres'
+      ? '(event_date + end_time) >= now()'
+      : "datetime(event_date || ' ' || end_time) >= datetime('now', 'localtime')";
 
   return db.all(
     `
     SELECT id, user_id, title, description, event_date, start_time, end_time, category, created_at, updated_at
     FROM personal_events
     WHERE user_id = ?
-      AND datetime(event_date || ' ' || end_time) >= datetime('now', 'localtime')
+      AND ${upcomingCondition}
     ORDER BY event_date ASC, start_time ASC, id ASC
     LIMIT ?
   `,
@@ -49,7 +53,7 @@ async function createPersonalEvent(data) {
   const result = await db.run(
     `
     INSERT INTO personal_events (user_id, title, description, event_date, start_time, end_time, category)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [data.userId, data.title, data.description, data.eventDate, data.startTime, data.endTime, data.category]
   );

@@ -2,436 +2,375 @@ require('../config/env');
 
 const bcrypt = require('bcrypt');
 
-const { getDb } = require('./connection');
-const { ensureSchema } = require('./schema');
+const { ensureDatabaseReady, getDb } = require('./connection');
+
+function withReturningId(sql) {
+  return `${sql} RETURNING id`;
+}
+
+async function insertAndGetId(db, sql, params) {
+  const result = await db.run(withReturningId(sql), params);
+  return result.lastID;
+}
+
+async function resetSeedData(db) {
+  await db.exec(`
+    TRUNCATE TABLE
+      user_sessions,
+      attendance_records,
+      attendance_sessions,
+      student_grades,
+      evaluation_tasks,
+      evaluation_categories,
+      group_students,
+      students,
+      teaching_assignments,
+      academic_subjects,
+      academic_groups,
+      schedule_blocks,
+      personal_events,
+      general_events,
+      messages,
+      conversation_participants,
+      conversations,
+      announcements,
+      incidents,
+      users
+    RESTART IDENTITY CASCADE;
+  `);
+}
 
 async function seed() {
-  await ensureSchema();
+  await ensureDatabaseReady();
   const db = await getDb();
 
   const adminPassword = await bcrypt.hash('Admin1234', 10);
   const teacherPassword = await bcrypt.hash('Profesor1234', 10);
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-    await db.exec(`
-      DELETE FROM attendance_records;
-      DELETE FROM attendance_sessions;
-      DELETE FROM student_grades;
-      DELETE FROM evaluation_tasks;
-      DELETE FROM evaluation_categories;
-      DELETE FROM group_students;
-      DELETE FROM students;
-      DELETE FROM teaching_assignments;
-      DELETE FROM academic_subjects;
-      DELETE FROM academic_groups;
-      DELETE FROM schedule_blocks;
-      DELETE FROM personal_events;
-      DELETE FROM general_events;
-      DELETE FROM messages;
-      DELETE FROM conversation_participants;
-      DELETE FROM conversations;
-      DELETE FROM announcements;
-      DELETE FROM incidents;
-      DELETE FROM users;
-      DELETE FROM sqlite_sequence;
-    `);
+  await db.transaction(async (transactionDb) => {
+    await resetSeedData(transactionDb);
 
-    const insertUser = await db.prepare(`
+    const adminId = await insertAndGetId(
+      transactionDb,
+      `
       INSERT INTO users (full_name, username, email, password_hash, role, is_active)
       VALUES (?, ?, ?, ?, ?, ?)
-    `);
-
-    const admin = await insertUser.run(
-      'Administrador General',
-      'admin',
-      'admin@centro.local',
-      adminPassword,
-      'admin',
-      1
+    `,
+      ['Administrador General', 'admin', 'admin@centro.local', adminPassword, 'admin', true]
     );
 
-    const teacherOne = await insertUser.run(
-      'Maria Lopez',
-      'mlopez',
-      'mlopez@centro.local',
-      teacherPassword,
-      'profesor',
-      1
-    );
-
-    const teacherTwo = await insertUser.run(
-      'Antonio Garcia',
-      'agarcia',
-      'agarcia@centro.local',
-      teacherPassword,
-      'profesor',
-      1
-    );
-
-    const teacherThree = await insertUser.run(
-      'Laura Sanchez',
-      'lsanchez',
-      'lsanchez@centro.local',
-      teacherPassword,
-      'profesor',
-      1
-    );
-
-    await insertUser.finalize();
-
-    const insertIncident = await db.prepare(`
-      INSERT INTO incidents (title, description, location, priority, status, created_by)
+    const teacherOneId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO users (full_name, username, email, password_hash, role, is_active)
       VALUES (?, ?, ?, ?, ?, ?)
-    `);
-
-    await insertIncident.run(
-      'Proyector del aula 2A sin imagen',
-      'El proyector enciende pero no muestra senal desde el ordenador del aula.',
-      'Aula 2A',
-      'alta',
-      'abierta',
-      teacherOne.lastID
+    `,
+      ['Maria Lopez', 'mlopez', 'mlopez@centro.local', teacherPassword, 'profesor', true]
     );
 
-    await insertIncident.run(
-      'Impresora con atasco frecuente',
-      'La impresora de la sala de profesores se atasca al imprimir varias paginas.',
-      'Sala de profesores',
-      'media',
-      'en_proceso',
-      teacherTwo.lastID
+    const teacherTwoId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO users (full_name, username, email, password_hash, role, is_active)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `,
+      ['Antonio Garcia', 'agarcia', 'agarcia@centro.local', teacherPassword, 'profesor', true]
     );
 
-    await insertIncident.run(
-      'Conexion lenta en aula de informatica',
-      'Los equipos tardan varios minutos en cargar recursos compartidos.',
-      'Aula de informatica',
-      'alta',
-      'abierta',
-      teacherThree.lastID
+    const teacherThreeId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO users (full_name, username, email, password_hash, role, is_active)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `,
+      ['Laura Sanchez', 'lsanchez', 'lsanchez@centro.local', teacherPassword, 'profesor', true]
     );
 
-    await insertIncident.run(
-      'Altavoces sin sonido en biblioteca',
-      'El equipo multimedia no saca audio durante las presentaciones.',
-      'Biblioteca',
-      'baja',
-      'resuelta',
-      admin.lastID
-    );
-
-    await insertIncident.finalize();
-
-    const insertAnnouncement = await db.prepare(`
-      INSERT INTO announcements (title, content, author_id)
-      VALUES (?, ?, ?)
-    `);
-
-    await insertAnnouncement.run(
-      'Revision de equipos el viernes',
-      'El viernes por la tarde se realizara una revision preventiva de los equipos del ala norte.',
-      admin.lastID
-    );
-
-    await insertAnnouncement.run(
-      'Nueva norma de uso de aulas TIC',
-      'Se recuerda registrar cualquier incidencia tecnica en el panel interno antes de comunicarla por otros medios.',
-      teacherOne.lastID
-    );
-
-    await insertAnnouncement.run(
-      'Actualizacion de credenciales de red',
-      'El personal debe comprobar el acceso a los recursos compartidos antes del lunes.',
-      admin.lastID
-    );
-
-    await insertAnnouncement.finalize();
-
-    const insertGeneralEvent = await db.prepare(`
-      INSERT INTO general_events (title, description, event_date, start_time, end_time, event_type, location, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    await insertGeneralEvent.run(
-      'Reunion de coordinacion TIC',
-      'Puesta en comun de incidencias tecnicas, estado de equipos y necesidades del trimestre.',
-      '2026-04-20',
-      '10:30',
-      '11:30',
-      'reunion',
-      'Sala de profesores',
-      admin.lastID
-    );
-
-    await insertGeneralEvent.run(
-      'Evaluacion del segundo trimestre',
-      'Sesion de evaluacion con el equipo docente para revision de resultados y medidas de apoyo.',
-      '2026-04-24',
-      '12:00',
-      '14:00',
-      'evaluacion',
-      'Aula multiusos',
-      admin.lastID
-    );
-
-    await insertGeneralEvent.run(
-      'Reserva del salon de actos',
-      'Reserva del salon de actos para la charla de orientacion del departamento.',
-      '2026-04-28',
-      '09:00',
-      '11:00',
-      'reserva_espacio',
-      'Salon de actos',
-      teacherOne.lastID
-    );
-
-    await insertGeneralEvent.finalize();
-
-    const insertPersonalEvent = await db.prepare(`
-      INSERT INTO personal_events (user_id, title, description, event_date, start_time, end_time, category)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    await insertPersonalEvent.run(
-      teacherOne.lastID,
-      'Preparar materiales de redes',
-      'Revisar practicas y adaptar guion para la sesion del jueves.',
-      '2026-04-21',
-      '16:00',
-      '17:30',
-      'Preparacion'
-    );
-
-    await insertPersonalEvent.run(
-      teacherTwo.lastID,
-      'Tutoria con familias',
-      'Reunion con familias del grupo para seguimiento academico.',
-      '2026-04-22',
-      '17:00',
-      '18:00',
-      'Tutoria'
-    );
-
-    await insertPersonalEvent.finalize();
-
-    const insertScheduleBlock = await db.prepare(`
-      INSERT INTO schedule_blocks (user_id, day_of_week, start_time, end_time, group_name, subject_name, classroom, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    await insertScheduleBlock.run(teacherOne.lastID, 1, '08:15', '09:10', '1º SMR', 'Montaje y mantenimiento', 'Taller 1', admin.lastID);
-    await insertScheduleBlock.run(teacherOne.lastID, 1, '09:10', '10:05', '2º SMR', 'Redes locales', 'Aula TIC 1', admin.lastID);
-    await insertScheduleBlock.run(teacherOne.lastID, 3, '11:35', '12:30', '2º SMR', 'Servicios en red', 'Aula TIC 2', admin.lastID);
-    await insertScheduleBlock.run(teacherOne.lastID, 5, '10:30', '11:25', '1º SMR', 'Sistemas operativos en red', 'Aula TIC 1', admin.lastID);
-    await insertScheduleBlock.run(teacherTwo.lastID, 2, '08:15', '09:10', '1º SMR', 'Aplicaciones ofimaticas', 'Aula 3B', admin.lastID);
-    await insertScheduleBlock.run(teacherTwo.lastID, 4, '12:30', '13:25', '2º SMR', 'Seguridad informatica', 'Aula TIC 2', admin.lastID);
-    await insertScheduleBlock.run(teacherThree.lastID, 1, '12:30', '13:25', '1º SMR', 'Redes locales', 'Aula TIC 1', admin.lastID);
-    await insertScheduleBlock.run(teacherThree.lastID, 3, '08:15', '09:10', '2º SMR', 'Aplicaciones web', 'Aula TIC 2', admin.lastID);
-
-    await insertScheduleBlock.finalize();
-
-    const insertAcademicGroup = await db.prepare(`
-      INSERT INTO academic_groups (level_name, section_name)
-      VALUES (?, ?)
-    `);
-
-    const groupOne = await insertAcademicGroup.run('1º ESO', 'A');
-    const groupTwo = await insertAcademicGroup.run('1º ESO', 'B');
-    const groupThree = await insertAcademicGroup.run('2º ESO', 'B');
-
-    await insertAcademicGroup.finalize();
-
-    const insertAcademicSubject = await db.prepare(`
-      INSERT INTO academic_subjects (name)
-      VALUES (?)
-    `);
-
-    const subjectInformatica = await insertAcademicSubject.run('Informatica');
-    const subjectTecnologia = await insertAcademicSubject.run('Tecnologia');
-    const subjectRedes = await insertAcademicSubject.run('Redes');
-    const subjectSistemas = await insertAcademicSubject.run('Sistemas operativos');
-
-    await insertAcademicSubject.finalize();
-
-    const insertTeachingAssignment = await db.prepare(`
-      INSERT INTO teaching_assignments (teacher_id, group_id, subject_id)
-      VALUES (?, ?, ?)
-    `);
-
-    const assignmentOne = await insertTeachingAssignment.run(teacherOne.lastID, groupOne.lastID, subjectInformatica.lastID);
-    const assignmentTwo = await insertTeachingAssignment.run(teacherOne.lastID, groupOne.lastID, subjectTecnologia.lastID);
-    const assignmentThree = await insertTeachingAssignment.run(teacherOne.lastID, groupTwo.lastID, subjectInformatica.lastID);
-    const assignmentFour = await insertTeachingAssignment.run(teacherTwo.lastID, groupThree.lastID, subjectRedes.lastID);
-    const assignmentFive = await insertTeachingAssignment.run(teacherThree.lastID, groupThree.lastID, subjectSistemas.lastID);
-
-    const academicGroups = [groupOne.lastID, groupTwo.lastID, groupThree.lastID];
-    const academicSubjects = [
-      subjectInformatica.lastID,
-      subjectTecnologia.lastID,
-      subjectRedes.lastID,
-      subjectSistemas.lastID,
+    const incidentRows = [
+      ['Proyector del aula 2A sin imagen', 'El proyector enciende pero no muestra senal desde el ordenador del aula.', 'Aula 2A', 'alta', 'abierta', teacherOneId],
+      ['Impresora con atasco frecuente', 'La impresora de la sala de profesores se atasca al imprimir varias paginas.', 'Sala de profesores', 'media', 'en_proceso', teacherTwoId],
+      ['Conexion lenta en aula de informatica', 'Los equipos tardan varios minutos en cargar recursos compartidos.', 'Aula de informatica', 'alta', 'abierta', teacherThreeId],
+      ['Altavoces sin sonido en biblioteca', 'El equipo multimedia no saca audio durante las presentaciones.', 'Biblioteca', 'baja', 'resuelta', adminId],
     ];
+
+    for (const row of incidentRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO incidents (title, description, location, priority, status, created_by)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const announcementRows = [
+      ['Revision de equipos el viernes', 'El viernes por la tarde se realizara una revision preventiva de los equipos del ala norte.', adminId],
+      ['Nueva norma de uso de aulas TIC', 'Se recuerda registrar cualquier incidencia tecnica en el panel interno antes de comunicarla por otros medios.', teacherOneId],
+      ['Actualizacion de credenciales de red', 'El personal debe comprobar el acceso a los recursos compartidos antes del lunes.', adminId],
+    ];
+
+    for (const row of announcementRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO announcements (title, content, author_id)
+        VALUES (?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const generalEventRows = [
+      ['Reunion de coordinacion TIC', 'Puesta en comun de incidencias tecnicas, estado de equipos y necesidades del trimestre.', '2026-04-20', '10:30', '11:30', 'reunion', 'Sala de profesores', adminId],
+      ['Evaluacion del segundo trimestre', 'Sesion de evaluacion con el equipo docente para revision de resultados y medidas de apoyo.', '2026-04-24', '12:00', '14:00', 'evaluacion', 'Aula multiusos', adminId],
+      ['Reserva del salon de actos', 'Reserva del salon de actos para la charla de orientacion del departamento.', '2026-04-28', '09:00', '11:00', 'reserva_espacio', 'Salon de actos', teacherOneId],
+    ];
+
+    for (const row of generalEventRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO general_events (title, description, event_date, start_time, end_time, event_type, location, created_by)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const personalEventRows = [
+      [teacherOneId, 'Preparar materiales de redes', 'Revisar practicas y adaptar guion para la sesion del jueves.', '2026-04-21', '16:00', '17:30', 'Preparacion'],
+      [teacherTwoId, 'Tutoria con familias', 'Reunion con familias del grupo para seguimiento academico.', '2026-04-22', '17:00', '18:00', 'Tutoria'],
+    ];
+
+    for (const row of personalEventRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO personal_events (user_id, title, description, event_date, start_time, end_time, category)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const scheduleRows = [
+      [teacherOneId, 1, '08:15', '09:10', '1º SMR', 'Montaje y mantenimiento', 'Taller 1', adminId],
+      [teacherOneId, 1, '09:10', '10:05', '2º SMR', 'Redes locales', 'Aula TIC 1', adminId],
+      [teacherOneId, 3, '11:35', '12:30', '2º SMR', 'Servicios en red', 'Aula TIC 2', adminId],
+      [teacherOneId, 5, '10:30', '11:25', '1º SMR', 'Sistemas operativos en red', 'Aula TIC 1', adminId],
+      [teacherTwoId, 2, '08:15', '09:10', '1º SMR', 'Aplicaciones ofimaticas', 'Aula 3B', adminId],
+      [teacherTwoId, 4, '12:30', '13:25', '2º SMR', 'Seguridad informatica', 'Aula TIC 2', adminId],
+      [teacherThreeId, 1, '12:30', '13:25', '1º SMR', 'Redes locales', 'Aula TIC 1', adminId],
+      [teacherThreeId, 3, '08:15', '09:10', '2º SMR', 'Aplicaciones web', 'Aula TIC 2', adminId],
+    ];
+
+    for (const row of scheduleRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO schedule_blocks (user_id, day_of_week, start_time, end_time, group_name, subject_name, classroom, created_by)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const groupOneId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO academic_groups (level_name, section_name) VALUES (?, ?)',
+      ['1º ESO', 'A']
+    );
+    const groupTwoId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO academic_groups (level_name, section_name) VALUES (?, ?)',
+      ['1º ESO', 'B']
+    );
+    const groupThreeId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO academic_groups (level_name, section_name) VALUES (?, ?)',
+      ['2º ESO', 'B']
+    );
+
+    const subjectInformaticaId = await insertAndGetId(transactionDb, 'INSERT INTO academic_subjects (name) VALUES (?)', ['Informatica']);
+    const subjectTecnologiaId = await insertAndGetId(transactionDb, 'INSERT INTO academic_subjects (name) VALUES (?)', ['Tecnologia']);
+    const subjectRedesId = await insertAndGetId(transactionDb, 'INSERT INTO academic_subjects (name) VALUES (?)', ['Redes']);
+    const subjectSistemasId = await insertAndGetId(transactionDb, 'INSERT INTO academic_subjects (name) VALUES (?)', ['Sistemas operativos']);
+
+    const assignmentOneId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO teaching_assignments (teacher_id, group_id, subject_id) VALUES (?, ?, ?)',
+      [teacherOneId, groupOneId, subjectInformaticaId]
+    );
+    const assignmentTwoId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO teaching_assignments (teacher_id, group_id, subject_id) VALUES (?, ?, ?)',
+      [teacherOneId, groupOneId, subjectTecnologiaId]
+    );
+    const assignmentThreeId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO teaching_assignments (teacher_id, group_id, subject_id) VALUES (?, ?, ?)',
+      [teacherOneId, groupTwoId, subjectInformaticaId]
+    );
+    await insertAndGetId(
+      transactionDb,
+      'INSERT INTO teaching_assignments (teacher_id, group_id, subject_id) VALUES (?, ?, ?)',
+      [teacherTwoId, groupThreeId, subjectRedesId]
+    );
+    await insertAndGetId(
+      transactionDb,
+      'INSERT INTO teaching_assignments (teacher_id, group_id, subject_id) VALUES (?, ?, ?)',
+      [teacherThreeId, groupThreeId, subjectSistemasId]
+    );
+
+    const academicGroups = [groupOneId, groupTwoId, groupThreeId];
+    const academicSubjects = [subjectInformaticaId, subjectTecnologiaId, subjectRedesId, subjectSistemasId];
 
     for (const groupId of academicGroups) {
       for (const subjectId of academicSubjects) {
-        await insertTeachingAssignment.run(admin.lastID, groupId, subjectId);
+        await transactionDb.run(
+          `
+          INSERT INTO teaching_assignments (teacher_id, group_id, subject_id)
+          VALUES (?, ?, ?)
+        `,
+          [adminId, groupId, subjectId]
+        );
       }
     }
 
-    await insertTeachingAssignment.finalize();
+    const studentIds = [];
+    const studentRows = [
+      ['Carlos', 'Ruiz'],
+      ['Elena', 'Torres'],
+      ['Marta', 'Vega'],
+      ['Pablo', 'Navas'],
+      ['Alicia', 'Moreno'],
+      ['Bruno', 'Leon'],
+      ['Celia', 'Ortiz'],
+      ['Diego', 'Serrano'],
+      ['Irene', 'Campos'],
+      ['Javier', 'Molina'],
+      ['Lucia', 'Perez'],
+      ['Sergio', 'Dominguez'],
+    ];
 
-    const insertStudent = await db.prepare(`
-      INSERT INTO students (first_name, last_name)
-      VALUES (?, ?)
-    `);
+    for (const row of studentRows) {
+      studentIds.push(await insertAndGetId(transactionDb, 'INSERT INTO students (first_name, last_name) VALUES (?, ?)', row));
+    }
 
-    const studentOne = await insertStudent.run('Carlos', 'Ruiz');
-    const studentTwo = await insertStudent.run('Elena', 'Torres');
-    const studentThree = await insertStudent.run('Marta', 'Vega');
-    const studentFour = await insertStudent.run('Pablo', 'Navas');
-    const studentFive = await insertStudent.run('Alicia', 'Moreno');
-    const studentSix = await insertStudent.run('Bruno', 'Leon');
-    const studentSeven = await insertStudent.run('Celia', 'Ortiz');
-    const studentEight = await insertStudent.run('Diego', 'Serrano');
-    const studentNine = await insertStudent.run('Irene', 'Campos');
-    const studentTen = await insertStudent.run('Javier', 'Molina');
-    const studentEleven = await insertStudent.run('Lucia', 'Perez');
-    const studentTwelve = await insertStudent.run('Sergio', 'Dominguez');
+    const [studentOneId, studentTwoId, studentThreeId, studentFourId, studentFiveId, studentSixId, studentSevenId, studentEightId, studentNineId, studentTenId, studentElevenId, studentTwelveId] = studentIds;
 
-    await insertStudent.finalize();
+    const groupStudentRows = [
+      [groupOneId, studentOneId],
+      [groupOneId, studentTwoId],
+      [groupOneId, studentThreeId],
+      [groupOneId, studentFourId],
+      [groupTwoId, studentFiveId],
+      [groupTwoId, studentSixId],
+      [groupTwoId, studentSevenId],
+      [groupTwoId, studentEightId],
+      [groupThreeId, studentNineId],
+      [groupThreeId, studentTenId],
+      [groupThreeId, studentElevenId],
+      [groupThreeId, studentTwelveId],
+    ];
 
-    const insertGroupStudent = await db.prepare(`
-      INSERT INTO group_students (group_id, student_id)
-      VALUES (?, ?)
-    `);
+    for (const row of groupStudentRows) {
+      await transactionDb.run('INSERT INTO group_students (group_id, student_id) VALUES (?, ?)', row);
+    }
 
-    await insertGroupStudent.run(groupOne.lastID, studentOne.lastID);
-    await insertGroupStudent.run(groupOne.lastID, studentTwo.lastID);
-    await insertGroupStudent.run(groupOne.lastID, studentThree.lastID);
-    await insertGroupStudent.run(groupOne.lastID, studentFour.lastID);
-    await insertGroupStudent.run(groupTwo.lastID, studentFive.lastID);
-    await insertGroupStudent.run(groupTwo.lastID, studentSix.lastID);
-    await insertGroupStudent.run(groupTwo.lastID, studentSeven.lastID);
-    await insertGroupStudent.run(groupTwo.lastID, studentEight.lastID);
-    await insertGroupStudent.run(groupThree.lastID, studentNine.lastID);
-    await insertGroupStudent.run(groupThree.lastID, studentTen.lastID);
-    await insertGroupStudent.run(groupThree.lastID, studentEleven.lastID);
-    await insertGroupStudent.run(groupThree.lastID, studentTwelve.lastID);
+    const categoryExamenesId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)',
+      [assignmentOneId, 'Examenes', 0]
+    );
+    const categoryProyectosId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)',
+      [assignmentOneId, 'Proyectos', 0]
+    );
+    const categoryTareasId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)',
+      [assignmentOneId, 'Tareas', 0]
+    );
 
-    await insertGroupStudent.finalize();
+    for (const assignmentId of [assignmentTwoId, assignmentThreeId]) {
+      await insertAndGetId(transactionDb, 'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)', [assignmentId, 'Examenes', 0]);
+      await insertAndGetId(transactionDb, 'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)', [assignmentId, 'Proyectos', 0]);
+      await insertAndGetId(transactionDb, 'INSERT INTO evaluation_categories (assignment_id, name, weight) VALUES (?, ?, ?)', [assignmentId, 'Tareas', 0]);
+    }
 
-    const insertCategory = await db.prepare(`
-      INSERT INTO evaluation_categories (assignment_id, name, weight)
-      VALUES (?, ?, ?)
-    `);
-
-    const categoryExamenes = await insertCategory.run(assignmentOne.lastID, 'Examenes', 0);
-    const categoryProyectos = await insertCategory.run(assignmentOne.lastID, 'Proyectos', 0);
-    const categoryTareas = await insertCategory.run(assignmentOne.lastID, 'Tareas', 0);
-
-    await insertCategory.run(assignmentTwo.lastID, 'Examenes', 0);
-    await insertCategory.run(assignmentTwo.lastID, 'Proyectos', 0);
-    await insertCategory.run(assignmentTwo.lastID, 'Tareas', 0);
-
-    await insertCategory.run(assignmentThree.lastID, 'Examenes', 0);
-    await insertCategory.run(assignmentThree.lastID, 'Proyectos', 0);
-    await insertCategory.run(assignmentThree.lastID, 'Tareas', 0);
-
-    await insertCategory.finalize();
-
-    const insertTask = await db.prepare(`
+    const taskOneId = await insertAndGetId(
+      transactionDb,
+      `
       INSERT INTO evaluation_tasks (assignment_id, category_id, task_type, title, description, task_date, max_score, observations)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    const taskOne = await insertTask.run(
-      assignmentOne.lastID,
-      categoryExamenes.lastID,
-      'examen',
-      'Prueba diagnostica',
-      'Primer control de conceptos basicos de hardware y software.',
-      '2026-04-18',
-      10,
-      'Actividad inicial de seguimiento.'
+    `,
+      [assignmentOneId, categoryExamenesId, 'examen', 'Prueba diagnostica', 'Primer control de conceptos basicos de hardware y software.', '2026-04-18', 10, 'Actividad inicial de seguimiento.']
     );
 
-    const taskTwo = await insertTask.run(
-      assignmentOne.lastID,
-      categoryProyectos.lastID,
-      'proyecto',
-      'Montaje de equipo basico',
-      'Practica de identificacion de componentes y montaje guiado.',
-      '2026-04-22',
-      10,
-      'Trabajo por parejas.'
+    const taskTwoId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO evaluation_tasks (assignment_id, category_id, task_type, title, description, task_date, max_score, observations)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+      [assignmentOneId, categoryProyectosId, 'proyecto', 'Montaje de equipo basico', 'Practica de identificacion de componentes y montaje guiado.', '2026-04-22', 10, 'Trabajo por parejas.']
     );
 
-    const taskThree = await insertTask.run(
-      assignmentOne.lastID,
-      categoryTareas.lastID,
-      'tarea',
-      'Participacion del mes',
-      'Seguimiento del trabajo diario, actitud y colaboracion.',
-      '2026-04-30',
-      10,
-      'Evaluacion continua.'
+    const taskThreeId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO evaluation_tasks (assignment_id, category_id, task_type, title, description, task_date, max_score, observations)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+      [assignmentOneId, categoryTareasId, 'tarea', 'Participacion del mes', 'Seguimiento del trabajo diario, actitud y colaboracion.', '2026-04-30', 10, 'Evaluacion continua.']
     );
 
-    await insertTask.finalize();
+    const gradeRows = [
+      [taskOneId, studentOneId, 8.5],
+      [taskOneId, studentTwoId, 6.75],
+      [taskOneId, studentThreeId, 9.25],
+      [taskOneId, studentFourId, 7.5],
+      [taskTwoId, studentOneId, 9],
+      [taskTwoId, studentTwoId, 7.25],
+      [taskTwoId, studentThreeId, 8.75],
+      [taskTwoId, studentFourId, 6.5],
+      [taskThreeId, studentOneId, 8],
+      [taskThreeId, studentTwoId, 7],
+      [taskThreeId, studentThreeId, 9.5],
+      [taskThreeId, studentFourId, 7.75],
+    ];
 
-    const insertGrade = await db.prepare(`
-      INSERT INTO student_grades (task_id, student_id, score)
-      VALUES (?, ?, ?)
-    `);
+    for (const row of gradeRows) {
+      await transactionDb.run('INSERT INTO student_grades (task_id, student_id, score) VALUES (?, ?, ?)', row);
+    }
 
-    await insertGrade.run(taskOne.lastID, studentOne.lastID, 8.5);
-    await insertGrade.run(taskOne.lastID, studentTwo.lastID, 6.75);
-    await insertGrade.run(taskOne.lastID, studentThree.lastID, 9.25);
-    await insertGrade.run(taskOne.lastID, studentFour.lastID, 7.5);
-    await insertGrade.run(taskTwo.lastID, studentOne.lastID, 9);
-    await insertGrade.run(taskTwo.lastID, studentTwo.lastID, 7.25);
-    await insertGrade.run(taskTwo.lastID, studentThree.lastID, 8.75);
-    await insertGrade.run(taskTwo.lastID, studentFour.lastID, 6.5);
-    await insertGrade.run(taskThree.lastID, studentOne.lastID, 8);
-    await insertGrade.run(taskThree.lastID, studentTwo.lastID, 7);
-    await insertGrade.run(taskThree.lastID, studentThree.lastID, 9.5);
-    await insertGrade.run(taskThree.lastID, studentFour.lastID, 7.75);
+    const attendanceSessionOneId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO attendance_sessions (assignment_id, session_date, created_by) VALUES (?, ?, ?)',
+      [assignmentOneId, '2026-04-14', teacherOneId]
+    );
+    const attendanceSessionTwoId = await insertAndGetId(
+      transactionDb,
+      'INSERT INTO attendance_sessions (assignment_id, session_date, created_by) VALUES (?, ?, ?)',
+      [assignmentOneId, '2026-04-16', teacherOneId]
+    );
 
-    await insertGrade.finalize();
+    const attendanceRows = [
+      [attendanceSessionOneId, studentOneId, 'present', ''],
+      [attendanceSessionOneId, studentTwoId, 'late', 'Llega cinco minutos tarde'],
+      [attendanceSessionOneId, studentThreeId, 'present', ''],
+      [attendanceSessionOneId, studentFourId, 'absent', 'Sin justificar'],
+      [attendanceSessionTwoId, studentOneId, 'present', ''],
+      [attendanceSessionTwoId, studentTwoId, 'present', ''],
+      [attendanceSessionTwoId, studentThreeId, 'justified', 'Cita medica'],
+      [attendanceSessionTwoId, studentFourId, 'present', ''],
+    ];
 
-    const insertAttendanceSession = await db.prepare(`
-      INSERT INTO attendance_sessions (assignment_id, session_date, created_by)
-      VALUES (?, ?, ?)
-    `);
-
-    const attendanceSessionOne = await insertAttendanceSession.run(assignmentOne.lastID, '2026-04-14', teacherOne.lastID);
-    const attendanceSessionTwo = await insertAttendanceSession.run(assignmentOne.lastID, '2026-04-16', teacherOne.lastID);
-
-    await insertAttendanceSession.finalize();
-
-    const insertAttendanceRecord = await db.prepare(`
-      INSERT INTO attendance_records (session_id, student_id, status, note)
-      VALUES (?, ?, ?, ?)
-    `);
-
-    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentOne.lastID, 'present', '');
-    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentTwo.lastID, 'late', 'Llega cinco minutos tarde');
-    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentThree.lastID, 'present', '');
-    await insertAttendanceRecord.run(attendanceSessionOne.lastID, studentFour.lastID, 'absent', 'Sin justificar');
-
-    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentOne.lastID, 'present', '');
-    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentTwo.lastID, 'present', '');
-    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentThree.lastID, 'justified', 'Cita medica');
-    await insertAttendanceRecord.run(attendanceSessionTwo.lastID, studentFour.lastID, 'present', '');
-
-    await insertAttendanceRecord.finalize();
-
-    await db.exec('COMMIT;');
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+    for (const row of attendanceRows) {
+      await transactionDb.run(
+        'INSERT INTO attendance_records (session_id, student_id, status, note) VALUES (?, ?, ?, ?)',
+        row
+      );
+    }
+  });
 
   console.log('Base de datos inicializada con datos de ejemplo.');
 }

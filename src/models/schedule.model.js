@@ -61,7 +61,7 @@ async function createScheduleBlock(data) {
   const result = await db.run(
     `
     INSERT INTO schedule_blocks (user_id, day_of_week, start_time, end_time, group_name, subject_name, classroom, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [data.userId, data.dayOfWeek, data.startTime, data.endTime, data.groupName, data.subjectName, data.classroom, data.createdBy]
   );

@@ -1,15 +1,16 @@
 require('./src/config/env');
 
-const { ensureSchema } = require('./src/database/schema');
+const { ensureDatabaseReady, getDbDialect } = require('./src/database/connection');
 const app = require('./src/app');
 
 const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   try {
-    await ensureSchema();
+    const databaseDialect = await ensureDatabaseReady();
+
     app.listen(PORT, () => {
-      console.log(`Servidor iniciado en http://localhost:${PORT}`);
+      console.log(`Servidor iniciado en http://localhost:${PORT} [db=${databaseDialect || getDbDialect()}]`);
     });
   } catch (error) {
     console.error('No se pudo iniciar la aplicacion:', error);

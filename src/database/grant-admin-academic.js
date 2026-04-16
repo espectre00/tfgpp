@@ -2,6 +2,21 @@ require('../config/env');
 
 const { getDb } = require('./connection');
 
+function getInsertAssignmentSql(db) {
+  if (db.dialect === 'postgres') {
+    return `
+      INSERT INTO teaching_assignments (teacher_id, group_id, subject_id)
+      VALUES (?, ?, ?)
+      ON CONFLICT (teacher_id, group_id, subject_id) DO NOTHING
+    `;
+  }
+
+  return `
+    INSERT OR IGNORE INTO teaching_assignments (teacher_id, group_id, subject_id)
+    VALUES (?, ?, ?)
+  `;
+}
+
 async function grantAdminAcademicAssignments() {
   const db = await getDb();
 
@@ -19,30 +34,17 @@ async function grantAdminAcademicAssignments() {
     return;
   }
 
+  const insertSql = getInsertAssignmentSql(db);
   let inserted = 0;
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
+  await db.transaction(async (transactionDb) => {
     for (const group of groups) {
       for (const subject of subjects) {
-        const result = await db.run(
-          `
-          INSERT OR IGNORE INTO teaching_assignments (teacher_id, group_id, subject_id)
-          VALUES (?, ?, ?)
-        `,
-          [admin.id, group.id, subject.id]
-        );
-
+        const result = await transactionDb.run(insertSql, [admin.id, group.id, subject.id]);
         inserted += result.changes || 0;
       }
     }
-
-    await db.exec('COMMIT;');
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+  });
 
   const totalAssignments = await db.get('SELECT COUNT(*) AS count FROM teaching_assignments WHERE teacher_id = ?', [admin.id]);
 

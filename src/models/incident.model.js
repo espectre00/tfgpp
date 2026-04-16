@@ -18,10 +18,10 @@ function buildListQuery(filters) {
     const searchTerm = `%${filters.search}%`;
     clauses.push(`
       (
-        incidents.title LIKE ? OR
-        incidents.description LIKE ? OR
-        incidents.location LIKE ? OR
-        users.full_name LIKE ?
+        LOWER(incidents.title) LIKE LOWER(?) OR
+        LOWER(incidents.description) LIKE LOWER(?) OR
+        LOWER(incidents.location) LIKE LOWER(?) OR
+        LOWER(users.full_name) LIKE LOWER(?)
       )
     `);
     params.push(searchTerm, searchTerm, searchTerm, searchTerm);
@@ -115,7 +115,7 @@ async function createIncident(data) {
   const result = await db.run(
     `
     INSERT INTO incidents (title, description, location, priority, status, created_by)
-    VALUES (?, ?, ?, ?, 'abierta', ?)
+    VALUES (?, ?, ?, ?, 'abierta', ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [data.title, data.description, data.location, data.priority, data.createdBy]
   );

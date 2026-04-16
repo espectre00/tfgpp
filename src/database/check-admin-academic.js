@@ -6,6 +6,11 @@ async function checkAdminAcademic() {
   const db = await getDb();
 
   const admin = await db.get("SELECT id, username, role FROM users WHERE username = 'admin' LIMIT 1");
+
+  if (!admin) {
+    throw new Error('No existe ningun usuario admin en la base de datos.');
+  }
+
   const assignments = await db.all(
     `
     SELECT

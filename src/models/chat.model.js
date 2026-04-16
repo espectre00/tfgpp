@@ -5,8 +5,21 @@ function buildPrivateKey(firstUserId, secondUserId) {
   return `${minId}:${maxId}`;
 }
 
+function getUnreadComparisonCondition(db) {
+  if (db.dialect === 'postgres') {
+    return "messages.created_at > COALESCE(conversation_participants.last_read_at, TIMESTAMPTZ '1970-01-01 00:00:00+00')";
+  }
+
+  return "datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))";
+}
+
+function isUniqueViolation(error) {
+  return error && (error.code === '23505' || String(error.message || '').includes('UNIQUE'));
+}
+
 async function listUserConversations(userId) {
   const db = await getDb();
+  const unreadComparison = getUnreadComparisonCondition(db);
 
   return db.all(
     `
@@ -56,7 +69,7 @@ async function listUserConversations(userId) {
         FROM messages
         WHERE messages.conversation_id = conversations.id
           AND messages.sender_id != ?
-          AND datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))
+          AND ${unreadComparison}
       ) AS unread_count
     FROM conversations
     INNER JOIN conversation_participants
@@ -70,6 +83,7 @@ async function listUserConversations(userId) {
 
 async function findConversationByIdForUser(conversationId, userId) {
   const db = await getDb();
+  const unreadComparison = getUnreadComparisonCondition(db);
 
   return db.get(
     `
@@ -105,7 +119,7 @@ async function findConversationByIdForUser(conversationId, userId) {
         FROM messages
         WHERE messages.conversation_id = conversations.id
           AND messages.sender_id != ?
-          AND datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))
+          AND ${unreadComparison}
       ) AS unread_count
     FROM conversations
     INNER JOIN conversation_participants
@@ -181,32 +195,29 @@ async function createPrivateConversation(firstUserId, secondUserId) {
   }
 
   try {
-    await db.exec('BEGIN TRANSACTION;');
+    return db.transaction(async (transactionDb) => {
+      const conversationResult = await transactionDb.run(
+        `
+        INSERT INTO conversations (type, name, private_key, created_by)
+        VALUES ('private', NULL, ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
+      `,
+        [privateKey, firstUserId]
+      );
 
-    const conversationResult = await db.run(
-      `
-      INSERT INTO conversations (type, name, private_key, created_by)
-      VALUES ('private', NULL, ?, ?)
-    `,
-      [privateKey, firstUserId]
-    );
+      const conversationId = conversationResult.lastID;
 
-    const conversationId = conversationResult.lastID;
+      await transactionDb.run(
+        `
+        INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP), (?, ?, CURRENT_TIMESTAMP)
+      `,
+        [conversationId, firstUserId, conversationId, secondUserId]
+      );
 
-    await db.run(
-      `
-      INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
-      VALUES (?, ?, CURRENT_TIMESTAMP), (?, ?, CURRENT_TIMESTAMP)
-    `,
-      [conversationId, firstUserId, conversationId, secondUserId]
-    );
-
-    await db.exec('COMMIT;');
-    return conversationId;
+      return conversationId;
+    });
   } catch (error) {
-    await db.exec('ROLLBACK;');
-
-    if (String(error.message || '').includes('UNIQUE')) {
+    if (isUniqueViolation(error)) {
       const currentConversation = await findPrivateConversationByKeyForUser(privateKey, firstUserId);
 
       if (currentConversation) {
@@ -222,13 +233,11 @@ async function createGroupConversation(name, creatorId, memberIds) {
   const db = await getDb();
   const uniqueMembers = [...new Set([creatorId, ...memberIds])];
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
-    const conversationResult = await db.run(
+  return db.transaction(async (transactionDb) => {
+    const conversationResult = await transactionDb.run(
       `
       INSERT INTO conversations (type, name, private_key, created_by)
-      VALUES ('group', ?, NULL, ?)
+      VALUES ('group', ?, NULL, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
     `,
       [name, creatorId]
     );
@@ -236,7 +245,7 @@ async function createGroupConversation(name, creatorId, memberIds) {
     const conversationId = conversationResult.lastID;
 
     for (const userId of uniqueMembers) {
-      await db.run(
+      await transactionDb.run(
         `
         INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
         VALUES (?, ?, CURRENT_TIMESTAMP)
@@ -245,29 +254,23 @@ async function createGroupConversation(name, creatorId, memberIds) {
       );
     }
 
-    await db.exec('COMMIT;');
     return conversationId;
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+  });
 }
 
 async function insertMessage(conversationId, senderId, content) {
   const db = await getDb();
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
-    const messageResult = await db.run(
+  return db.transaction(async (transactionDb) => {
+    const messageResult = await transactionDb.run(
       `
       INSERT INTO messages (conversation_id, sender_id, content)
-      VALUES (?, ?, ?)
+      VALUES (?, ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
     `,
       [conversationId, senderId, content]
     );
 
-    await db.run(
+    await transactionDb.run(
       `
       UPDATE conversations
       SET
@@ -278,7 +281,7 @@ async function insertMessage(conversationId, senderId, content) {
       [conversationId]
     );
 
-    await db.run(
+    await transactionDb.run(
       `
       UPDATE conversation_participants
       SET last_read_at = CURRENT_TIMESTAMP
@@ -287,12 +290,8 @@ async function insertMessage(conversationId, senderId, content) {
       [conversationId, senderId]
     );
 
-    await db.exec('COMMIT;');
     return messageResult.lastID;
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+  });
 }
 
 async function markConversationAsRead(conversationId, userId) {

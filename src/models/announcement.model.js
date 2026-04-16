@@ -8,9 +8,9 @@ function buildListQuery(filters) {
     const searchTerm = `%${filters.search}%`;
     clauses.push(`
       (
-        announcements.title LIKE ? OR
-        announcements.content LIKE ? OR
-        users.full_name LIKE ?
+        LOWER(announcements.title) LIKE LOWER(?) OR
+        LOWER(announcements.content) LIKE LOWER(?) OR
+        LOWER(users.full_name) LIKE LOWER(?)
       )
     `);
     params.push(searchTerm, searchTerm, searchTerm);
@@ -24,13 +24,17 @@ function buildListQuery(filters) {
 
 async function getAnnouncementStats(currentUserId) {
   const db = await getDb();
+  const recentCountExpression =
+    db.dialect === 'postgres'
+      ? "SUM(CASE WHEN created_at >= now() - interval '7 days' THEN 1 ELSE 0 END) AS recentCount"
+      : "SUM(CASE WHEN datetime(created_at) >= datetime('now', '-7 day') THEN 1 ELSE 0 END) AS recentCount";
 
   return db.get(
     `
     SELECT
       COUNT(*) AS total,
       SUM(CASE WHEN author_id = ? THEN 1 ELSE 0 END) AS ownCount,
-      SUM(CASE WHEN datetime(created_at) >= datetime('now', '-7 day') THEN 1 ELSE 0 END) AS recentCount
+      ${recentCountExpression}
     FROM announcements
   `,
     [currentUserId]
@@ -88,7 +92,7 @@ async function createAnnouncement(data) {
   const result = await db.run(
     `
     INSERT INTO announcements (title, content, author_id)
-    VALUES (?, ?, ?)
+    VALUES (?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [data.title, data.content, data.authorId]
   );

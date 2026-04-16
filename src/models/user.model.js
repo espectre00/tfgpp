@@ -1,5 +1,13 @@
 const { getDb } = require('../database/connection');
 
+function normalizeStatusFilter(status) {
+  if (status === '' || status === null || typeof status === 'undefined') {
+    return null;
+  }
+
+  return String(status) === '1';
+}
+
 async function findByIdentity(identity) {
   const db = await getDb();
 
@@ -34,7 +42,7 @@ async function listActiveUsersExcluding(userId) {
     `
     SELECT id, full_name, username, email, role
     FROM users
-    WHERE is_active = 1 AND id != ?
+    WHERE is_active = true AND id != ?
     ORDER BY full_name ASC, username ASC
   `,
     [userId]
@@ -47,7 +55,7 @@ async function listActiveUsers() {
   return db.all(`
     SELECT id, full_name, username, email, role
     FROM users
-    WHERE is_active = 1
+    WHERE is_active = true
     ORDER BY full_name ASC, username ASC
   `);
 }
@@ -60,9 +68,9 @@ async function listUsers(filters = {}) {
   if (filters.search) {
     const searchTerm = `%${filters.search}%`;
     clauses.push(`(
-      full_name LIKE ? OR
-      username LIKE ? OR
-      email LIKE ?
+      LOWER(full_name) LIKE LOWER(?) OR
+      LOWER(username) LIKE LOWER(?) OR
+      LOWER(email) LIKE LOWER(?)
     )`);
     params.push(searchTerm, searchTerm, searchTerm);
   }
@@ -74,7 +82,7 @@ async function listUsers(filters = {}) {
 
   if (filters.status !== '') {
     clauses.push('is_active = ?');
-    params.push(filters.status);
+    params.push(normalizeStatusFilter(filters.status));
   }
 
   const whereClause = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
@@ -98,7 +106,7 @@ async function getUserStats() {
       COUNT(*) AS total,
       SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS adminCount,
       SUM(CASE WHEN role = 'profesor' THEN 1 ELSE 0 END) AS teacherCount,
-      SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS activeCount
+      SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS activeCount
     FROM users
   `);
 }
@@ -134,9 +142,9 @@ async function createUser(data) {
   const result = await db.run(
     `
     INSERT INTO users (full_name, username, email, password_hash, role, is_active)
-    VALUES (?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [data.fullName, data.username, data.email, data.passwordHash, data.role, data.isActive]
+    [data.fullName, data.username, data.email, data.passwordHash, data.role, Boolean(data.isActive)]
   );
 
   return findById(result.lastID);
@@ -156,7 +164,7 @@ async function updateUser(id, data) {
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `,
-    [data.fullName, data.username, data.email, data.role, data.isActive, id]
+    [data.fullName, data.username, data.email, data.role, Boolean(data.isActive), id]
   );
 
   return findById(id);
@@ -172,7 +180,7 @@ async function updateUserStatus(id, isActive) {
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `,
-    [isActive, id]
+    [Boolean(isActive), id]
   );
 
   return findById(id);

@@ -24,6 +24,10 @@ async function listTeacherGroups(teacherId) {
 
 async function listTeacherAssignmentsOverview(teacherId) {
   const db = await getDb();
+  const totalWeightExpression =
+    db.dialect === 'postgres'
+      ? 'SELECT ROUND(COALESCE(SUM(weight), 0)::numeric, 2)'
+      : 'SELECT ROUND(COALESCE(SUM(weight), 0), 2)';
 
   return db.all(
     `
@@ -50,7 +54,7 @@ async function listTeacherAssignmentsOverview(teacherId) {
         WHERE evaluation_categories.assignment_id = teaching_assignments.id
       ) AS category_count,
       (
-        SELECT ROUND(COALESCE(SUM(weight), 0), 2)
+        ${totalWeightExpression}
         FROM evaluation_categories
         WHERE evaluation_categories.assignment_id = teaching_assignments.id
       ) AS total_weight,
@@ -140,7 +144,13 @@ async function listRecentAttendanceSessionsForTeacher(teacherId, limit = 6) {
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     LEFT JOIN attendance_records ON attendance_records.session_id = attendance_sessions.id
     WHERE teaching_assignments.teacher_id = ?
-    GROUP BY attendance_sessions.id
+    GROUP BY
+      attendance_sessions.id,
+      attendance_sessions.assignment_id,
+      attendance_sessions.session_date,
+      academic_groups.level_name,
+      academic_groups.section_name,
+      academic_subjects.name
     ORDER BY attendance_sessions.session_date DESC, attendance_sessions.id DESC
     LIMIT ?
   `,
@@ -244,7 +254,7 @@ async function createCategory(assignmentId, data) {
   const result = await db.run(
     `
     INSERT INTO evaluation_categories (assignment_id, name, weight)
-    VALUES (?, ?, ?)
+    VALUES (?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [assignmentId, data.name, data.weight]
   );
@@ -332,7 +342,7 @@ async function createTask(assignmentId, data) {
   const result = await db.run(
     `
     INSERT INTO evaluation_tasks (assignment_id, category_id, task_type, title, description, task_date, max_score, observations)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
     [assignmentId, data.categoryId, data.taskType, data.title, data.description, data.taskDate, data.maxScore, data.observations]
   );
@@ -425,7 +435,13 @@ async function listAttendanceSessionsByAssignment(assignmentId) {
     FROM attendance_sessions
     LEFT JOIN attendance_records ON attendance_records.session_id = attendance_sessions.id
     WHERE attendance_sessions.assignment_id = ?
-    GROUP BY attendance_sessions.id
+    GROUP BY
+      attendance_sessions.id,
+      attendance_sessions.assignment_id,
+      attendance_sessions.session_date,
+      attendance_sessions.created_by,
+      attendance_sessions.created_at,
+      attendance_sessions.updated_at
     ORDER BY attendance_sessions.session_date DESC, attendance_sessions.id DESC
   `,
     [assignmentId]
@@ -494,44 +510,38 @@ async function listAttendanceRecordsByAssignment(assignmentId) {
 async function createAttendanceSession(assignmentId, data) {
   const db = await getDb();
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
-    const sessionResult = await db.run(
+  const sessionId = await db.transaction(async (transactionDb) => {
+    const sessionResult = await transactionDb.run(
       `
       INSERT INTO attendance_sessions (assignment_id, session_date, created_by)
-      VALUES (?, ?, ?)
+      VALUES (?, ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
     `,
       [assignmentId, data.sessionDate, data.createdBy]
     );
 
-    const sessionId = sessionResult.lastID;
+    const nextSessionId = sessionResult.lastID;
 
     for (const record of data.records) {
-      await db.run(
+      await transactionDb.run(
         `
         INSERT INTO attendance_records (session_id, student_id, status, note)
         VALUES (?, ?, ?, ?)
       `,
-        [sessionId, record.studentId, record.status, record.note || '']
+        [nextSessionId, record.studentId, record.status, record.note || '']
       );
     }
 
-    await db.exec('COMMIT;');
-    return findAttendanceSessionById(assignmentId, sessionId);
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+    return nextSessionId;
+  });
+
+  return findAttendanceSessionById(assignmentId, sessionId);
 }
 
 async function updateAttendanceSession(assignmentId, sessionId, data) {
   const db = await getDb();
 
-  try {
-    await db.exec('BEGIN TRANSACTION;');
-
-    await db.run(
+  await db.transaction(async (transactionDb) => {
+    await transactionDb.run(
       `
       UPDATE attendance_sessions
       SET session_date = ?, updated_at = CURRENT_TIMESTAMP
@@ -540,10 +550,10 @@ async function updateAttendanceSession(assignmentId, sessionId, data) {
       [data.sessionDate, assignmentId, sessionId]
     );
 
-    await db.run('DELETE FROM attendance_records WHERE session_id = ?', [sessionId]);
+    await transactionDb.run('DELETE FROM attendance_records WHERE session_id = ?', [sessionId]);
 
     for (const record of data.records) {
-      await db.run(
+      await transactionDb.run(
         `
         INSERT INTO attendance_records (session_id, student_id, status, note)
         VALUES (?, ?, ?, ?)
@@ -551,13 +561,9 @@ async function updateAttendanceSession(assignmentId, sessionId, data) {
         [sessionId, record.studentId, record.status, record.note || '']
       );
     }
+  });
 
-    await db.exec('COMMIT;');
-    return findAttendanceSessionById(assignmentId, sessionId);
-  } catch (error) {
-    await db.exec('ROLLBACK;');
-    throw error;
-  }
+  return findAttendanceSessionById(assignmentId, sessionId);
 }
 
 module.exports = {
