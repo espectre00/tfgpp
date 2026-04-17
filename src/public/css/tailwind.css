@@ -352,6 +352,216 @@ code {
   }
 }
 
+@layer daisyui.l1.l2.l3 {
+  .pika-single:is(div) {
+    -webkit-user-select: none;
+       -moz-user-select: none;
+            user-select: none;
+    font-size: 0.75rem;
+    z-index: 999;
+    display: inline-block;
+    position: relative;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+    border-radius: var(--radius-box);
+    border: var(--border) solid var(--color-base-200);
+    padding: 0.5rem;
+  }
+
+  .pika-single:is(div):before, .pika-single:is(div):after {
+    content: "";
+    display: table;
+  }
+
+  .pika-single:is(div):after {
+    clear: both;
+  }
+
+  .pika-single:is(div).is-hidden {
+    display: none;
+  }
+
+  .pika-single:is(div).is-bound {
+    position: absolute;
+  }
+
+  .pika-single:is(div) .pika-lendar {
+    float: left;
+  }
+
+  .pika-single:is(div) .pika-title {
+    position: relative;
+    text-align: center;
+  }
+
+  .pika-single:is(div) .pika-title select {
+    cursor: pointer;
+    position: absolute;
+    z-index: 999;
+    margin: 0;
+    left: 0;
+    top: 5px;
+    opacity: 0;
+  }
+
+  .pika-single:is(div) .pika-label {
+    display: inline-block;
+    position: relative;
+    z-index: 999;
+    overflow: hidden;
+    margin: 0;
+    padding: 5px 3px;
+    background-color: var(--color-base-100);
+  }
+
+  .pika-single:is(div) .pika-prev, .pika-single:is(div) .pika-next {
+    display: block;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    outline: none;
+    border: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: #0000;
+    font-size: 1.2em;
+    border-radius: var(--radius-field);
+  }
+
+  .pika-single:is(div) .pika-prev:hover, .pika-single:is(div) .pika-next:hover {
+    background-color: var(--color-base-200);
+  }
+
+  .pika-single:is(div) .pika-prev.is-disabled, .pika-single:is(div) .pika-next.is-disabled {
+    cursor: default;
+    opacity: 0.2;
+  }
+
+  .pika-single:is(div) .pika-prev:before, .pika-single:is(div) .pika-next:before {
+    display: inline-block;
+    width: 2.25rem;
+    height: 2.25rem;
+    line-height: 2.25;
+    color: var(--color-base-content);
+  }
+
+  .pika-single:is(div) .pika-prev {
+    left: 0;
+  }
+
+  .pika-single:is(div) .pika-prev:before {
+    --tw-content: "‹";
+    content: var(--tw-content);
+  }
+
+  .pika-single:is(div) .pika-next {
+    right: 0;
+  }
+
+  .pika-single:is(div) .pika-next:before {
+    --tw-content: "›";
+    content: var(--tw-content);
+  }
+
+  .pika-single:is(div) .pika-select {
+    display: inline-block;
+  }
+
+  .pika-single:is(div) .pika-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    border: 0;
+  }
+
+  .pika-single:is(div) .pika-table th, .pika-single:is(div) .pika-table td {
+    padding: 0;
+  }
+
+  .pika-single:is(div) .pika-table th {
+    opacity: 0.6;
+    text-align: center;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .pika-single:is(div) .pika-button {
+    cursor: pointer;
+    display: block;
+    outline: none;
+    border: 0;
+    margin: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 5px;
+    text-align: right;
+    text-align: center;
+  }
+
+  .pika-single:is(div) .pika-week {
+    color: var(--color-base-content);
+  }
+
+  .pika-single:is(div) .is-today .pika-button {
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+
+  .pika-single:is(div) .is-selected .pika-button, .pika-single:is(div) .is-selected .pika-button:hover, .pika-single:is(div) .has-event .pika-button, .pika-single:is(div) .has-event .pika-button:hover {
+    color: var(--color-base-100);
+    background-color: var(--color-base-content);
+    border-radius: var(--radius-field);
+  }
+
+  .pika-single:is(div) .has-event .pika-button {
+    background: var(--color-base-primary);
+  }
+
+  .pika-single:is(div) .is-disabled .pika-button, .pika-single:is(div) .is-inrange .pika-button {
+    background: var(--color-base-primary);
+  }
+
+  .pika-single:is(div) .is-startrange .pika-button {
+    color: var(--color-base-100);
+    background: var(--color-base-content);
+    border-radius: var(--radius-field);
+  }
+
+  .pika-single:is(div) .is-endrange .pika-button {
+    color: var(--color-base-100);
+    background: var(--color-base-content);
+    border-radius: var(--radius-field);
+  }
+
+  .pika-single:is(div) .is-disabled .pika-button {
+    pointer-events: none;
+    cursor: default;
+    color: var(--color-base-content);
+    opacity: 0.3;
+  }
+
+  .pika-single:is(div) .is-outside-current-month .pika-button {
+    color: var(--color-base-content);
+    opacity: 0.3;
+  }
+
+  .pika-single:is(div) .is-selection-disabled {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .pika-single:is(div) .pika-button:hover, .pika-single:is(div) .pika-row.pick-whole-week:hover .pika-button {
+    color: var(--color-base-content);
+    background-color: var(--color-base-200);
+    border-radius: var(--radius-field);
+  }
+
+  .pika-single:is(div) .pika-table abbr {
+    text-decoration: none;
+    font-weight: normal;
+  }
+}
+
 @keyframes dropdown {
   0% {
     opacity: 0;
@@ -631,6 +841,78 @@ code {
     color: var(--color-neutral-content);
     box-shadow: 0 2px calc(var(--depth) * 3px) -2px var(--color-neutral);
   }
+
+  .radio {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+       -moz-appearance: none;
+            appearance: none;
+    border-radius: calc(infinity * 1px);
+    padding: calc(0.25rem * 1);
+    vertical-align: middle;
+    border: var(--border) solid var(--input-color, color-mix(in srgb, currentColor 20%, #0000));
+    box-shadow: 0 1px oklch(0% 0 0 / calc(var(--depth) * 0.1)) inset;
+    --size: calc(var(--size-selector, 0.25rem) * 6);
+    width: var(--size);
+    height: var(--size);
+    color: var(--input-color, currentColor);
+  }
+
+  .radio:before {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(infinity * 1px);
+    --tw-content: "";
+    content: var(--tw-content);
+    background-size: auto, calc(var(--noise) * 100%);
+    background-image: none, var(--fx-noise);
+  }
+
+  .radio:focus-visible {
+    outline: 2px solid currentColor;
+  }
+
+  .radio:checked, .radio[aria-checked="true"] {
+    border-color: currentcolor;
+    background-color: var(--color-base-100);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .radio:checked, .radio[aria-checked="true"] {
+      animation: radio 0.2s ease-out;
+    }
+  }
+
+  .radio:checked:before, .radio[aria-checked="true"]:before {
+    background-color: currentcolor;
+    box-shadow: 0 -1px oklch(0% 0 0 / calc(var(--depth) * 0.1)) inset, 0 8px 0 -4px oklch(100% 0 0 / calc(var(--depth) * 0.1)) inset, 0 1px oklch(0% 0 0 / calc(var(--depth) * 0.1));
+  }
+
+  @media (forced-colors: active) {
+    .radio:checked:before, .radio[aria-checked="true"]:before {
+      outline-style: var(--tw-outline-style);
+      outline-width: 1px;
+      outline-offset: calc(1px * -1);
+    }
+  }
+
+  @media print {
+    .radio:checked:before, .radio[aria-checked="true"]:before {
+      outline: 0.25rem solid;
+      outline-offset: -1rem;
+    }
+  }
+}
+
+@layer daisyui.l1.l2 {
+  .radio:disabled {
+    cursor: not-allowed;
+    opacity: 20%;
+  }
 }
 
 @keyframes radio {
@@ -640,6 +922,104 @@ code {
 
   50% {
     padding: 3px;
+  }
+}
+
+@layer daisyui.l1.l2.l3 {
+  .avatar-group {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .avatar-group .avatar {
+    overflow: hidden;
+    border-radius: calc(infinity * 1px);
+    border: 4px solid var(--color-base-100);
+  }
+
+  .avatar {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .avatar > div {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .avatar img {
+    height: 100%;
+    width: 100%;
+    -o-object-fit: cover;
+       object-fit: cover;
+  }
+
+  .\!toast {
+    position: fixed !important;
+    inset-inline-start: auto !important;
+    inset-inline-end: calc(0.25rem * 4) !important;
+    top: auto !important;
+    bottom: calc(0.25rem * 4) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(0.25rem * 2) !important;
+    background-color: transparent !important;
+    translate: var(--toast-x, 0) var(--toast-y, 0) !important;
+    width: -moz-max-content !important;
+    width: max-content !important;
+    max-width: calc(100vw - 2rem) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .\!toast > * {
+      animation: toast 0.25s ease-out !important;
+    }
+  }
+
+  .toast {
+    position: fixed;
+    inset-inline-start: auto;
+    inset-inline-end: calc(0.25rem * 4);
+    top: auto;
+    bottom: calc(0.25rem * 4);
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.25rem * 2);
+    background-color: transparent;
+    translate: var(--toast-x, 0) var(--toast-y, 0);
+    width: -moz-max-content;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toast > * {
+      animation: toast 0.25s ease-out;
+    }
+  }
+
+  .\!toast {
+    position: fixed !important;
+    inset-inline-start: auto !important;
+    inset-inline-end: calc(0.25rem * 4) !important;
+    top: auto !important;
+    bottom: calc(0.25rem * 4) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(0.25rem * 2) !important;
+    background-color: transparent !important;
+    translate: var(--toast-x, 0) var(--toast-y, 0) !important;
+    width: -moz-max-content !important;
+    width: max-content !important;
+    max-width: calc(100vw - 2rem) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .\!toast > * {
+      animation: toast 0.25s ease-out !important;
+    }
   }
 }
 
@@ -878,6 +1258,606 @@ code {
 }
 
 @layer daisyui.l1.l2.l3 {
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-box);
+    outline-width: 2px;
+    transition: outline 0.2s ease-in-out;
+    outline: 0 solid #0000;
+    outline-offset: 2px;
+  }
+
+  .card:focus {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+
+  @media (forced-colors: active) {
+    .card:focus {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+
+  .card:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .card :where(figure:first-child) {
+    overflow: hidden;
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    border-end-start-radius: unset;
+    border-end-end-radius: unset;
+  }
+
+  .card :where(figure:last-child) {
+    overflow: hidden;
+    border-start-start-radius: unset;
+    border-start-end-radius: unset;
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  .card figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer;
+    -webkit-user-select: none;
+       -moz-user-select: none;
+            user-select: none;
+  }
+
+  .card:has(> :checked) {
+    outline: 2px solid currentColor;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
+  .\!card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-box) !important;
+    outline-width: 2px !important;
+    transition: outline 0.2s ease-in-out !important;
+    outline: 0 solid #0000 !important;
+    outline-offset: 2px !important;
+  }
+
+  .\!card:focus {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .\!card:focus {
+      outline: 2px solid transparent !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  .\!card:focus-visible {
+    outline-color: currentColor !important;
+  }
+
+  .\!card :where(figure:first-child) {
+    overflow: hidden !important;
+    border-start-start-radius: inherit !important;
+    border-start-end-radius: inherit !important;
+    border-end-start-radius: unset !important;
+    border-end-end-radius: unset !important;
+  }
+
+  .\!card :where(figure:last-child) {
+    overflow: hidden !important;
+    border-start-start-radius: unset !important;
+    border-start-end-radius: unset !important;
+    border-end-start-radius: inherit !important;
+    border-end-end-radius: inherit !important;
+  }
+
+  .\!card figure {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .\!card:has(> input:is(input[type="checkbox"], input[type="radio"])) {
+    cursor: pointer !important;
+    -webkit-user-select: none !important;
+       -moz-user-select: none !important;
+            user-select: none !important;
+  }
+
+  .\!card:has(> :checked) {
+    outline: 2px solid currentColor !important;
+  }
+
   .menu {
     display: flex;
     width: -moz-fit-content;
@@ -1761,34 +2741,6 @@ code {
   color: #142235;
 }
 
-.brand-mark {
-  width: 53px;
-  height: 53px;
-  min-width: 53px;
-  min-height: 53px;
-  flex: 0 0 53px;
-  flex-shrink: 0;
-  aspect-ratio: 1 / 1;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  font-weight: 700;
-  background: #275d8f;
-  box-shadow: 0 7px 14px rgba(39, 93, 143, 0.19);
-  overflow: hidden;
-}
-
-.brand-mark-image {
-  width: 100%;
-  height: 100%;
-  display: block;
-  -o-object-fit: cover;
-     object-fit: cover;
-  -o-object-position: center;
-     object-position: center;
-}
-
 .brand small,
   .sidebar-footer,
   .nav-link small {
@@ -1825,14 +2777,6 @@ code {
   line-height: 1.1;
 }
 
-.nav-link-icon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  opacity: 0.95;
-  transition: transform 0.18s ease, opacity 0.18s ease;
-}
-
 .nav-link small {
   font-size: 0.68rem;
   font-weight: 600;
@@ -1859,20 +2803,6 @@ code {
 
 .nav-link.is-active .nav-link-icon {
   opacity: 1;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-  border-radius: 14px;
-  border: 1px solid rgba(39, 93, 143, 0.12);
-  background: rgba(255, 255, 255, 0.62);
-  padding: 12px 14px;
-}
-
-.sidebar-footer p {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.5;
 }
 
 .topbar {
@@ -1923,91 +2853,6 @@ code {
   justify-content: flex-end;
 }
 
-.user-menu {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  max-width: 100%;
-  padding-left: 52px;
-  padding-right: 0;
-}
-
-.user-chip {
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(39, 93, 143, 0.22);
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(39, 93, 143, 0.08);
-  display: inline-grid;
-  min-width: 0;
-  width: -moz-fit-content;
-  width: fit-content;
-  max-width: 220px;
-}
-
-.logout-popover {
-  position: absolute;
-  left: 0;
-  right: auto;
-  top: 50%;
-  transform: translate(0, -50%);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.user-menu:hover .logout-popover,
-  .user-menu:focus-within .logout-popover {
-  transform: translate(-10px, -50%);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.logout-icon-button {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 !important;
-  gap: 0;
-  line-height: 1;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.logout-icon-button svg {
-  width: 26px;
-  height: 26px;
-  display: block;
-  color: currentColor;
-  flex-shrink: 0;
-}
-
-.user-chip-name {
-  margin: 0;
-  color: #142235;
-  font-size: 0.92rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-chip-role {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.11em;
@@ -2052,22 +2897,6 @@ code {
   font-size: 0.76rem;
   font-weight: 600;
   color: #38556f;
-}
-
-.soft-badge-link {
-  color: #198460;
-}
-
-.soft-badge-link:hover {
-  color: #12684f;
-}
-
-.soft-badge-success {
-  color: #13684d;
-}
-
-.soft-badge-warning {
-  color: #8a5a14;
 }
 
 .list-item,
@@ -2310,39 +3139,12 @@ code {
   text-decoration: underline;
 }
 
-.text-link-strong {
-  color: inherit;
-}
-
 .badge {
   border-radius: 999px;
   border-width: 1px;
   padding: 4px 10px;
   font-size: 0.78rem;
   font-weight: 600;
-}
-
-.priority-baja,
-  .status-resuelta,
-  .badge-active,
-  .badge-unread {
-  background: #e7f7f0;
-  color: #13684d;
-  border-color: rgba(19, 104, 77, 0.24);
-}
-
-.priority-media,
-  .status-en_proceso {
-  background: #fff4df;
-  color: #8a5a14;
-  border-color: rgba(138, 90, 20, 0.22);
-}
-
-.priority-alta,
-  .badge-inactive {
-  background: #ffe8ea;
-  color: #9e2f3a;
-  border-color: rgba(158, 47, 58, 0.2);
 }
 
 .status-abierta,
@@ -2352,32 +3154,6 @@ code {
   background: #e9f1f8;
   color: #275d8f;
   border-color: rgba(39, 93, 143, 0.22);
-}
-
-.role-badge {
-  background: linear-gradient(160deg, #f4f7fb 0%, #eef3f8 100%);
-  border: 1px solid rgba(39, 93, 143, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-.calendar-nav,
-  .academic-tabs {
-  border-radius: 14px;
-  border: 1px solid rgba(20, 34, 53, 0.08);
-  background: linear-gradient(180deg, #fbfcfe 0%, #f5f8fc 100%);
-}
-
-.calendar-nav-link,
-  .academic-tab {
-  border-radius: 12px;
-  border: 1px solid transparent;
-  font-weight: 600;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-}
-
-.calendar-nav-link:hover,
-  .academic-tab:hover {
-  background: rgba(39, 93, 143, 0.08);
 }
 
 .calendar-nav-link.is-active,
@@ -2407,28 +3183,9 @@ code {
   border-color: rgba(20, 34, 53, 0.1);
 }
 
-.conversation-link {
-  border-left: 3px solid transparent;
-}
-
-.conversation-link:hover {
-  background: #f6f9fc;
-}
-
 .conversation-link.is-active {
   border-left-color: #198460;
   background: linear-gradient(90deg, rgba(25, 132, 96, 0.08) 0%, #f8fbfd 52%);
-}
-
-.messaging-thread-body {
-  background: linear-gradient(180deg, #fdfefe 0%, #f6f9fd 100%);
-}
-
-.message-bubble {
-  border-radius: 14px;
-  border: 1px solid rgba(39, 93, 143, 0.14);
-  background: #f2f6fb;
-  box-shadow: 0 8px 20px rgba(14, 34, 54, 0.08);
 }
 
 .message-bubble.is-own {
@@ -2476,27 +3233,6 @@ code {
   background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
 }
 
-.module-aligned-shell,
-  .dashboard-header,
-  .dashboard-grid {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.dashboard-header {
-  margin-top: 0;
-}
-
-.dashboard-grid-balanced {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-
-.dashboard-block {
-  min-height: 100%;
-}
-
 .list-stack > .list-item {
   display: flex;
   align-items: center;
@@ -2513,41 +3249,9 @@ code {
   align-items: flex-start;
 }
 
-.dashboard-list-item p {
-  margin: 6px 0 0;
-}
-
-.dashboard-empty-panel {
-  padding: 8px 0 2px;
-}
-
-.dashboard-empty-panel h3 {
-  margin: 0 0 8px;
-  font-size: 1rem;
-}
-
 .dashboard-inline-note {
   margin: 12px 0 0;
   font-size: 0.85rem;
-}
-
-.dashboard-agenda-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 12px;
-}
-
-.dashboard-agenda-item {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 14px;
-  align-items: flex-start;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(39, 93, 143, 0.14);
-  background: rgba(242, 247, 253, 0.65);
 }
 
 .dashboard-agenda-item.is-priority {
@@ -2575,34 +3279,6 @@ code {
   color: var(--muted);
 }
 
-.dashboard-agenda-content {
-  display: grid;
-  gap: 6px;
-}
-
-.dashboard-agenda-title,
-  .dashboard-agenda-meta {
-  margin: 0;
-}
-
-.dashboard-agenda-meta {
-  font-size: 0.86rem;
-  color: var(--muted);
-}
-
-@media (max-width: 1100px) {
-  .dashboard-grid-balanced {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 900px) {
-  .dashboard-agenda-item {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-}
-
 body {
   color: #2e3440;
   background-color: #eceff4;
@@ -2616,11 +3292,6 @@ body {
   background: linear-gradient(180deg, #e5eaf2 0%, #dde4ee 100%);
   color: #2e3440;
   border-right-color: #c8d3e1;
-}
-
-.brand-mark {
-  background: #5e81ac;
-  box-shadow: 0 7px 14px rgba(94, 129, 172, 0.22);
 }
 
 .nav-link {
@@ -2646,11 +3317,6 @@ body {
   box-shadow: inset 3px 0 0 #5e81ac;
 }
 
-.sidebar-footer {
-  border-color: #cfd9e7;
-  background: rgba(248, 250, 253, 0.78);
-}
-
 .topbar {
   border: 0;
   background: transparent;
@@ -2672,12 +3338,6 @@ body {
 .eyebrow,
   .user-chip-role {
   color: #5e697f;
-}
-
-.user-chip {
-  border-color: #c6d2e2;
-  background: #f8fafd;
-  box-shadow: 0 4px 10px rgba(76, 86, 106, 0.08);
 }
 
 .page-section,
@@ -2816,29 +3476,6 @@ body {
   background: rgba(94, 129, 172, 0.08);
 }
 
-.priority-baja,
-  .status-resuelta,
-  .badge-active,
-  .badge-unread {
-  background: #e8f1eb;
-  color: #4f7b5a;
-  border-color: #c0d6c4;
-}
-
-.priority-media,
-  .status-en_proceso {
-  background: #f7f0dd;
-  color: #8a7446;
-  border-color: #e0cf9f;
-}
-
-.priority-alta,
-  .badge-inactive {
-  background: #f4e8ea;
-  color: #9a5a62;
-  border-color: #dfc0c6;
-}
-
 .status-abierta,
   .badge-role-admin,
   .badge-calendar,
@@ -2846,22 +3483,6 @@ body {
   background: #e7edf5;
   color: #5e81ac;
   border-color: #bfd0e2;
-}
-
-.role-badge {
-  background: linear-gradient(160deg, #eef2f8 0%, #e6ecf5 100%);
-  border-color: #c8d3e3;
-}
-
-.calendar-nav,
-  .academic-tabs {
-  border-color: #cfd9e7;
-  background: linear-gradient(180deg, #f6f9fd 0%, #edf2f8 100%);
-}
-
-.calendar-nav-link:hover,
-  .academic-tab:hover {
-  background: rgba(94, 129, 172, 0.1);
 }
 
 .calendar-nav-link.is-active,
@@ -2886,23 +3507,9 @@ body {
   border-color: #d3dce8;
 }
 
-.conversation-link:hover {
-  background: #edf2f8;
-}
-
 .conversation-link.is-active {
   border-left-color: #88c0d0;
   background: linear-gradient(90deg, rgba(136, 192, 208, 0.2) 0%, #f2f6fb 52%);
-}
-
-.messaging-thread-body {
-  background: linear-gradient(180deg, #f8fafd 0%, #eef2f8 100%);
-}
-
-.message-bubble {
-  border-color: #c9d5e4;
-  background: #eef2f8;
-  box-shadow: 0 8px 18px rgba(76, 86, 106, 0.1);
 }
 
 .message-bubble.is-own {
@@ -2935,8 +3542,52 @@ body {
   background: linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
 }
 
+.auth-body {
+  background:
+      radial-gradient(circle at 14% 18%, rgba(29, 78, 216, 0.2), transparent 30%),
+      radial-gradient(circle at 88% 82%, rgba(15, 23, 42, 0.12), transparent 34%),
+      linear-gradient(140deg, #edf2fb 0%, #f3f6fb 42%, #f7faff 100%);
+}
+
+.login-card {
+  border-color: rgba(29, 78, 216, 0.2);
+}
+
+.login-copy {
+  background:
+      radial-gradient(circle at 8% 18%, rgba(219, 234, 254, 0.2), transparent 38%),
+      linear-gradient(140deg, #0f172a 0%, #1b44aa 56%, #2356d8 100%);
+}
+
+.login-copy h1 {
+  color: #ffffff;
+  text-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
+}
+
+.login-copy p,
+  .login-copy .eyebrow,
+  .login-brand-copy span {
+  color: rgba(248, 250, 252, 0.94);
+}
+
+.login-brand-mark {
+  background: rgba(219, 234, 254, 0.22);
+  border-color: rgba(219, 234, 254, 0.44);
+  color: #eff6ff;
+}
+
+.login-feature-list li {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(219, 234, 254, 0.4);
+  color: #f8fbff;
+}
+
 .visible {
   visibility: visible;
+}
+
+.fixed {
+  position: fixed;
 }
 
 .block {
@@ -2957,6 +3608,10 @@ body {
 
 .transform {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+.resize {
+  resize: both;
 }
 
 .text-4xl {
@@ -2990,6 +3645,11 @@ body {
   --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.blur {
+  --tw-blur: blur(8px);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 
 .filter {

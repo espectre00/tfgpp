@@ -1406,3 +1406,45 @@
     background: linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
   }
 }
+
+@layer components {
+  .auth-body {
+    background:
+      radial-gradient(circle at 14% 18%, rgba(29, 78, 216, 0.2), transparent 30%),
+      radial-gradient(circle at 88% 82%, rgba(15, 23, 42, 0.12), transparent 34%),
+      linear-gradient(140deg, #edf2fb 0%, #f3f6fb 42%, #f7faff 100%);
+  }
+
+  .login-card {
+    border-color: rgba(29, 78, 216, 0.2);
+  }
+
+  .login-copy {
+    background:
+      radial-gradient(circle at 8% 18%, rgba(219, 234, 254, 0.2), transparent 38%),
+      linear-gradient(140deg, #0f172a 0%, #1b44aa 56%, #2356d8 100%);
+  }
+
+  .login-copy h1 {
+    color: #ffffff;
+    text-shadow: 0 10px 26px rgba(15, 23, 42, 0.36);
+  }
+
+  .login-copy p,
+  .login-copy .eyebrow,
+  .login-brand-copy span {
+    color: rgba(248, 250, 252, 0.94);
+  }
+
+  .login-brand-mark {
+    background: rgba(219, 234, 254, 0.22);
+    border-color: rgba(219, 234, 254, 0.44);
+    color: #eff6ff;
+  }
+
+  .login-feature-list li {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(219, 234, 254, 0.4);
+    color: #f8fbff;
+  }
+}
