@@ -7,6 +7,17 @@ function requireAuth(req, res, next) {
   return next();
 }
 
+function requireAuthApi(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({
+      ok: false,
+      error: 'Debes iniciar sesion para continuar.',
+    });
+  }
+
+  return next();
+}
+
 function requireGuest(req, res, next) {
   if (req.session.user) {
     return res.redirect('/dashboard');
@@ -17,5 +28,6 @@ function requireGuest(req, res, next) {
 
 module.exports = {
   requireAuth,
+  requireAuthApi,
   requireGuest,
 };

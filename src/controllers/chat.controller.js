@@ -1,6 +1,7 @@
 const { matchedData, validationResult } = require('express-validator');
 
 const chatService = require('../services/chat.service');
+const realtimeService = require('../services/realtime.service');
 
 function getFieldErrors(req) {
   return validationResult(req).mapped();
@@ -27,6 +28,10 @@ function renderMessagingView(res, data) {
     messageValues: data.messageValues || chatService.getMessageFormValues(),
     messageErrors: data.messageErrors || {},
   });
+}
+
+function wantsJson(req) {
+  return req.xhr || req.headers.accept === 'application/json' || String(req.headers.accept || '').includes('application/json');
 }
 
 async function listMessaging(req, res, next) {
@@ -183,8 +188,16 @@ async function sendMessage(req, res, next) {
     }
 
     const errors = validationResult(req);
+    const expectsJson = wantsJson(req);
 
     if (!errors.isEmpty()) {
+      if (expectsJson) {
+        return res.status(422).json({
+          ok: false,
+          fieldErrors: getFieldErrors(req),
+        });
+      }
+
       const thread = await chatService.getConversationThread(conversationId, req.session.user.id);
 
       if (!thread) {
@@ -205,10 +218,46 @@ async function sendMessage(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    const conversation = await chatService.sendMessage(conversationId, req.session.user.id, data.content);
+    const sendResult = await chatService.sendMessage(conversationId, req.session.user.id, data.content);
 
-    if (!conversation) {
+    if (!sendResult || !sendResult.conversation) {
       return renderChatNotFound(res);
+    }
+
+    const message = sendResult.message || null;
+    const recipientIds = sendResult.recipientIds || [];
+
+    if (message && recipientIds.length) {
+      try {
+        await realtimeService.publishToUsers(recipientIds, 'message:new', {
+          message: {
+            id: message.id,
+            conversationId,
+            content: message.content,
+            createdAt: message.created_at,
+            senderId: message.sender_id,
+            senderName: message.sender_name || req.session.user.fullName,
+            senderProfilePhotoUrl: message.sender_profile_photo_url || null,
+          },
+        });
+      } catch (publishError) {
+        console.warn('No se pudo publicar el evento realtime de mensajeria:', publishError.message || publishError);
+      }
+    }
+
+    if (expectsJson) {
+      return res.json({
+        ok: true,
+        message: {
+          id: message ? message.id : null,
+          conversationId,
+          content: message ? message.content : data.content,
+          createdAt: message ? message.created_at : new Date().toISOString(),
+          senderId: req.session.user.id,
+          senderName: req.session.user.fullName,
+          senderProfilePhotoUrl: req.session.user.profilePhotoUrl || null,
+        },
+      });
     }
 
     return res.redirect(`/mensajeria/${conversationId}`);

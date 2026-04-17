@@ -612,6 +612,85 @@ textarea {
   border-color: #f5c7ca;
 }
 
+.message-toast-stack {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 80;
+  display: grid;
+  gap: 0.75rem;
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.message-toast {
+  pointer-events: auto;
+  background: #ffffff;
+  border: 1px solid rgba(169, 180, 185, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+  padding: 12px 14px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.message-toast.is-entered {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.message-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.message-toast-title,
+.message-toast-copy {
+  margin: 0;
+}
+
+.message-toast-title {
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.message-toast-copy {
+  margin-top: 6px;
+  color: #475569;
+  line-height: 1.4;
+  font-size: 0.84rem;
+}
+
+.message-toast-actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.message-toast-link,
+.message-toast-close {
+  border: 0;
+  background: transparent;
+  color: #005396;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0;
+}
+
+.message-toast-close {
+  color: #64748b;
+  cursor: pointer;
+}
+
+.message-toast-link:hover,
+.message-toast-close:hover {
+  text-decoration: underline;
+}
+
 .button {
   border: 0;
   border-radius: 14px;
@@ -5413,6 +5492,13 @@ body.app-body .app-content {
   border-radius: 16px;
 }
 
+.messaging-composer-modern textarea[data-message-composer-input] {
+  min-height: 2.8rem;
+  max-height: 11rem;
+  resize: none;
+  overflow-y: auto;
+}
+
 .messaging-composer-modern textarea:focus,
 .messaging-form-stack input:focus,
 .messaging-form-stack select:focus {
@@ -6830,6 +6916,13 @@ body.app-body .app-content {
 }
 
 @media (max-width: 640px) {
+  .message-toast-stack {
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+  }
+
   .dashboard-nav.sidebar-nav {
     grid-template-columns: 1fr;
   }

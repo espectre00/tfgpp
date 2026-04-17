@@ -108,10 +108,10 @@
           </div>
         </div>
 
-        <div class="messaging-thread-body-modern">
+        <div class="messaging-thread-body-modern" data-message-thread data-conversation-id="<%= activeConversation.id %>" data-current-user-id="<%= currentUser.id %>">
           <% if (messages.length) { %>
             <% messages.forEach((message) => { %>
-              <article class="messaging-message-row <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
+              <article class="messaging-message-row <%= message.sender_id === currentUser.id ? 'is-own' : '' %>" data-message-id="<%= message.id %>">
                 <div class="messaging-message-bubble <%= message.sender_id === currentUser.id ? 'is-own' : '' %>">
                   <div class="messaging-message-meta">
                     <span class="messaging-message-author">
@@ -129,7 +129,7 @@
               </article>
             <% }) %>
           <% } else { %>
-            <div class="messaging-empty-panel messaging-empty-panel-chat">
+            <div class="messaging-empty-panel messaging-empty-panel-chat" data-message-empty-state>
               <div class="messaging-empty-icon">
                 <span class="material-symbols-outlined" aria-hidden="true">chat</span>
               </div>
@@ -139,10 +139,11 @@
           <% } %>
         </div>
 
-        <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer-modern">
+        <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer-modern" data-message-composer-form data-conversation-id="<%= activeConversation.id %>">
           <div class="form-group form-group-full">
             <label for="content">Nuevo mensaje</label>
-            <textarea id="content" name="content" rows="4" placeholder="Escribe tu mensaje aqui"><%= messageValues.content %></textarea>
+            <textarea id="content" name="content" rows="2" placeholder="Escribe tu mensaje aqui" data-message-composer-input><%= messageValues.content %></textarea>
+            <p class="field-error" data-message-composer-error hidden></p>
             <% if (messageErrors.content) { %>
               <p class="field-error"><%= messageErrors.content.msg %></p>
             <% } %>

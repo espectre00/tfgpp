@@ -37,7 +37,8 @@
     "image-size": "^2.0.2",
     "morgan": "^1.10.0",
     "multer": "^2.1.1",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "pusher": "^5.3.3"
   },
   "devDependencies": {
     "connect-livereload": "^0.6.1",

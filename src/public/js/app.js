@@ -326,6 +326,396 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const realtimeConfigElement = document.querySelector('.app-realtime-config');
+  const messageToastStack = document.querySelector('[data-message-toast-stack]');
+  const messageThread = document.querySelector('[data-message-thread]');
+  const messageEmptyState = document.querySelector('[data-message-empty-state]');
+  const messageComposerForm = document.querySelector('[data-message-composer-form]');
+  const messageComposerInput = document.querySelector('[data-message-composer-input]');
+  const messageComposerError = document.querySelector('[data-message-composer-error]');
+  const activeConversationId = messageThread ? Number.parseInt(String(messageThread.dataset.conversationId || ''), 10) : null;
+
+  const currentUserId = Number.parseInt(
+    String(
+      (messageThread && messageThread.dataset.currentUserId) ||
+        (realtimeConfigElement && realtimeConfigElement.dataset.realtimeUserId) ||
+        ''
+    ),
+    10
+  );
+
+  const renderedMessageIds = new Set();
+  const seenRealtimeMessageIds = new Set();
+
+  document.querySelectorAll('[data-message-id]').forEach((messageElement) => {
+    const parsedMessageId = Number.parseInt(String(messageElement.dataset.messageId || ''), 10);
+    if (Number.isInteger(parsedMessageId)) {
+      renderedMessageIds.add(parsedMessageId);
+    }
+  });
+
+  const truncateMessage = (value, maxLength = 110) => {
+    const normalized = String(value || '').trim().replace(/\s+/g, ' ');
+    if (normalized.length <= maxLength) {
+      return normalized;
+    }
+
+    return `${normalized.slice(0, maxLength - 3)}...`;
+  };
+
+  const getInitials = (value) => {
+    const parts = String(value || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2);
+
+    if (!parts.length) {
+      return 'U';
+    }
+
+    return parts.map((part) => part.charAt(0).toUpperCase()).join('');
+  };
+
+  const formatMessageDate = (value) => {
+    if (!value) {
+      return 'Ahora';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Ahora';
+    }
+
+    return new Intl.DateTimeFormat('es-ES', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(date);
+  };
+
+  const normalizeRealtimeMessage = (rawMessage) => {
+    if (!rawMessage || typeof rawMessage !== 'object') {
+      return null;
+    }
+
+    const conversationId = Number.parseInt(String(rawMessage.conversationId || rawMessage.conversation_id || ''), 10);
+    if (!Number.isInteger(conversationId)) {
+      return null;
+    }
+
+    const senderId = Number.parseInt(String(rawMessage.senderId || rawMessage.sender_id || ''), 10);
+
+    return {
+      id: rawMessage.id,
+      conversationId,
+      content: String(rawMessage.content || ''),
+      createdAt: rawMessage.createdAt || rawMessage.created_at || null,
+      senderId: Number.isInteger(senderId) ? senderId : null,
+      senderName: String(rawMessage.senderName || rawMessage.sender_name || 'Usuario'),
+      senderProfilePhotoUrl: rawMessage.senderProfilePhotoUrl || rawMessage.sender_profile_photo_url || null,
+    };
+  };
+
+  const appendMessageToThread = (rawMessage) => {
+    if (!messageThread) {
+      return false;
+    }
+
+    const message = normalizeRealtimeMessage(rawMessage);
+    if (!message) {
+      return false;
+    }
+
+    const numericMessageId = Number.parseInt(String(message.id || ''), 10);
+    if (Number.isInteger(numericMessageId) && renderedMessageIds.has(numericMessageId)) {
+      return false;
+    }
+
+    const isOwn = Number.isInteger(currentUserId) && message.senderId === currentUserId;
+    const article = document.createElement('article');
+    article.className = `messaging-message-row${isOwn ? ' is-own' : ''}`;
+
+    if (Number.isInteger(numericMessageId)) {
+      article.dataset.messageId = String(numericMessageId);
+      renderedMessageIds.add(numericMessageId);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = `messaging-message-bubble${isOwn ? ' is-own' : ''}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'messaging-message-meta';
+
+    const author = document.createElement('span');
+    author.className = 'messaging-message-author';
+
+    if (message.senderProfilePhotoUrl) {
+      const avatarImage = document.createElement('img');
+      avatarImage.className = 'messaging-message-avatar-image';
+      avatarImage.src = message.senderProfilePhotoUrl;
+      avatarImage.alt = `Foto de perfil de ${message.senderName}`;
+      author.appendChild(avatarImage);
+    } else {
+      const avatar = document.createElement('span');
+      avatar.className = 'messaging-message-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = getInitials(message.senderName);
+      author.appendChild(avatar);
+    }
+
+    const strong = document.createElement('strong');
+    strong.textContent = isOwn ? 'Tu' : message.senderName;
+    author.appendChild(strong);
+
+    const time = document.createElement('time');
+    time.textContent = formatMessageDate(message.createdAt);
+
+    meta.appendChild(author);
+    meta.appendChild(time);
+
+    const content = document.createElement('p');
+    content.textContent = message.content;
+
+    bubble.appendChild(meta);
+    bubble.appendChild(content);
+    article.appendChild(bubble);
+
+    if (messageEmptyState && messageEmptyState.parentElement) {
+      messageEmptyState.remove();
+    }
+
+    messageThread.appendChild(article);
+    messageThread.scrollTop = messageThread.scrollHeight;
+    return true;
+  };
+
+  const removeToastElement = (toast) => {
+    if (!toast || toast.dataset.closing === '1') {
+      return;
+    }
+
+    toast.dataset.closing = '1';
+    toast.classList.add('is-leaving');
+
+    window.setTimeout(() => {
+      if (toast.parentElement) {
+        toast.remove();
+      }
+    }, 220);
+  };
+
+  const showMessageToast = (rawMessage) => {
+    if (!messageToastStack) {
+      return;
+    }
+
+    const message = normalizeRealtimeMessage(rawMessage);
+    if (!message) {
+      return;
+    }
+
+    if (Number.isInteger(currentUserId) && message.senderId === currentUserId) {
+      return;
+    }
+
+    const toast = document.createElement('article');
+    toast.className = 'message-toast';
+
+    const title = document.createElement('p');
+    title.className = 'message-toast-title';
+    title.textContent = `Nuevo mensaje de ${message.senderName}`;
+
+    const copy = document.createElement('p');
+    copy.className = 'message-toast-copy';
+    copy.textContent = truncateMessage(message.content || 'Has recibido un nuevo mensaje.');
+
+    const actions = document.createElement('div');
+    actions.className = 'message-toast-actions';
+
+    const link = document.createElement('a');
+    link.className = 'message-toast-link';
+    link.href = `/mensajeria/${message.conversationId}`;
+    link.setAttribute('data-no-page-transition', 'true');
+    link.textContent = 'Abrir chat';
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'message-toast-close';
+    closeButton.setAttribute('aria-label', 'Cerrar notificacion');
+    closeButton.textContent = 'Cerrar';
+    closeButton.addEventListener('click', () => {
+      removeToastElement(toast);
+    });
+
+    actions.appendChild(link);
+    actions.appendChild(closeButton);
+    toast.appendChild(title);
+    toast.appendChild(copy);
+    toast.appendChild(actions);
+    messageToastStack.appendChild(toast);
+
+    window.setTimeout(() => {
+      toast.classList.add('is-entered');
+    }, 0);
+
+    window.setTimeout(() => {
+      removeToastElement(toast);
+    }, 7000);
+  };
+
+  const handleRealtimeMessage = (rawMessage) => {
+    const message = normalizeRealtimeMessage(rawMessage);
+    if (!message) {
+      return;
+    }
+
+    const numericMessageId = Number.parseInt(String(message.id || ''), 10);
+    if (Number.isInteger(numericMessageId)) {
+      if (seenRealtimeMessageIds.has(numericMessageId)) {
+        return;
+      }
+
+      seenRealtimeMessageIds.add(numericMessageId);
+    }
+
+    if (Number.isInteger(activeConversationId) && message.conversationId === activeConversationId) {
+      appendMessageToThread(message);
+    }
+
+    showMessageToast(message);
+  };
+
+  if (realtimeConfigElement && typeof window.Pusher === 'function') {
+    const realtimeUserId = Number.parseInt(String(realtimeConfigElement.dataset.realtimeUserId || ''), 10);
+    const realtimeKey = String(realtimeConfigElement.dataset.realtimeKey || '').trim();
+    const realtimeCluster = String(realtimeConfigElement.dataset.realtimeCluster || '').trim();
+
+    if (Number.isInteger(realtimeUserId) && realtimeKey && realtimeCluster) {
+      const pusher = new window.Pusher(realtimeKey, {
+        cluster: realtimeCluster,
+        channelAuthorization: {
+          endpoint: '/realtime/auth',
+        },
+        auth: {
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+        },
+      });
+
+      const userChannel = pusher.subscribe(`private-user-${realtimeUserId}`);
+      userChannel.bind('message:new', (payload) => {
+        handleRealtimeMessage(payload && payload.message ? payload.message : null);
+      });
+
+      window.addEventListener('beforeunload', () => {
+        pusher.disconnect();
+      });
+    }
+  }
+
+  if (messageComposerForm && messageComposerInput) {
+    let isSendingMessage = false;
+
+    const adjustMessageComposerHeight = () => {
+      messageComposerInput.style.height = 'auto';
+      messageComposerInput.style.height = `${messageComposerInput.scrollHeight}px`;
+    };
+
+    const clearMessageComposerError = () => {
+      if (!messageComposerError) {
+        return;
+      }
+
+      messageComposerError.textContent = '';
+      messageComposerError.hidden = true;
+    };
+
+    const setMessageComposerError = (message) => {
+      if (!messageComposerError) {
+        return;
+      }
+
+      messageComposerError.textContent = message;
+      messageComposerError.hidden = false;
+    };
+
+    const sendMessageWithoutReload = async () => {
+      if (isSendingMessage) {
+        return;
+      }
+
+      const rawContent = String(messageComposerInput.value || '');
+      const trimmedContent = rawContent.trim();
+
+      if (!trimmedContent) {
+        setMessageComposerError('Debes escribir un mensaje antes de enviarlo.');
+        return;
+      }
+
+      clearMessageComposerError();
+      isSendingMessage = true;
+
+      try {
+        const response = await window.fetch(messageComposerForm.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            content: rawContent,
+          }),
+        });
+
+        const body = await response.json().catch(() => null);
+
+        if (!response.ok || !body || body.ok !== true || !body.message) {
+          if (response.status === 422 && body && body.fieldErrors && body.fieldErrors.content && body.fieldErrors.content.msg) {
+            setMessageComposerError(String(body.fieldErrors.content.msg));
+            return;
+          }
+
+          throw new Error('fallback-submit');
+        }
+
+        appendMessageToThread(body.message);
+        messageComposerInput.value = '';
+        adjustMessageComposerHeight();
+      } catch (error) {
+        if (String(error && error.message || '') === 'fallback-submit') {
+          messageComposerForm.submit();
+          return;
+        }
+
+        messageComposerForm.submit();
+      } finally {
+        isSendingMessage = false;
+      }
+    };
+
+    adjustMessageComposerHeight();
+    messageComposerInput.addEventListener('input', () => {
+      adjustMessageComposerHeight();
+      clearMessageComposerError();
+    });
+
+    messageComposerForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessageWithoutReload();
+    });
+
+    messageComposerInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) {
+        return;
+      }
+
+      event.preventDefault();
+      sendMessageWithoutReload();
+    });
+  }
+
   document.querySelectorAll('a[href]').forEach((link) => {
     link.addEventListener('click', (event) => {
       if (prefersReducedMotion) {

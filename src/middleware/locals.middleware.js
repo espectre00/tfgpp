@@ -1,4 +1,5 @@
 const userModel = require('../models/user.model');
+const realtimeService = require('../services/realtime.service');
 
 function mapSessionUser(user) {
   return {
@@ -13,6 +14,7 @@ function mapSessionUser(user) {
 
 function localsMiddleware(req, res, next) {
   res.locals.currentPath = req.path;
+  res.locals.realtimeClientConfig = null;
 
   if (!req.session.user) {
     res.locals.currentUser = null;
@@ -28,6 +30,7 @@ function localsMiddleware(req, res, next) {
       req.session.user = sessionUser;
       res.locals.currentUser = sessionUser;
       res.locals.isAuthenticated = true;
+      res.locals.realtimeClientConfig = realtimeService.getClientConfig();
       return next();
     }
 
@@ -38,6 +41,7 @@ function localsMiddleware(req, res, next) {
       req.session.user = sessionUser;
       res.locals.currentUser = sessionUser;
       res.locals.isAuthenticated = true;
+      res.locals.realtimeClientConfig = realtimeService.getClientConfig();
       return next();
     }
 

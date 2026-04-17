@@ -204,6 +204,49 @@ async function listConversationMessages(conversationId) {
   );
 }
 
+async function listConversationRecipientIds(conversationId, excludeUserId) {
+  const db = await getDb();
+
+  const rows = await db.all(
+    `
+    SELECT user_id
+    FROM conversation_participants
+    WHERE conversation_id = ?
+      AND user_id != ?
+  `,
+    [conversationId, excludeUserId]
+  );
+
+  return rows.map((row) => row.user_id);
+}
+
+async function findMessageByIdForConversation(messageId, conversationId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT
+      messages.id,
+      messages.conversation_id,
+      messages.content,
+      messages.created_at,
+      messages.sender_id,
+      users.full_name AS sender_name,
+      users.username AS sender_username,
+      CASE
+        WHEN users.profile_photo_data IS NULL THEN NULL
+        ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+      END AS sender_profile_photo_url
+    FROM messages
+    INNER JOIN users ON users.id = messages.sender_id
+    WHERE messages.id = ?
+      AND messages.conversation_id = ?
+    LIMIT 1
+  `,
+    [messageId, conversationId]
+  );
+}
+
 async function findPrivateConversationByKeyForUser(privateKey, userId) {
   const db = await getDb();
 
@@ -349,6 +392,8 @@ module.exports = {
   findConversationByIdForUser,
   listConversationParticipants,
   listConversationMessages,
+  listConversationRecipientIds,
+  findMessageByIdForConversation,
   createPrivateConversation,
   createGroupConversation,
   insertMessage,

@@ -93,8 +93,32 @@ async function sendMessage(conversationId, currentUserId, content) {
     return null;
   }
 
-  await chatModel.insertMessage(conversationId, currentUserId, content.trim());
-  return conversation;
+  const trimmedContent = content.trim();
+  const messageId = await chatModel.insertMessage(conversationId, currentUserId, trimmedContent);
+  const [message, recipientIds] = await Promise.all([
+    chatModel.findMessageByIdForConversation(messageId, conversationId),
+    chatModel.listConversationRecipientIds(conversationId, currentUserId),
+  ]);
+
+  if (!message) {
+    return {
+      conversation,
+      recipientIds,
+      message: {
+        id: messageId,
+        conversation_id: conversationId,
+        content: trimmedContent,
+        created_at: new Date().toISOString(),
+        sender_id: currentUserId,
+      },
+    };
+  }
+
+  return {
+    conversation,
+    recipientIds,
+    message,
+  };
 }
 
 module.exports = {
