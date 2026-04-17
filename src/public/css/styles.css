@@ -200,7 +200,8 @@
 }
 
 .calendar-live-root .fc .fc-toolbar.fc-header-toolbar {
-  margin-bottom: 1rem;
+  /* margin-bottom: 1rem; */
+  margin: 0;
   gap: 12px;
 }
 
@@ -1355,8 +1356,8 @@ textarea {
 }
 
 .calendar-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 24px;
   align-items: start;
 }
@@ -1367,6 +1368,7 @@ textarea {
   background: #ffffff;
   box-shadow: 0 10px 30px rgba(42, 52, 57, 0.06);
   padding: 24px;
+  width: 100%;
 }
 
 .calendar-overview-card-main {
@@ -7092,8 +7094,9 @@ body.app-body.app-body-agenda .app-content {
   border-radius: 18px;
 }
 
-.calendar-live-root-agenda .fc .fc-toolbar.fc-header-toolbar {
+.calendar-live-root-agenda.fc .fc-toolbar.fc-header-toolbar {
   display: none;
+  margin: 0;
 }
 
 .calendar-live-root-agenda .fc .fc-col-header-cell {
