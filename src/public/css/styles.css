@@ -5625,6 +5625,7 @@ body.app-body.app-body-messaging .messaging-sidebar-card {
 body.app-body.app-body-messaging .messaging-conversation-list-modern {
   flex: 1 1 auto;
   min-height: 0;
+  align-content: start;
   justify-items: start;
   overflow-y: auto;
   overscroll-behavior: contain;
