@@ -328,6 +328,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const realtimeConfigElement = document.querySelector('.app-realtime-config');
   const messageToastStack = document.querySelector('[data-message-toast-stack]');
+  const conversationList = document.querySelector('[data-conversation-list]');
+  const conversationCount = document.querySelector('[data-conversation-count]');
+  const conversationEmptyState = document.querySelector('[data-conversation-empty]');
   const messageThread = document.querySelector('[data-message-thread]');
   const messageEmptyState = document.querySelector('[data-message-empty-state]');
   const messageComposerForm = document.querySelector('[data-message-composer-form]');
@@ -414,6 +417,214 @@ document.addEventListener('DOMContentLoaded', () => {
       senderName: String(rawMessage.senderName || rawMessage.sender_name || 'Usuario'),
       senderProfilePhotoUrl: rawMessage.senderProfilePhotoUrl || rawMessage.sender_profile_photo_url || null,
     };
+  };
+
+  const normalizeRealtimeConversation = (rawConversation) => {
+    if (!rawConversation || typeof rawConversation !== 'object') {
+      return null;
+    }
+
+    const id = Number.parseInt(String(rawConversation.id || ''), 10);
+    if (!Number.isInteger(id)) {
+      return null;
+    }
+
+    const type = String(rawConversation.type || 'private');
+    const participantCount = Number.parseInt(String(rawConversation.participantCount || rawConversation.participant_count || ''), 10);
+    const unreadCount = Number.parseInt(String(rawConversation.unreadCount || rawConversation.unread_count || ''), 10);
+
+    return {
+      id,
+      type,
+      displayName: String(rawConversation.displayName || rawConversation.display_name || ''),
+      displayAvatarUrl: rawConversation.displayAvatarUrl || rawConversation.display_avatar_url || null,
+      participantCount: Number.isInteger(participantCount) ? participantCount : (type === 'group' ? 0 : 2),
+      lastMessageContent: rawConversation.lastMessageContent || rawConversation.last_message_content || '',
+      lastMessageCreatedAt: rawConversation.lastMessageCreatedAt || rawConversation.last_message_created_at || rawConversation.createdAt || rawConversation.created_at || null,
+      createdAt: rawConversation.createdAt || rawConversation.created_at || null,
+      unreadCount: Number.isInteger(unreadCount) ? unreadCount : 0,
+    };
+  };
+
+  const getConversationMetaLabel = (conversation) => {
+    if (conversation.type === 'group') {
+      const count = Number.isInteger(conversation.participantCount) ? conversation.participantCount : 0;
+      return `Grupo · ${count} miembros`;
+    }
+
+    return 'Chat privado';
+  };
+
+  const getConversationPreviewText = (conversation) => {
+    const rawPreview = String(conversation.lastMessageContent || '').trim();
+    if (!rawPreview) {
+      return 'Sin mensajes aun';
+    }
+
+    return truncateMessage(rawPreview, 84);
+  };
+
+  const refreshConversationCount = () => {
+    if (!conversationCount || !conversationList) {
+      return;
+    }
+
+    const total = conversationList.querySelectorAll('[data-conversation-id]').length;
+    conversationCount.textContent = String(total);
+  };
+
+  const createConversationAvatarElement = (conversation) => {
+    if (conversation.displayAvatarUrl) {
+      const image = document.createElement('img');
+      image.className = 'messaging-avatar-image';
+      image.src = conversation.displayAvatarUrl;
+      image.alt = `Foto de perfil de ${conversation.displayName || 'Conversacion'}`;
+      return image;
+    }
+
+    const avatar = document.createElement('span');
+    avatar.className = 'messaging-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = getInitials(conversation.displayName || 'Conversacion');
+    return avatar;
+  };
+
+  const createUnreadChip = (unreadCountValue) => {
+    const unreadCount = Number.isInteger(unreadCountValue) ? unreadCountValue : 0;
+    if (unreadCount <= 0) {
+      return null;
+    }
+
+    const chip = document.createElement('span');
+    chip.className = 'messaging-unread-chip';
+    chip.textContent = String(unreadCount);
+    return chip;
+  };
+
+  const createConversationCardElement = (conversation) => {
+    const card = document.createElement('a');
+    card.className = 'messaging-conversation-card';
+    card.href = `/mensajeria/${conversation.id}`;
+    card.dataset.conversationId = String(conversation.id);
+
+    if (Number.isInteger(activeConversationId) && conversation.id === activeConversationId) {
+      card.classList.add('is-active');
+    }
+
+    const top = document.createElement('div');
+    top.className = 'messaging-conversation-top';
+
+    const identity = document.createElement('div');
+    identity.className = 'messaging-conversation-identity';
+    identity.appendChild(createConversationAvatarElement(conversation));
+
+    const identityCopy = document.createElement('div');
+
+    const name = document.createElement('p');
+    name.className = 'messaging-conversation-name';
+    name.textContent = conversation.displayName || 'Conversacion privada';
+
+    const meta = document.createElement('p');
+    meta.className = 'messaging-conversation-meta';
+    meta.textContent = getConversationMetaLabel(conversation);
+
+    identityCopy.appendChild(name);
+    identityCopy.appendChild(meta);
+    identity.appendChild(identityCopy);
+    top.appendChild(identity);
+
+    const unreadChip = createUnreadChip(
+      Number.isInteger(activeConversationId) && conversation.id === activeConversationId ? 0 : conversation.unreadCount
+    );
+    if (unreadChip) {
+      top.appendChild(unreadChip);
+    }
+
+    const preview = document.createElement('div');
+    preview.className = 'messaging-conversation-preview';
+
+    const previewText = document.createElement('span');
+    previewText.textContent = getConversationPreviewText(conversation);
+
+    const previewTime = document.createElement('time');
+    previewTime.textContent = formatMessageDate(conversation.lastMessageCreatedAt || conversation.createdAt);
+
+    preview.appendChild(previewText);
+    preview.appendChild(previewTime);
+
+    card.appendChild(top);
+    card.appendChild(preview);
+
+    return card;
+  };
+
+  const upsertConversationCard = (rawConversation) => {
+    if (!conversationList) {
+      return;
+    }
+
+    const conversation = normalizeRealtimeConversation(rawConversation);
+    if (!conversation) {
+      return;
+    }
+
+    const existingCard = conversationList.querySelector(`[data-conversation-id="${conversation.id}"]`);
+    const nextCard = createConversationCardElement(conversation);
+
+    if (conversationEmptyState && conversationEmptyState.parentElement) {
+      conversationEmptyState.remove();
+    }
+
+    if (existingCard && existingCard.parentElement) {
+      existingCard.replaceWith(nextCard);
+    }
+
+    conversationList.prepend(nextCard);
+    refreshConversationCount();
+  };
+
+  const touchConversationCardWithMessage = (message) => {
+    if (!conversationList || !message) {
+      return;
+    }
+
+    const card = conversationList.querySelector(`[data-conversation-id="${message.conversationId}"]`);
+    if (!card) {
+      return;
+    }
+
+    const previewText = card.querySelector('.messaging-conversation-preview span');
+    const previewTime = card.querySelector('.messaging-conversation-preview time');
+
+    if (previewText) {
+      previewText.textContent = truncateMessage(message.content || '', 84) || 'Sin mensajes aun';
+    }
+
+    if (previewTime) {
+      previewTime.textContent = formatMessageDate(message.createdAt);
+    }
+
+    const shouldIncreaseUnread =
+      (!Number.isInteger(activeConversationId) || message.conversationId !== activeConversationId) &&
+      (!Number.isInteger(currentUserId) || message.senderId !== currentUserId);
+
+    const unreadChip = card.querySelector('.messaging-unread-chip');
+    if (shouldIncreaseUnread) {
+      const currentCount = unreadChip ? Number.parseInt(String(unreadChip.textContent || ''), 10) : 0;
+      const nextCount = Number.isInteger(currentCount) ? currentCount + 1 : 1;
+
+      if (unreadChip) {
+        unreadChip.textContent = String(nextCount);
+      } else {
+        const top = card.querySelector('.messaging-conversation-top');
+        const nextUnreadChip = createUnreadChip(nextCount);
+        if (top && nextUnreadChip) {
+          top.appendChild(nextUnreadChip);
+        }
+      }
+    }
+
+    conversationList.prepend(card);
   };
 
   const appendMessageToThread = (rawMessage) => {
@@ -582,6 +793,8 @@ document.addEventListener('DOMContentLoaded', () => {
       appendMessageToThread(message);
     }
 
+    touchConversationCardWithMessage(message);
+
     showMessageToast(message);
   };
 
@@ -606,6 +819,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const userChannel = pusher.subscribe(`private-user-${realtimeUserId}`);
       userChannel.bind('message:new', (payload) => {
         handleRealtimeMessage(payload && payload.message ? payload.message : null);
+      });
+      userChannel.bind('conversation:new', (payload) => {
+        upsertConversationCard(payload && payload.conversation ? payload.conversation : null);
       });
 
       window.addEventListener('beforeunload', () => {

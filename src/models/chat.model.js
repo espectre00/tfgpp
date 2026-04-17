@@ -204,6 +204,85 @@ async function listConversationMessages(conversationId) {
   );
 }
 
+async function findConversationInboxItemForUser(conversationId, userId) {
+  const db = await getDb();
+  const unreadComparison = getUnreadComparisonCondition(db);
+
+  return db.get(
+    `
+    SELECT
+      conversations.id,
+      conversations.type,
+      conversations.name,
+      conversations.created_by,
+      conversations.created_at,
+      conversations.updated_at,
+      conversations.last_message_at,
+      CASE
+        WHEN conversations.type = 'group' THEN conversations.name
+        ELSE (
+          SELECT users.full_name
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_name,
+      CASE
+        WHEN conversations.type = 'group' THEN NULL
+        ELSE (
+          SELECT CASE
+            WHEN users.profile_photo_data IS NULL THEN NULL
+            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
+          END
+          FROM conversation_participants AS other_participants
+          INNER JOIN users ON users.id = other_participants.user_id
+          WHERE other_participants.conversation_id = conversations.id
+            AND other_participants.user_id != ?
+          LIMIT 1
+        )
+      END AS display_avatar_url,
+      CASE
+        WHEN conversations.type = 'group' THEN (
+          SELECT COUNT(*)
+          FROM conversation_participants AS counted_participants
+          WHERE counted_participants.conversation_id = conversations.id
+        )
+        ELSE 2
+      END AS participant_count,
+      (
+        SELECT content
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+        ORDER BY messages.created_at DESC, messages.id DESC
+        LIMIT 1
+      ) AS last_message_content,
+      (
+        SELECT created_at
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+        ORDER BY messages.created_at DESC, messages.id DESC
+        LIMIT 1
+      ) AS last_message_created_at,
+      (
+        SELECT COUNT(*)
+        FROM messages
+        WHERE messages.conversation_id = conversations.id
+          AND messages.sender_id != ?
+          AND ${unreadComparison}
+      ) AS unread_count
+    FROM conversations
+    INNER JOIN conversation_participants
+      ON conversation_participants.conversation_id = conversations.id
+    WHERE conversations.id = ?
+      AND conversation_participants.user_id = ?
+    LIMIT 1
+  `,
+    [userId, userId, userId, conversationId, userId]
+  );
+}
+
 async function listConversationRecipientIds(conversationId, excludeUserId) {
   const db = await getDb();
 
@@ -270,7 +349,10 @@ async function createPrivateConversation(firstUserId, secondUserId) {
   const existingConversation = await findPrivateConversationByKeyForUser(privateKey, firstUserId);
 
   if (existingConversation) {
-    return existingConversation.id;
+    return {
+      id: existingConversation.id,
+      created: false,
+    };
   }
 
   try {
@@ -293,14 +375,20 @@ async function createPrivateConversation(firstUserId, secondUserId) {
         [conversationId, firstUserId, conversationId, secondUserId]
       );
 
-      return conversationId;
+      return {
+        id: conversationId,
+        created: true,
+      };
     });
   } catch (error) {
     if (isUniqueViolation(error)) {
       const currentConversation = await findPrivateConversationByKeyForUser(privateKey, firstUserId);
 
       if (currentConversation) {
-        return currentConversation.id;
+        return {
+          id: currentConversation.id,
+          created: false,
+        };
       }
     }
 
@@ -389,6 +477,7 @@ async function markConversationAsRead(conversationId, userId) {
 module.exports = {
   buildPrivateKey,
   listUserConversations,
+  findConversationInboxItemForUser,
   findConversationByIdForUser,
   listConversationParticipants,
   listConversationMessages,

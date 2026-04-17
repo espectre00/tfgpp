@@ -62,8 +62,18 @@ async function createOrGetPrivateConversation(recipientId, currentUser) {
     return null;
   }
 
-  const conversationId = await chatModel.createPrivateConversation(currentUser.id, recipient.id);
-  return chatModel.findConversationByIdForUser(conversationId, currentUser.id);
+  const result = await chatModel.createPrivateConversation(currentUser.id, recipient.id);
+  const conversation = await chatModel.findConversationByIdForUser(result.id, currentUser.id);
+
+  if (!conversation) {
+    return null;
+  }
+
+  return {
+    conversation,
+    created: Boolean(result.created),
+    recipientId: recipient.id,
+  };
 }
 
 async function createGroupConversation(data, currentUser) {
@@ -83,7 +93,17 @@ async function createGroupConversation(data, currentUser) {
   }
 
   const conversationId = await chatModel.createGroupConversation(data.name.trim(), currentUser.id, validMembers);
-  return chatModel.findConversationByIdForUser(conversationId, currentUser.id);
+  const conversation = await chatModel.findConversationByIdForUser(conversationId, currentUser.id);
+
+  if (!conversation) {
+    return null;
+  }
+
+  return {
+    conversation,
+    created: true,
+    recipientIds: validMembers,
+  };
 }
 
 async function sendMessage(conversationId, currentUserId, content) {
@@ -121,6 +141,10 @@ async function sendMessage(conversationId, currentUserId, content) {
   };
 }
 
+async function getConversationInboxItem(conversationId, currentUserId) {
+  return chatModel.findConversationInboxItemForUser(conversationId, currentUserId);
+}
+
 module.exports = {
   getPrivateChatFormValues,
   getGroupChatFormValues,
@@ -128,6 +152,7 @@ module.exports = {
   getSelectableUsers,
   getConversationList,
   getConversationThread,
+  getConversationInboxItem,
   createOrGetPrivateConversation,
   createGroupConversation,
   sendMessage,

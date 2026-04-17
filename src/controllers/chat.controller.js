@@ -34,6 +34,28 @@ function wantsJson(req) {
   return req.xhr || req.headers.accept === 'application/json' || String(req.headers.accept || '').includes('application/json');
 }
 
+function mapConversationForRealtime(conversation) {
+  if (!conversation) {
+    return null;
+  }
+
+  return {
+    id: conversation.id,
+    type: conversation.type,
+    name: conversation.name,
+    createdBy: conversation.created_by,
+    createdAt: conversation.created_at,
+    updatedAt: conversation.updated_at,
+    lastMessageAt: conversation.last_message_at,
+    displayName: conversation.display_name,
+    displayAvatarUrl: conversation.display_avatar_url,
+    participantCount: conversation.participant_count,
+    lastMessageContent: conversation.last_message_content,
+    lastMessageCreatedAt: conversation.last_message_created_at,
+    unreadCount: conversation.unread_count,
+  };
+}
+
 async function listMessaging(req, res, next) {
   try {
     const conversations = await chatService.getConversationList(req.session.user.id);
@@ -104,9 +126,9 @@ async function createPrivateChat(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    const conversation = await chatService.createOrGetPrivateConversation(Number(data.recipientId), req.session.user);
+    const result = await chatService.createOrGetPrivateConversation(Number(data.recipientId), req.session.user);
 
-    if (!conversation) {
+    if (!result || !result.conversation) {
       return res.status(422).render('messages/new-private', {
         pageTitle: 'Nuevo chat privado',
         selectableUsers,
@@ -117,7 +139,21 @@ async function createPrivateChat(req, res, next) {
       });
     }
 
-    return res.redirect(`/mensajeria/${conversation.id}`);
+    if (result.created && Number.isInteger(result.recipientId)) {
+      const recipientInboxItem = await chatService.getConversationInboxItem(result.conversation.id, result.recipientId);
+
+      if (recipientInboxItem) {
+        try {
+          await realtimeService.publishToUsers([result.recipientId], 'conversation:new', {
+            conversation: mapConversationForRealtime(recipientInboxItem),
+          });
+        } catch (publishError) {
+          console.warn('No se pudo publicar el evento realtime de nueva conversacion privada:', publishError.message || publishError);
+        }
+      }
+    }
+
+    return res.redirect(`/mensajeria/${result.conversation.id}`);
   } catch (error) {
     return next(error);
   }
@@ -159,9 +195,9 @@ async function createGroup(req, res, next) {
       name: matched.name,
       memberIds: formValues.memberIds,
     };
-    const conversation = await chatService.createGroupConversation(data, req.session.user);
+    const result = await chatService.createGroupConversation(data, req.session.user);
 
-    if (!conversation) {
+    if (!result || !result.conversation) {
       return res.status(422).render('messages/new-group', {
         pageTitle: 'Nuevo grupo',
         selectableUsers,
@@ -172,8 +208,30 @@ async function createGroup(req, res, next) {
       });
     }
 
+    if (Array.isArray(result.recipientIds) && result.recipientIds.length) {
+      const recipientInboxItems = await Promise.all(
+        result.recipientIds.map((recipientId) => chatService.getConversationInboxItem(result.conversation.id, recipientId))
+      );
+
+      await Promise.all(
+        recipientInboxItems.map(async (recipientInboxItem, index) => {
+          if (!recipientInboxItem) {
+            return;
+          }
+
+          try {
+            await realtimeService.publishToUsers([result.recipientIds[index]], 'conversation:new', {
+              conversation: mapConversationForRealtime(recipientInboxItem),
+            });
+          } catch (publishError) {
+            console.warn('No se pudo publicar el evento realtime de nueva conversacion de grupo:', publishError.message || publishError);
+          }
+        })
+      );
+    }
+
     req.flash('success', 'El grupo se ha creado correctamente.');
-    return res.redirect(`/mensajeria/${conversation.id}`);
+    return res.redirect(`/mensajeria/${result.conversation.id}`);
   } catch (error) {
     return next(error);
   }

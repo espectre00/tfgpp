@@ -48,13 +48,13 @@
           <span class="messaging-section-kicker">Conversaciones</span>
           <h3>Tus chats</h3>
         </div>
-        <span class="messaging-summary-chip"><%= conversations.length %></span>
+        <span class="messaging-summary-chip" data-conversation-count><%= conversations.length %></span>
       </div>
 
-      <div class="messaging-conversation-list-modern">
+      <div class="messaging-conversation-list-modern" data-conversation-list>
         <% if (conversations.length) { %>
           <% conversations.forEach((conversation) => { %>
-            <a class="messaging-conversation-card <%= activeConversation && activeConversation.id === conversation.id ? 'is-active' : '' %>" href="/mensajeria/<%= conversation.id %>">
+            <a class="messaging-conversation-card <%= activeConversation && activeConversation.id === conversation.id ? 'is-active' : '' %>" href="/mensajeria/<%= conversation.id %>" data-conversation-id="<%= conversation.id %>">
               <div class="messaging-conversation-top">
                 <div class="messaging-conversation-identity">
                   <% if (conversation.display_avatar_url) { %>
@@ -81,7 +81,7 @@
             </a>
           <% }) %>
         <% } else { %>
-          <div class="messaging-empty-panel">
+          <div class="messaging-empty-panel" data-conversation-empty>
             <div class="messaging-empty-icon">
               <span class="material-symbols-outlined" aria-hidden="true">forum</span>
             </div>
