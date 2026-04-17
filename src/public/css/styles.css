@@ -2816,6 +2816,21 @@ body.app-body .app-content {
   font-size: 1.2rem;
 }
 
+.dashboard-nav-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .dashboard-sidebar-profile {
   display: flex;
   align-items: center;
@@ -5562,6 +5577,75 @@ body.app-body .app-content {
   padding: 24px 28px 0;
 }
 
+body.app-body.app-body-messaging,
+body.app-body.app-body-messaging .app-shell,
+body.app-body.app-body-messaging .app-main {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+body.app-body.app-body-messaging .app-content {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+
+body.app-body.app-body-messaging .messaging-page {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+body.app-body.app-body-messaging .messaging-hero {
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+body.app-body.app-body-messaging .messaging-layout-modern {
+  min-height: 0;
+  height: min(43rem, calc(100% - 12rem));
+}
+
+body.app-body.app-body-messaging .messaging-sidebar-card,
+body.app-body.app-body-messaging .messaging-thread-card {
+  height: 100%;
+  min-height: 0;
+}
+
+body.app-body.app-body-messaging .messaging-sidebar-card {
+  display: flex;
+  flex-direction: column;
+}
+
+body.app-body.app-body-messaging .messaging-conversation-list-modern {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.app-body.app-body-messaging .messaging-thread-card.is-thread-active {
+  display: flex;
+  flex-direction: column;
+}
+
+body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messaging-card-header,
+body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messaging-composer-modern {
+  flex-shrink: 0;
+}
+
+body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messaging-thread-body-modern {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
 .messaging-private-user-list {
   display: grid;
   gap: 10px;
@@ -6720,6 +6804,10 @@ body.app-body .app-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .dashboard-nav-unread-badge {
+    margin-left: 0.4rem;
+  }
+
   body.app-body .app-content {
     padding-left: 20px;
     padding-right: 20px;
@@ -6925,6 +7013,10 @@ body.app-body .app-content {
 
   .dashboard-nav.sidebar-nav {
     grid-template-columns: 1fr;
+  }
+
+  .dashboard-nav-unread-badge {
+    margin-left: 0;
   }
 
   .users-stat-card,

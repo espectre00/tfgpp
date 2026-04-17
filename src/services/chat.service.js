@@ -31,6 +31,10 @@ async function getConversationList(currentUserId) {
   return chatModel.listUserConversations(currentUserId);
 }
 
+async function getUnreadConversationCount(currentUserId) {
+  return chatModel.countUserConversationsWithUnread(currentUserId);
+}
+
 async function getConversationThread(conversationId, currentUserId) {
   const conversation = await chatModel.findConversationByIdForUser(conversationId, currentUserId);
 
@@ -151,6 +155,7 @@ module.exports = {
   getMessageFormValues,
   getSelectableUsers,
   getConversationList,
+  getUnreadConversationCount,
   getConversationThread,
   getConversationInboxItem,
   createOrGetPrivateConversation,

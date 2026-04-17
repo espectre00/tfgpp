@@ -8,6 +8,7 @@
     .join('') || 'U';
   const roleLabel = currentUser && currentUser.role === 'admin' ? 'ADMIN' : 'PROFESOR';
   const profilePhotoUrl = currentUser && currentUser.profilePhotoUrl ? currentUser.profilePhotoUrl : null;
+  const unreadConversationsCount = Number.parseInt(String(sidebarUnreadConversationsCount || 0), 10) || 0;
 %>
 
 <aside class="sidebar dashboard-sidebar">
@@ -53,11 +54,18 @@
           <span class="nav-link-label">Academico</span>
         </span>
       </a>
-      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>" href="/mensajeria">
+      <a
+        class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>"
+        href="/mensajeria"
+        data-sidebar-messages-link
+      >
         <span class="nav-link-main">
           <span class="material-symbols-outlined" aria-hidden="true">mail</span>
           <span class="nav-link-label">Mensajes</span>
         </span>
+        <% if (unreadConversationsCount > 0) { %>
+          <span class="dashboard-nav-unread-badge" data-sidebar-unread-badge><%= unreadConversationsCount > 99 ? '99+' : unreadConversationsCount %></span>
+        <% } %>
       </a>
       <% if (currentUser && currentUser.role === 'admin') { %>
         <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">

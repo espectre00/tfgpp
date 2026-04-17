@@ -204,6 +204,29 @@ async function listConversationMessages(conversationId) {
   );
 }
 
+async function countUserConversationsWithUnread(userId) {
+  const db = await getDb();
+  const unreadComparison = getUnreadComparisonCondition(db);
+
+  const row = await db.get(
+    `
+    SELECT COUNT(*) AS unread_conversations_count
+    FROM conversation_participants
+    WHERE conversation_participants.user_id = ?
+      AND EXISTS (
+        SELECT 1
+        FROM messages
+        WHERE messages.conversation_id = conversation_participants.conversation_id
+          AND messages.sender_id != ?
+          AND ${unreadComparison}
+      )
+  `,
+    [userId, userId]
+  );
+
+  return Number(row && row.unread_conversations_count) || 0;
+}
+
 async function findConversationInboxItemForUser(conversationId, userId) {
   const db = await getDb();
   const unreadComparison = getUnreadComparisonCondition(db);
@@ -477,6 +500,7 @@ async function markConversationAsRead(conversationId, userId) {
 module.exports = {
   buildPrivateKey,
   listUserConversations,
+  countUserConversationsWithUnread,
   findConversationInboxItemForUser,
   findConversationByIdForUser,
   listConversationParticipants,

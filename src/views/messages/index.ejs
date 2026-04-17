@@ -26,7 +26,6 @@
     <div>
       <span class="dashboard-kicker">Comunicacion interna</span>
       <h2>Mensajeria interna</h2>
-      <p>Conversa en privado con otros usuarios o coordina tareas mediante grupos internos del centro desde una bandeja unificada.</p>
     </div>
 
     <div class="messaging-hero-actions">
@@ -92,7 +91,7 @@
       </div>
     </aside>
 
-    <section class="messaging-thread-card">
+    <section class="messaging-thread-card <%= activeConversation ? 'is-thread-active' : '' %>">
       <% if (activeConversation) { %>
         <div class="messaging-card-header messaging-thread-header-modern">
           <div>

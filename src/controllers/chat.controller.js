@@ -83,6 +83,7 @@ async function showConversation(req, res, next) {
     }
 
     const conversations = await chatService.getConversationList(req.session.user.id);
+    res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(req.session.user.id);
 
     return renderMessagingView(res, {
       conversations,
@@ -154,6 +155,19 @@ async function createPrivateChat(req, res, next) {
     }
 
     return res.redirect(`/mensajeria/${result.conversation.id}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getUnreadConversationCount(req, res, next) {
+  try {
+    const unreadConversationsCount = await chatService.getUnreadConversationCount(req.session.user.id);
+
+    return res.json({
+      ok: true,
+      unreadConversationsCount,
+    });
   } catch (error) {
     return next(error);
   }
@@ -326,6 +340,7 @@ async function sendMessage(req, res, next) {
 
 module.exports = {
   listMessaging,
+  getUnreadConversationCount,
   showConversation,
   showNewPrivateChat,
   createPrivateChat,

@@ -13,6 +13,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  if (document.querySelector('.messaging-page')) {
+    const updateMessagingViewportClass = () => {
+      document.body.classList.toggle('app-body-messaging', window.innerWidth > 1100);
+    };
+
+    updateMessagingViewportClass();
+    window.addEventListener('resize', updateMessagingViewportClass);
+  }
+
   const isPrimaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
   const workspaceCourseLinks = Array.from(document.querySelectorAll('[data-course-selector]'));
@@ -328,6 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const realtimeConfigElement = document.querySelector('.app-realtime-config');
   const messageToastStack = document.querySelector('[data-message-toast-stack]');
+  const sidebarMessagesLink = document.querySelector('[data-sidebar-messages-link]');
+  let sidebarUnreadBadge = document.querySelector('[data-sidebar-unread-badge]');
   const conversationList = document.querySelector('[data-conversation-list]');
   const conversationCount = document.querySelector('[data-conversation-count]');
   const conversationEmptyState = document.querySelector('[data-conversation-empty]');
@@ -356,6 +367,10 @@ document.addEventListener('DOMContentLoaded', () => {
       renderedMessageIds.add(parsedMessageId);
     }
   });
+
+  if (messageThread) {
+    messageThread.scrollTop = messageThread.scrollHeight;
+  }
 
   const truncateMessage = (value, maxLength = 110) => {
     const normalized = String(value || '').trim().replace(/\s+/g, ' ');
@@ -462,6 +477,99 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     return truncateMessage(rawPreview, 84);
+  };
+
+  const createSidebarUnreadBadgeElement = () => {
+    if (!sidebarMessagesLink) {
+      return null;
+    }
+
+    const badge = document.createElement('span');
+    badge.className = 'dashboard-nav-unread-badge';
+    badge.dataset.sidebarUnreadBadge = '';
+    sidebarMessagesLink.appendChild(badge);
+    return badge;
+  };
+
+  const updateSidebarUnreadBadge = (countValue) => {
+    if (!sidebarMessagesLink) {
+      return;
+    }
+
+    const parsedCount = Number.parseInt(String(countValue || ''), 10);
+    const nextCount = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 0;
+
+    if (nextCount <= 0) {
+      if (sidebarUnreadBadge && sidebarUnreadBadge.parentElement) {
+        sidebarUnreadBadge.remove();
+      }
+      sidebarUnreadBadge = null;
+      return;
+    }
+
+    if (!sidebarUnreadBadge) {
+      sidebarUnreadBadge = createSidebarUnreadBadgeElement();
+    }
+
+    if (!sidebarUnreadBadge) {
+      return;
+    }
+
+    sidebarUnreadBadge.textContent = nextCount > 99 ? '99+' : String(nextCount);
+  };
+
+  const syncSidebarUnreadBadgeFromConversationList = () => {
+    if (!conversationList) {
+      return;
+    }
+
+    const cards = Array.from(conversationList.querySelectorAll('[data-conversation-id]'));
+    const unreadConversationsCount = cards.reduce((count, card) => {
+      const unreadChip = card.querySelector('.messaging-unread-chip');
+      if (!unreadChip) {
+        return count;
+      }
+
+      const unreadValue = Number.parseInt(String(unreadChip.textContent || ''), 10);
+      return Number.isInteger(unreadValue) && unreadValue > 0 ? count + 1 : count;
+    }, 0);
+
+    updateSidebarUnreadBadge(unreadConversationsCount);
+  };
+
+  const refreshSidebarUnreadBadgeFromServer = async () => {
+    if (conversationList) {
+      syncSidebarUnreadBadgeFromConversationList();
+      return;
+    }
+
+    if (!realtimeConfigElement) {
+      return;
+    }
+
+    try {
+      const response = await window.fetch('/mensajeria/unread/count', {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const body = await response.json().catch(() => null);
+      if (!body || body.ok !== true) {
+        return;
+      }
+
+      updateSidebarUnreadBadge(body.unreadConversationsCount);
+    } catch (error) {
+      return;
+    }
   };
 
   const refreshConversationCount = () => {
@@ -581,6 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     conversationList.prepend(nextCard);
     refreshConversationCount();
+    syncSidebarUnreadBadgeFromConversationList();
   };
 
   const touchConversationCardWithMessage = (message) => {
@@ -625,7 +734,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     conversationList.prepend(card);
+    syncSidebarUnreadBadgeFromConversationList();
   };
+
+  syncSidebarUnreadBadgeFromConversationList();
 
   const appendMessageToThread = (rawMessage) => {
     if (!messageThread) {
@@ -794,6 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     touchConversationCardWithMessage(message);
+    refreshSidebarUnreadBadgeFromServer();
 
     showMessageToast(message);
   };
@@ -822,6 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       userChannel.bind('conversation:new', (payload) => {
         upsertConversationCard(payload && payload.conversation ? payload.conversation : null);
+        refreshSidebarUnreadBadgeFromServer();
       });
 
       window.addEventListener('beforeunload', () => {

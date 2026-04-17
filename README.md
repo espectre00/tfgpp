@@ -1,7 +1,7 @@
 # Panel Interno del Centro
 
 Aplicacion web interna para profesorado y administracion de un centro educativo.
-Esta construida como backoffice SSR clasico con Node.js + Express + EJS + SQLite,
+Esta construida como backoffice SSR clasico con Node.js + Express + EJS + Postgres,
 organizada por capas (routes/controllers/services/models/views).
 
 ## Estado actual (abril 2026)
@@ -21,6 +21,11 @@ organizada por capas (routes/controllers/services/models/views).
   - preview rapido de eventos
   - creacion rapida desde el propio calendario
   - mezcla de eventos personales y globales con permisos por rol
+- Mensajeria en tiempo real con Pusher:
+  - envio de mensajes sin recarga (AJAX/fetch)
+  - recepcion de mensajes al instante
+  - popup interno global en cualquier pagina
+  - actualizacion realtime de la bandeja (nuevos chats + movimientos por ultimo mensaje)
 
 ## Caracteristicas principales
 
@@ -33,7 +38,7 @@ organizada por capas (routes/controllers/services/models/views).
 - Incidencias internas con filtros, detalle, edicion y cambio de estado.
 - Comunicados internos con busqueda, detalle, edicion y borrado restringido a admin.
 - Usuarios (admin): alta, edicion, activacion/desactivacion, rol y reset de contraseña.
-- Mensajeria interna: conversaciones privadas y grupos con control de participantes.
+- Mensajeria interna en tiempo real: conversaciones privadas y grupos con control de participantes, popup interno global y bandeja viva.
 - Calendario integrado:
   - resumen en `/calendario`
   - agenda real en `/calendario/agenda`
@@ -52,10 +57,11 @@ organizada por capas (routes/controllers/services/models/views).
 - Node.js (>= 18)
 - Express.js
 - EJS + express-ejs-layouts
-- SQLite (`sqlite3` + `sqlite`)
-- Sesiones: `express-session` + `connect-sqlite3`
+- Postgres (`pg`)
+- Sesiones: `express-session` + `connect-pg-simple`
 - Seguridad y utilidades: `helmet`, `morgan`, `express-validator`, `bcrypt`
 - Calendario UI: `fullcalendar`
+- Realtime: `pusher` + `pusher-js`
 - UI: CSS propio + Tailwind CSS + daisyUI
 
 ## Estructura del proyecto
@@ -183,11 +189,41 @@ Se ejecutan directamente con `node`:
 
 Definidas en `.env.example`:
 
+Obligatorias:
+
 - `PORT`
 - `NODE_ENV`
 - `APP_NAME`
 - `SESSION_SECRET`
-- `DB_PATH`
+- `DATABASE_URL`
+- `DATABASE_DIRECT_URL`
+
+Opcionales de base de datos/sesion:
+
+- `DATABASE_POOL_MAX`
+- `SESSION_DATABASE_URL`
+- `SESSION_DATABASE_POOL_MAX`
+- `SESSION_TABLE`
+- `DATABASE_SSL`
+
+Opcionales de documentacion/operativa:
+
+- `SUPABASE_PROJECT_REF`
+
+Realtime (Pusher, recomendado en Vercel):
+
+- `PUSHER_APP_ID`
+- `PUSHER_KEY`
+- `PUSHER_SECRET`
+- `PUSHER_CLUSTER`
+
+Si no se configuran las variables de Pusher, la mensajeria sigue funcionando pero sin eventos realtime.
+
+## Despliegue en Vercel (resumen)
+
+- Configura en Vercel las mismas variables de entorno de `.env.example`.
+- Para realtime, asegurate de definir `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`.
+- Tras cambiar variables, fuerza un nuevo deploy para aplicar configuracion.
 
 ## Credenciales de demo
 
@@ -241,8 +277,8 @@ El esquema incluye, entre otras, estas tablas:
 ## Notas importantes
 
 - `npm run seed` borra y recrea datos de demo.
-- Puede aparecer warning `DEP0169` asociado a dependencias de sesion SQLite en Node moderno; no bloquea la app.
 - Este proyecto esta preparado para entorno local o red interna educativa.
+- Documentacion tecnica de mensajeria realtime: `docs/mensajeria-realtime-vercel-pusher.md`.
 
 ## Trabajo en varios equipos (recomendado)
 

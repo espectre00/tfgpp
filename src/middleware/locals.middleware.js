@@ -1,5 +1,6 @@
 const userModel = require('../models/user.model');
 const realtimeService = require('../services/realtime.service');
+const chatService = require('../services/chat.service');
 
 function mapSessionUser(user) {
   return {
@@ -15,6 +16,7 @@ function mapSessionUser(user) {
 function localsMiddleware(req, res, next) {
   res.locals.currentPath = req.path;
   res.locals.realtimeClientConfig = null;
+  res.locals.sidebarUnreadConversationsCount = 0;
 
   if (!req.session.user) {
     res.locals.currentUser = null;
@@ -31,6 +33,7 @@ function localsMiddleware(req, res, next) {
       res.locals.currentUser = sessionUser;
       res.locals.isAuthenticated = true;
       res.locals.realtimeClientConfig = realtimeService.getClientConfig();
+      res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(sessionUser.id);
       return next();
     }
 
@@ -42,6 +45,7 @@ function localsMiddleware(req, res, next) {
       res.locals.currentUser = sessionUser;
       res.locals.isAuthenticated = true;
       res.locals.realtimeClientConfig = realtimeService.getClientConfig();
+      res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(sessionUser.id);
       return next();
     }
 

@@ -13,6 +13,7 @@ const router = express.Router();
 router.use('/mensajeria', requireAuth);
 
 router.get('/mensajeria', chatController.listMessaging);
+router.get('/mensajeria/unread/count', chatController.getUnreadConversationCount);
 router.get('/mensajeria/privado/nuevo', chatController.showNewPrivateChat);
 router.post('/mensajeria/privado', createPrivateConversationValidator, chatController.createPrivateChat);
 router.get('/mensajeria/grupos/nuevo', chatController.showNewGroup);
