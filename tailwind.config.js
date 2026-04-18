@@ -39,7 +39,7 @@ module.exports = {
   plugins: [
     daisyui({
       logs: false,
-      themes: ['nord --default'],
+      themes: ['nord --default', 'night'],
     }),
   ],
 };

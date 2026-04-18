@@ -12,12 +12,18 @@
     </div>
 
     <div class="topbar-actions dashboard-topbar-actions">
-      <div class="dashboard-topbar-icon-group" aria-hidden="true">
+      <div class="dashboard-topbar-icon-group">
         <button type="button" class="dashboard-icon-button" title="Notificaciones">
           <span class="material-symbols-outlined">notifications</span>
         </button>
-        <button type="button" class="dashboard-icon-button" title="Ajustes">
-          <span class="material-symbols-outlined">settings</span>
+        <button
+          type="button"
+          class="dashboard-icon-button"
+          data-theme-toggle
+          aria-label="Activar modo oscuro"
+          title="Activar modo oscuro"
+        >
+          <span class="material-symbols-outlined" data-theme-toggle-icon aria-hidden="true">dark_mode</span>
         </button>
       </div>
 

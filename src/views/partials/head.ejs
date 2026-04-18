@@ -7,5 +7,30 @@
   href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Material+Symbols+Outlined:wght@100..700&display=swap"
   rel="stylesheet"
 />
+<script>
+  (function applyStoredTheme() {
+    var themeStorageKey = 'smr-theme';
+    var defaultTheme = 'nord';
+    var root = document.documentElement;
+
+    if (!root) {
+      return;
+    }
+
+    var themeToApply = defaultTheme;
+
+    try {
+      var storedTheme = window.localStorage ? window.localStorage.getItem(themeStorageKey) : null;
+      if (storedTheme === 'night' || storedTheme === 'nord') {
+        themeToApply = storedTheme;
+      }
+    } catch (error) {
+      themeToApply = defaultTheme;
+    }
+
+    root.setAttribute('data-theme', themeToApply);
+  })();
+</script>
 <link rel="stylesheet" href="/css/styles.css" />
 <link rel="stylesheet" href="/css/tailwind.css" />
+<link rel="stylesheet" href="/css/night.overrides.css" />

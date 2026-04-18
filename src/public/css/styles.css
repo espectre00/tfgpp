@@ -8168,3 +8168,484 @@ body.app-body.app-body-schedule .app-content {
     border-radius: 12px;
   }
 }
+
+[data-theme='night'] {
+  --bg: #131a2a;
+  --panel: #1c2435;
+  --panel-soft: #202b40;
+  --text: #e7edf7;
+  --muted: #a8b3c5;
+  --line: #334259;
+  --primary: #79a8ff;
+  --primary-dark: #5d8bdf;
+  --success-bg: #1f3a31;
+  --success-text: #87d4af;
+  --error-bg: #3d2930;
+  --error-text: #f0a7b0;
+  --warning-bg: #3f3421;
+  --warning-text: #f1cb86;
+}
+
+[data-theme='night'] body.app-body,
+[data-theme='night'] body.app-body .app-shell,
+[data-theme='night'] body.app-body .app-main {
+  background: #131a2a;
+  color: #e7edf7;
+}
+
+[data-theme='night'] .dashboard-sidebar.sidebar {
+  background: linear-gradient(180deg, #151e2f 0%, #101827 100%);
+  border-right-color: #2a3850;
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .dashboard-brand-copy strong,
+[data-theme='night'] .dashboard-sidebar-name,
+[data-theme='night'] .dashboard-topbar-user strong,
+[data-theme='night'] .dashboard-topbar-title,
+[data-theme='night'] .dashboard-card-title,
+[data-theme='night'] .dashboard-list-heading,
+[data-theme='night'] .users-user-name,
+[data-theme='night'] .incidents-title,
+[data-theme='night'] .announcements-row-topline h4,
+[data-theme='night'] .academic-subject-entry strong,
+[data-theme='night'] .academic-subject-selector-card strong,
+[data-theme='night'] .academic-workspace-course-row strong,
+[data-theme='night'] .messaging-conversation-name,
+[data-theme='night'] .messaging-message-meta strong,
+[data-theme='night'] .schedule-block-subject,
+[data-theme='night'] .schedule-day-head {
+  color: #e9effa;
+}
+
+[data-theme='night'] .dashboard-brand-subtitle,
+[data-theme='night'] .dashboard-topbar-user span,
+[data-theme='night'] .dashboard-list-meta,
+[data-theme='night'] .dashboard-list-copy,
+[data-theme='night'] .dashboard-empty-copy,
+[data-theme='night'] .users-user-meta,
+[data-theme='night'] .users-muted-cell,
+[data-theme='night'] .incidents-description,
+[data-theme='night'] .announcements-row-copy,
+[data-theme='night'] .announcements-row-meta,
+[data-theme='night'] .academic-workspace-course-row span,
+[data-theme='night'] .academic-table-header-stack span,
+[data-theme='night'] .messaging-conversation-meta,
+[data-theme='night'] .messaging-conversation-preview,
+[data-theme='night'] .messaging-message-meta time,
+[data-theme='night'] .schedule-time-label,
+[data-theme='night'] .schedule-block-meta {
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .dashboard-nav-link.nav-link {
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .dashboard-nav-link.nav-link:hover {
+  background: rgba(88, 124, 191, 0.2);
+  color: #eff4ff;
+}
+
+[data-theme='night'] .dashboard-nav-link.nav-link.is-active {
+  background: rgba(121, 168, 255, 0.2);
+  color: #d5e6ff;
+}
+
+[data-theme='night'] .dashboard-topbar.topbar {
+  background: rgba(19, 26, 42, 0.84);
+}
+
+[data-theme='night'] .dashboard-topbar-inner {
+  border-bottom-color: rgba(80, 101, 132, 0.7);
+}
+
+[data-theme='night'] .dashboard-icon-button,
+[data-theme='night'] .dashboard-logout-button.button.button-secondary,
+[data-theme='night'] .dashboard-circle-button {
+  border-color: #334259;
+  background: #1f2a3f;
+  color: #b7c5db;
+}
+
+[data-theme='night'] .dashboard-icon-button:hover,
+[data-theme='night'] .dashboard-logout-button.button.button-secondary:hover,
+[data-theme='night'] .dashboard-circle-button:hover {
+  border-color: #5f7ca8;
+  background: #25324a;
+  color: #deebff;
+}
+
+[data-theme='night'] .dashboard-topbar-divider {
+  background: #334259;
+}
+
+[data-theme='night'] .dashboard-card-modern,
+[data-theme='night'] .users-stat-card,
+[data-theme='night'] .users-directory-card,
+[data-theme='night'] .incidents-stat-card,
+[data-theme='night'] .incidents-directory-card,
+[data-theme='night'] .incidents-form-card,
+[data-theme='night'] .incidents-info-card,
+[data-theme='night'] .incidents-summary-card,
+[data-theme='night'] .incidents-detail-card,
+[data-theme='night'] .announcements-stat-card,
+[data-theme='night'] .announcements-directory-card,
+[data-theme='night'] .announcements-form-card,
+[data-theme='night'] .announcements-info-card,
+[data-theme='night'] .announcements-detail-card,
+[data-theme='night'] .messaging-sidebar-card,
+[data-theme='night'] .messaging-thread-card,
+[data-theme='night'] .messaging-form-card,
+[data-theme='night'] .messaging-info-card,
+[data-theme='night'] .academic-class-card,
+[data-theme='night'] .academic-surface-card,
+[data-theme='night'] .academic-metric-card,
+[data-theme='night'] .academic-empty-state-card,
+[data-theme='night'] .calendar-overview-card,
+[data-theme='night'] .calendar-agenda-summary-card,
+[data-theme='night'] .calendar-agenda-filters-card,
+[data-theme='night'] .calendar-live-board,
+[data-theme='night'] .calendar-selected-day-panel-live,
+[data-theme='night'] .calendar-agenda-stage,
+[data-theme='night'] .schedule-stage {
+  border-color: #334259;
+  background: #1c2435;
+  box-shadow: 0 12px 30px rgba(7, 10, 16, 0.32);
+}
+
+[data-theme='night'] .dashboard-card-icon,
+[data-theme='night'] .dashboard-empty-icon,
+[data-theme='night'] .users-directory-summary,
+[data-theme='night'] .incidents-directory-summary,
+[data-theme='night'] .announcements-directory-summary,
+[data-theme='night'] .messaging-summary-chip,
+[data-theme='night'] .academic-empty-icon {
+  background: #24324a;
+  color: #d2def2;
+}
+
+[data-theme='night'] .dashboard-message-row,
+[data-theme='night'] .dashboard-announcement-row,
+[data-theme='night'] .dashboard-agenda-row,
+[data-theme='night'] .dashboard-incident-row,
+[data-theme='night'] .users-table thead,
+[data-theme='night'] .incidents-table thead,
+[data-theme='night'] .announcements-row-card,
+[data-theme='night'] .messaging-conversation-card,
+[data-theme='night'] .academic-subject-entry,
+[data-theme='night'] .academic-subject-selector-card,
+[data-theme='night'] .academic-activity-card,
+[data-theme='night'] .academic-student-card,
+[data-theme='night'] .academic-category-card-modern,
+[data-theme='night'] .academic-workspace-course-row,
+[data-theme='night'] .academic-table thead,
+[data-theme='night'] .calendar-overview-event-card,
+[data-theme='night'] .calendar-agenda-legend-item {
+  background: #232f45;
+  border-color: #334259;
+}
+
+[data-theme='night'] .dashboard-message-row:hover,
+[data-theme='night'] .dashboard-announcement-row:hover,
+[data-theme='night'] .dashboard-agenda-row:hover,
+[data-theme='night'] .dashboard-incident-row:hover,
+[data-theme='night'] .users-table tbody tr:hover,
+[data-theme='night'] .incidents-table tbody tr:hover,
+[data-theme='night'] .announcements-row-card:hover,
+[data-theme='night'] .messaging-conversation-card:hover,
+[data-theme='night'] .messaging-conversation-card.is-active,
+[data-theme='night'] .academic-subject-entry:hover,
+[data-theme='night'] .academic-subject-selector-card:hover,
+[data-theme='night'] .academic-activity-card:hover,
+[data-theme='night'] .academic-student-card:hover,
+[data-theme='night'] .academic-category-card-modern:hover,
+[data-theme='night'] .academic-workspace-course-row:hover,
+[data-theme='night'] .academic-workspace-course-row.is-active,
+[data-theme='night'] .calendar-overview-event-card:hover {
+  background: #293751;
+}
+
+[data-theme='night'] .users-table tbody td,
+[data-theme='night'] .incidents-table tbody td,
+[data-theme='night'] .academic-table tbody td,
+[data-theme='night'] .users-filter-bar,
+[data-theme='night'] .incidents-filter-bar,
+[data-theme='night'] .announcements-filter-bar,
+[data-theme='night'] .schedule-header-row,
+[data-theme='night'] .schedule-scroll,
+[data-theme='night'] .schedule-header-corner,
+[data-theme='night'] .schedule-time-axis,
+[data-theme='night'] .schedule-week-column-bg,
+[data-theme='night'] .schedule-week-column-bg:nth-child(2n),
+[data-theme='night'] .schedule-week-column-bg.is-today,
+[data-theme='night'] .schedule-day-head,
+[data-theme='night'] .schedule-header-corner {
+  border-color: #334259;
+}
+
+[data-theme='night'] .schedule-header-row,
+[data-theme='night'] .schedule-scroll,
+[data-theme='night'] .schedule-time-axis,
+[data-theme='night'] .schedule-week-grid,
+[data-theme='night'] .schedule-week-column-bg,
+[data-theme='night'] .schedule-week-column-bg:nth-child(2n) {
+  background: #1b263b;
+}
+
+[data-theme='night'] .schedule-day-head.is-today {
+  background: rgba(121, 168, 255, 0.22);
+  color: #deebff;
+}
+
+[data-theme='night'] .schedule-hour-line {
+  border-top-color: rgba(80, 101, 132, 0.82);
+}
+
+[data-theme='night'] .schedule-lunch-band {
+  background: rgba(65, 83, 111, 0.45);
+  border-top-color: rgba(120, 142, 175, 0.42);
+  border-bottom-color: rgba(120, 142, 175, 0.42);
+  color: #c9d5e8;
+}
+
+[data-theme='night'] .schedule-break-band {
+  background: rgba(54, 86, 122, 0.36);
+  border-top-color: rgba(106, 159, 227, 0.42);
+  border-bottom-color: rgba(106, 159, 227, 0.42);
+  color: #c5dcff;
+}
+
+[data-theme='night'] .schedule-block {
+  border-color: rgba(121, 168, 255, 0.32);
+  background: linear-gradient(180deg, #273754 0%, #22314b 100%);
+  box-shadow: 0 8px 18px rgba(6, 10, 17, 0.35);
+}
+
+[data-theme='night'] .schedule-block.tone-2 {
+  border-color: rgba(88, 193, 154, 0.34);
+  background: linear-gradient(180deg, #1f3e42 0%, #1a3538 100%);
+}
+
+[data-theme='night'] .schedule-block.tone-3 {
+  border-color: rgba(90, 184, 235, 0.34);
+  background: linear-gradient(180deg, #1e3f54 0%, #1a3648 100%);
+}
+
+[data-theme='night'] .schedule-block.tone-4 {
+  border-color: rgba(138, 142, 255, 0.34);
+  background: linear-gradient(180deg, #2c355d 0%, #252d50 100%);
+}
+
+[data-theme='night'] .schedule-block.tone-5 {
+  border-color: rgba(230, 171, 79, 0.34);
+  background: linear-gradient(180deg, #4a3a26 0%, #3f311f 100%);
+}
+
+[data-theme='night'] .schedule-block.tone-6 {
+  border-color: rgba(241, 122, 187, 0.3);
+  background: linear-gradient(180deg, #4b2b43 0%, #402338 100%);
+}
+
+[data-theme='night'] .schedule-block-time,
+[data-theme='night'] .schedule-now-label {
+  color: #deebff;
+}
+
+[data-theme='night'] .users-search-field input,
+[data-theme='night'] .users-filter-select select,
+[data-theme='night'] .incidents-search-field input,
+[data-theme='night'] .incidents-filter-select select,
+[data-theme='night'] .announcements-search-field input,
+[data-theme='night'] .form-group input,
+[data-theme='night'] .form-group select,
+[data-theme='night'] .form-group textarea,
+[data-theme='night'] .grade-input,
+[data-theme='night'] .messaging-composer-modern textarea,
+[data-theme='night'] .messaging-form-stack input,
+[data-theme='night'] .messaging-form-stack select,
+[data-theme='night'] .academic-form-stack input,
+[data-theme='night'] .academic-form-stack select,
+[data-theme='night'] .academic-form-stack textarea,
+[data-theme='night'] .login-input-wrap,
+[data-theme='night'] .login-input-wrap input {
+  background: #182235;
+  border-color: #334259;
+  color: #e7edf7;
+}
+
+[data-theme='night'] .users-search-field .material-symbols-outlined,
+[data-theme='night'] .users-filter-select .material-symbols-outlined,
+[data-theme='night'] .incidents-search-field .material-symbols-outlined,
+[data-theme='night'] .incidents-filter-select .material-symbols-outlined,
+[data-theme='night'] .announcements-search-field .material-symbols-outlined,
+[data-theme='night'] .login-input-wrap .material-symbols-outlined {
+  color: #9babc3;
+}
+
+[data-theme='night'] .users-search-field input:focus,
+[data-theme='night'] .users-filter-select select:focus,
+[data-theme='night'] .incidents-search-field input:focus,
+[data-theme='night'] .incidents-filter-select select:focus,
+[data-theme='night'] .announcements-search-field input:focus,
+[data-theme='night'] .form-group input:focus,
+[data-theme='night'] .form-group select:focus,
+[data-theme='night'] .form-group textarea:focus,
+[data-theme='night'] .grade-input:focus,
+[data-theme='night'] .messaging-composer-modern textarea:focus,
+[data-theme='night'] .messaging-form-stack input:focus,
+[data-theme='night'] .messaging-form-stack select:focus,
+[data-theme='night'] .academic-form-stack input:focus,
+[data-theme='night'] .academic-form-stack select:focus,
+[data-theme='night'] .academic-form-stack textarea:focus,
+[data-theme='night'] .login-input-wrap:focus-within {
+  border-color: rgba(121, 168, 255, 0.58);
+  outline-color: rgba(121, 168, 255, 0.34);
+  box-shadow: 0 0 0 3px rgba(121, 168, 255, 0.24);
+}
+
+[data-theme='night'] .field-error {
+  color: #f1a7b1;
+}
+
+[data-theme='night'] .messaging-message-bubble {
+  background: #24324b;
+  border-color: #3a4b69;
+}
+
+[data-theme='night'] .messaging-message-bubble.is-own {
+  background: #314e7a;
+  border-color: #4f79b6;
+}
+
+[data-theme='night'] .messaging-message-bubble p,
+[data-theme='night'] .messaging-message-bubble.is-own .messaging-message-meta time,
+[data-theme='night'] .messaging-message-bubble.is-own .messaging-message-meta strong {
+  color: #ecf2fc;
+}
+
+[data-theme='night'] .messaging-empty-panel {
+  border-color: rgba(106, 128, 161, 0.5);
+  background: #212d43;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc {
+  --fc-border-color: #334259;
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: #1b263b;
+  --fc-neutral-text-color: #c7d4e8;
+  --fc-today-bg-color: rgba(121, 168, 255, 0.16);
+  --fc-list-event-hover-bg-color: #24334d;
+  --fc-event-text-color: #eff4ff;
+  --fc-button-text-color: #d6e3f8;
+  --fc-button-bg-color: #22304a;
+  --fc-button-border-color: #3d4e6c;
+  --fc-button-hover-bg-color: #283853;
+  --fc-button-hover-border-color: #5f7ca8;
+  --fc-button-active-bg-color: #4d74ac;
+  --fc-button-active-border-color: #6e96d0;
+  --fc-button-active-text-color: #f3f7ff;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header-cell {
+  background: #202c42;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-sat,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-sun,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-sat .fc-daygrid-day-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-sun .fc-daygrid-day-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-sat,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-sun,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-sat .fc-timegrid-col-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-sun .fc-timegrid-col-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-day.fc-day-sat,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-day.fc-day-sun {
+  background: #1f2a3f !important;
+  background-color: #1f2a3f !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header-cell-cushion,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-daygrid-day-number,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-axis-cushion,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-slot-label-cushion,
+[data-theme='night'] .calendar-overview-copy,
+[data-theme='night'] .calendar-overview-empty p {
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .calendar-date-chip,
+[data-theme='night'] .calendar-overview-chip,
+[data-theme='night'] .announcements-date-chip,
+[data-theme='night'] .dashboard-date-tag {
+  background: #26344c;
+  border-color: #3b4c69;
+  color: #c6d4ea;
+}
+
+[data-theme='night'] .button-secondary,
+[data-theme='night'] .users-ghost-action,
+[data-theme='night'] .incidents-ghost-action,
+[data-theme='night'] .announcements-ghost-action,
+[data-theme='night'] .messaging-ghost-action,
+[data-theme='night'] .academic-ghost-action {
+  background: #202c42;
+  border-color: #3b4c69;
+  color: #ced9eb;
+}
+
+[data-theme='night'] .button-secondary:hover,
+[data-theme='night'] .users-ghost-action:hover,
+[data-theme='night'] .incidents-ghost-action:hover,
+[data-theme='night'] .announcements-ghost-action:hover,
+[data-theme='night'] .messaging-ghost-action:hover,
+[data-theme='night'] .academic-ghost-action:hover {
+  background: #2a3954;
+  border-color: #5f7ca8;
+}
+
+[data-theme='night'] .auth-body {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(88, 124, 191, 0.24), transparent 30%),
+    radial-gradient(circle at 88% 82%, rgba(11, 16, 27, 0.38), transparent 34%),
+    linear-gradient(140deg, #0e1522 0%, #121b2b 42%, #172236 100%);
+}
+
+[data-theme='night'] .login-card {
+  border-color: #344564;
+  box-shadow: 0 30px 54px rgba(6, 10, 17, 0.5);
+}
+
+[data-theme='night'] .login-copy {
+  background:
+    radial-gradient(circle at 8% 18%, rgba(141, 171, 221, 0.24), transparent 38%),
+    linear-gradient(140deg, #121d31 0%, #1d2f4d 56%, #304f7f 100%);
+}
+
+[data-theme='night'] .login-brand-copy span,
+[data-theme='night'] .login-copy .eyebrow,
+[data-theme='night'] .login-copy p {
+  color: rgba(233, 241, 255, 0.88);
+}
+
+[data-theme='night'] .login-form-card,
+[data-theme='night'] .demo-box {
+  background: rgba(24, 34, 52, 0.94);
+  border-color: #334259;
+}
+
+[data-theme='night'] .login-form-head .eyebrow,
+[data-theme='night'] .login-form-head p,
+[data-theme='night'] code {
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .login-form-head h2,
+[data-theme='night'] .form-group label,
+[data-theme='night'] .demo-box p {
+  color: #e9effa;
+}
+
+[data-theme='night'] .demo-box {
+  background: linear-gradient(180deg, #1d2a40 0%, #192538 100%);
+}

@@ -1,4 +1,75 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const themeStorageKey = 'smr-theme';
+  const lightTheme = 'nord';
+  const darkTheme = 'night';
+  const rootThemeElement = document.documentElement;
+  const themeToggleButton = document.querySelector('[data-theme-toggle]');
+  const themeToggleIcon = document.querySelector('[data-theme-toggle-icon]');
+
+  const readStoredTheme = () => {
+    try {
+      if (!window.localStorage) {
+        return null;
+      }
+
+      const storedTheme = window.localStorage.getItem(themeStorageKey);
+      if (storedTheme === darkTheme || storedTheme === lightTheme) {
+        return storedTheme;
+      }
+
+      return null;
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const getActiveTheme = () => {
+    const currentTheme = String(rootThemeElement.getAttribute('data-theme') || '').trim();
+    return currentTheme === darkTheme ? darkTheme : lightTheme;
+  };
+
+  const applyTheme = (theme) => {
+    const nextTheme = theme === darkTheme ? darkTheme : lightTheme;
+    const isDarkTheme = nextTheme === darkTheme;
+
+    rootThemeElement.setAttribute('data-theme', nextTheme);
+
+    if (themeToggleButton) {
+      const nextLabel = isDarkTheme ? 'Activar modo claro' : 'Activar modo oscuro';
+      themeToggleButton.setAttribute('aria-label', nextLabel);
+      themeToggleButton.setAttribute('aria-pressed', String(isDarkTheme));
+      themeToggleButton.setAttribute('title', nextLabel);
+    }
+
+    if (themeToggleIcon) {
+      themeToggleIcon.textContent = isDarkTheme ? 'light_mode' : 'dark_mode';
+    }
+
+    return nextTheme;
+  };
+
+  const persistTheme = (theme) => {
+    try {
+      if (!window.localStorage) {
+        return;
+      }
+
+      window.localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      return;
+    }
+  };
+
+  applyTheme(readStoredTheme() || getActiveTheme());
+
+  if (themeToggleButton) {
+    themeToggleButton.addEventListener('click', () => {
+      const nextTheme = getActiveTheme() === darkTheme ? lightTheme : darkTheme;
+      const appliedTheme = applyTheme(nextTheme);
+      persistTheme(appliedTheme);
+    });
+  }
+
   window.setTimeout(() => {
     document.querySelectorAll('.alert').forEach((element) => {
       element.style.opacity = '0';
