@@ -7,7 +7,7 @@
   };
 %>
 
-<div class="users-page">
+<div class="users-page academic-config-page">
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -103,7 +103,7 @@
         </div>
       </div>
 
-      <div class="users-filter-actions">
+      <div class="users-filter-actions academic-config-action-cluster">
         <form method="post" action="/admin/config-academica/checklist/recalcular">
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
@@ -112,7 +112,7 @@
           </button>
         </form>
 
-        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="form-stack">
+        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="academic-config-inline-form">
           <input type="hidden" name="reason" value="Publicacion manual desde checklist final" />
           <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %>>
             <span class="material-symbols-outlined" aria-hidden="true">publish</span>
@@ -120,7 +120,7 @@
           </button>
         </form>
 
-        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/cerrar" class="form-stack">
+        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/cerrar" class="academic-config-inline-form">
           <input type="hidden" name="reason" value="Cierre manual desde checklist final" />
           <button type="submit" class="users-secondary-action" <%= canClose ? '' : 'disabled' %>>
             <span class="material-symbols-outlined" aria-hidden="true">lock</span>
