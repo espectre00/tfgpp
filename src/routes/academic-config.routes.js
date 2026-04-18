@@ -29,7 +29,7 @@ const router = express.Router();
 
 router.use('/admin/config-academica', requireAuth, requireAdmin);
 
-router.get('/admin/config-academica', (req, res) => res.redirect('/admin/config-academica/cursos'));
+router.get('/admin/config-academica', academicConfigController.showConfigHome);
 
 router.get('/admin/config-academica/cursos', academicConfigController.listAcademicYears);
 router.post('/admin/config-academica/cursos', createAcademicYearValidator, academicConfigController.createAcademicYear);

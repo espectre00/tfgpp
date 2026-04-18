@@ -4288,6 +4288,44 @@ body.app-body .app-content {
   overflow-x: auto;
 }
 
+.users-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.users-card-option {
+  border: 1px solid rgba(169, 180, 185, 0.2);
+  border-radius: 18px;
+  background: #f8fafc;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.users-card-option h4,
+.users-card-option p {
+  margin: 0;
+}
+
+.users-card-option h4 {
+  color: #1f2937;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.users-card-option p {
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.users-card-option .users-ghost-action {
+  align-self: flex-start;
+}
+
 .users-table {
   width: 100%;
   border-collapse: collapse;
@@ -9002,6 +9040,19 @@ body.app-body.app-body-schedule .app-content {
 [data-theme='night'] .academic-ghost-action:hover {
   background: #2a3954;
   border-color: #5f7ca8;
+}
+
+[data-theme='night'] .users-card-option {
+  background: #1f2a3f;
+  border-color: #334259;
+}
+
+[data-theme='night'] .users-card-option h4 {
+  color: #e9effa;
+}
+
+[data-theme='night'] .users-card-option p {
+  color: #a8b3c5;
 }
 
 [data-theme='night'] .auth-body {

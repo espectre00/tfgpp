@@ -132,6 +132,20 @@ async function listAcademicYears(req, res, next) {
   }
 }
 
+async function showConfigHome(req, res, next) {
+  try {
+    const selectedCourseId = parseId(req.query.courseId);
+    const pageData = await academicConfigService.getConfigHomePageData(selectedCourseId);
+
+    return res.render('academic-config/home-index', {
+      pageTitle: 'Configuracion academica',
+      ...pageData,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function createAcademicYear(req, res, next) {
   try {
     const values = academicConfigService.getCourseFormValues(req.body);
@@ -1311,6 +1325,7 @@ async function showAudit(req, res, next) {
 }
 
 module.exports = {
+  showConfigHome,
   listAcademicYears,
   createAcademicYear,
   showStructure,

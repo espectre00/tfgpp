@@ -470,6 +470,26 @@ async function getCoursesPageData(query = {}) {
   };
 }
 
+async function getConfigHomePageData(courseId) {
+  const [courses, stats] = await Promise.all([
+    academicConfigModel.listAcademicYears({}),
+    academicConfigModel.getAcademicYearStats(),
+  ]);
+
+  const selectedCourse = resolveSelectedCourse(courses, courseId);
+
+  return {
+    courses,
+    selectedCourse,
+    stats: {
+      total: Number(stats.total || 0),
+      draftCount: Number(stats.draft_count || 0),
+      publishedCount: Number(stats.published_count || 0),
+      closedCount: Number(stats.closed_count || 0),
+    },
+  };
+}
+
 async function createAcademicYear(data, currentUserId) {
   return academicConfigModel.createAcademicYear({
     name: data.name,
@@ -1648,6 +1668,7 @@ module.exports = {
   getSchoolDayFormValues,
   getClassroomFormValues,
   getTimetableSessionFormValues,
+  getConfigHomePageData,
   getCoursesPageData,
   createAcademicYear,
   getStructurePageData,
