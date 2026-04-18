@@ -1,0 +1,220 @@
+<%
+  const checkpointLabelMap = {
+    structure: 'Estructura',
+    teaching: 'Docencia y matriculas',
+    timetable: 'Horario',
+    conflicts: 'Conflictos',
+  };
+%>
+
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Checklist final y publicacion</h2>
+      <p>Valida coherencia del curso por bloques antes de publicar o cerrar en modo solo lectura.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+      <div class="users-directory-summary">
+        <a class="users-ghost-action" href="/admin/config-academica/auditoria<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+          <span>Ver auditoria</span>
+        </a>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/checklist" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select name="courseId" id="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para revisar checklist y acciones de publicacion.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">task_alt</span></span>
+          <div>
+            <p class="users-stat-label">Estado global</p>
+            <h3><%= globalStatus %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
+          <div>
+            <p class="users-stat-label">Bloqueantes abiertos</p>
+            <h3><%= blockingConflictsOpenCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">rule</span></span>
+          <div>
+            <p class="users-stat-label">Estado del curso</p>
+            <h3><%= selectedCourse.status %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Acciones</span>
+          <h3>Recalculo y transicion de estado</h3>
+        </div>
+      </div>
+
+      <div class="users-filter-actions">
+        <form method="post" action="/admin/config-academica/checklist/recalcular">
+          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
+            <span>Recalcular checklist</span>
+          </button>
+        </form>
+
+        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="form-stack">
+          <input type="hidden" name="reason" value="Publicacion manual desde checklist final" />
+          <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %>>
+            <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+            <span>Publicar curso</span>
+          </button>
+        </form>
+
+        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/cerrar" class="form-stack">
+          <input type="hidden" name="reason" value="Cierre manual desde checklist final" />
+          <button type="submit" class="users-secondary-action" <%= canClose ? '' : 'disabled' %>>
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            <span>Cerrar curso</span>
+          </button>
+        </form>
+      </div>
+
+      <% if (!canPublish) { %>
+        <p class="users-muted-cell">No se puede publicar mientras existan bloqueos de checklist o conflictos bloqueantes abiertos.</p>
+      <% } %>
+      <% if (!canClose) { %>
+        <p class="users-muted-cell">Solo se puede cerrar un curso cuando ya esta publicado.</p>
+      <% } %>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resultado</span>
+          <h3>Bloques del checklist</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Bloque</th>
+              <th>Estado</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (checkpoints.length) { %>
+              <% checkpoints.forEach((checkpoint) => { %>
+                <tr>
+                  <td><strong><%= checkpointLabelMap[checkpoint.checkpoint_key] || checkpoint.label %></strong></td>
+                  <td>
+                    <span class="users-role-badge <%= checkpoint.status === 'error' ? 'is-admin' : checkpoint.status === 'warning' ? 'is-profesor' : 'is-admin' %>">
+                      <%= checkpoint.status %>
+                    </span>
+                  </td>
+                  <td class="users-muted-cell"><%= checkpoint.details || '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="users-muted-cell">No hay checkpoints calculados para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Historial</span>
+          <h3>Transiciones de estado</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>De</th>
+              <th>A</th>
+              <th>Usuario</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (statusHistory.length) { %>
+              <% statusHistory.forEach((entry) => { %>
+                <tr>
+                  <td class="users-muted-cell"><%= helpers.formatDate(entry.changed_at) %></td>
+                  <td class="users-muted-cell"><%= entry.from_status || '-' %></td>
+                  <td><strong><%= entry.to_status %></strong></td>
+                  <td class="users-muted-cell"><%= entry.changed_by_name || '-' %></td>
+                  <td class="users-muted-cell"><%= entry.reason || '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay cambios de estado registrados para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

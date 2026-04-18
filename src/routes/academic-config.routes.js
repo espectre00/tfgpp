@@ -20,6 +20,9 @@ const {
   createAcademicTimetableSessionValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
+  recalculateAcademicChecklistValidator,
+  publishAcademicYearValidator,
+  closeAcademicYearValidator,
 } = require('../validators/academic-config.validators');
 
 const router = express.Router();
@@ -101,5 +104,24 @@ router.post(
   updateAcademicConflictStatusValidator,
   academicConfigController.updateConflictStatus
 );
+
+router.get('/admin/config-academica/checklist', academicConfigController.showChecklist);
+router.post(
+  '/admin/config-academica/checklist/recalcular',
+  recalculateAcademicChecklistValidator,
+  academicConfigController.recalculateChecklist
+);
+router.post(
+  '/admin/config-academica/cursos/:courseId/publicar',
+  publishAcademicYearValidator,
+  academicConfigController.publishAcademicYear
+);
+router.post(
+  '/admin/config-academica/cursos/:courseId/cerrar',
+  closeAcademicYearValidator,
+  academicConfigController.closeAcademicYear
+);
+
+router.get('/admin/config-academica/auditoria', academicConfigController.showAudit);
 
 module.exports = router;

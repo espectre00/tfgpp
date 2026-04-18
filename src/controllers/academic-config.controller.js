@@ -1204,6 +1204,112 @@ async function updateConflictStatus(req, res, next) {
   }
 }
 
+async function showChecklist(req, res, next) {
+  try {
+    const selectedCourseId = parseId(req.query.courseId);
+    const pageData = await academicConfigService.getChecklistPageData(selectedCourseId);
+
+    return res.render('academic-config/checklist-index', {
+      pageTitle: 'Configuracion academica - Checklist final',
+      ...pageData,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function recalculateChecklist(req, res, next) {
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo recalcular el checklist.');
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const checkpoints = await academicConfigService.recalculateChecklistForYear(Number(data.academicYearId), req.session.user.id);
+    req.flash('success', `Checklist recalculado (${checkpoints.length} bloques analizados).`);
+    return res.redirect(`/admin/config-academica/checklist?courseId=${data.academicYearId}`);
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect('/admin/config-academica/checklist');
+    }
+
+    return next(error);
+  }
+}
+
+async function publishAcademicYear(req, res, next) {
+  const selectedCourseId = parseId(req.params.courseId || req.body.academicYearId || req.query.courseId);
+
+  try {
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo publicar el curso.');
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    const courseId = Number(data.courseId);
+
+    await academicConfigService.changeAcademicYearStatus(courseId, 'published', req.session.user.id, data.reason || null);
+    req.flash('success', 'Curso publicado correctamente.');
+    return res.redirect(`/admin/config-academica/checklist?courseId=${courseId}`);
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function closeAcademicYear(req, res, next) {
+  const selectedCourseId = parseId(req.params.courseId || req.body.academicYearId || req.query.courseId);
+
+  try {
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo cerrar el curso.');
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    const courseId = Number(data.courseId);
+
+    await academicConfigService.changeAcademicYearStatus(courseId, 'closed', req.session.user.id, data.reason || null);
+    req.flash('success', 'Curso cerrado en modo solo lectura.');
+    return res.redirect(`/admin/config-academica/checklist?courseId=${courseId}`);
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function showAudit(req, res, next) {
+  try {
+    const selectedCourseId = parseId(req.query.courseId);
+    const pageData = await academicConfigService.getAuditPageData(selectedCourseId);
+
+    return res.render('academic-config/audit-index', {
+      pageTitle: 'Configuracion academica - Auditoria',
+      ...pageData,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   listAcademicYears,
   createAcademicYear,
@@ -1228,4 +1334,9 @@ module.exports = {
   recalculateConflicts,
   showConflicts,
   updateConflictStatus,
+  showChecklist,
+  recalculateChecklist,
+  publishAcademicYear,
+  closeAcademicYear,
+  showAudit,
 };

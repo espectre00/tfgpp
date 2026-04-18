@@ -1245,6 +1245,203 @@ async function updateAcademicPlanningConflictStatus(conflictId, data) {
   return findAcademicPlanningConflictById(conflictId);
 }
 
+async function updateAcademicYearStatus(academicYearId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_years
+    SET status = ?,
+        published_at = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.status, data.publishedAt, academicYearId]
+  );
+
+  return findAcademicYearById(academicYearId);
+}
+
+async function listAcademicConfigurationCheckpointsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, academic_year_id, checkpoint_key, label, status, details, calculated_at, created_at, updated_at
+    FROM academic_configuration_checkpoints
+    WHERE academic_year_id = ?
+    ORDER BY
+      CASE checkpoint_key
+        WHEN 'structure' THEN 1
+        WHEN 'teaching' THEN 2
+        WHEN 'timetable' THEN 3
+        WHEN 'conflicts' THEN 4
+        ELSE 99
+      END,
+      id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function upsertAcademicConfigurationCheckpoint(academicYearId, checkpoint) {
+  const db = await getDb();
+
+  const existing = await db.get(
+    `
+    SELECT id
+    FROM academic_configuration_checkpoints
+    WHERE academic_year_id = ?
+      AND checkpoint_key = ?
+    LIMIT 1
+  `,
+    [academicYearId, checkpoint.checkpointKey]
+  );
+
+  if (existing) {
+    await db.run(
+      `
+      UPDATE academic_configuration_checkpoints
+      SET label = ?,
+          status = ?,
+          details = ?,
+          calculated_at = now(),
+          updated_at = now()
+      WHERE id = ?
+    `,
+      [checkpoint.label, checkpoint.status, checkpoint.details, existing.id]
+    );
+
+    return db.get(
+      `
+      SELECT id, academic_year_id, checkpoint_key, label, status, details, calculated_at, created_at, updated_at
+      FROM academic_configuration_checkpoints
+      WHERE id = ?
+      LIMIT 1
+    `,
+      [existing.id]
+    );
+  }
+
+  const result = await db.run(
+    `
+    INSERT INTO academic_configuration_checkpoints (academic_year_id, checkpoint_key, label, status, details)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [academicYearId, checkpoint.checkpointKey, checkpoint.label, checkpoint.status, checkpoint.details]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, checkpoint_key, label, status, details, calculated_at, created_at, updated_at
+    FROM academic_configuration_checkpoints
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function createAcademicAuditLogEntry(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_audit_log (academic_year_id, action_key, entity_type, entity_id, actor_user_id, payload_json)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [
+      data.academicYearId || null,
+      data.actionKey,
+      data.entityType,
+      data.entityId || null,
+      data.actorUserId || null,
+      data.payloadJson || null,
+    ]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, action_key, entity_type, entity_id, actor_user_id, payload_json, created_at
+    FROM academic_audit_log
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function listAcademicAuditLogByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_audit_log.id,
+      academic_audit_log.academic_year_id,
+      academic_audit_log.action_key,
+      academic_audit_log.entity_type,
+      academic_audit_log.entity_id,
+      academic_audit_log.actor_user_id,
+      academic_audit_log.payload_json,
+      academic_audit_log.created_at,
+      users.full_name AS actor_name,
+      users.username AS actor_username
+    FROM academic_audit_log
+    LEFT JOIN users ON users.id = academic_audit_log.actor_user_id
+    WHERE academic_audit_log.academic_year_id = ?
+    ORDER BY academic_audit_log.created_at DESC, academic_audit_log.id DESC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicYearStatusHistoryEntry(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_year_status_history (academic_year_id, from_status, to_status, changed_by, reason)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.fromStatus || null, data.toStatus, data.changedBy || null, data.reason || null]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, from_status, to_status, changed_by, reason, changed_at, created_at, updated_at
+    FROM academic_year_status_history
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function listAcademicYearStatusHistoryByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_year_status_history.id,
+      academic_year_status_history.academic_year_id,
+      academic_year_status_history.from_status,
+      academic_year_status_history.to_status,
+      academic_year_status_history.changed_by,
+      academic_year_status_history.reason,
+      academic_year_status_history.changed_at,
+      academic_year_status_history.created_at,
+      academic_year_status_history.updated_at,
+      users.full_name AS changed_by_name,
+      users.username AS changed_by_username
+    FROM academic_year_status_history
+    LEFT JOIN users ON users.id = academic_year_status_history.changed_by
+    WHERE academic_year_status_history.academic_year_id = ?
+    ORDER BY academic_year_status_history.changed_at DESC, academic_year_status_history.id DESC
+  `,
+    [academicYearId]
+  );
+}
+
 module.exports = {
   listAcademicYears,
   getAcademicYearStats,
@@ -1304,4 +1501,11 @@ module.exports = {
   deleteOpenAcademicPlanningConflictsByYear,
   findAcademicPlanningConflictById,
   updateAcademicPlanningConflictStatus,
+  updateAcademicYearStatus,
+  listAcademicConfigurationCheckpointsByYear,
+  upsertAcademicConfigurationCheckpoint,
+  createAcademicAuditLogEntry,
+  listAcademicAuditLogByYear,
+  createAcademicYearStatusHistoryEntry,
+  listAcademicYearStatusHistoryByYear,
 };

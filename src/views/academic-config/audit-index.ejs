@@ -1,0 +1,129 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Auditoria de acciones criticas</h2>
+      <p>Trazabilidad basica de recalculos, publicaciones y cierres realizados sobre el curso.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+      <div class="users-directory-summary">
+        <a class="users-ghost-action" href="/admin/config-academica/checklist<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
+          <span>Ir a checklist</span>
+        </a>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/auditoria" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para revisar su auditoria.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">history</span></span>
+          <div>
+            <p class="users-stat-label">Eventos</p>
+            <h3><%= stats.total %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">publish</span></span>
+          <div>
+            <p class="users-stat-label">Publicaciones</p>
+            <h3><%= stats.publicationActions %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">autorenew</span></span>
+          <div>
+            <p class="users-stat-label">Recalculos checklist</p>
+            <h3><%= stats.checklistActions %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Listado</span>
+          <h3>Eventos de auditoria del curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Accion</th>
+              <th>Entidad</th>
+              <th>Usuario</th>
+              <th>Payload</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (auditEntries.length) { %>
+              <% auditEntries.forEach((entry) => { %>
+                <tr>
+                  <td class="users-muted-cell"><%= helpers.formatDate(entry.created_at) %></td>
+                  <td><strong><%= entry.action_key %></strong></td>
+                  <td class="users-muted-cell"><%= entry.entity_type %>#<%= entry.entity_id || '-' %></td>
+                  <td class="users-muted-cell"><%= entry.actor_name || '-' %></td>
+                  <td class="users-muted-cell"><%= entry.payload_json || '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay eventos de auditoria registrados para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

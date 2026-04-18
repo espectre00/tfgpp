@@ -17,6 +17,9 @@ async function resetSeedData(db) {
   await db.exec(`
     TRUNCATE TABLE
       user_sessions,
+      academic_audit_log,
+      academic_year_status_history,
+      academic_configuration_checkpoints,
       academic_planning_conflicts,
       academic_timetable_sessions,
       academic_school_days,
@@ -889,6 +892,90 @@ async function seed() {
           '2026-09-15T10:30:00Z',
           adminId,
         ]
+      );
+    }
+
+    const openBlockingConflictsCountRow = await transactionDb.get(
+      `
+      SELECT COUNT(*)::int AS total
+      FROM academic_planning_conflicts
+      WHERE academic_year_id = ?
+        AND status = 'open'
+        AND severity = 'blocking'
+    `,
+      [academicYearMainId]
+    );
+
+    const openBlockingConflictsCount = Number(openBlockingConflictsCountRow?.total || 0);
+
+    const checkpointRows = [
+      [
+        academicYearMainId,
+        'structure',
+        'Estructura academica',
+        'ok',
+        `Etapas: 2, niveles: 4, grupos: ${configGroupIds.length}`,
+      ],
+      [
+        academicYearMainId,
+        'teaching',
+        'Asignaciones docentes y matriculas',
+        'ok',
+        'Cobertura docente y matriculas activas disponibles para demo.',
+      ],
+      [
+        academicYearMainId,
+        'timetable',
+        'Horarios operativos',
+        'ok',
+        'Sesiones de horario generadas automaticamente con seed.',
+      ],
+      [
+        academicYearMainId,
+        'conflicts',
+        'Conflictos de planificacion',
+        openBlockingConflictsCount > 0 ? 'error' : 'ok',
+        `Conflictos bloqueantes abiertos: ${openBlockingConflictsCount}`,
+      ],
+    ];
+
+    for (const row of checkpointRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_configuration_checkpoints (academic_year_id, checkpoint_key, label, status, details)
+        VALUES (?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    await transactionDb.run(
+      `
+      INSERT INTO academic_year_status_history (academic_year_id, from_status, to_status, changed_by, reason)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      [academicYearMainId, null, 'draft', adminId, 'Curso creado desde seed de demostracion']
+    );
+
+    const auditRows = [
+      [academicYearMainId, 'seed_bootstrap', 'academic_year', academicYearMainId, adminId, JSON.stringify({ source: 'seed' })],
+      [
+        academicYearMainId,
+        'checklist_recalculated',
+        'academic_year',
+        academicYearMainId,
+        adminId,
+        JSON.stringify({ checkpointCount: checkpointRows.length, openBlockingConflicts: openBlockingConflictsCount }),
+      ],
+    ];
+
+    for (const row of auditRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_audit_log (academic_year_id, action_key, entity_type, entity_id, actor_user_id, payload_json)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        row
       );
     }
 

@@ -10,6 +10,8 @@ const TIMETABLE_SESSION_TYPES = ['lectiva', 'desdoble', 'guardia', 'apoyo', 'tut
 const CONFLICT_TYPES = ['teacher_overlap', 'group_overlap', 'classroom_overlap', 'missing_classroom', 'missing_assignment'];
 const CONFLICT_SEVERITIES = ['blocking', 'warning'];
 const CONFLICT_STATUSES = ['open', 'resolved', 'ignored'];
+const CHECKPOINT_KEYS = ['structure', 'teaching', 'timetable', 'conflicts'];
+const CHECKPOINT_STATUSES = ['ok', 'warning', 'error'];
 const SCHOOL_DAY_LABELS = {
   1: 'Lunes',
   2: 'Martes',
@@ -19,6 +21,8 @@ const SCHOOL_DAY_LABELS = {
   6: 'Sabado',
   7: 'Domingo',
 };
+
+const STATUS_TRANSITION_TARGETS = ['published', 'closed'];
 
 function createValidationError(field, message) {
   const error = new Error(message);
@@ -60,6 +64,22 @@ function normalizeBooleanFlag(value, fallback = true) {
   }
 
   return fallback;
+}
+
+async function assertAcademicYearExists(academicYearId) {
+  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
+
+  if (!academicYear) {
+    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
+  }
+
+  return academicYear;
+}
+
+function ensureAcademicYearEditable(academicYear) {
+  if (academicYear.status === 'closed') {
+    throw createValidationError('academicYearId', 'El curso esta cerrado y no admite cambios de configuracion.');
+  }
 }
 
 function getCourseFormValues(input = {}) {
@@ -502,11 +522,8 @@ async function getStructurePageData(courseId) {
 
 async function createStage(data) {
   const academicYearId = Number(data.academicYearId);
-  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  const academicYear = await assertAcademicYearExists(academicYearId);
+  ensureAcademicYearEditable(academicYear);
 
   return academicConfigModel.createAcademicStage({
     academicYearId,
@@ -521,13 +538,10 @@ async function createLevel(data) {
   const stageId = Number(data.stageId);
 
   const [academicYear, stage] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicStageById(stageId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!stage || Number(stage.academic_year_id) !== academicYearId) {
     throw createValidationError('stageId', 'La etapa seleccionada no pertenece al curso indicado.');
@@ -547,13 +561,10 @@ async function createGroup(data) {
   const levelId = Number(data.levelId);
 
   const [academicYear, level] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicLevelById(levelId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!level || Number(level.academic_year_id) !== academicYearId) {
     throw createValidationError('levelId', 'El nivel seleccionado no pertenece al curso indicado.');
@@ -634,14 +645,11 @@ async function createSubjectOffering(data) {
   const subjectId = Number(data.subjectId);
 
   const [academicYear, level, subject] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicLevelById(levelId),
     academicConfigModel.findAcademicCatalogSubjectById(subjectId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!level || Number(level.academic_year_id) !== academicYearId) {
     throw createValidationError('levelId', 'El nivel seleccionado no pertenece al curso indicado.');
@@ -714,14 +722,11 @@ async function createGroupSubject(data) {
   const subjectId = Number(data.subjectId);
 
   const [academicYear, group, subject] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicGroupById(groupId),
     academicConfigModel.findAcademicCatalogSubjectById(subjectId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!group || Number(group.academic_year_id) !== academicYearId) {
     throw createValidationError('groupId', 'El grupo seleccionado no pertenece al curso indicado.');
@@ -772,14 +777,11 @@ async function createTeacherAssignment(data) {
     : 'main';
 
   const [academicYear, groupSubject, teacher] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicGroupSubjectById(groupSubjectId),
     academicConfigModel.findTeacherById(teacherId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
     throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
@@ -820,14 +822,11 @@ async function createTutorship(data) {
   const isActive = normalizeBooleanFlag(data.isActive, true);
 
   const [academicYear, group, teacher] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicGroupById(groupId),
     academicConfigModel.findTeacherById(teacherId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!group || Number(group.academic_year_id) !== academicYearId) {
     throw createValidationError('groupId', 'El grupo seleccionado no pertenece al curso indicado.');
@@ -908,14 +907,11 @@ async function createEnrollment(data) {
     : 'active';
 
   const [academicYear, student, group] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findStudentById(studentId),
     academicConfigModel.findAcademicGroupById(groupId),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!student) {
     throw createValidationError('studentId', 'El alumno seleccionado no existe.');
@@ -1021,11 +1017,8 @@ async function getTimetablePageData(query = {}) {
 
 async function createTimeSlot(data) {
   const academicYearId = Number(data.academicYearId);
-  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  const academicYear = await assertAcademicYearExists(academicYearId);
+  ensureAcademicYearEditable(academicYear);
 
   if (data.endTime <= data.startTime) {
     throw createValidationError('endTime', 'La hora de fin debe ser posterior a la hora de inicio.');
@@ -1044,11 +1037,8 @@ async function createTimeSlot(data) {
 async function upsertSchoolDay(data) {
   const academicYearId = Number(data.academicYearId);
   const dayOfWeek = Number(data.dayOfWeek);
-  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  const academicYear = await assertAcademicYearExists(academicYearId);
+  ensureAcademicYearEditable(academicYear);
 
   const current = await academicConfigModel.findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek);
   const payload = {
@@ -1068,6 +1058,13 @@ async function upsertSchoolDay(data) {
 }
 
 async function createClassroom(data) {
+  const academicYearId = data.academicYearId ? Number(data.academicYearId) : null;
+
+  if (academicYearId) {
+    const academicYear = await assertAcademicYearExists(academicYearId);
+    ensureAcademicYearEditable(academicYear);
+  }
+
   return academicConfigModel.createAcademicClassroom({
     code: data.code,
     name: data.name,
@@ -1089,17 +1086,14 @@ async function createTimetableSession(data, currentUserId) {
     : 'lectiva';
 
   const [academicYear, groupSubject, timeSlot, schoolDay, teacherAssignment, classroom] = await Promise.all([
-    academicConfigModel.findAcademicYearById(academicYearId),
+    assertAcademicYearExists(academicYearId),
     academicConfigModel.findAcademicGroupSubjectById(groupSubjectId),
     academicConfigModel.findAcademicTimeSlotById(timeSlotId),
     academicConfigModel.findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek),
     teacherAssignmentId ? academicConfigModel.findAcademicTeacherAssignmentById(teacherAssignmentId) : Promise.resolve(null),
     classroomId ? academicConfigModel.findAcademicClassroomById(classroomId) : Promise.resolve(null),
   ]);
-
-  if (!academicYear) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
     throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
@@ -1151,11 +1145,8 @@ function buildConflictSignature(session) {
 }
 
 async function detectPlanningConflictsForYear(academicYearId, currentUserId) {
-  const course = await academicConfigModel.findAcademicYearById(academicYearId);
-
-  if (!course) {
-    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
-  }
+  const course = await assertAcademicYearExists(academicYearId);
+  ensureAcademicYearEditable(course);
 
   const sessions = await academicConfigModel.listAcademicTimetableSessionsByYear(academicYearId);
   await academicConfigModel.deleteOpenAcademicPlanningConflictsByYear(academicYearId);
@@ -1344,6 +1335,9 @@ async function updateConflictStatus(data, currentUserId) {
     throw createValidationError('conflictId', 'El conflicto seleccionado no existe.');
   }
 
+  const academicYear = await assertAcademicYearExists(Number(conflict.academic_year_id));
+  ensureAcademicYearEditable(academicYear);
+
   const resolvedAt = status === 'resolved' ? new Date().toISOString() : null;
   const resolvedBy = status === 'resolved' ? currentUserId : null;
 
@@ -1352,6 +1346,273 @@ async function updateConflictStatus(data, currentUserId) {
     resolvedAt,
     resolvedBy,
   });
+}
+
+async function saveAuditEntry(data) {
+  return academicConfigModel.createAcademicAuditLogEntry({
+    academicYearId: data.academicYearId || null,
+    actionKey: data.actionKey,
+    entityType: data.entityType,
+    entityId: data.entityId || null,
+    actorUserId: data.actorUserId || null,
+    payloadJson: data.payloadJson ? JSON.stringify(data.payloadJson) : null,
+  });
+}
+
+function buildCheckpointSummaries(raw) {
+  const map = new Map(raw.map((item) => [item.checkpoint_key, item]));
+
+  return CHECKPOINT_KEYS.map((key) => {
+    const fallbackLabels = {
+      structure: 'Estructura academica',
+      teaching: 'Asignaciones docentes y matriculas',
+      timetable: 'Horarios operativos',
+      conflicts: 'Conflictos de planificacion',
+    };
+
+    return (
+      map.get(key) || {
+        checkpoint_key: key,
+        label: fallbackLabels[key],
+        status: 'warning',
+        details: 'Pendiente de calculo',
+      }
+    );
+  });
+}
+
+function summarizeGlobalCheckpointStatus(checkpoints) {
+  if (checkpoints.some((item) => item.status === 'error')) {
+    return 'error';
+  }
+
+  if (checkpoints.some((item) => item.status === 'warning')) {
+    return 'warning';
+  }
+
+  return 'ok';
+}
+
+async function recalculateChecklistForYear(academicYearId, currentUserId) {
+  const academicYear = await assertAcademicYearExists(academicYearId);
+
+  const [stages, levels, groups, offerings, groupSubjects, teacherAssignments, enrollments, sessions, conflicts] =
+    await Promise.all([
+      academicConfigModel.listAcademicStagesByYear(academicYearId),
+      academicConfigModel.listAcademicLevelsByYear(academicYearId),
+      academicConfigModel.listAcademicConfigGroupsByYear(academicYearId),
+      academicConfigModel.listAcademicSubjectOfferingsByYear(academicYearId),
+      academicConfigModel.listAcademicGroupSubjectsByYear(academicYearId),
+      academicConfigModel.listAcademicTeacherAssignmentsByYear(academicYearId),
+      academicConfigModel.listAcademicStudentEnrollmentsByYear(academicYearId),
+      academicConfigModel.listAcademicTimetableSessionsByYear(academicYearId),
+      academicConfigModel.listAcademicPlanningConflictsByYear(academicYearId, { status: null, severity: null, conflictType: null }),
+    ]);
+
+  const openBlockingConflicts = conflicts.filter((item) => item.status === 'open' && item.severity === 'blocking').length;
+  const activeEnrollments = enrollments.filter((item) => item.enrollment_status === 'active').length;
+
+  const structureCheckpoint = {
+    checkpointKey: 'structure',
+    label: 'Estructura academica',
+    status: stages.length && levels.length && groups.length && offerings.length ? 'ok' : 'error',
+    details: `Etapas: ${stages.length}, Niveles: ${levels.length}, Grupos: ${groups.length}, Ofertas: ${offerings.length}`,
+  };
+
+  const teachingCheckpoint = {
+    checkpointKey: 'teaching',
+    label: 'Asignaciones docentes y matriculas',
+    status: groupSubjects.length && teacherAssignments.length && activeEnrollments ? 'ok' : 'warning',
+    details: `Grupo-asignaturas: ${groupSubjects.length}, Asignaciones: ${teacherAssignments.length}, Matriculas activas: ${activeEnrollments}`,
+  };
+
+  const timetableCheckpoint = {
+    checkpointKey: 'timetable',
+    label: 'Horarios operativos',
+    status: sessions.length ? 'ok' : 'warning',
+    details: `Sesiones registradas: ${sessions.length}`,
+  };
+
+  const conflictsCheckpoint = {
+    checkpointKey: 'conflicts',
+    label: 'Conflictos de planificacion',
+    status: openBlockingConflicts === 0 ? 'ok' : 'error',
+    details: `Conflictos bloqueantes abiertos: ${openBlockingConflicts} (Total conflictos: ${conflicts.length})`,
+  };
+
+  const checkpoints = [structureCheckpoint, teachingCheckpoint, timetableCheckpoint, conflictsCheckpoint];
+
+  for (const checkpoint of checkpoints) {
+    await academicConfigModel.upsertAcademicConfigurationCheckpoint(academicYearId, checkpoint);
+  }
+
+  await saveAuditEntry({
+    academicYearId,
+    actionKey: 'checklist_recalculated',
+    entityType: 'academic_year',
+    entityId: academicYear.id,
+    actorUserId: currentUserId,
+    payloadJson: {
+      checkpointCount: checkpoints.length,
+      globalStatus: summarizeGlobalCheckpointStatus(checkpoints),
+    },
+  });
+
+  return checkpoints;
+}
+
+async function getChecklistPageData(courseId) {
+  const courses = await academicConfigModel.listAcademicYears({});
+  const selectedCourse = resolveSelectedCourse(courses, courseId);
+
+  if (!selectedCourse) {
+    return {
+      courses,
+      selectedCourse: null,
+      checkpoints: [],
+      globalStatus: 'warning',
+      blockingConflictsOpenCount: 0,
+      canPublish: false,
+      canClose: false,
+      statusHistory: [],
+    };
+  }
+
+  let checkpoints = await academicConfigModel.listAcademicConfigurationCheckpointsByYear(selectedCourse.id);
+
+  if (!checkpoints.length) {
+    await recalculateChecklistForYear(selectedCourse.id, null);
+    checkpoints = await academicConfigModel.listAcademicConfigurationCheckpointsByYear(selectedCourse.id);
+  }
+
+  const normalizedCheckpoints = buildCheckpointSummaries(checkpoints);
+  const globalStatus = summarizeGlobalCheckpointStatus(normalizedCheckpoints);
+
+  const conflicts = await academicConfigModel.listAcademicPlanningConflictsByYear(selectedCourse.id, {
+    status: 'open',
+    severity: 'blocking',
+    conflictType: null,
+  });
+
+  const statusHistory = await academicConfigModel.listAcademicYearStatusHistoryByYear(selectedCourse.id);
+  const blockingConflictsOpenCount = conflicts.length;
+
+  const canPublish =
+    ['draft', 'in_review'].includes(selectedCourse.status) &&
+    globalStatus !== 'error' &&
+    blockingConflictsOpenCount === 0;
+  const canClose = selectedCourse.status === 'published';
+
+  return {
+    courses,
+    selectedCourse,
+    checkpoints: normalizedCheckpoints,
+    globalStatus,
+    blockingConflictsOpenCount,
+    canPublish,
+    canClose,
+    statusHistory,
+  };
+}
+
+async function changeAcademicYearStatus(academicYearId, targetStatus, currentUserId, reason = null) {
+  const toStatus = STATUS_TRANSITION_TARGETS.includes(String(targetStatus || '').trim())
+    ? String(targetStatus).trim()
+    : null;
+
+  if (!toStatus) {
+    throw createValidationError('targetStatus', 'El estado destino no es valido.');
+  }
+
+  const academicYear = await assertAcademicYearExists(academicYearId);
+
+  if (toStatus === 'published') {
+    if (!['draft', 'in_review'].includes(academicYear.status)) {
+      throw createValidationError('academicYearId', 'Solo se puede publicar un curso en borrador o en revision.');
+    }
+
+    const checklist = await getChecklistPageData(academicYearId);
+
+    if (checklist.blockingConflictsOpenCount > 0 || checklist.globalStatus === 'error') {
+      throw createValidationError(
+        'academicYearId',
+        'No se puede publicar el curso porque hay conflictos bloqueantes o checkpoints en error.'
+      );
+    }
+  }
+
+  if (toStatus === 'closed') {
+    if (academicYear.status !== 'published') {
+      throw createValidationError('academicYearId', 'Solo se puede cerrar un curso que este publicado.');
+    }
+  }
+
+  if (academicYear.status === toStatus) {
+    return academicYear;
+  }
+
+  const publishedAt = toStatus === 'published' ? new Date().toISOString() : academicYear.published_at || null;
+
+  const updatedYear = await academicConfigModel.updateAcademicYearStatus(academicYearId, {
+    status: toStatus,
+    publishedAt,
+  });
+
+  await academicConfigModel.createAcademicYearStatusHistoryEntry({
+    academicYearId,
+    fromStatus: academicYear.status,
+    toStatus,
+    changedBy: currentUserId,
+    reason,
+  });
+
+  await saveAuditEntry({
+    academicYearId,
+    actionKey: toStatus === 'published' ? 'course_published' : 'course_closed',
+    entityType: 'academic_year',
+    entityId: academicYearId,
+    actorUserId: currentUserId,
+    payloadJson: {
+      fromStatus: academicYear.status,
+      toStatus,
+      reason: reason || null,
+    },
+  });
+
+  return updatedYear;
+}
+
+async function getAuditPageData(courseId) {
+  const courses = await academicConfigModel.listAcademicYears({});
+  const selectedCourse = resolveSelectedCourse(courses, courseId);
+
+  if (!selectedCourse) {
+    return {
+      courses,
+      selectedCourse: null,
+      auditEntries: [],
+      stats: {
+        total: 0,
+        publicationActions: 0,
+        checklistActions: 0,
+      },
+    };
+  }
+
+  const auditEntries = await academicConfigModel.listAcademicAuditLogByYear(selectedCourse.id);
+  const publicationActions = auditEntries.filter((item) => item.action_key === 'course_published').length;
+  const checklistActions = auditEntries.filter((item) => item.action_key === 'checklist_recalculated').length;
+
+  return {
+    courses,
+    selectedCourse,
+    auditEntries,
+    stats: {
+      total: auditEntries.length,
+      publicationActions,
+      checklistActions,
+    },
+  };
 }
 
 module.exports = {
@@ -1365,6 +1626,9 @@ module.exports = {
   CONFLICT_TYPES,
   CONFLICT_SEVERITIES,
   CONFLICT_STATUSES,
+  CHECKPOINT_KEYS,
+  CHECKPOINT_STATUSES,
+  STATUS_TRANSITION_TARGETS,
   SCHOOL_DAY_LABELS,
   normalizeCourseFilters,
   normalizeSubjectFilters,
@@ -1407,4 +1671,8 @@ module.exports = {
   detectPlanningConflictsForYear,
   getConflictsPageData,
   updateConflictStatus,
+  recalculateChecklistForYear,
+  getChecklistPageData,
+  changeAcademicYearStatus,
+  getAuditPageData,
 };

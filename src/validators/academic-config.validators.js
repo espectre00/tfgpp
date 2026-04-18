@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 
 const {
   COURSE_STATUSES,
@@ -285,6 +285,7 @@ const upsertAcademicSchoolDayValidator = [
 ];
 
 const createAcademicClassroomValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
   body('code')
     .trim()
     .notEmpty()
@@ -356,6 +357,38 @@ const updateAcademicConflictStatusValidator = [
     .withMessage('El estado del conflicto no es valido.'),
 ];
 
+const recalculateAcademicChecklistValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+];
+
+const publishAcademicYearValidator = [
+  param('courseId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el curso a publicar.')
+    .isInt({ min: 1 })
+    .withMessage('El curso a publicar no es valido.'),
+  body('reason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 400 })
+    .withMessage('La observacion no puede superar los 400 caracteres.'),
+];
+
+const closeAcademicYearValidator = [
+  param('courseId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el curso a cerrar.')
+    .isInt({ min: 1 })
+    .withMessage('El curso a cerrar no es valido.'),
+  body('reason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 400 })
+    .withMessage('La observacion no puede superar los 400 caracteres.'),
+];
+
 module.exports = {
   createAcademicYearValidator,
   createAcademicStageValidator,
@@ -373,4 +406,7 @@ module.exports = {
   createAcademicTimetableSessionValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
+  recalculateAcademicChecklistValidator,
+  publishAcademicYearValidator,
+  closeAcademicYearValidator,
 };

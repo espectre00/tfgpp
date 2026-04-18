@@ -110,6 +110,24 @@
             <span class="nav-link-label">Config. conflictos</span>
           </span>
         </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/checklist') ? 'is-active' : '' %>"
+          href="/admin/config-academica/checklist"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
+            <span class="nav-link-label">Config. checklist</span>
+          </span>
+        </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/auditoria') ? 'is-active' : '' %>"
+          href="/admin/config-academica/auditoria"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <span class="nav-link-label">Config. auditoria</span>
+          </span>
+        </a>
         <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
           <span class="nav-link-main">
             <span class="material-symbols-outlined" aria-hidden="true">group</span>
