@@ -70,6 +70,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const passwordToggleButtons = Array.from(document.querySelectorAll('[data-password-toggle]'));
+
+  passwordToggleButtons.forEach((button) => {
+    const targetId = String(button.getAttribute('data-password-target') || '').trim();
+    if (!targetId) {
+      return;
+    }
+
+    const passwordInput = document.getElementById(targetId);
+    if (!(passwordInput instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const toggleIcon = button.querySelector('.material-symbols-outlined');
+
+    const syncPasswordToggleLabel = () => {
+      const isVisible = passwordInput.type === 'text';
+      button.setAttribute('aria-label', isVisible ? 'Ocultar contrasena' : 'Mostrar contrasena');
+
+      if (toggleIcon) {
+        toggleIcon.textContent = isVisible ? 'visibility' : 'visibility_off';
+      }
+    };
+
+    syncPasswordToggleLabel();
+
+    button.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+      syncPasswordToggleLabel();
+      passwordInput.focus();
+    });
+  });
+
   window.setTimeout(() => {
     document.querySelectorAll('.alert').forEach((element) => {
       element.style.opacity = '0';

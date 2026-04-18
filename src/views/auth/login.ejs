@@ -1,92 +1,104 @@
-<section class="login-card">
-  <div class="login-copy">
-    <div class="login-brand-row" aria-hidden="true">
-      <span class="login-brand-mark">SMR</span>
-      <div class="login-brand-copy">
-        <strong>Campus Interno</strong>
-        <span>Centro educativo</span>
-      </div>
-    </div>
+<section class="campus-login-shell">
+  <article class="campus-login-card">
+    <aside class="campus-login-hero" aria-hidden="true">
+      <span class="campus-login-orb campus-login-orb-top"></span>
+      <span class="campus-login-orb campus-login-orb-bottom"></span>
 
-    <span class="eyebrow">Acceso interno</span>
-    <h1>Tu jornada empieza aqui</h1>
-    <p>
-      Gestiona clases, calendario, incidencias y mensajeria desde un unico panel pensado para el profesorado.
-    </p>
-
-    <ul class="login-feature-list" aria-hidden="true">
-      <li>
-        <span class="material-symbols-outlined">bolt</span>
-        Acceso inmediato
-      </li>
-      <li>
-        <span class="material-symbols-outlined">shield</span>
-        Entorno protegido
-      </li>
-      <li>
-        <span class="material-symbols-outlined">forum</span>
-        Mensajeria realtime
-      </li>
-    </ul>
-  </div>
-
-  <div class="login-form-card">
-    <div class="login-form-head">
-      <span class="eyebrow">Bienvenido</span>
-      <h2>Iniciar sesion</h2>
-      <p>Introduce tus credenciales para entrar al panel.</p>
-    </div>
-
-    <% if (authError) { %>
-      <div class="alert alert-error"><%= authError %></div>
-    <% } %>
-
-    <form method="post" action="/login" class="form-stack login-form-stack">
-      <div class="form-group">
-        <label for="identity">Usuario o email</label>
-        <div class="login-input-wrap">
-          <span class="material-symbols-outlined" aria-hidden="true">alternate_email</span>
-          <input
-            id="identity"
-            name="identity"
-            type="text"
-            value="<%= values.identity %>"
-            placeholder="admin o admin@centro.local"
-            autocomplete="username"
-          />
+      <div class="campus-login-hero-content">
+        <div class="campus-login-brand-row">
+          <span class="material-symbols-outlined">domain</span>
+          <strong>BackOffice Interno</strong>
         </div>
-        <% if (fieldErrors.identity) { %>
-          <p class="field-error"><%= fieldErrors.identity.msg %></p>
-        <% } %>
-      </div>
 
-      <div class="form-group">
-        <label for="password">Contrasena</label>
-        <div class="login-input-wrap">
-          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="Introduce tu contrasena"
-            autocomplete="current-password"
-          />
+        <div class="campus-login-hero-copy">
+          <span class="campus-login-eyebrow">Acceso interno</span>
+          <h1>Tu jornada<br />empieza aquí</h1>
+          <p>
+            Inicia sesión en el panel de gestión.
+          </p>
+          <p>
+            Accede a tus herramientas, y equipo desde un mismo lugar
+          </p>
         </div>
-        <% if (fieldErrors.password) { %>
-          <p class="field-error"><%= fieldErrors.password.msg %></p>
-        <% } %>
       </div>
+    </aside>
 
-      <button type="submit" class="button button-primary button-block login-submit-button">
-        <span class="material-symbols-outlined" aria-hidden="true">login</span>
-        <span>Entrar al panel</span>
-      </button>
-    </form>
+    <div class="campus-login-panel">
+      <div class="campus-login-panel-inner">
+        <header class="campus-login-head">
+          <span class="campus-login-eyebrow">Bienvenido</span>
+          <h2>Iniciar sesión</h2>
+          <p>Introduce tus credenciales para entrar al panel de control.</p>
+        </header>
 
-    <div class="demo-box">
-      <p><strong>Demo rapida</strong></p>
-      <p>Usuario: <code>admin</code></p>
-      <p>Contrasena: <code>Admin1234</code></p>
+        <% if (authError) { %>
+          <div class="alert alert-error"><%= authError %></div>
+        <% } %>
+
+        <form method="post" action="/login" class="campus-login-form" novalidate>
+          <div class="form-group">
+            <label for="identity">Usuario o email</label>
+            <div class="campus-login-input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">person</span>
+              <input
+                id="identity"
+                name="identity"
+                type="text"
+                value="<%= values && values.identity ? values.identity : '' %>"
+                placeholder="ejemplo@empresa.com"
+                autocomplete="username"
+              />
+            </div>
+            <% if (fieldErrors.identity) { %>
+              <p class="field-error"><%= fieldErrors.identity.msg %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <div class="campus-login-label-row">
+              <label for="password">Contraseña</label>
+              <a href="#" class="campus-login-forgot-link">Olvidaste tu contraseña?</a>
+            </div>
+
+            <div class="campus-login-input-wrap campus-login-input-wrap-password">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="********"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="campus-login-password-toggle"
+                data-password-toggle
+                data-password-target="password"
+                aria-label="Mostrar contrasena"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+              </button>
+            </div>
+            <% if (fieldErrors.password) { %>
+              <p class="field-error"><%= fieldErrors.password.msg %></p>
+            <% } %>
+          </div>
+
+          <button type="submit" class="campus-login-submit-button">
+            <span>Entrar al panel</span>
+            <span class="material-symbols-outlined" aria-hidden="true">login</span>
+          </button>
+        </form>
+
+        <aside class="campus-login-demo-box" aria-label="Credenciales de demo">
+          <p class="campus-login-demo-title">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            Demo rapida
+          </p>
+          <p>Usuario: <strong>admin</strong></p>
+          <p>Contrasena: <strong>Admin1234</strong></p>
+        </aside>
+      </div>
     </div>
-  </div>
+  </article>
 </section>
