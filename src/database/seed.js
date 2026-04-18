@@ -17,6 +17,16 @@ async function resetSeedData(db) {
   await db.exec(`
     TRUNCATE TABLE
       user_sessions,
+      academic_student_enrollments,
+      academic_group_tutorships,
+      academic_teacher_assignments,
+      academic_group_subjects,
+      academic_subject_offerings,
+      academic_catalog_subjects,
+      academic_config_groups,
+      academic_levels,
+      academic_stages,
+      academic_years,
       attendance_records,
       attendance_sessions,
       student_grades,
@@ -85,6 +95,225 @@ async function seed() {
     `,
       ['Laura Sanchez', 'lsanchez', 'lsanchez@centro.local', teacherPassword, 'profesor', true]
     );
+
+    const academicYearMainId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_years (name, start_date, end_date, status, created_by)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      ['2026/2027', '2026-09-01', '2027-06-30', 'draft', adminId]
+    );
+
+    const academicYearPrevId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_years (name, start_date, end_date, status, created_by)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      ['2025/2026', '2025-09-01', '2026-06-30', 'closed', adminId]
+    );
+
+    await transactionDb.run(
+      `
+      UPDATE academic_years
+      SET based_on_year_id = ?
+      WHERE id = ?
+    `,
+      [academicYearPrevId, academicYearMainId]
+    );
+
+    const stageEsoId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_stages (academic_year_id, code, name, stage_order)
+      VALUES (?, ?, ?, ?)
+    `,
+      [academicYearMainId, 'ESO', 'Educacion Secundaria Obligatoria', 1]
+    );
+
+    const stageBachId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_stages (academic_year_id, code, name, stage_order)
+      VALUES (?, ?, ?, ?)
+    `,
+      [academicYearMainId, 'BACH', 'Bachillerato', 2]
+    );
+
+    const level1EsoId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_levels (academic_year_id, stage_id, code, name, level_order)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      [academicYearMainId, stageEsoId, '1ESO', '1 ESO', 1]
+    );
+
+    const level2EsoId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_levels (academic_year_id, stage_id, code, name, level_order)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      [academicYearMainId, stageEsoId, '2ESO', '2 ESO', 2]
+    );
+
+    const level1BachId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_levels (academic_year_id, stage_id, code, name, level_order)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      [academicYearMainId, stageBachId, '1BACH', '1 Bachillerato', 1]
+    );
+
+    const level2BachId = await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO academic_levels (academic_year_id, stage_id, code, name, level_order)
+      VALUES (?, ?, ?, ?, ?)
+    `,
+      [academicYearMainId, stageBachId, '2BACH', '2 Bachillerato', 2]
+    );
+
+    const configGroupRows = [
+      [academicYearMainId, level1EsoId, 'A', 30, 'manana', true],
+      [academicYearMainId, level1EsoId, 'B', 30, 'manana', true],
+      [academicYearMainId, level2EsoId, 'A', 30, 'manana', true],
+      [academicYearMainId, level2EsoId, 'B', 30, 'manana', true],
+      [academicYearMainId, level1BachId, 'A', 32, 'manana', true],
+      [academicYearMainId, level1BachId, 'B', 32, 'manana', true],
+      [academicYearMainId, level2BachId, 'A', 32, 'manana', true],
+      [academicYearMainId, level2BachId, 'B', 32, 'manana', true],
+    ];
+
+    const configGroupIds = [];
+
+    for (const row of configGroupRows) {
+      configGroupIds.push(
+        await insertAndGetId(
+          transactionDb,
+          `
+          INSERT INTO academic_config_groups (academic_year_id, level_id, name, capacity, shift, is_active)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `,
+          row
+        )
+      );
+    }
+
+    const catalogSubjectRows = [
+      ['MAT1', 'Matematicas', 'troncal', 4, true],
+      ['LEN1', 'Lengua Castellana', 'troncal', 4, true],
+      ['ING1', 'Ingles', 'troncal', 3, true],
+      ['BIO1', 'Biologia y Geologia', 'especifica', 3, true],
+      ['TEC1', 'Tecnologia', 'especifica', 2, true],
+      ['FIS1', 'Fisica y Quimica', 'especifica', 3, true],
+      ['MUS1', 'Musica', 'especifica', 2, true],
+      ['PLA1', 'Plastica', 'especifica', 2, true],
+      ['FIL1', 'Filosofia', 'troncal', 3, true],
+      ['HIS1', 'Historia', 'troncal', 3, true],
+      ['ECO1', 'Economia', 'optativa', 3, true],
+      ['TIC1', 'Tecnologias de la Informacion', 'optativa', 2, true],
+    ];
+
+    const catalogSubjectIds = [];
+
+    for (const row of catalogSubjectRows) {
+      catalogSubjectIds.push(
+        await insertAndGetId(
+          transactionDb,
+          `
+          INSERT INTO academic_catalog_subjects (code, name, kind, weekly_hours_ref, is_active)
+          VALUES (?, ?, ?, ?, ?)
+        `,
+          row
+        )
+      );
+    }
+
+    const levelIdsForOffer = [level1EsoId, level2EsoId, level1BachId, level2BachId];
+    const offeringRows = [];
+
+    for (const levelId of levelIdsForOffer) {
+      for (const subjectId of catalogSubjectIds.slice(0, 8)) {
+        offeringRows.push([academicYearMainId, levelId, subjectId, false, 2]);
+      }
+
+      for (const subjectId of catalogSubjectIds.slice(8, 12)) {
+        offeringRows.push([academicYearMainId, levelId, subjectId, true, 2]);
+      }
+    }
+
+    for (const row of offeringRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_subject_offerings (academic_year_id, level_id, subject_id, is_optative, weekly_hours_target)
+        VALUES (?, ?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const subjectRowsForGrouping = await transactionDb.all(
+      `
+      SELECT id, kind, weekly_hours_ref
+      FROM academic_catalog_subjects
+      WHERE is_active = true
+      ORDER BY id ASC
+    `
+    );
+
+    const teacherIds = [teacherOneId, teacherTwoId, teacherThreeId, adminId];
+    let teacherCursor = 0;
+
+    for (const groupId of configGroupIds) {
+      for (const subjectRow of subjectRowsForGrouping) {
+        const groupSubjectId = await insertAndGetId(
+          transactionDb,
+          `
+          INSERT INTO academic_group_subjects (academic_year_id, group_id, subject_id, weekly_hours_target, is_optative)
+          VALUES (?, ?, ?, ?, ?)
+        `,
+          [academicYearMainId, groupId, subjectRow.id, subjectRow.weekly_hours_ref || 2, subjectRow.kind === 'optativa']
+        );
+
+        const teacherId = teacherIds[teacherCursor % teacherIds.length];
+        teacherCursor += 1;
+
+        await transactionDb.run(
+          `
+          INSERT INTO academic_teacher_assignments (academic_year_id, group_subject_id, teacher_id, assignment_role)
+          VALUES (?, ?, ?, ?)
+        `,
+          [academicYearMainId, groupSubjectId, teacherId, 'main']
+        );
+
+        if (teacherId !== adminId && subjectRow.kind !== 'optativa' && groupSubjectId % 3 === 0) {
+          await transactionDb.run(
+            `
+            INSERT INTO academic_teacher_assignments (academic_year_id, group_subject_id, teacher_id, assignment_role)
+            VALUES (?, ?, ?, ?)
+          `,
+            [academicYearMainId, groupSubjectId, adminId, 'support']
+          );
+        }
+      }
+    }
+
+    for (let index = 0; index < configGroupIds.length; index += 1) {
+      const groupId = configGroupIds[index];
+      const tutorTeacherId = teacherIds[index % teacherIds.length];
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_group_tutorships (academic_year_id, group_id, teacher_id, from_date, to_date, is_active)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        [academicYearMainId, groupId, tutorTeacherId, '2026-09-01', null, true]
+      );
+    }
 
     const incidentRows = [
       ['Proyector del aula 2A sin imagen', 'El proyector enciende pero no muestra senal desde el ordenador del aula.', 'Aula 2A', 'alta', 'abierta', teacherOneId],
@@ -272,6 +501,31 @@ async function seed() {
 
     for (const row of groupStudentRows) {
       await transactionDb.run('INSERT INTO group_students (group_id, student_id) VALUES (?, ?)', row);
+    }
+
+    const enrollmentRows = [
+      [academicYearMainId, studentOneId, configGroupIds[0], 'active', '2026-09-01', null],
+      [academicYearMainId, studentTwoId, configGroupIds[0], 'active', '2026-09-01', null],
+      [academicYearMainId, studentThreeId, configGroupIds[1], 'active', '2026-09-01', null],
+      [academicYearMainId, studentFourId, configGroupIds[1], 'active', '2026-09-01', null],
+      [academicYearMainId, studentFiveId, configGroupIds[2], 'active', '2026-09-01', null],
+      [academicYearMainId, studentSixId, configGroupIds[2], 'active', '2026-09-01', null],
+      [academicYearMainId, studentSevenId, configGroupIds[3], 'active', '2026-09-01', null],
+      [academicYearMainId, studentEightId, configGroupIds[3], 'active', '2026-09-01', null],
+      [academicYearMainId, studentNineId, configGroupIds[4], 'active', '2026-09-01', null],
+      [academicYearMainId, studentTenId, configGroupIds[4], 'active', '2026-09-01', null],
+      [academicYearMainId, studentElevenId, configGroupIds[5], 'active', '2026-09-01', null],
+      [academicYearMainId, studentTwelveId, configGroupIds[5], 'active', '2026-09-01', null],
+    ];
+
+    for (const row of enrollmentRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_student_enrollments (academic_year_id, student_id, group_id, enrollment_status, start_date, end_date)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        row
+      );
     }
 
     const categoryExamenesId = await insertAndGetId(

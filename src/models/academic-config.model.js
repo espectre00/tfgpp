@@ -1,0 +1,818 @@
+const { getDb } = require('../database/connection');
+
+async function listAcademicYears(filters = {}) {
+  const db = await getDb();
+  const clauses = [];
+  const params = [];
+
+  if (filters.search) {
+    clauses.push('LOWER(name) LIKE LOWER(?)');
+    params.push(`%${filters.search}%`);
+  }
+
+  if (filters.status) {
+    clauses.push('status = ?');
+    params.push(filters.status);
+  }
+
+  const whereClause = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+
+  return db.all(
+    `
+    SELECT
+      academic_years.id,
+      academic_years.name,
+      academic_years.start_date,
+      academic_years.end_date,
+      academic_years.status,
+      academic_years.based_on_year_id,
+      academic_years.published_at,
+      academic_years.created_by,
+      academic_years.created_at,
+      academic_years.updated_at,
+      users.full_name AS created_by_name
+    FROM academic_years
+    LEFT JOIN users ON users.id = academic_years.created_by
+    ${whereClause}
+    ORDER BY academic_years.start_date DESC, academic_years.id DESC
+  `,
+    params
+  );
+}
+
+async function getAcademicYearStats() {
+  const db = await getDb();
+
+  return db.get(`
+    SELECT
+      COUNT(*) AS total,
+      SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) AS draft_count,
+      SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published_count,
+      SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END) AS closed_count
+    FROM academic_years
+  `);
+}
+
+async function findAcademicYearById(academicYearId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, name, start_date, end_date, status, based_on_year_id, published_at, created_by, created_at, updated_at
+    FROM academic_years
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicYear(data) {
+  const db = await getDb();
+
+  const result = await db.run(
+    `
+    INSERT INTO academic_years (name, start_date, end_date, status, based_on_year_id, created_by)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.name, data.startDate, data.endDate, data.status, data.basedOnYearId, data.createdBy]
+  );
+
+  return findAcademicYearById(result.lastID);
+}
+
+async function listAcademicStagesByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, academic_year_id, code, name, stage_order, created_at, updated_at
+    FROM academic_stages
+    WHERE academic_year_id = ?
+    ORDER BY stage_order ASC, name ASC, id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicStageById(stageId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, code, name, stage_order, created_at, updated_at
+    FROM academic_stages
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [stageId]
+  );
+}
+
+async function createAcademicStage(data) {
+  const db = await getDb();
+
+  const result = await db.run(
+    `
+    INSERT INTO academic_stages (academic_year_id, code, name, stage_order)
+    VALUES (?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.code, data.name, data.stageOrder]
+  );
+
+  return findAcademicStageById(result.lastID);
+}
+
+async function listAcademicLevelsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_levels.id,
+      academic_levels.academic_year_id,
+      academic_levels.stage_id,
+      academic_levels.code,
+      academic_levels.name,
+      academic_levels.level_order,
+      academic_levels.created_at,
+      academic_levels.updated_at,
+      academic_stages.name AS stage_name,
+      academic_stages.code AS stage_code
+    FROM academic_levels
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    WHERE academic_levels.academic_year_id = ?
+    ORDER BY academic_stages.stage_order ASC, academic_levels.level_order ASC, academic_levels.name ASC, academic_levels.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicLevelById(levelId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, stage_id, code, name, level_order, created_at, updated_at
+    FROM academic_levels
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [levelId]
+  );
+}
+
+async function createAcademicLevel(data) {
+  const db = await getDb();
+
+  const result = await db.run(
+    `
+    INSERT INTO academic_levels (academic_year_id, stage_id, code, name, level_order)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.stageId, data.code, data.name, data.levelOrder]
+  );
+
+  return findAcademicLevelById(result.lastID);
+}
+
+async function listAcademicConfigGroupsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_config_groups.id,
+      academic_config_groups.academic_year_id,
+      academic_config_groups.level_id,
+      academic_config_groups.name,
+      academic_config_groups.capacity,
+      academic_config_groups.shift,
+      academic_config_groups.is_active,
+      academic_config_groups.created_at,
+      academic_config_groups.updated_at,
+      academic_levels.name AS level_name,
+      academic_levels.code AS level_code,
+      academic_stages.name AS stage_name,
+      academic_stages.code AS stage_code
+    FROM academic_config_groups
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    WHERE academic_config_groups.academic_year_id = ?
+    ORDER BY academic_stages.stage_order ASC, academic_levels.level_order ASC, academic_config_groups.name ASC, academic_config_groups.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicConfigGroup(data) {
+  const db = await getDb();
+
+  const result = await db.run(
+    `
+    INSERT INTO academic_config_groups (academic_year_id, level_id, name, capacity, shift, is_active)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.levelId, data.name, data.capacity, data.shift, data.isActive]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, level_id, name, capacity, shift, is_active, created_at, updated_at
+    FROM academic_config_groups
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function listAcademicCatalogSubjects(filters = {}) {
+  const db = await getDb();
+  const clauses = [];
+  const params = [];
+
+  if (filters.search) {
+    clauses.push('(LOWER(code) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?))');
+    params.push(`%${filters.search}%`, `%${filters.search}%`);
+  }
+
+  if (filters.active !== null && typeof filters.active !== 'undefined') {
+    clauses.push('is_active = ?');
+    params.push(Boolean(filters.active));
+  }
+
+  const whereClause = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+
+  return db.all(
+    `
+    SELECT id, code, name, kind, weekly_hours_ref, is_active, created_at, updated_at
+    FROM academic_catalog_subjects
+    ${whereClause}
+    ORDER BY is_active DESC, name ASC, id ASC
+  `,
+    params
+  );
+}
+
+async function getAcademicCatalogSubjectStats() {
+  const db = await getDb();
+
+  return db.get(`
+    SELECT
+      COUNT(*) AS total,
+      SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS active_count,
+      SUM(CASE WHEN kind = 'optativa' THEN 1 ELSE 0 END) AS optative_count
+    FROM academic_catalog_subjects
+  `);
+}
+
+async function findAcademicCatalogSubjectById(subjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, code, name, kind, weekly_hours_ref, is_active, created_at, updated_at
+    FROM academic_catalog_subjects
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [subjectId]
+  );
+}
+
+async function createAcademicCatalogSubject(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_catalog_subjects (code, name, kind, weekly_hours_ref, is_active)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.code, data.name, data.kind, data.weeklyHoursRef, data.isActive]
+  );
+
+  return findAcademicCatalogSubjectById(result.lastID);
+}
+
+async function listAcademicSubjectOfferingsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_subject_offerings.id,
+      academic_subject_offerings.academic_year_id,
+      academic_subject_offerings.level_id,
+      academic_subject_offerings.subject_id,
+      academic_subject_offerings.is_optative,
+      academic_subject_offerings.weekly_hours_target,
+      academic_subject_offerings.created_at,
+      academic_subject_offerings.updated_at,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name,
+      academic_catalog_subjects.code AS subject_code,
+      academic_catalog_subjects.name AS subject_name,
+      academic_catalog_subjects.kind AS subject_kind
+    FROM academic_subject_offerings
+    INNER JOIN academic_levels ON academic_levels.id = academic_subject_offerings.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    INNER JOIN academic_catalog_subjects ON academic_catalog_subjects.id = academic_subject_offerings.subject_id
+    WHERE academic_subject_offerings.academic_year_id = ?
+    ORDER BY academic_stages.stage_order ASC, academic_levels.level_order ASC, academic_catalog_subjects.name ASC, academic_subject_offerings.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicSubjectOffering(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_subject_offerings (academic_year_id, level_id, subject_id, is_optative, weekly_hours_target)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.levelId, data.subjectId, data.isOptative, data.weeklyHoursTarget]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, level_id, subject_id, is_optative, weekly_hours_target, created_at, updated_at
+    FROM academic_subject_offerings
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function findAcademicSubjectOfferingByYearLevelSubject(academicYearId, levelId, subjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, level_id, subject_id, is_optative, weekly_hours_target, created_at, updated_at
+    FROM academic_subject_offerings
+    WHERE academic_year_id = ?
+      AND level_id = ?
+      AND subject_id = ?
+    LIMIT 1
+  `,
+    [academicYearId, levelId, subjectId]
+  );
+}
+
+async function listTeachers() {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, full_name, username, role, is_active
+    FROM users
+    WHERE role IN ('admin', 'profesor')
+    ORDER BY full_name ASC, username ASC, id ASC
+  `
+  );
+}
+
+async function findTeacherById(teacherId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, full_name, username, role, is_active
+    FROM users
+    WHERE id = ?
+      AND role IN ('admin', 'profesor')
+    LIMIT 1
+  `,
+    [teacherId]
+  );
+}
+
+async function listStudents() {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, first_name, last_name, created_at, updated_at
+    FROM students
+    ORDER BY last_name ASC, first_name ASC, id ASC
+  `
+  );
+}
+
+async function findStudentById(studentId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, first_name, last_name, created_at, updated_at
+    FROM students
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [studentId]
+  );
+}
+
+async function listAcademicGroupSubjectsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_group_subjects.id,
+      academic_group_subjects.academic_year_id,
+      academic_group_subjects.group_id,
+      academic_group_subjects.subject_id,
+      academic_group_subjects.weekly_hours_target,
+      academic_group_subjects.is_optative,
+      academic_group_subjects.created_at,
+      academic_group_subjects.updated_at,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name,
+      academic_catalog_subjects.code AS subject_code,
+      academic_catalog_subjects.name AS subject_name,
+      academic_catalog_subjects.kind AS subject_kind
+    FROM academic_group_subjects
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_group_subjects.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    INNER JOIN academic_catalog_subjects ON academic_catalog_subjects.id = academic_group_subjects.subject_id
+    WHERE academic_group_subjects.academic_year_id = ?
+    ORDER BY
+      academic_stages.stage_order ASC,
+      academic_levels.level_order ASC,
+      academic_config_groups.name ASC,
+      academic_catalog_subjects.name ASC,
+      academic_group_subjects.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicGroupById(groupId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, level_id, name, capacity, shift, is_active, created_at, updated_at
+    FROM academic_config_groups
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [groupId]
+  );
+}
+
+async function findAcademicGroupSubjectById(groupSubjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, subject_id, weekly_hours_target, is_optative, created_at, updated_at
+    FROM academic_group_subjects
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [groupSubjectId]
+  );
+}
+
+async function findAcademicGroupSubjectByYearGroupSubject(academicYearId, groupId, subjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, subject_id, weekly_hours_target, is_optative, created_at, updated_at
+    FROM academic_group_subjects
+    WHERE academic_year_id = ?
+      AND group_id = ?
+      AND subject_id = ?
+    LIMIT 1
+  `,
+    [academicYearId, groupId, subjectId]
+  );
+}
+
+async function createAcademicGroupSubject(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_group_subjects (academic_year_id, group_id, subject_id, weekly_hours_target, is_optative)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.groupId, data.subjectId, data.weeklyHoursTarget, data.isOptative]
+  );
+
+  return findAcademicGroupSubjectById(result.lastID);
+}
+
+async function listAcademicTeacherAssignmentsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_teacher_assignments.id,
+      academic_teacher_assignments.academic_year_id,
+      academic_teacher_assignments.group_subject_id,
+      academic_teacher_assignments.teacher_id,
+      academic_teacher_assignments.assignment_role,
+      academic_teacher_assignments.created_at,
+      academic_teacher_assignments.updated_at,
+      users.full_name AS teacher_name,
+      users.username AS teacher_username,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name,
+      academic_catalog_subjects.name AS subject_name,
+      academic_catalog_subjects.code AS subject_code
+    FROM academic_teacher_assignments
+    INNER JOIN users ON users.id = academic_teacher_assignments.teacher_id
+    INNER JOIN academic_group_subjects ON academic_group_subjects.id = academic_teacher_assignments.group_subject_id
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_group_subjects.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    INNER JOIN academic_catalog_subjects ON academic_catalog_subjects.id = academic_group_subjects.subject_id
+    WHERE academic_teacher_assignments.academic_year_id = ?
+    ORDER BY
+      academic_stages.stage_order ASC,
+      academic_levels.level_order ASC,
+      academic_config_groups.name ASC,
+      academic_catalog_subjects.name ASC,
+      CASE WHEN academic_teacher_assignments.assignment_role = 'main' THEN 0 ELSE 1 END ASC,
+      users.full_name ASC,
+      academic_teacher_assignments.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicTeacherAssignment(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_teacher_assignments (academic_year_id, group_subject_id, teacher_id, assignment_role)
+    VALUES (?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.groupSubjectId, data.teacherId, data.assignmentRole]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_subject_id, teacher_id, assignment_role, created_at, updated_at
+    FROM academic_teacher_assignments
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function findAcademicTeacherAssignmentByYearGroupSubjectTeacher(academicYearId, groupSubjectId, teacherId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_subject_id, teacher_id, assignment_role, created_at, updated_at
+    FROM academic_teacher_assignments
+    WHERE academic_year_id = ?
+      AND group_subject_id = ?
+      AND teacher_id = ?
+    LIMIT 1
+  `,
+    [academicYearId, groupSubjectId, teacherId]
+  );
+}
+
+async function findMainTeacherAssignmentByGroupSubject(groupSubjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_subject_id, teacher_id, assignment_role, created_at, updated_at
+    FROM academic_teacher_assignments
+    WHERE group_subject_id = ?
+      AND assignment_role = 'main'
+    LIMIT 1
+  `,
+    [groupSubjectId]
+  );
+}
+
+async function listAcademicTutorshipsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_group_tutorships.id,
+      academic_group_tutorships.academic_year_id,
+      academic_group_tutorships.group_id,
+      academic_group_tutorships.teacher_id,
+      academic_group_tutorships.from_date,
+      academic_group_tutorships.to_date,
+      academic_group_tutorships.is_active,
+      academic_group_tutorships.created_at,
+      academic_group_tutorships.updated_at,
+      users.full_name AS teacher_name,
+      users.username AS teacher_username,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name
+    FROM academic_group_tutorships
+    INNER JOIN users ON users.id = academic_group_tutorships.teacher_id
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_group_tutorships.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    WHERE academic_group_tutorships.academic_year_id = ?
+    ORDER BY
+      academic_group_tutorships.is_active DESC,
+      academic_stages.stage_order ASC,
+      academic_levels.level_order ASC,
+      academic_config_groups.name ASC,
+      users.full_name ASC,
+      academic_group_tutorships.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicTutorship(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_group_tutorships (academic_year_id, group_id, teacher_id, from_date, to_date, is_active)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.groupId, data.teacherId, data.fromDate, data.toDate, data.isActive]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, teacher_id, from_date, to_date, is_active, created_at, updated_at
+    FROM academic_group_tutorships
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function findActiveTutorshipByYearGroup(academicYearId, groupId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, teacher_id, from_date, to_date, is_active, created_at, updated_at
+    FROM academic_group_tutorships
+    WHERE academic_year_id = ?
+      AND group_id = ?
+      AND is_active = true
+    LIMIT 1
+  `,
+    [academicYearId, groupId]
+  );
+}
+
+async function listAcademicStudentEnrollmentsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_student_enrollments.id,
+      academic_student_enrollments.academic_year_id,
+      academic_student_enrollments.student_id,
+      academic_student_enrollments.group_id,
+      academic_student_enrollments.enrollment_status,
+      academic_student_enrollments.start_date,
+      academic_student_enrollments.end_date,
+      academic_student_enrollments.created_at,
+      academic_student_enrollments.updated_at,
+      students.first_name,
+      students.last_name,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name
+    FROM academic_student_enrollments
+    INNER JOIN students ON students.id = academic_student_enrollments.student_id
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_student_enrollments.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    WHERE academic_student_enrollments.academic_year_id = ?
+    ORDER BY
+      CASE WHEN academic_student_enrollments.enrollment_status = 'active' THEN 0 ELSE 1 END ASC,
+      students.last_name ASC,
+      students.first_name ASC,
+      academic_student_enrollments.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function createAcademicStudentEnrollment(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_student_enrollments (academic_year_id, student_id, group_id, enrollment_status, start_date, end_date)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.studentId, data.groupId, data.enrollmentStatus, data.startDate, data.endDate]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, student_id, group_id, enrollment_status, start_date, end_date, created_at, updated_at
+    FROM academic_student_enrollments
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function updateAcademicStudentEnrollmentStatus(enrollmentId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_student_enrollments
+    SET enrollment_status = ?,
+        end_date = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.enrollmentStatus, data.endDate, enrollmentId]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, student_id, group_id, enrollment_status, start_date, end_date, created_at, updated_at
+    FROM academic_student_enrollments
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [enrollmentId]
+  );
+}
+
+async function findActiveEnrollmentByYearStudent(academicYearId, studentId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, student_id, group_id, enrollment_status, start_date, end_date, created_at, updated_at
+    FROM academic_student_enrollments
+    WHERE academic_year_id = ?
+      AND student_id = ?
+      AND enrollment_status = 'active'
+    LIMIT 1
+  `,
+    [academicYearId, studentId]
+  );
+}
+
+module.exports = {
+  listAcademicYears,
+  getAcademicYearStats,
+  findAcademicYearById,
+  createAcademicYear,
+  listAcademicStagesByYear,
+  findAcademicStageById,
+  createAcademicStage,
+  listAcademicLevelsByYear,
+  findAcademicLevelById,
+  createAcademicLevel,
+  listAcademicConfigGroupsByYear,
+  createAcademicConfigGroup,
+  listAcademicCatalogSubjects,
+  getAcademicCatalogSubjectStats,
+  findAcademicCatalogSubjectById,
+  createAcademicCatalogSubject,
+  listAcademicSubjectOfferingsByYear,
+  createAcademicSubjectOffering,
+  findAcademicSubjectOfferingByYearLevelSubject,
+  listTeachers,
+  findTeacherById,
+  listStudents,
+  findStudentById,
+  listAcademicGroupSubjectsByYear,
+  findAcademicGroupById,
+  findAcademicGroupSubjectById,
+  findAcademicGroupSubjectByYearGroupSubject,
+  createAcademicGroupSubject,
+  listAcademicTeacherAssignmentsByYear,
+  createAcademicTeacherAssignment,
+  findAcademicTeacherAssignmentByYearGroupSubjectTeacher,
+  findMainTeacherAssignmentByGroupSubject,
+  listAcademicTutorshipsByYear,
+  createAcademicTutorship,
+  findActiveTutorshipByYearGroup,
+  listAcademicStudentEnrollmentsByYear,
+  createAcademicStudentEnrollment,
+  findActiveEnrollmentByYearStudent,
+  updateAcademicStudentEnrollmentStatus,
+};

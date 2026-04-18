@@ -1,0 +1,411 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Docencia y tutorias</h2>
+      <p>Define grupo-asignatura, asignacion docente y tutoria por grupo en el curso seleccionado.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/docencia" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para configurar docencia y tutorias.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">library_books</span></span>
+          <div>
+            <p class="users-stat-label">Grupo-asignatura</p>
+            <h3><%= stats.groupSubjectsCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">co_present</span></span>
+          <div>
+            <p class="users-stat-label">Asignaciones docentes</p>
+            <h3><%= stats.teacherAssignmentsCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">supervisor_account</span></span>
+          <div>
+            <p class="users-stat-label">Tutorias</p>
+            <h3><%= stats.tutorshipsCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Crear combinacion grupo-asignatura</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/docencia/grupo-asignaturas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="groupSubjectGroupId">Grupo</label>
+            <select id="groupSubjectGroupId" name="groupId">
+              <option value="">Selecciona grupo</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(groupSubjectValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (groupSubjectErrors.groupId) { %><p class="field-error"><%= groupSubjectErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="groupSubjectSubjectId">Asignatura</label>
+            <select id="groupSubjectSubjectId" name="subjectId">
+              <option value="">Selecciona asignatura</option>
+              <% subjects.forEach((subject) => { %>
+                <option value="<%= subject.id %>" <%= String(groupSubjectValues.subjectId) === String(subject.id) ? 'selected' : '' %>>
+                  <%= subject.code %> - <%= subject.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (groupSubjectErrors.subjectId) { %><p class="field-error"><%= groupSubjectErrors.subjectId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="groupSubjectWeeklyHoursTarget">Horas objetivo</label>
+            <input id="groupSubjectWeeklyHoursTarget" name="weeklyHoursTarget" type="number" min="1" max="20" value="<%= groupSubjectValues.weeklyHoursTarget %>" />
+            <% if (groupSubjectErrors.weeklyHoursTarget) { %><p class="field-error"><%= groupSubjectErrors.weeklyHoursTarget.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="groupSubjectIsOptative">Oferta</label>
+            <select id="groupSubjectIsOptative" name="isOptative">
+              <option value="0" <%= groupSubjectValues.isOptative === '0' ? 'selected' : '' %>>Obligatoria</option>
+              <option value="1" <%= groupSubjectValues.isOptative === '1' ? 'selected' : '' %>>Optativa</option>
+            </select>
+            <% if (groupSubjectErrors.isOptative) { %><p class="field-error"><%= groupSubjectErrors.isOptative.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (groupSubjectErrors.academicYearId) { %><p class="field-error"><%= groupSubjectErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+            <span>Registrar grupo-asignatura</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Asignacion docente</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/docencia/asignaciones" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="teacherAssignmentGroupSubjectId">Grupo-asignatura</label>
+            <select id="teacherAssignmentGroupSubjectId" name="groupSubjectId">
+              <option value="">Selecciona combinacion</option>
+              <% groupSubjects.forEach((row) => { %>
+                <option value="<%= row.id %>" <%= String(teacherAssignmentValues.groupSubjectId) === String(row.id) ? 'selected' : '' %>>
+                  <%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %> | <%= row.subject_code %> - <%= row.subject_name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (teacherAssignmentErrors.groupSubjectId) { %><p class="field-error"><%= teacherAssignmentErrors.groupSubjectId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="teacherAssignmentTeacherId">Docente</label>
+            <select id="teacherAssignmentTeacherId" name="teacherId">
+              <option value="">Selecciona docente</option>
+              <% teachers.forEach((teacher) => { %>
+                <option value="<%= teacher.id %>" <%= String(teacherAssignmentValues.teacherId) === String(teacher.id) ? 'selected' : '' %>>
+                  <%= teacher.full_name %> (<%= teacher.username %>)
+                </option>
+              <% }) %>
+            </select>
+            <% if (teacherAssignmentErrors.teacherId) { %><p class="field-error"><%= teacherAssignmentErrors.teacherId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="teacherAssignmentRole">Rol</label>
+            <select id="teacherAssignmentRole" name="assignmentRole">
+              <option value="main" <%= teacherAssignmentValues.assignmentRole === 'main' ? 'selected' : '' %>>Principal</option>
+              <option value="support" <%= teacherAssignmentValues.assignmentRole === 'support' ? 'selected' : '' %>>Apoyo</option>
+            </select>
+            <% if (teacherAssignmentErrors.assignmentRole) { %><p class="field-error"><%= teacherAssignmentErrors.assignmentRole.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (teacherAssignmentErrors.academicYearId) { %><p class="field-error"><%= teacherAssignmentErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Asignar docente</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Registrar tutoria de grupo</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/docencia/tutorias" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="tutorshipGroupId">Grupo</label>
+            <select id="tutorshipGroupId" name="groupId">
+              <option value="">Selecciona grupo</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(tutorshipValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (tutorshipErrors.groupId) { %><p class="field-error"><%= tutorshipErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="tutorshipTeacherId">Tutor</label>
+            <select id="tutorshipTeacherId" name="teacherId">
+              <option value="">Selecciona docente</option>
+              <% teachers.forEach((teacher) => { %>
+                <option value="<%= teacher.id %>" <%= String(tutorshipValues.teacherId) === String(teacher.id) ? 'selected' : '' %>>
+                  <%= teacher.full_name %> (<%= teacher.username %>)
+                </option>
+              <% }) %>
+            </select>
+            <% if (tutorshipErrors.teacherId) { %><p class="field-error"><%= tutorshipErrors.teacherId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="tutorshipFromDate">Desde</label>
+            <input id="tutorshipFromDate" name="fromDate" type="date" value="<%= tutorshipValues.fromDate %>" />
+            <% if (tutorshipErrors.fromDate) { %><p class="field-error"><%= tutorshipErrors.fromDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="tutorshipToDate">Hasta (opcional)</label>
+            <input id="tutorshipToDate" name="toDate" type="date" value="<%= tutorshipValues.toDate %>" />
+            <% if (tutorshipErrors.toDate) { %><p class="field-error"><%= tutorshipErrors.toDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="tutorshipIsActive">Estado</label>
+            <select id="tutorshipIsActive" name="isActive">
+              <option value="1" <%= tutorshipValues.isActive === '1' ? 'selected' : '' %>>Activa</option>
+              <option value="0" <%= tutorshipValues.isActive === '0' ? 'selected' : '' %>>Historica</option>
+            </select>
+            <% if (tutorshipErrors.isActive) { %><p class="field-error"><%= tutorshipErrors.isActive.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (tutorshipErrors.academicYearId) { %><p class="field-error"><%= tutorshipErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>
+            <span>Registrar tutoria</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Combinaciones grupo-asignatura</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Nivel</th>
+              <th>Grupo</th>
+              <th>Asignatura</th>
+              <th>Horas</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (groupSubjects.length) { %>
+              <% groupSubjects.forEach((row) => { %>
+                <tr>
+                  <td><%= row.stage_name %></td>
+                  <td><%= row.level_name %></td>
+                  <td><strong><%= row.group_name %></strong></td>
+                  <td><%= row.subject_name %> <span class="users-muted-cell">(<%= row.subject_code %>)</span></td>
+                  <td class="users-muted-cell"><%= row.weekly_hours_target %></td>
+                  <td>
+                    <span class="users-role-badge <%= row.is_optative ? 'is-profesor' : 'is-admin' %>">
+                      <%= row.is_optative ? 'Optativa' : 'Obligatoria' %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="users-muted-cell">No hay combinaciones registradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Asignaciones docentes</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th>Asignatura</th>
+              <th>Docente</th>
+              <th>Rol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (teacherAssignments.length) { %>
+              <% teacherAssignments.forEach((row) => { %>
+                <tr>
+                  <td><%= row.stage_name %> - <%= row.level_name %> <strong><%= row.group_name %></strong></td>
+                  <td><%= row.subject_name %> <span class="users-muted-cell">(<%= row.subject_code %>)</span></td>
+                  <td><%= row.teacher_name %> <span class="users-muted-cell">(@<%= row.teacher_username %>)</span></td>
+                  <td>
+                    <span class="users-role-badge <%= row.assignment_role === 'main' ? 'is-admin' : 'is-profesor' %>">
+                      <%= row.assignment_role === 'main' ? 'Principal' : 'Apoyo' %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4" class="users-muted-cell">No hay asignaciones docentes registradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Tutorias de grupo</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th>Tutor</th>
+              <th>Desde</th>
+              <th>Hasta</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (tutorships.length) { %>
+              <% tutorships.forEach((row) => { %>
+                <tr>
+                  <td><%= row.stage_name %> - <%= row.level_name %> <strong><%= row.group_name %></strong></td>
+                  <td><%= row.teacher_name %> <span class="users-muted-cell">(@<%= row.teacher_username %>)</span></td>
+                  <td class="users-muted-cell"><%= helpers.formatDate(row.from_date) %></td>
+                  <td class="users-muted-cell"><%= row.to_date ? helpers.formatDate(row.to_date) : '-' %></td>
+                  <td>
+                    <span class="users-status-chip <%= row.is_active ? 'is-active' : 'is-inactive' %>">
+                      <span class="users-status-dot" aria-hidden="true"></span>
+                      <span><%= row.is_active ? 'Activa' : 'Historica' %></span>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay tutorias registradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

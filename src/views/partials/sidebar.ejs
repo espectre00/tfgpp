@@ -68,6 +68,30 @@
         <% } %>
       </a>
       <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica') ? 'is-active' : '' %>" href="/admin/config-academica/cursos">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            <span class="nav-link-label">Config. academica</span>
+          </span>
+        </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/docencia') ? 'is-active' : '' %>"
+          href="/admin/config-academica/docencia"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">co_present</span>
+            <span class="nav-link-label">Config. docencia</span>
+          </span>
+        </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/matriculas') ? 'is-active' : '' %>"
+          href="/admin/config-academica/matriculas"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
+            <span class="nav-link-label">Config. matriculas</span>
+          </span>
+        </a>
         <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
           <span class="nav-link-main">
             <span class="material-symbols-outlined" aria-hidden="true">group</span>

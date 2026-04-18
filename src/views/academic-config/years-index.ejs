@@ -1,0 +1,225 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Cursos escolares</h2>
+      <p>
+        Crea y gestiona cursos academicos en estado borrador para preparar la configuracion anual del centro.
+      </p>
+    </div>
+  </section>
+
+  <section class="users-stats-grid">
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true">
+          <span class="material-symbols-outlined">calendar_month</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Cursos totales</p>
+          <h3><%= stats.total %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Cursos registrados en el sistema.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true">
+          <span class="material-symbols-outlined">edit_note</span>
+        </span>
+        <div>
+          <p class="users-stat-label">En borrador</p>
+          <h3><%= stats.draftCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Pendientes de configuracion completa.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true">
+          <span class="material-symbols-outlined">published_with_changes</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Publicados</p>
+          <h3><%= stats.publishedCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Cursos activos para operativa diaria.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-success" aria-hidden="true">
+          <span class="material-symbols-outlined">lock</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Cerrados</p>
+          <h3><%= stats.closedCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Cursos finalizados en modo solo lectura.</p>
+    </article>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Nuevo curso</span>
+        <h3>Alta de curso escolar</h3>
+      </div>
+    </div>
+
+    <form method="post" action="/admin/config-academica/cursos" class="form-stack">
+      <div class="form-group">
+        <label for="name">Nombre</label>
+        <input id="name" name="name" type="text" value="<%= createValues.name %>" placeholder="Ejemplo: 2026/2027" />
+        <% if (createErrors.name) { %>
+          <p class="field-error"><%= createErrors.name.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="users-filter-bar">
+        <div class="form-group">
+          <label for="startDate">Fecha de inicio</label>
+          <input id="startDate" name="startDate" type="date" value="<%= createValues.startDate %>" />
+          <% if (createErrors.startDate) { %>
+            <p class="field-error"><%= createErrors.startDate.msg %></p>
+          <% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Fecha de fin</label>
+          <input id="endDate" name="endDate" type="date" value="<%= createValues.endDate %>" />
+          <% if (createErrors.endDate) { %>
+            <p class="field-error"><%= createErrors.endDate.msg %></p>
+          <% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Estado</label>
+          <select id="status" name="status">
+            <option value="draft" <%= createValues.status === 'draft' ? 'selected' : '' %>>Borrador</option>
+            <option value="in_review" <%= createValues.status === 'in_review' ? 'selected' : '' %>>En revision</option>
+            <option value="published" <%= createValues.status === 'published' ? 'selected' : '' %>>Publicado</option>
+            <option value="closed" <%= createValues.status === 'closed' ? 'selected' : '' %>>Cerrado</option>
+          </select>
+          <% if (createErrors.status) { %>
+            <p class="field-error"><%= createErrors.status.msg %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="basedOnYearId">Basado en curso anterior (opcional)</label>
+        <select id="basedOnYearId" name="basedOnYearId">
+          <option value="">Sin base</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= String(createValues.basedOnYearId || '') === String(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (createErrors.basedOnYearId) { %>
+          <p class="field-error"><%= createErrors.basedOnYearId.msg %></p>
+        <% } %>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">save</span>
+          <span>Crear curso</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Listado</span>
+        <h3>Cursos escolares</h3>
+      </div>
+      <div class="users-directory-summary">
+        <span><%= courses.length %> resultado<%= courses.length === 1 ? '' : 's' %></span>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/cursos" class="users-filter-bar">
+      <div class="users-search-field">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="search" name="search" type="text" value="<%= filters.search %>" placeholder="Buscar por nombre de curso" />
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">rule_settings</span>
+        <select id="statusFilter" name="status">
+          <option value="">Todos los estados</option>
+          <option value="draft" <%= filters.status === 'draft' ? 'selected' : '' %>>Borrador</option>
+          <option value="in_review" <%= filters.status === 'in_review' ? 'selected' : '' %>>En revision</option>
+          <option value="published" <%= filters.status === 'published' ? 'selected' : '' %>>Publicado</option>
+          <option value="closed" <%= filters.status === 'closed' ? 'selected' : '' %>>Cerrado</option>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+        <a class="users-ghost-action" href="/admin/config-academica/cursos">
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </a>
+      </div>
+    </form>
+
+    <% if (courses.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Curso</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+              <th>Estado</th>
+              <th>Creado por</th>
+              <th>Acceso rapido</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% courses.forEach((course) => { %>
+              <tr>
+                <td>
+                  <strong><%= course.name %></strong>
+                </td>
+                <td class="users-muted-cell"><%= helpers.formatDate(course.start_date) %></td>
+                <td class="users-muted-cell"><%= helpers.formatDate(course.end_date) %></td>
+                <td>
+                  <span class="users-role-badge <%= course.status === 'published' ? 'is-admin' : 'is-profesor' %>">
+                    <%= course.status %>
+                  </span>
+                </td>
+                <td class="users-muted-cell"><%= course.created_by_name || '-' %></td>
+                <td>
+                  <a class="users-icon-action" href="/admin/config-academica/estructura?courseId=<%= course.id %>" title="Abrir estructura">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+        </div>
+        <h3>No hay cursos para mostrar</h3>
+        <p>Crea tu primer curso para iniciar la configuracion academica.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

@@ -1,0 +1,262 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Estructura academica</h2>
+      <p>Define etapas, niveles y grupos del curso seleccionado para preparar la base organizativa anual.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Contexto de trabajo</span>
+        <h3>Curso activo para configuracion</h3>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/estructura" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar curso</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para poder crear etapas, niveles y grupos.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">account_tree</span></span>
+          <div>
+            <p class="users-stat-label">Etapas</p>
+            <h3><%= stats.stagesCount %></h3>
+          </div>
+        </div>
+      </article>
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">stacked_bar_chart</span></span>
+          <div>
+            <p class="users-stat-label">Niveles</p>
+            <h3><%= stats.levelsCount %></h3>
+          </div>
+        </div>
+      </article>
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">groups</span></span>
+          <div>
+            <p class="users-stat-label">Grupos</p>
+            <h3><%= stats.groupsCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Crear etapa</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/estructura/etapas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="stageCode">Codigo</label>
+            <input id="stageCode" name="code" type="text" value="<%= stageValues.code %>" placeholder="ESO" />
+            <% if (stageErrors.code) { %><p class="field-error"><%= stageErrors.code.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="stageName">Nombre</label>
+            <input id="stageName" name="name" type="text" value="<%= stageValues.name %>" placeholder="Educacion Secundaria" />
+            <% if (stageErrors.name) { %><p class="field-error"><%= stageErrors.name.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="stageOrder">Orden</label>
+            <input id="stageOrder" name="stageOrder" type="number" min="1" max="50" value="<%= stageValues.stageOrder %>" />
+            <% if (stageErrors.stageOrder) { %><p class="field-error"><%= stageErrors.stageOrder.msg %></p><% } %>
+          </div>
+        </div>
+        <% if (stageErrors.academicYearId) { %><p class="field-error"><%= stageErrors.academicYearId.msg %></p><% } %>
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir etapa</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Crear nivel</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/estructura/niveles" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="levelStageId">Etapa</label>
+            <select id="levelStageId" name="stageId">
+              <option value="">Selecciona etapa</option>
+              <% stages.forEach((stage) => { %>
+                <option value="<%= stage.id %>" <%= String(levelValues.stageId) === String(stage.id) ? 'selected' : '' %>><%= stage.code %> - <%= stage.name %></option>
+              <% }) %>
+            </select>
+            <% if (levelErrors.stageId) { %><p class="field-error"><%= levelErrors.stageId.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="levelCode">Codigo</label>
+            <input id="levelCode" name="code" type="text" value="<%= levelValues.code %>" placeholder="1ESO" />
+            <% if (levelErrors.code) { %><p class="field-error"><%= levelErrors.code.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="levelName">Nombre</label>
+            <input id="levelName" name="name" type="text" value="<%= levelValues.name %>" placeholder="1 ESO" />
+            <% if (levelErrors.name) { %><p class="field-error"><%= levelErrors.name.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="levelOrder">Orden</label>
+            <input id="levelOrder" name="levelOrder" type="number" min="1" max="50" value="<%= levelValues.levelOrder %>" />
+            <% if (levelErrors.levelOrder) { %><p class="field-error"><%= levelErrors.levelOrder.msg %></p><% } %>
+          </div>
+        </div>
+        <% if (levelErrors.academicYearId) { %><p class="field-error"><%= levelErrors.academicYearId.msg %></p><% } %>
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir nivel</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Crear grupo</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/estructura/grupos" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="groupLevelId">Nivel</label>
+            <select id="groupLevelId" name="levelId">
+              <option value="">Selecciona nivel</option>
+              <% levels.forEach((level) => { %>
+                <option value="<%= level.id %>" <%= String(groupValues.levelId) === String(level.id) ? 'selected' : '' %>><%= level.stage_name %> - <%= level.name %></option>
+              <% }) %>
+            </select>
+            <% if (groupErrors.levelId) { %><p class="field-error"><%= groupErrors.levelId.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="groupName">Nombre</label>
+            <input id="groupName" name="name" type="text" value="<%= groupValues.name %>" placeholder="A" />
+            <% if (groupErrors.name) { %><p class="field-error"><%= groupErrors.name.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="groupCapacity">Capacidad</label>
+            <input id="groupCapacity" name="capacity" type="number" min="1" max="60" value="<%= groupValues.capacity %>" />
+            <% if (groupErrors.capacity) { %><p class="field-error"><%= groupErrors.capacity.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="groupShift">Turno</label>
+            <select id="groupShift" name="shift">
+              <option value="manana" <%= groupValues.shift === 'manana' ? 'selected' : '' %>>Manana</option>
+              <option value="tarde" <%= groupValues.shift === 'tarde' ? 'selected' : '' %>>Tarde</option>
+              <option value="mixto" <%= groupValues.shift === 'mixto' ? 'selected' : '' %>>Mixto</option>
+            </select>
+            <% if (groupErrors.shift) { %><p class="field-error"><%= groupErrors.shift.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="groupActive">Estado</label>
+            <select id="groupActive" name="isActive">
+              <option value="1" <%= groupValues.isActive === '1' ? 'selected' : '' %>>Activo</option>
+              <option value="0" <%= groupValues.isActive === '0' ? 'selected' : '' %>>Inactivo</option>
+            </select>
+            <% if (groupErrors.isActive) { %><p class="field-error"><%= groupErrors.isActive.msg %></p><% } %>
+          </div>
+        </div>
+        <% if (groupErrors.academicYearId) { %><p class="field-error"><%= groupErrors.academicYearId.msg %></p><% } %>
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir grupo</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Estructura actual del curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Nivel</th>
+              <th>Grupo</th>
+              <th>Capacidad</th>
+              <th>Turno</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (groups.length) { %>
+              <% groups.forEach((group) => { %>
+                <tr>
+                  <td><%= group.stage_name %></td>
+                  <td><%= group.level_name %></td>
+                  <td><strong><%= group.name %></strong></td>
+                  <td class="users-muted-cell"><%= group.capacity %></td>
+                  <td class="users-muted-cell"><%= group.shift %></td>
+                  <td>
+                    <span class="users-status-chip <%= group.is_active ? 'is-active' : 'is-inactive' %>">
+                      <span class="users-status-dot" aria-hidden="true"></span>
+                      <span><%= group.is_active ? 'Activo' : 'Inactivo' %></span>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="users-muted-cell">No hay grupos creados para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

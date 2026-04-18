@@ -1,6 +1,7 @@
 const express = require('express');
 
 const academicRoutes = require('./academic.routes');
+const academicConfigRoutes = require('./academic-config.routes');
 const authRoutes = require('./auth.routes');
 const announcementRoutes = require('./announcement.routes');
 const calendarRoutes = require('./calendar.routes');
@@ -21,6 +22,7 @@ router.get('/', (req, res) => {
 });
 
 router.use(academicRoutes);
+router.use(academicConfigRoutes);
 router.use(authRoutes);
 router.use(dashboardRoutes);
 router.use(calendarRoutes);

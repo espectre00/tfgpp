@@ -274,6 +274,12 @@ El esquema incluye, entre otras, estas tablas:
   - ficha individual de alumno
   - mejoras adicionales de reporting/exportacion
 
+## Planificacion TFG (configuracion academica)
+
+- Roadmap tecnico por sprints: `docs/CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md`
+- Version corta para presentacion: `docs/CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md`
+- Checklist operativo de ejecucion: `docs/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
+
 ## Notas importantes
 
 - `npm run seed` borra y recrea datos de demo.

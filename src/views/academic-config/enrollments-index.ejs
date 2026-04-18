@@ -1,0 +1,199 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Matriculas por curso</h2>
+      <p>Registra matriculas de alumnado en grupos para el curso escolar seleccionado.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/matriculas" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para registrar matriculas.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
+          <div>
+            <p class="users-stat-label">Alumnos</p>
+            <h3><%= stats.studentCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">how_to_reg</span></span>
+          <div>
+            <p class="users-stat-label">Matriculas activas</p>
+            <h3><%= stats.activeEnrollmentsCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">dataset</span></span>
+          <div>
+            <p class="users-stat-label">Matriculas totales</p>
+            <h3><%= stats.enrollmentsCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Registrar matricula</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/matriculas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="enrollmentStudentId">Alumno</label>
+            <select id="enrollmentStudentId" name="studentId">
+              <option value="">Selecciona alumno</option>
+              <% students.forEach((student) => { %>
+                <option value="<%= student.id %>" <%= String(enrollmentValues.studentId) === String(student.id) ? 'selected' : '' %>>
+                  <%= student.last_name %>, <%= student.first_name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (enrollmentErrors.studentId) { %><p class="field-error"><%= enrollmentErrors.studentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentGroupId">Grupo</label>
+            <select id="enrollmentGroupId" name="groupId">
+              <option value="">Selecciona grupo</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(enrollmentValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (enrollmentErrors.groupId) { %><p class="field-error"><%= enrollmentErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStatus">Estado</label>
+            <select id="enrollmentStatus" name="enrollmentStatus">
+              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Activa</option>
+              <option value="withdrawn" <%= enrollmentValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
+              <option value="moved" <%= enrollmentValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
+            </select>
+            <% if (enrollmentErrors.enrollmentStatus) { %><p class="field-error"><%= enrollmentErrors.enrollmentStatus.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStartDate">Fecha inicio</label>
+            <input id="enrollmentStartDate" name="startDate" type="date" value="<%= enrollmentValues.startDate %>" />
+            <% if (enrollmentErrors.startDate) { %><p class="field-error"><%= enrollmentErrors.startDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentEndDate">Fecha fin (opcional)</label>
+            <input id="enrollmentEndDate" name="endDate" type="date" value="<%= enrollmentValues.endDate %>" />
+            <% if (enrollmentErrors.endDate) { %><p class="field-error"><%= enrollmentErrors.endDate.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (enrollmentErrors.academicYearId) { %><p class="field-error"><%= enrollmentErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
+            <span>Registrar matricula</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Matriculas del curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Grupo</th>
+              <th>Estado</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (enrollments.length) { %>
+              <% enrollments.forEach((row) => { %>
+                <tr>
+                  <td><strong><%= row.last_name %>, <%= row.first_name %></strong></td>
+                  <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
+                  <td>
+                    <span class="users-role-badge <%= row.enrollment_status === 'active' ? 'is-admin' : 'is-profesor' %>">
+                      <%= row.enrollment_status === 'active' ? 'Activa' : row.enrollment_status === 'withdrawn' ? 'Baja' : 'Traslado' %>
+                    </span>
+                  </td>
+                  <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
+                  <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay matriculas registradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

@@ -1,0 +1,248 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Catalogo y oferta de asignaturas</h2>
+      <p>Crea asignaturas maestras y ofertalas por nivel dentro del curso escolar seleccionado.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/asignaturas" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-search-field">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="search" name="search" type="text" value="<%= subjectFilters.search %>" placeholder="Buscar asignatura por codigo o nombre" />
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="users-stats-grid users-stats-grid-three">
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">book_2</span></span>
+        <div>
+          <p class="users-stat-label">Asignaturas</p>
+          <h3><%= subjectStats.total %></h3>
+        </div>
+      </div>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">task_alt</span></span>
+        <div>
+          <p class="users-stat-label">Activas</p>
+          <h3><%= subjectStats.activeCount %></h3>
+        </div>
+      </div>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">tune</span></span>
+        <div>
+          <p class="users-stat-label">Optativas</p>
+          <h3><%= subjectStats.optativeCount %></h3>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Alta rapida</span>
+        <h3>Nueva asignatura de catalogo</h3>
+      </div>
+    </div>
+
+    <form method="post" action="/admin/config-academica/asignaturas<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>" class="form-stack">
+      <div class="users-filter-bar">
+        <div class="form-group">
+          <label for="subjectCode">Codigo</label>
+          <input id="subjectCode" name="code" type="text" value="<%= subjectValues.code %>" placeholder="MAT1ESO" />
+          <% if (subjectErrors.code) { %><p class="field-error"><%= subjectErrors.code.msg %></p><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="subjectName">Nombre</label>
+          <input id="subjectName" name="name" type="text" value="<%= subjectValues.name %>" placeholder="Matematicas" />
+          <% if (subjectErrors.name) { %><p class="field-error"><%= subjectErrors.name.msg %></p><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="subjectKind">Tipo</label>
+          <select id="subjectKind" name="kind">
+            <option value="troncal" <%= subjectValues.kind === 'troncal' ? 'selected' : '' %>>Troncal</option>
+            <option value="especifica" <%= subjectValues.kind === 'especifica' ? 'selected' : '' %>>Especifica</option>
+            <option value="optativa" <%= subjectValues.kind === 'optativa' ? 'selected' : '' %>>Optativa</option>
+            <option value="ambito" <%= subjectValues.kind === 'ambito' ? 'selected' : '' %>>Ambito</option>
+            <option value="modulo" <%= subjectValues.kind === 'modulo' ? 'selected' : '' %>>Modulo</option>
+          </select>
+          <% if (subjectErrors.kind) { %><p class="field-error"><%= subjectErrors.kind.msg %></p><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="weeklyHoursRef">Horas/semana referencia</label>
+          <input id="weeklyHoursRef" name="weeklyHoursRef" type="number" min="1" max="20" value="<%= subjectValues.weeklyHoursRef %>" />
+          <% if (subjectErrors.weeklyHoursRef) { %><p class="field-error"><%= subjectErrors.weeklyHoursRef.msg %></p><% } %>
+        </div>
+
+        <div class="form-group">
+          <label for="subjectActive">Estado</label>
+          <select id="subjectActive" name="isActive">
+            <option value="1" <%= subjectValues.isActive === '1' ? 'selected' : '' %>>Activa</option>
+            <option value="0" <%= subjectValues.isActive === '0' ? 'selected' : '' %>>Inactiva</option>
+          </select>
+          <% if (subjectErrors.isActive) { %><p class="field-error"><%= subjectErrors.isActive.msg %></p><% } %>
+        </div>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Anadir asignatura</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Oferta por nivel</span>
+          <h3>Asignar asignaturas al curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/asignaturas/ofertas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="offeringLevelId">Nivel</label>
+            <select id="offeringLevelId" name="levelId">
+              <option value="">Selecciona nivel</option>
+              <% levels.forEach((level) => { %>
+                <option value="<%= level.id %>" <%= String(offeringValues.levelId) === String(level.id) ? 'selected' : '' %>>
+                  <%= level.stage_name %> - <%= level.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (offeringErrors.levelId) { %><p class="field-error"><%= offeringErrors.levelId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="offeringSubjectId">Asignatura</label>
+            <select id="offeringSubjectId" name="subjectId">
+              <option value="">Selecciona asignatura</option>
+              <% subjects.forEach((subject) => { %>
+                <option value="<%= subject.id %>" <%= String(offeringValues.subjectId) === String(subject.id) ? 'selected' : '' %>>
+                  <%= subject.code %> - <%= subject.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (offeringErrors.subjectId) { %><p class="field-error"><%= offeringErrors.subjectId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="offeringWeeklyHoursTarget">Horas objetivo</label>
+            <input id="offeringWeeklyHoursTarget" name="weeklyHoursTarget" type="number" min="1" max="20" value="<%= offeringValues.weeklyHoursTarget %>" />
+            <% if (offeringErrors.weeklyHoursTarget) { %><p class="field-error"><%= offeringErrors.weeklyHoursTarget.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="offeringIsOptative">Tipo de oferta</label>
+            <select id="offeringIsOptative" name="isOptative">
+              <option value="0" <%= offeringValues.isOptative === '0' ? 'selected' : '' %>>Obligatoria</option>
+              <option value="1" <%= offeringValues.isOptative === '1' ? 'selected' : '' %>>Optativa</option>
+            </select>
+            <% if (offeringErrors.isOptative) { %><p class="field-error"><%= offeringErrors.isOptative.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (offeringErrors.academicYearId) { %><p class="field-error"><%= offeringErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+            <span>Registrar oferta</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Ofertas actuales</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Nivel</th>
+              <th>Asignatura</th>
+              <th>Tipo</th>
+              <th>Horas objetivo</th>
+              <th>Oferta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (offerings.length) { %>
+              <% offerings.forEach((offering) => { %>
+                <tr>
+                  <td><%= offering.stage_name %></td>
+                  <td><%= offering.level_name %></td>
+                  <td><strong><%= offering.subject_name %></strong> <span class="users-muted-cell">(<%= offering.subject_code %>)</span></td>
+                  <td class="users-muted-cell"><%= offering.subject_kind %></td>
+                  <td class="users-muted-cell"><%= offering.weekly_hours_target %></td>
+                  <td>
+                    <span class="users-role-badge <%= offering.is_optative ? 'is-profesor' : 'is-admin' %>">
+                      <%= offering.is_optative ? 'Optativa' : 'Obligatoria' %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="users-muted-cell">No hay ofertas registradas en este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>
