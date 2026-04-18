@@ -17,6 +17,11 @@ async function resetSeedData(db) {
   await db.exec(`
     TRUNCATE TABLE
       user_sessions,
+      academic_planning_conflicts,
+      academic_timetable_sessions,
+      academic_school_days,
+      academic_time_slots,
+      academic_classrooms,
       academic_student_enrollments,
       academic_group_tutorships,
       academic_teacher_assignments,
@@ -312,6 +317,578 @@ async function seed() {
         VALUES (?, ?, ?, ?, ?, ?)
       `,
         [academicYearMainId, groupId, tutorTeacherId, '2026-09-01', null, true]
+      );
+    }
+
+    const timeSlotRows = [
+      [academicYearMainId, '1a hora', 1, '08:15', '09:10', false],
+      [academicYearMainId, '2a hora', 2, '09:10', '10:05', false],
+      [academicYearMainId, '3a hora', 3, '10:30', '11:25', false],
+      [academicYearMainId, 'Recreo', 4, '11:25', '11:55', true],
+      [academicYearMainId, '4a hora', 5, '11:55', '12:50', false],
+      [academicYearMainId, '5a hora', 6, '12:50', '13:45', false],
+      [academicYearMainId, '6a hora', 7, '13:45', '14:40', false],
+    ];
+
+    const timeSlotIdByOrder = new Map();
+
+    for (const row of timeSlotRows) {
+      const [yearId, label, slotOrder, startTime, endTime, isBreak] = row;
+      const timeSlotId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_time_slots (academic_year_id, label, slot_order, start_time, end_time, is_break)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        [yearId, label, slotOrder, startTime, endTime, isBreak]
+      );
+
+      timeSlotIdByOrder.set(slotOrder, timeSlotId);
+    }
+
+    const schoolDayRows = [
+      [academicYearMainId, 1, 'Lunes', true],
+      [academicYearMainId, 2, 'Martes', true],
+      [academicYearMainId, 3, 'Miercoles', true],
+      [academicYearMainId, 4, 'Jueves', true],
+      [academicYearMainId, 5, 'Viernes', true],
+      [academicYearMainId, 6, 'Sabado', false],
+      [academicYearMainId, 7, 'Domingo', false],
+    ];
+
+    for (const row of schoolDayRows) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_school_days (academic_year_id, day_of_week, label, is_school_day)
+        VALUES (?, ?, ?, ?)
+      `,
+        row
+      );
+    }
+
+    const classroomRows = [
+      ['AULA-TIC-1', 'Aula TIC 1', 'informatica', 30, true],
+      ['AULA-TIC-2', 'Aula TIC 2', 'informatica', 30, true],
+      ['LAB-CIEN', 'Laboratorio de Ciencias', 'lab', 28, true],
+      ['TALL-TEC', 'Taller de Tecnologia', 'taller', 24, true],
+      ['AULA-101', 'Aula 101', 'general', 32, true],
+      ['AULA-102', 'Aula 102', 'general', 32, true],
+      ['AULA-201', 'Aula 201', 'general', 32, true],
+      ['AULA-202', 'Aula 202', 'general', 32, true],
+      ['BIBLIO', 'Biblioteca', 'biblioteca', 40, true],
+      ['GIMNASIO', 'Gimnasio', 'gimnasio', 60, true],
+    ];
+
+    const classroomIds = [];
+
+    for (const row of classroomRows) {
+      classroomIds.push(
+        await insertAndGetId(
+          transactionDb,
+          `
+          INSERT INTO academic_classrooms (code, name, kind, capacity, is_active)
+          VALUES (?, ?, ?, ?, ?)
+        `,
+          row
+        )
+      );
+    }
+
+    const mainTeacherAssignments = await transactionDb.all(
+      `
+      SELECT
+        ta.id AS teacher_assignment_id,
+        ta.teacher_id,
+        gs.id AS group_subject_id,
+        gs.group_id,
+        gs.subject_id
+      FROM academic_teacher_assignments ta
+      INNER JOIN academic_group_subjects gs ON gs.id = ta.group_subject_id
+      WHERE ta.academic_year_id = ?
+        AND ta.assignment_role = 'main'
+      ORDER BY gs.group_id ASC, gs.subject_id ASC
+    `,
+      [academicYearMainId]
+    );
+
+    const assignmentsByGroup = new Map();
+    const assignmentsByTeacher = new Map();
+
+    for (const assignment of mainTeacherAssignments) {
+      if (!assignmentsByGroup.has(assignment.group_id)) {
+        assignmentsByGroup.set(assignment.group_id, []);
+      }
+      assignmentsByGroup.get(assignment.group_id).push(assignment);
+
+      if (!assignmentsByTeacher.has(assignment.teacher_id)) {
+        assignmentsByTeacher.set(assignment.teacher_id, []);
+      }
+      assignmentsByTeacher.get(assignment.teacher_id).push(assignment);
+    }
+
+    const baseWeeklyTemplate = [
+      { dayOfWeek: 1, slotOrder: 1 },
+      { dayOfWeek: 1, slotOrder: 2 },
+      { dayOfWeek: 2, slotOrder: 1 },
+      { dayOfWeek: 2, slotOrder: 2 },
+      { dayOfWeek: 3, slotOrder: 1 },
+      { dayOfWeek: 3, slotOrder: 2 },
+      { dayOfWeek: 4, slotOrder: 1 },
+      { dayOfWeek: 5, slotOrder: 1 },
+    ];
+
+    let classroomCursor = 0;
+
+    for (const groupId of configGroupIds) {
+      const groupAssignments = assignmentsByGroup.get(groupId) || [];
+      const sessionsToCreate = Math.min(baseWeeklyTemplate.length, groupAssignments.length);
+
+      for (let index = 0; index < sessionsToCreate; index += 1) {
+        const template = baseWeeklyTemplate[index];
+        const assignment = groupAssignments[index];
+        const classroomId = classroomIds[classroomCursor % classroomIds.length];
+        classroomCursor += 1;
+
+        await transactionDb.run(
+          `
+          INSERT INTO academic_timetable_sessions (
+            academic_year_id,
+            group_subject_id,
+            teacher_assignment_id,
+            day_of_week,
+            time_slot_id,
+            classroom_id,
+            session_type,
+            notes,
+            created_by
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `,
+          [
+            academicYearMainId,
+            assignment.group_subject_id,
+            assignment.teacher_assignment_id,
+            template.dayOfWeek,
+            timeSlotIdByOrder.get(template.slotOrder),
+            classroomId,
+            'lectiva',
+            null,
+            adminId,
+          ]
+        );
+      }
+    }
+
+    const usedExtraAssignmentIds = new Set();
+
+    function markAssignmentsUsed(assignments) {
+      for (const assignment of assignments) {
+        if (assignment) {
+          usedExtraAssignmentIds.add(assignment.teacher_assignment_id);
+        }
+      }
+    }
+
+    function takeFreeAssignments(list, amount) {
+      const picked = [];
+
+      for (const assignment of list) {
+        if (usedExtraAssignmentIds.has(assignment.teacher_assignment_id)) {
+          continue;
+        }
+
+        picked.push(assignment);
+        if (picked.length === amount) {
+          break;
+        }
+      }
+
+      return picked.length === amount ? picked : [];
+    }
+
+    let teacherOverlapSessionId = null;
+    let groupOverlapSessionId = null;
+    let classroomOverlapSessionId = null;
+    let missingClassroomSessionId = null;
+    let missingAssignmentSessionId = null;
+
+    const teacherOverlapPair = Array.from(assignmentsByTeacher.values())
+      .map((list) => takeFreeAssignments(list, 2))
+      .find((pair) => pair.length === 2);
+
+    if (teacherOverlapPair && teacherOverlapPair.length === 2) {
+      markAssignmentsUsed(teacherOverlapPair);
+
+      const sessionAId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          teacherOverlapPair[0].group_subject_id,
+          teacherOverlapPair[0].teacher_assignment_id,
+          5,
+          timeSlotIdByOrder.get(6),
+          classroomIds[0],
+          'lectiva',
+          'Sesion de prueba para solape de docente',
+          adminId,
+        ]
+      );
+
+      const sessionBId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          teacherOverlapPair[1].group_subject_id,
+          teacherOverlapPair[1].teacher_assignment_id,
+          5,
+          timeSlotIdByOrder.get(6),
+          classroomIds[1],
+          'lectiva',
+          'Sesion de prueba para solape de docente',
+          adminId,
+        ]
+      );
+
+      teacherOverlapSessionId = sessionAId;
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          day_of_week,
+          time_slot_id,
+          teacher_id,
+          session_id,
+          details
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'teacher_overlap',
+          'blocking',
+          'open',
+          5,
+          timeSlotIdByOrder.get(6),
+          teacherOverlapPair[0].teacher_id,
+          sessionAId,
+          `Solape detectado para docente en sesiones ${sessionAId} y ${sessionBId}.`,
+        ]
+      );
+    }
+
+    const groupOverlapPair = Array.from(assignmentsByGroup.values())
+      .map((list) => takeFreeAssignments(list, 2))
+      .find((pair) => pair.length === 2);
+
+    if (groupOverlapPair && groupOverlapPair.length === 2) {
+      markAssignmentsUsed(groupOverlapPair);
+
+      const sessionAId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          groupOverlapPair[0].group_subject_id,
+          groupOverlapPair[0].teacher_assignment_id,
+          2,
+          timeSlotIdByOrder.get(6),
+          classroomIds[2],
+          'lectiva',
+          'Sesion de prueba para solape de grupo',
+          adminId,
+        ]
+      );
+
+      const sessionBId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          groupOverlapPair[1].group_subject_id,
+          groupOverlapPair[1].teacher_assignment_id,
+          2,
+          timeSlotIdByOrder.get(6),
+          classroomIds[3],
+          'lectiva',
+          'Sesion de prueba para solape de grupo',
+          adminId,
+        ]
+      );
+
+      groupOverlapSessionId = sessionAId;
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          day_of_week,
+          time_slot_id,
+          group_id,
+          session_id,
+          details
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'group_overlap',
+          'blocking',
+          'open',
+          2,
+          timeSlotIdByOrder.get(6),
+          groupOverlapPair[0].group_id,
+          sessionAId,
+          `Solape detectado para grupo en sesiones ${sessionAId} y ${sessionBId}.`,
+        ]
+      );
+    }
+
+    const freeAssignmentsForClassroomOverlap = takeFreeAssignments(mainTeacherAssignments, 2);
+
+    if (freeAssignmentsForClassroomOverlap.length === 2) {
+      markAssignmentsUsed(freeAssignmentsForClassroomOverlap);
+
+      const sessionAId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          freeAssignmentsForClassroomOverlap[0].group_subject_id,
+          freeAssignmentsForClassroomOverlap[0].teacher_assignment_id,
+          4,
+          timeSlotIdByOrder.get(6),
+          classroomIds[4],
+          'lectiva',
+          'Sesion de prueba para solape de aula',
+          adminId,
+        ]
+      );
+
+      const sessionBId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          freeAssignmentsForClassroomOverlap[1].group_subject_id,
+          freeAssignmentsForClassroomOverlap[1].teacher_assignment_id,
+          4,
+          timeSlotIdByOrder.get(6),
+          classroomIds[4],
+          'lectiva',
+          'Sesion de prueba para solape de aula',
+          adminId,
+        ]
+      );
+
+      classroomOverlapSessionId = sessionAId;
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          day_of_week,
+          time_slot_id,
+          classroom_id,
+          session_id,
+          details
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'classroom_overlap',
+          'blocking',
+          'open',
+          4,
+          timeSlotIdByOrder.get(6),
+          classroomIds[4],
+          sessionAId,
+          `Solape detectado en aula para sesiones ${sessionAId} y ${sessionBId}.`,
+        ]
+      );
+    }
+
+    const freeAssignmentForMissingClassroom = takeFreeAssignments(mainTeacherAssignments, 1)[0];
+
+    if (freeAssignmentForMissingClassroom) {
+      markAssignmentsUsed([freeAssignmentForMissingClassroom]);
+
+      missingClassroomSessionId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          freeAssignmentForMissingClassroom.group_subject_id,
+          freeAssignmentForMissingClassroom.teacher_assignment_id,
+          3,
+          timeSlotIdByOrder.get(5),
+          null,
+          'lectiva',
+          'Sesion de prueba sin aula asignada',
+          adminId,
+        ]
+      );
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          day_of_week,
+          time_slot_id,
+          teacher_id,
+          group_id,
+          session_id,
+          details
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'missing_classroom',
+          'blocking',
+          'open',
+          3,
+          timeSlotIdByOrder.get(5),
+          freeAssignmentForMissingClassroom.teacher_id,
+          freeAssignmentForMissingClassroom.group_id,
+          missingClassroomSessionId,
+          'Sesion sin aula asignada para una combinacion grupo-asignatura activa.',
+        ]
+      );
+    }
+
+    const freeAssignmentForMissingTeacher = takeFreeAssignments(mainTeacherAssignments, 1)[0];
+
+    if (freeAssignmentForMissingTeacher) {
+      markAssignmentsUsed([freeAssignmentForMissingTeacher]);
+
+      missingAssignmentSessionId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id, group_subject_id, teacher_assignment_id, day_of_week, time_slot_id, classroom_id, session_type, notes, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          freeAssignmentForMissingTeacher.group_subject_id,
+          null,
+          3,
+          timeSlotIdByOrder.get(6),
+          classroomIds[6],
+          'lectiva',
+          'Sesion de prueba sin asignacion docente',
+          adminId,
+        ]
+      );
+
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          day_of_week,
+          time_slot_id,
+          group_id,
+          classroom_id,
+          session_id,
+          details
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'missing_assignment',
+          'blocking',
+          'open',
+          3,
+          timeSlotIdByOrder.get(6),
+          freeAssignmentForMissingTeacher.group_id,
+          classroomIds[6],
+          missingAssignmentSessionId,
+          'Sesion lectiva sin docente asignado para el tramo horario.',
+        ]
+      );
+    }
+
+    if (teacherOverlapSessionId) {
+      await transactionDb.run(
+        `
+        INSERT INTO academic_planning_conflicts (
+          academic_year_id,
+          conflict_type,
+          severity,
+          status,
+          session_id,
+          details,
+          resolved_at,
+          resolved_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          academicYearMainId,
+          'teacher_overlap',
+          'warning',
+          'resolved',
+          teacherOverlapSessionId,
+          'Conflicto historico resuelto durante pruebas de planificacion.',
+          '2026-09-15T10:30:00Z',
+          adminId,
+        ]
       );
     }
 

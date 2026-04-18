@@ -1,0 +1,239 @@
+<%
+  const dayLabels = {
+    1: 'Lunes',
+    2: 'Martes',
+    3: 'Miercoles',
+    4: 'Jueves',
+    5: 'Viernes',
+    6: 'Sabado',
+    7: 'Domingo',
+  };
+
+  const conflictTypeLabels = {
+    teacher_overlap: 'Solape docente',
+    group_overlap: 'Solape grupo',
+    classroom_overlap: 'Solape aula',
+    missing_classroom: 'Falta aula',
+    missing_assignment: 'Falta asignacion',
+  };
+%>
+
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Conflictos de planificacion</h2>
+      <p>Revisa y gestiona conflictos bloqueantes detectados en la planificacion horaria del curso.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Contexto</span>
+        <h3>Curso y filtros de conflictos</h3>
+      </div>
+      <div class="users-directory-summary">
+        <a class="users-ghost-action" href="/admin/config-academica/horarios<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Volver a horarios</span>
+        </a>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/conflictos" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+        <select name="severity">
+          <option value="" <%= !conflictFilters.severity ? 'selected' : '' %>>Todas las severidades</option>
+          <option value="blocking" <%= conflictFilters.severity === 'blocking' ? 'selected' : '' %>>Bloqueante</option>
+          <option value="warning" <%= conflictFilters.severity === 'warning' ? 'selected' : '' %>>Advertencia</option>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+        <select name="status">
+          <option value="" <%= !conflictFilters.status ? 'selected' : '' %>>Todos los estados</option>
+          <option value="open" <%= conflictFilters.status === 'open' ? 'selected' : '' %>>Abiertos</option>
+          <option value="resolved" <%= conflictFilters.status === 'resolved' ? 'selected' : '' %>>Resueltos</option>
+          <option value="ignored" <%= conflictFilters.status === 'ignored' ? 'selected' : '' %>>Ignorados</option>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+        <select name="conflictType">
+          <option value="" <%= !conflictFilters.conflictType ? 'selected' : '' %>>Todos los tipos</option>
+          <option value="teacher_overlap" <%= conflictFilters.conflictType === 'teacher_overlap' ? 'selected' : '' %>>Solape docente</option>
+          <option value="group_overlap" <%= conflictFilters.conflictType === 'group_overlap' ? 'selected' : '' %>>Solape grupo</option>
+          <option value="classroom_overlap" <%= conflictFilters.conflictType === 'classroom_overlap' ? 'selected' : '' %>>Solape aula</option>
+          <option value="missing_classroom" <%= conflictFilters.conflictType === 'missing_classroom' ? 'selected' : '' %>>Falta aula</option>
+          <option value="missing_assignment" <%= conflictFilters.conflictType === 'missing_assignment' ? 'selected' : '' %>>Falta asignacion</option>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para visualizar conflictos de planificacion.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
+          <div>
+            <p class="users-stat-label">Total</p>
+            <h3><%= stats.total %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">priority_high</span></span>
+          <div>
+            <p class="users-stat-label">Abiertos bloqueantes</p>
+            <h3><%= stats.blockingOpenCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-success" aria-hidden="true"><span class="material-symbols-outlined">task_alt</span></span>
+          <div>
+            <p class="users-stat-label">Resueltos</p>
+            <h3><%= stats.resolvedCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Validacion</span>
+          <h3>Recalcular conflictos del curso</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/conflictos/recalcular" class="users-filter-actions">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
+          <span>Recalcular ahora</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Listado</span>
+          <h3>Conflictos del curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Severidad</th>
+              <th>Estado</th>
+              <th>Dia / Franja</th>
+              <th>Contexto</th>
+              <th>Detalle</th>
+              <th>Accion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (conflicts.length) { %>
+              <% conflicts.forEach((conflict) => { %>
+                <tr>
+                  <td><strong><%= conflictTypeLabels[conflict.conflict_type] || conflict.conflict_type %></strong></td>
+                  <td>
+                    <span class="users-role-badge <%= conflict.severity === 'blocking' ? 'is-admin' : 'is-profesor' %>">
+                      <%= conflict.severity === 'blocking' ? 'Bloqueante' : 'Advertencia' %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="users-status-chip <%= conflict.status === 'open' ? 'is-inactive' : 'is-active' %>">
+                      <span class="users-status-dot" aria-hidden="true"></span>
+                      <span><%= conflict.status %></span>
+                    </span>
+                  </td>
+                  <td class="users-muted-cell">
+                    <%= dayLabels[conflict.day_of_week] || '-' %>
+                    <% if (conflict.time_slot_label) { %>
+                      · <%= conflict.time_slot_label %>
+                    <% } %>
+                  </td>
+                  <td class="users-muted-cell">
+                    <% if (conflict.teacher_name) { %>
+                      Docente: <%= conflict.teacher_name %><br />
+                    <% } %>
+                    <% if (conflict.group_name) { %>
+                      Grupo: <%= conflict.stage_name %> - <%= conflict.level_name %> <%= conflict.group_name %><br />
+                    <% } %>
+                    <% if (conflict.classroom_code) { %>
+                      Aula: <%= conflict.classroom_code %>
+                    <% } %>
+                  </td>
+                  <td class="users-muted-cell"><%= conflict.details %></td>
+                  <td>
+                    <form method="post" action="/admin/config-academica/conflictos/estado" class="users-filter-actions">
+                      <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                      <input type="hidden" name="conflictId" value="<%= conflict.id %>" />
+                      <select name="status" aria-label="Estado de conflicto <%= conflict.id %>">
+                        <option value="open" <%= conflict.status === 'open' ? 'selected' : '' %>>open</option>
+                        <option value="resolved" <%= conflict.status === 'resolved' ? 'selected' : '' %>>resolved</option>
+                        <option value="ignored" <%= conflict.status === 'ignored' ? 'selected' : '' %>>ignored</option>
+                      </select>
+                      <button type="submit" class="users-secondary-action">
+                        <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                        <span>Guardar</span>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" class="users-muted-cell">No hay conflictos para mostrar con los filtros aplicados.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

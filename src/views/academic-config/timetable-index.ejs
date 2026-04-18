@@ -1,0 +1,558 @@
+<%
+  const dayLabels = {
+    1: 'Lunes',
+    2: 'Martes',
+    3: 'Miercoles',
+    4: 'Jueves',
+    5: 'Viernes',
+    6: 'Sabado',
+    7: 'Domingo',
+  };
+%>
+
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Horarios y planificacion</h2>
+      <p>Configura franjas, dias lectivos, aulas y sesiones semanales del curso seleccionado.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Contexto</span>
+        <h3>Curso y filtro de aulas</h3>
+      </div>
+      <div class="users-directory-summary">
+        <a class="users-ghost-action" href="/admin/config-academica/conflictos<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          <span>Ir a conflictos</span>
+        </a>
+      </div>
+    </div>
+
+    <form method="get" action="/admin/config-academica/horarios" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-search-field">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input name="search" type="text" value="<%= classroomFilters.search %>" placeholder="Buscar aula por codigo o nombre" />
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">meeting_room</span>
+        <select name="active">
+          <option value="" <%= classroomFilters.active === null ? 'selected' : '' %>>Todas las aulas</option>
+          <option value="1" <%= classroomFilters.active === true ? 'selected' : '' %>>Activas</option>
+          <option value="0" <%= classroomFilters.active === false ? 'selected' : '' %>>Inactivas</option>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige un curso escolar para administrar su planificacion horaria.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
+          <div>
+            <p class="users-stat-label">Franjas</p>
+            <h3><%= stats.slotsCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">event_available</span></span>
+          <div>
+            <p class="users-stat-label">Dias lectivos</p>
+            <h3><%= stats.schoolDaysCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">table_view</span></span>
+          <div>
+            <p class="users-stat-label">Sesiones</p>
+            <h3><%= stats.sessionsCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Nueva franja horaria</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/horarios/franjas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="timeSlotLabel">Etiqueta</label>
+            <input id="timeSlotLabel" name="label" type="text" value="<%= timeSlotValues.label %>" placeholder="1a hora" />
+            <% if (timeSlotErrors.label) { %><p class="field-error"><%= timeSlotErrors.label.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="timeSlotOrder">Orden</label>
+            <input id="timeSlotOrder" name="slotOrder" type="number" min="1" max="30" value="<%= timeSlotValues.slotOrder %>" />
+            <% if (timeSlotErrors.slotOrder) { %><p class="field-error"><%= timeSlotErrors.slotOrder.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="timeSlotStart">Inicio</label>
+            <input id="timeSlotStart" name="startTime" type="time" value="<%= timeSlotValues.startTime %>" />
+            <% if (timeSlotErrors.startTime) { %><p class="field-error"><%= timeSlotErrors.startTime.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="timeSlotEnd">Fin</label>
+            <input id="timeSlotEnd" name="endTime" type="time" value="<%= timeSlotValues.endTime %>" />
+            <% if (timeSlotErrors.endTime) { %><p class="field-error"><%= timeSlotErrors.endTime.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="timeSlotIsBreak">Tipo</label>
+            <select id="timeSlotIsBreak" name="isBreak">
+              <option value="0" <%= timeSlotValues.isBreak === '0' ? 'selected' : '' %>>Lectiva</option>
+              <option value="1" <%= timeSlotValues.isBreak === '1' ? 'selected' : '' %>>Recreo</option>
+            </select>
+            <% if (timeSlotErrors.isBreak) { %><p class="field-error"><%= timeSlotErrors.isBreak.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (timeSlotErrors.academicYearId) { %><p class="field-error"><%= timeSlotErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            <span>Crear franja</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Dia lectivo</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/horarios/dias" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="schoolDayDayOfWeek">Dia</label>
+            <select id="schoolDayDayOfWeek" name="dayOfWeek">
+              <% [1,2,3,4,5,6,7].forEach((day) => { %>
+                <option value="<%= day %>" <%= schoolDayValues.dayOfWeek === String(day) ? 'selected' : '' %>><%= dayLabels[day] %></option>
+              <% }) %>
+            </select>
+            <% if (schoolDayErrors.dayOfWeek) { %><p class="field-error"><%= schoolDayErrors.dayOfWeek.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="schoolDayLabel">Etiqueta</label>
+            <input id="schoolDayLabel" name="label" type="text" value="<%= schoolDayValues.label %>" placeholder="Lunes" />
+            <% if (schoolDayErrors.label) { %><p class="field-error"><%= schoolDayErrors.label.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="schoolDayIsSchool">Estado</label>
+            <select id="schoolDayIsSchool" name="isSchoolDay">
+              <option value="1" <%= schoolDayValues.isSchoolDay === '1' ? 'selected' : '' %>>Lectivo</option>
+              <option value="0" <%= schoolDayValues.isSchoolDay === '0' ? 'selected' : '' %>>No lectivo</option>
+            </select>
+            <% if (schoolDayErrors.isSchoolDay) { %><p class="field-error"><%= schoolDayErrors.isSchoolDay.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (schoolDayErrors.academicYearId) { %><p class="field-error"><%= schoolDayErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">event_repeat</span>
+            <span>Guardar dia</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Nueva aula</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/horarios/aulas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="classroomCode">Codigo</label>
+            <input id="classroomCode" name="code" type="text" value="<%= classroomValues.code %>" placeholder="AULA-101" />
+            <% if (classroomErrors.code) { %><p class="field-error"><%= classroomErrors.code.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="classroomName">Nombre</label>
+            <input id="classroomName" name="name" type="text" value="<%= classroomValues.name %>" placeholder="Aula 101" />
+            <% if (classroomErrors.name) { %><p class="field-error"><%= classroomErrors.name.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="classroomKind">Tipo</label>
+            <select id="classroomKind" name="kind">
+              <option value="general" <%= classroomValues.kind === 'general' ? 'selected' : '' %>>General</option>
+              <option value="lab" <%= classroomValues.kind === 'lab' ? 'selected' : '' %>>Laboratorio</option>
+              <option value="informatica" <%= classroomValues.kind === 'informatica' ? 'selected' : '' %>>Informatica</option>
+              <option value="taller" <%= classroomValues.kind === 'taller' ? 'selected' : '' %>>Taller</option>
+              <option value="biblioteca" <%= classroomValues.kind === 'biblioteca' ? 'selected' : '' %>>Biblioteca</option>
+              <option value="gimnasio" <%= classroomValues.kind === 'gimnasio' ? 'selected' : '' %>>Gimnasio</option>
+              <option value="otros" <%= classroomValues.kind === 'otros' ? 'selected' : '' %>>Otros</option>
+            </select>
+            <% if (classroomErrors.kind) { %><p class="field-error"><%= classroomErrors.kind.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="classroomCapacity">Capacidad</label>
+            <input id="classroomCapacity" name="capacity" type="number" min="1" max="120" value="<%= classroomValues.capacity %>" />
+            <% if (classroomErrors.capacity) { %><p class="field-error"><%= classroomErrors.capacity.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="classroomActive">Estado</label>
+            <select id="classroomActive" name="isActive">
+              <option value="1" <%= classroomValues.isActive === '1' ? 'selected' : '' %>>Activa</option>
+              <option value="0" <%= classroomValues.isActive === '0' ? 'selected' : '' %>>Inactiva</option>
+            </select>
+            <% if (classroomErrors.isActive) { %><p class="field-error"><%= classroomErrors.isActive.msg %></p><% } %>
+          </div>
+        </div>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">add_home</span>
+            <span>Crear aula</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta rapida</span>
+          <h3>Nueva sesion de horario</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/admin/config-academica/horarios/sesiones" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="sessionGroupSubjectId">Grupo-asignatura</label>
+            <select id="sessionGroupSubjectId" name="groupSubjectId">
+              <option value="">Selecciona combinacion</option>
+              <% groupSubjects.forEach((row) => { %>
+                <option value="<%= row.id %>" <%= String(timetableSessionValues.groupSubjectId) === String(row.id) ? 'selected' : '' %>>
+                  <%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %> | <%= row.subject_code %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (timetableSessionErrors.groupSubjectId) { %><p class="field-error"><%= timetableSessionErrors.groupSubjectId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionTeacherAssignmentId">Asignacion docente</label>
+            <select id="sessionTeacherAssignmentId" name="teacherAssignmentId">
+              <option value="">Sin asignacion</option>
+              <% teacherAssignments.forEach((row) => { %>
+                <option value="<%= row.id %>" <%= String(timetableSessionValues.teacherAssignmentId) === String(row.id) ? 'selected' : '' %>>
+                  <%= row.teacher_name %> - <%= row.group_name %> <%= row.subject_code %> (<%= row.assignment_role %>)
+                </option>
+              <% }) %>
+            </select>
+            <% if (timetableSessionErrors.teacherAssignmentId) { %><p class="field-error"><%= timetableSessionErrors.teacherAssignmentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionDayOfWeek">Dia</label>
+            <select id="sessionDayOfWeek" name="dayOfWeek">
+              <% [1,2,3,4,5].forEach((day) => { %>
+                <option value="<%= day %>" <%= String(timetableSessionValues.dayOfWeek) === String(day) ? 'selected' : '' %>><%= dayLabels[day] %></option>
+              <% }) %>
+            </select>
+            <% if (timetableSessionErrors.dayOfWeek) { %><p class="field-error"><%= timetableSessionErrors.dayOfWeek.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionTimeSlotId">Franja</label>
+            <select id="sessionTimeSlotId" name="timeSlotId">
+              <option value="">Selecciona franja</option>
+              <% timeSlots.forEach((slot) => { %>
+                <option value="<%= slot.id %>" <%= String(timetableSessionValues.timeSlotId) === String(slot.id) ? 'selected' : '' %>><%= slot.slot_order %>. <%= slot.label %> (<%= String(slot.start_time).slice(0, 5) %> - <%= String(slot.end_time).slice(0, 5) %>)</option>
+              <% }) %>
+            </select>
+            <% if (timetableSessionErrors.timeSlotId) { %><p class="field-error"><%= timetableSessionErrors.timeSlotId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionClassroomId">Aula</label>
+            <select id="sessionClassroomId" name="classroomId">
+              <option value="">Sin aula</option>
+              <% classrooms.filter((room) => room.is_active).forEach((room) => { %>
+                <option value="<%= room.id %>" <%= String(timetableSessionValues.classroomId) === String(room.id) ? 'selected' : '' %>><%= room.code %> - <%= room.name %></option>
+              <% }) %>
+            </select>
+            <% if (timetableSessionErrors.classroomId) { %><p class="field-error"><%= timetableSessionErrors.classroomId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionType">Tipo</label>
+            <select id="sessionType" name="sessionType">
+              <option value="lectiva" <%= timetableSessionValues.sessionType === 'lectiva' ? 'selected' : '' %>>Lectiva</option>
+              <option value="desdoble" <%= timetableSessionValues.sessionType === 'desdoble' ? 'selected' : '' %>>Desdoble</option>
+              <option value="guardia" <%= timetableSessionValues.sessionType === 'guardia' ? 'selected' : '' %>>Guardia</option>
+              <option value="apoyo" <%= timetableSessionValues.sessionType === 'apoyo' ? 'selected' : '' %>>Apoyo</option>
+              <option value="tutoria" <%= timetableSessionValues.sessionType === 'tutoria' ? 'selected' : '' %>>Tutoria</option>
+            </select>
+            <% if (timetableSessionErrors.sessionType) { %><p class="field-error"><%= timetableSessionErrors.sessionType.msg %></p><% } %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sessionNotes">Notas (opcional)</label>
+          <textarea id="sessionNotes" name="notes" rows="2" placeholder="Detalle operativo de la sesion"><%= timetableSessionValues.notes %></textarea>
+          <% if (timetableSessionErrors.notes) { %><p class="field-error"><%= timetableSessionErrors.notes.msg %></p><% } %>
+        </div>
+
+        <% if (timetableSessionErrors.academicYearId) { %><p class="field-error"><%= timetableSessionErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+            <span>Registrar sesion</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Franjas del curso</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Etiqueta</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (timeSlots.length) { %>
+              <% timeSlots.forEach((slot) => { %>
+                <tr>
+                  <td class="users-muted-cell"><%= slot.slot_order %></td>
+                  <td><strong><%= slot.label %></strong></td>
+                  <td class="users-muted-cell"><%= String(slot.start_time).slice(0, 5) %></td>
+                  <td class="users-muted-cell"><%= String(slot.end_time).slice(0, 5) %></td>
+                  <td>
+                    <span class="users-role-badge <%= slot.is_break ? 'is-profesor' : 'is-admin' %>"><%= slot.is_break ? 'Recreo' : 'Lectiva' %></span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay franjas configuradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Dias lectivos</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Dia</th>
+              <th>Etiqueta</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (schoolDays.length) { %>
+              <% schoolDays.forEach((day) => { %>
+                <tr>
+                  <td class="users-muted-cell"><%= day.day_of_week %></td>
+                  <td><strong><%= day.label %></strong></td>
+                  <td>
+                    <span class="users-status-chip <%= day.is_school_day ? 'is-active' : 'is-inactive' %>">
+                      <span class="users-status-dot" aria-hidden="true"></span>
+                      <span><%= day.is_school_day ? 'Lectivo' : 'No lectivo' %></span>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="users-muted-cell">No hay dias lectivos configurados para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Aulas</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Codigo</th>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Capacidad</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (classrooms.length) { %>
+              <% classrooms.forEach((room) => { %>
+                <tr>
+                  <td><strong><%= room.code %></strong></td>
+                  <td><%= room.name %></td>
+                  <td class="users-muted-cell"><%= room.kind %></td>
+                  <td class="users-muted-cell"><%= room.capacity %></td>
+                  <td>
+                    <span class="users-status-chip <%= room.is_active ? 'is-active' : 'is-inactive' %>">
+                      <span class="users-status-dot" aria-hidden="true"></span>
+                      <span><%= room.is_active ? 'Activa' : 'Inactiva' %></span>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay aulas para mostrar con el filtro aplicado.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Sesiones de horario</h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Dia</th>
+              <th>Franja</th>
+              <th>Grupo</th>
+              <th>Asignatura</th>
+              <th>Docente</th>
+              <th>Aula</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (sessions.length) { %>
+              <% sessions.forEach((session) => { %>
+                <tr>
+                  <td class="users-muted-cell"><%= dayLabels[session.day_of_week] || `Dia ${session.day_of_week}` %></td>
+                  <td class="users-muted-cell"><%= session.time_slot_order %>. <%= session.time_slot_label %></td>
+                  <td><%= session.stage_name %> - <%= session.level_name %> <strong><%= session.group_name %></strong></td>
+                  <td><%= session.subject_name %> <span class="users-muted-cell">(<%= session.subject_code %>)</span></td>
+                  <td class="users-muted-cell"><%= session.teacher_name || '-' %></td>
+                  <td class="users-muted-cell"><%= session.classroom_code || '-' %></td>
+                  <td>
+                    <span class="users-role-badge <%= session.session_type === 'lectiva' ? 'is-admin' : 'is-profesor' %>"><%= session.session_type %></span>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="7" class="users-muted-cell">No hay sesiones registradas para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

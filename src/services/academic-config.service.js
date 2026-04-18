@@ -5,6 +5,20 @@ const SUBJECT_KINDS = ['troncal', 'especifica', 'optativa', 'ambito', 'modulo'];
 const GROUP_SHIFTS = ['manana', 'tarde', 'mixto'];
 const ASSIGNMENT_ROLES = ['main', 'support'];
 const ENROLLMENT_STATUSES = ['active', 'withdrawn', 'moved'];
+const CLASSROOM_KINDS = ['general', 'lab', 'informatica', 'taller', 'biblioteca', 'gimnasio', 'otros'];
+const TIMETABLE_SESSION_TYPES = ['lectiva', 'desdoble', 'guardia', 'apoyo', 'tutoria'];
+const CONFLICT_TYPES = ['teacher_overlap', 'group_overlap', 'classroom_overlap', 'missing_classroom', 'missing_assignment'];
+const CONFLICT_SEVERITIES = ['blocking', 'warning'];
+const CONFLICT_STATUSES = ['open', 'resolved', 'ignored'];
+const SCHOOL_DAY_LABELS = {
+  1: 'Lunes',
+  2: 'Martes',
+  3: 'Miercoles',
+  4: 'Jueves',
+  5: 'Viernes',
+  6: 'Sabado',
+  7: 'Domingo',
+};
 
 function createValidationError(field, message) {
   const error = new Error(message);
@@ -245,6 +259,155 @@ function getEnrollmentFormValues(input = {}) {
     startDate:
       typeof input.startDate === 'string' ? input.startDate : typeof input.start_date === 'string' ? input.start_date : '',
     endDate: typeof input.endDate === 'string' ? input.endDate : typeof input.end_date === 'string' ? input.end_date : '',
+  };
+}
+
+function normalizeClassroomFilters(query = {}) {
+  const search = typeof query.search === 'string' ? query.search.trim().slice(0, 120) : '';
+
+  let active = null;
+  const activeRaw = String(query.active || '').trim().toLowerCase();
+
+  if (activeRaw === '1' || activeRaw === 'true') {
+    active = true;
+  } else if (activeRaw === '0' || activeRaw === 'false') {
+    active = false;
+  }
+
+  return {
+    search,
+    active,
+  };
+}
+
+function normalizeConflictFilters(query = {}) {
+  const status = CONFLICT_STATUSES.includes(String(query.status || '').trim()) ? String(query.status).trim() : '';
+  const severity = CONFLICT_SEVERITIES.includes(String(query.severity || '').trim()) ? String(query.severity).trim() : '';
+  const conflictType = CONFLICT_TYPES.includes(String(query.conflictType || '').trim())
+    ? String(query.conflictType).trim()
+    : '';
+
+  return {
+    status,
+    severity,
+    conflictType,
+  };
+}
+
+function getTimeSlotFormValues(input = {}) {
+  return {
+    academicYearId:
+      typeof input.academicYearId === 'string'
+        ? input.academicYearId
+        : input.academic_year_id != null
+          ? String(input.academic_year_id)
+          : '',
+    label: typeof input.label === 'string' ? input.label.trim() : '',
+    slotOrder:
+      typeof input.slotOrder === 'string'
+        ? input.slotOrder
+        : input.slot_order != null
+          ? String(input.slot_order)
+          : '1',
+    startTime:
+      typeof input.startTime === 'string'
+        ? input.startTime
+        : typeof input.start_time === 'string'
+          ? input.start_time
+          : '',
+    endTime:
+      typeof input.endTime === 'string'
+        ? input.endTime
+        : typeof input.end_time === 'string'
+          ? input.end_time
+          : '',
+    isBreak: normalizeBooleanFlag(input.isBreak ?? input.is_break, false) ? '1' : '0',
+  };
+}
+
+function getSchoolDayFormValues(input = {}) {
+  const dayOfWeekRaw =
+    typeof input.dayOfWeek === 'string'
+      ? input.dayOfWeek
+      : input.day_of_week != null
+        ? String(input.day_of_week)
+        : '1';
+  const dayOfWeek = Number.parseInt(dayOfWeekRaw, 10);
+
+  return {
+    academicYearId:
+      typeof input.academicYearId === 'string'
+        ? input.academicYearId
+        : input.academic_year_id != null
+          ? String(input.academic_year_id)
+          : '',
+    dayOfWeek: Number.isInteger(dayOfWeek) && dayOfWeek >= 1 && dayOfWeek <= 7 ? String(dayOfWeek) : '1',
+    label: typeof input.label === 'string' ? input.label.trim() : SCHOOL_DAY_LABELS[dayOfWeek] || 'Lunes',
+    isSchoolDay: normalizeBooleanFlag(input.isSchoolDay ?? input.is_school_day, true) ? '1' : '0',
+  };
+}
+
+function getClassroomFormValues(input = {}) {
+  const kind = CLASSROOM_KINDS.includes(String(input.kind || '').trim()) ? String(input.kind).trim() : 'general';
+
+  return {
+    code: typeof input.code === 'string' ? input.code.trim().toUpperCase() : '',
+    name: typeof input.name === 'string' ? input.name.trim() : '',
+    kind,
+    capacity:
+      typeof input.capacity === 'string'
+        ? input.capacity
+        : input.capacity != null
+          ? String(input.capacity)
+          : '30',
+    isActive: normalizeBooleanFlag(input.isActive ?? input.is_active, true) ? '1' : '0',
+  };
+}
+
+function getTimetableSessionFormValues(input = {}) {
+  const sessionType = TIMETABLE_SESSION_TYPES.includes(String(input.sessionType || input.session_type || '').trim())
+    ? String(input.sessionType || input.session_type).trim()
+    : 'lectiva';
+
+  return {
+    academicYearId:
+      typeof input.academicYearId === 'string'
+        ? input.academicYearId
+        : input.academic_year_id != null
+          ? String(input.academic_year_id)
+          : '',
+    groupSubjectId:
+      typeof input.groupSubjectId === 'string'
+        ? input.groupSubjectId
+        : input.group_subject_id != null
+          ? String(input.group_subject_id)
+          : '',
+    teacherAssignmentId:
+      typeof input.teacherAssignmentId === 'string'
+        ? input.teacherAssignmentId
+        : input.teacher_assignment_id != null
+          ? String(input.teacher_assignment_id)
+          : '',
+    dayOfWeek:
+      typeof input.dayOfWeek === 'string'
+        ? input.dayOfWeek
+        : input.day_of_week != null
+          ? String(input.day_of_week)
+          : '1',
+    timeSlotId:
+      typeof input.timeSlotId === 'string'
+        ? input.timeSlotId
+        : input.time_slot_id != null
+          ? String(input.time_slot_id)
+          : '',
+    classroomId:
+      typeof input.classroomId === 'string'
+        ? input.classroomId
+        : input.classroom_id != null
+          ? String(input.classroom_id)
+          : '',
+    sessionType,
+    notes: typeof input.notes === 'string' ? input.notes.trim().slice(0, 600) : '',
   };
 }
 
@@ -803,14 +966,410 @@ async function createEnrollment(data) {
   });
 }
 
+async function getTimetablePageData(query = {}) {
+  const courses = await academicConfigModel.listAcademicYears({});
+  const selectedCourse = resolveSelectedCourse(courses, query.courseId);
+  const classroomFilters = normalizeClassroomFilters(query);
+
+  if (!selectedCourse) {
+    return {
+      courses,
+      selectedCourse: null,
+      classroomFilters,
+      timeSlots: [],
+      schoolDays: [],
+      classrooms: [],
+      groupSubjects: [],
+      teacherAssignments: [],
+      sessions: [],
+      stats: {
+        slotsCount: 0,
+        schoolDaysCount: 0,
+        classroomsCount: 0,
+        sessionsCount: 0,
+      },
+    };
+  }
+
+  const [timeSlots, schoolDays, classrooms, groupSubjects, teacherAssignments, sessions] = await Promise.all([
+    academicConfigModel.listAcademicTimeSlotsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicSchoolDaysByYear(selectedCourse.id),
+    academicConfigModel.listAcademicClassrooms(classroomFilters),
+    academicConfigModel.listAcademicGroupSubjectsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicTeacherAssignmentsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicTimetableSessionsByYear(selectedCourse.id),
+  ]);
+
+  return {
+    courses,
+    selectedCourse,
+    classroomFilters,
+    timeSlots,
+    schoolDays,
+    classrooms,
+    groupSubjects,
+    teacherAssignments,
+    sessions,
+    stats: {
+      slotsCount: timeSlots.length,
+      schoolDaysCount: schoolDays.filter((day) => day.is_school_day).length,
+      classroomsCount: classrooms.length,
+      sessionsCount: sessions.length,
+    },
+  };
+}
+
+async function createTimeSlot(data) {
+  const academicYearId = Number(data.academicYearId);
+  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
+
+  if (!academicYear) {
+    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
+  }
+
+  if (data.endTime <= data.startTime) {
+    throw createValidationError('endTime', 'La hora de fin debe ser posterior a la hora de inicio.');
+  }
+
+  return academicConfigModel.createAcademicTimeSlot({
+    academicYearId,
+    label: data.label,
+    slotOrder: Number(data.slotOrder),
+    startTime: data.startTime,
+    endTime: data.endTime,
+    isBreak: normalizeBooleanFlag(data.isBreak, false),
+  });
+}
+
+async function upsertSchoolDay(data) {
+  const academicYearId = Number(data.academicYearId);
+  const dayOfWeek = Number(data.dayOfWeek);
+  const academicYear = await academicConfigModel.findAcademicYearById(academicYearId);
+
+  if (!academicYear) {
+    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
+  }
+
+  const current = await academicConfigModel.findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek);
+  const payload = {
+    label: data.label,
+    isSchoolDay: normalizeBooleanFlag(data.isSchoolDay, true),
+  };
+
+  if (current) {
+    return academicConfigModel.updateAcademicSchoolDay(current.id, payload);
+  }
+
+  return academicConfigModel.createAcademicSchoolDay({
+    academicYearId,
+    dayOfWeek,
+    ...payload,
+  });
+}
+
+async function createClassroom(data) {
+  return academicConfigModel.createAcademicClassroom({
+    code: data.code,
+    name: data.name,
+    kind: data.kind,
+    capacity: Number(data.capacity),
+    isActive: normalizeBooleanFlag(data.isActive, true),
+  });
+}
+
+async function createTimetableSession(data, currentUserId) {
+  const academicYearId = Number(data.academicYearId);
+  const groupSubjectId = Number(data.groupSubjectId);
+  const dayOfWeek = Number(data.dayOfWeek);
+  const timeSlotId = Number(data.timeSlotId);
+  const teacherAssignmentId = data.teacherAssignmentId ? Number(data.teacherAssignmentId) : null;
+  const classroomId = data.classroomId ? Number(data.classroomId) : null;
+  const sessionType = TIMETABLE_SESSION_TYPES.includes(String(data.sessionType || '').trim())
+    ? String(data.sessionType).trim()
+    : 'lectiva';
+
+  const [academicYear, groupSubject, timeSlot, schoolDay, teacherAssignment, classroom] = await Promise.all([
+    academicConfigModel.findAcademicYearById(academicYearId),
+    academicConfigModel.findAcademicGroupSubjectById(groupSubjectId),
+    academicConfigModel.findAcademicTimeSlotById(timeSlotId),
+    academicConfigModel.findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek),
+    teacherAssignmentId ? academicConfigModel.findAcademicTeacherAssignmentById(teacherAssignmentId) : Promise.resolve(null),
+    classroomId ? academicConfigModel.findAcademicClassroomById(classroomId) : Promise.resolve(null),
+  ]);
+
+  if (!academicYear) {
+    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
+  }
+
+  if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
+    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+  }
+
+  if (!timeSlot || Number(timeSlot.academic_year_id) !== academicYearId) {
+    throw createValidationError('timeSlotId', 'La franja horaria seleccionada no pertenece al curso indicado.');
+  }
+
+  if (!schoolDay || !schoolDay.is_school_day) {
+    throw createValidationError('dayOfWeek', 'El dia seleccionado no es lectivo para ese curso.');
+  }
+
+  if (teacherAssignment) {
+    if (
+      Number(teacherAssignment.academic_year_id) !== academicYearId ||
+      Number(teacherAssignment.group_subject_id) !== groupSubjectId
+    ) {
+      throw createValidationError(
+        'teacherAssignmentId',
+        'La asignacion docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
+      );
+    }
+  }
+
+  if (!teacherAssignment && sessionType === 'lectiva') {
+    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignacion docente.');
+  }
+
+  if (classroomId && (!classroom || !classroom.is_active)) {
+    throw createValidationError('classroomId', 'El aula seleccionada no existe o esta inactiva.');
+  }
+
+  return academicConfigModel.createAcademicTimetableSession({
+    academicYearId,
+    groupSubjectId,
+    teacherAssignmentId,
+    dayOfWeek,
+    timeSlotId,
+    classroomId,
+    sessionType,
+    notes: data.notes || null,
+    createdBy: currentUserId,
+  });
+}
+
+function buildConflictSignature(session) {
+  return `${session.day_of_week}:${session.time_slot_id}`;
+}
+
+async function detectPlanningConflictsForYear(academicYearId, currentUserId) {
+  const course = await academicConfigModel.findAcademicYearById(academicYearId);
+
+  if (!course) {
+    throw createValidationError('academicYearId', 'El curso escolar seleccionado no existe.');
+  }
+
+  const sessions = await academicConfigModel.listAcademicTimetableSessionsByYear(academicYearId);
+  await academicConfigModel.deleteOpenAcademicPlanningConflictsByYear(academicYearId);
+
+  let createdCount = 0;
+
+  async function createConflict(payload) {
+    await academicConfigModel.createAcademicPlanningConflict({
+      academicYearId,
+      severity: 'blocking',
+      status: 'open',
+      resolvedAt: null,
+      resolvedBy: null,
+      ...payload,
+    });
+    createdCount += 1;
+  }
+
+  const teacherBuckets = new Map();
+  const groupBuckets = new Map();
+  const classroomBuckets = new Map();
+
+  for (const session of sessions) {
+    const signature = buildConflictSignature(session);
+
+    if (session.teacher_id) {
+      const teacherKey = `${session.teacher_id}:${signature}`;
+      if (!teacherBuckets.has(teacherKey)) {
+        teacherBuckets.set(teacherKey, []);
+      }
+      teacherBuckets.get(teacherKey).push(session);
+    }
+
+    const groupKey = `${session.group_id}:${signature}`;
+    if (!groupBuckets.has(groupKey)) {
+      groupBuckets.set(groupKey, []);
+    }
+    groupBuckets.get(groupKey).push(session);
+
+    if (session.classroom_id) {
+      const classroomKey = `${session.classroom_id}:${signature}`;
+      if (!classroomBuckets.has(classroomKey)) {
+        classroomBuckets.set(classroomKey, []);
+      }
+      classroomBuckets.get(classroomKey).push(session);
+    }
+
+    if (!session.classroom_id && session.session_type === 'lectiva') {
+      await createConflict({
+        conflictType: 'missing_classroom',
+        dayOfWeek: session.day_of_week,
+        timeSlotId: session.time_slot_id,
+        teacherId: session.teacher_id || null,
+        groupId: session.group_id || null,
+        classroomId: null,
+        sessionId: session.id,
+        details: `Sesion ${session.id} sin aula asignada.`,
+      });
+    }
+
+    if (!session.teacher_assignment_id && session.session_type === 'lectiva') {
+      await createConflict({
+        conflictType: 'missing_assignment',
+        dayOfWeek: session.day_of_week,
+        timeSlotId: session.time_slot_id,
+        teacherId: null,
+        groupId: session.group_id || null,
+        classroomId: session.classroom_id || null,
+        sessionId: session.id,
+        details: `Sesion ${session.id} sin asignacion docente.`,
+      });
+    }
+  }
+
+  for (const bucket of teacherBuckets.values()) {
+    if (bucket.length < 2) {
+      continue;
+    }
+
+    const sessionIds = bucket.map((row) => row.id).join(', ');
+    await createConflict({
+      conflictType: 'teacher_overlap',
+      dayOfWeek: bucket[0].day_of_week,
+      timeSlotId: bucket[0].time_slot_id,
+      teacherId: bucket[0].teacher_id,
+      groupId: null,
+      classroomId: null,
+      sessionId: bucket[0].id,
+      details: `Solape de docente detectado en sesiones ${sessionIds}.`,
+    });
+  }
+
+  for (const bucket of groupBuckets.values()) {
+    if (bucket.length < 2) {
+      continue;
+    }
+
+    const sessionIds = bucket.map((row) => row.id).join(', ');
+    await createConflict({
+      conflictType: 'group_overlap',
+      dayOfWeek: bucket[0].day_of_week,
+      timeSlotId: bucket[0].time_slot_id,
+      teacherId: null,
+      groupId: bucket[0].group_id,
+      classroomId: null,
+      sessionId: bucket[0].id,
+      details: `Solape de grupo detectado en sesiones ${sessionIds}.`,
+    });
+  }
+
+  for (const bucket of classroomBuckets.values()) {
+    if (bucket.length < 2) {
+      continue;
+    }
+
+    const sessionIds = bucket.map((row) => row.id).join(', ');
+    await createConflict({
+      conflictType: 'classroom_overlap',
+      dayOfWeek: bucket[0].day_of_week,
+      timeSlotId: bucket[0].time_slot_id,
+      teacherId: null,
+      groupId: null,
+      classroomId: bucket[0].classroom_id,
+      sessionId: bucket[0].id,
+      details: `Solape de aula detectado en sesiones ${sessionIds}.`,
+    });
+  }
+
+  return {
+    createdCount,
+    processedSessions: sessions.length,
+    generatedBy: currentUserId,
+  };
+}
+
+async function getConflictsPageData(query = {}) {
+  const courses = await academicConfigModel.listAcademicYears({});
+  const selectedCourse = resolveSelectedCourse(courses, query.courseId);
+  const conflictFilters = normalizeConflictFilters(query);
+
+  if (!selectedCourse) {
+    return {
+      courses,
+      selectedCourse: null,
+      conflictFilters,
+      conflicts: [],
+      stats: {
+        total: 0,
+        openCount: 0,
+        blockingOpenCount: 0,
+        resolvedCount: 0,
+      },
+    };
+  }
+
+  const conflicts = await academicConfigModel.listAcademicPlanningConflictsByYear(selectedCourse.id, {
+    status: conflictFilters.status || null,
+    severity: conflictFilters.severity || null,
+    conflictType: conflictFilters.conflictType || null,
+  });
+
+  const openCount = conflicts.filter((item) => item.status === 'open').length;
+  const blockingOpenCount = conflicts.filter((item) => item.status === 'open' && item.severity === 'blocking').length;
+  const resolvedCount = conflicts.filter((item) => item.status === 'resolved').length;
+
+  return {
+    courses,
+    selectedCourse,
+    conflictFilters,
+    conflicts,
+    stats: {
+      total: conflicts.length,
+      openCount,
+      blockingOpenCount,
+      resolvedCount,
+    },
+  };
+}
+
+async function updateConflictStatus(data, currentUserId) {
+  const conflictId = Number(data.conflictId);
+  const status = CONFLICT_STATUSES.includes(String(data.status || '').trim()) ? String(data.status).trim() : 'open';
+  const conflict = await academicConfigModel.findAcademicPlanningConflictById(conflictId);
+
+  if (!conflict) {
+    throw createValidationError('conflictId', 'El conflicto seleccionado no existe.');
+  }
+
+  const resolvedAt = status === 'resolved' ? new Date().toISOString() : null;
+  const resolvedBy = status === 'resolved' ? currentUserId : null;
+
+  return academicConfigModel.updateAcademicPlanningConflictStatus(conflictId, {
+    status,
+    resolvedAt,
+    resolvedBy,
+  });
+}
+
 module.exports = {
   COURSE_STATUSES,
   SUBJECT_KINDS,
   GROUP_SHIFTS,
   ASSIGNMENT_ROLES,
   ENROLLMENT_STATUSES,
+  CLASSROOM_KINDS,
+  TIMETABLE_SESSION_TYPES,
+  CONFLICT_TYPES,
+  CONFLICT_SEVERITIES,
+  CONFLICT_STATUSES,
+  SCHOOL_DAY_LABELS,
   normalizeCourseFilters,
   normalizeSubjectFilters,
+  normalizeClassroomFilters,
+  normalizeConflictFilters,
   getCourseFormValues,
   getStageFormValues,
   getLevelFormValues,
@@ -821,6 +1380,10 @@ module.exports = {
   getTeacherAssignmentFormValues,
   getTutorshipFormValues,
   getEnrollmentFormValues,
+  getTimeSlotFormValues,
+  getSchoolDayFormValues,
+  getClassroomFormValues,
+  getTimetableSessionFormValues,
   getCoursesPageData,
   createAcademicYear,
   getStructurePageData,
@@ -836,4 +1399,12 @@ module.exports = {
   createTutorship,
   getEnrollmentsPageData,
   createEnrollment,
+  getTimetablePageData,
+  createTimeSlot,
+  upsertSchoolDay,
+  createClassroom,
+  createTimetableSession,
+  detectPlanningConflictsForYear,
+  getConflictsPageData,
+  updateConflictStatus,
 };

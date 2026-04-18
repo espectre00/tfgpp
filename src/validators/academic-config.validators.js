@@ -6,6 +6,9 @@ const {
   SUBJECT_KINDS,
   ASSIGNMENT_ROLES,
   ENROLLMENT_STATUSES,
+  CLASSROOM_KINDS,
+  TIMETABLE_SESSION_TYPES,
+  CONFLICT_STATUSES,
 } = require('../services/academic-config.service');
 
 const positiveId = (field, label) =>
@@ -229,6 +232,130 @@ const createAcademicEnrollmentValidator = [
     .withMessage('La fecha de fin de matricula no es valida.'),
 ];
 
+const createAcademicTimeSlotValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+  body('label')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la etiqueta de la franja.')
+    .isLength({ min: 2, max: 40 })
+    .withMessage('La etiqueta de la franja debe tener entre 2 y 40 caracteres.'),
+  body('slotOrder')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el orden de la franja.')
+    .isInt({ min: 1, max: 30 })
+    .withMessage('El orden de la franja debe estar entre 1 y 30.'),
+  body('startTime')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la hora de inicio.')
+    .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .withMessage('La hora de inicio no es valida.'),
+  body('endTime')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la hora de fin.')
+    .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .withMessage('La hora de fin no es valida.'),
+  body('isBreak')
+    .trim()
+    .isIn(['0', '1'])
+    .withMessage('El indicador de recreo no es valido.'),
+];
+
+const upsertAcademicSchoolDayValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+  body('dayOfWeek')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el dia de la semana.')
+    .isInt({ min: 1, max: 7 })
+    .withMessage('El dia de la semana no es valido.'),
+  body('label')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la etiqueta del dia.')
+    .isLength({ min: 2, max: 30 })
+    .withMessage('La etiqueta del dia debe tener entre 2 y 30 caracteres.'),
+  body('isSchoolDay')
+    .trim()
+    .isIn(['0', '1'])
+    .withMessage('El estado lectivo del dia no es valido.'),
+];
+
+const createAcademicClassroomValidator = [
+  body('code')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el codigo del aula.')
+    .isLength({ min: 2, max: 24 })
+    .withMessage('El codigo del aula debe tener entre 2 y 24 caracteres.'),
+  body('name')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el nombre del aula.')
+    .isLength({ min: 2, max: 80 })
+    .withMessage('El nombre del aula debe tener entre 2 y 80 caracteres.'),
+  body('kind')
+    .trim()
+    .isIn(CLASSROOM_KINDS)
+    .withMessage('El tipo de aula no es valido.'),
+  body('capacity')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar la capacidad del aula.')
+    .isInt({ min: 1, max: 120 })
+    .withMessage('La capacidad del aula debe estar entre 1 y 120.'),
+  body('isActive')
+    .trim()
+    .isIn(['0', '1'])
+    .withMessage('El estado del aula no es valido.'),
+];
+
+const createAcademicTimetableSessionValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+  positiveId('groupSubjectId', 'una combinacion grupo-asignatura'),
+  body('teacherAssignmentId')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isInt({ min: 1 })
+    .withMessage('La asignacion docente no es valida.'),
+  body('dayOfWeek')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el dia de la semana.')
+    .isInt({ min: 1, max: 7 })
+    .withMessage('El dia de la semana no es valido.'),
+  positiveId('timeSlotId', 'una franja horaria'),
+  body('classroomId')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isInt({ min: 1 })
+    .withMessage('El aula seleccionada no es valida.'),
+  body('sessionType')
+    .trim()
+    .isIn(TIMETABLE_SESSION_TYPES)
+    .withMessage('El tipo de sesion no es valido.'),
+  body('notes')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 600 })
+    .withMessage('Las notas no pueden superar los 600 caracteres.'),
+];
+
+const recalculateAcademicConflictsValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+];
+
+const updateAcademicConflictStatusValidator = [
+  positiveId('conflictId', 'un conflicto'),
+  body('status')
+    .trim()
+    .isIn(CONFLICT_STATUSES)
+    .withMessage('El estado del conflicto no es valido.'),
+];
+
 module.exports = {
   createAcademicYearValidator,
   createAcademicStageValidator,
@@ -240,4 +367,10 @@ module.exports = {
   createAcademicTeacherAssignmentValidator,
   createAcademicTutorshipValidator,
   createAcademicEnrollmentValidator,
+  createAcademicTimeSlotValidator,
+  upsertAcademicSchoolDayValidator,
+  createAcademicClassroomValidator,
+  createAcademicTimetableSessionValidator,
+  recalculateAcademicConflictsValidator,
+  updateAcademicConflictStatusValidator,
 };

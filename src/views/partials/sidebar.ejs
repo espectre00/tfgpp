@@ -92,6 +92,24 @@
             <span class="nav-link-label">Config. matriculas</span>
           </span>
         </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/horarios') ? 'is-active' : '' %>"
+          href="/admin/config-academica/horarios"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+            <span class="nav-link-label">Config. horarios</span>
+          </span>
+        </a>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica/conflictos') ? 'is-active' : '' %>"
+          href="/admin/config-academica/conflictos"
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <span class="nav-link-label">Config. conflictos</span>
+          </span>
+        </a>
         <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
           <span class="nav-link-main">
             <span class="material-symbols-outlined" aria-hidden="true">group</span>

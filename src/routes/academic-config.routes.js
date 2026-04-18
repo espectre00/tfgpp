@@ -14,6 +14,12 @@ const {
   createAcademicTeacherAssignmentValidator,
   createAcademicTutorshipValidator,
   createAcademicEnrollmentValidator,
+  createAcademicTimeSlotValidator,
+  upsertAcademicSchoolDayValidator,
+  createAcademicClassroomValidator,
+  createAcademicTimetableSessionValidator,
+  recalculateAcademicConflictsValidator,
+  updateAcademicConflictStatusValidator,
 } = require('../validators/academic-config.validators');
 
 const router = express.Router();
@@ -60,6 +66,40 @@ router.post(
   '/admin/config-academica/matriculas',
   createAcademicEnrollmentValidator,
   academicConfigController.createEnrollment
+);
+
+router.get('/admin/config-academica/horarios', academicConfigController.showTimetable);
+router.post(
+  '/admin/config-academica/horarios/franjas',
+  createAcademicTimeSlotValidator,
+  academicConfigController.createTimeSlot
+);
+router.post(
+  '/admin/config-academica/horarios/dias',
+  upsertAcademicSchoolDayValidator,
+  academicConfigController.upsertSchoolDay
+);
+router.post(
+  '/admin/config-academica/horarios/aulas',
+  createAcademicClassroomValidator,
+  academicConfigController.createClassroom
+);
+router.post(
+  '/admin/config-academica/horarios/sesiones',
+  createAcademicTimetableSessionValidator,
+  academicConfigController.createTimetableSession
+);
+
+router.get('/admin/config-academica/conflictos', academicConfigController.showConflicts);
+router.post(
+  '/admin/config-academica/conflictos/recalcular',
+  recalculateAcademicConflictsValidator,
+  academicConfigController.recalculateConflicts
+);
+router.post(
+  '/admin/config-academica/conflictos/estado',
+  updateAcademicConflictStatusValidator,
+  academicConfigController.updateConflictStatus
 );
 
 module.exports = router;

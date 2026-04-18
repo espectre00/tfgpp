@@ -775,6 +775,476 @@ async function findActiveEnrollmentByYearStudent(academicYearId, studentId) {
   );
 }
 
+async function listAcademicTimeSlotsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, academic_year_id, label, slot_order, start_time, end_time, is_break, created_at, updated_at
+    FROM academic_time_slots
+    WHERE academic_year_id = ?
+    ORDER BY slot_order ASC, start_time ASC, id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicTimeSlotById(timeSlotId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, label, slot_order, start_time, end_time, is_break, created_at, updated_at
+    FROM academic_time_slots
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [timeSlotId]
+  );
+}
+
+async function createAcademicTimeSlot(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_time_slots (academic_year_id, label, slot_order, start_time, end_time, is_break)
+    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.label, data.slotOrder, data.startTime, data.endTime, data.isBreak]
+  );
+
+  return findAcademicTimeSlotById(result.lastID);
+}
+
+async function listAcademicSchoolDaysByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
+    FROM academic_school_days
+    WHERE academic_year_id = ?
+    ORDER BY day_of_week ASC, id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
+    FROM academic_school_days
+    WHERE academic_year_id = ?
+      AND day_of_week = ?
+    LIMIT 1
+  `,
+    [academicYearId, dayOfWeek]
+  );
+}
+
+async function createAcademicSchoolDay(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_school_days (academic_year_id, day_of_week, label, is_school_day)
+    VALUES (?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.academicYearId, data.dayOfWeek, data.label, data.isSchoolDay]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
+    FROM academic_school_days
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function updateAcademicSchoolDay(schoolDayId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_school_days
+    SET label = ?,
+        is_school_day = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.label, data.isSchoolDay, schoolDayId]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
+    FROM academic_school_days
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [schoolDayId]
+  );
+}
+
+async function listAcademicClassrooms(filters = {}) {
+  const db = await getDb();
+  const clauses = [];
+  const params = [];
+
+  if (filters.search) {
+    clauses.push('(LOWER(code) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?))');
+    params.push(`%${filters.search}%`, `%${filters.search}%`);
+  }
+
+  if (filters.active !== null && typeof filters.active !== 'undefined') {
+    clauses.push('is_active = ?');
+    params.push(Boolean(filters.active));
+  }
+
+  const whereClause = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+
+  return db.all(
+    `
+    SELECT id, code, name, kind, capacity, is_active, created_at, updated_at
+    FROM academic_classrooms
+    ${whereClause}
+    ORDER BY is_active DESC, kind ASC, code ASC, id ASC
+  `,
+    params
+  );
+}
+
+async function findAcademicClassroomById(classroomId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, code, name, kind, capacity, is_active, created_at, updated_at
+    FROM academic_classrooms
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [classroomId]
+  );
+}
+
+async function createAcademicClassroom(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_classrooms (code, name, kind, capacity, is_active)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [data.code, data.name, data.kind, data.capacity, data.isActive]
+  );
+
+  return findAcademicClassroomById(result.lastID);
+}
+
+async function findAcademicTeacherAssignmentById(teacherAssignmentId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_subject_id, teacher_id, assignment_role, created_at, updated_at
+    FROM academic_teacher_assignments
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [teacherAssignmentId]
+  );
+}
+
+async function listAcademicTimetableSessionsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_timetable_sessions.id,
+      academic_timetable_sessions.academic_year_id,
+      academic_timetable_sessions.group_subject_id,
+      academic_timetable_sessions.teacher_assignment_id,
+      academic_timetable_sessions.day_of_week,
+      academic_timetable_sessions.time_slot_id,
+      academic_timetable_sessions.classroom_id,
+      academic_timetable_sessions.session_type,
+      academic_timetable_sessions.notes,
+      academic_timetable_sessions.created_by,
+      academic_timetable_sessions.created_at,
+      academic_timetable_sessions.updated_at,
+      academic_time_slots.label AS time_slot_label,
+      academic_time_slots.slot_order AS time_slot_order,
+      academic_time_slots.start_time AS time_slot_start_time,
+      academic_time_slots.end_time AS time_slot_end_time,
+      academic_config_groups.id AS group_id,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_levels.level_order,
+      academic_stages.name AS stage_name,
+      academic_stages.stage_order,
+      academic_catalog_subjects.id AS subject_id,
+      academic_catalog_subjects.code AS subject_code,
+      academic_catalog_subjects.name AS subject_name,
+      academic_teacher_assignments.teacher_id,
+      academic_teacher_assignments.assignment_role,
+      users.full_name AS teacher_name,
+      users.username AS teacher_username,
+      academic_classrooms.code AS classroom_code,
+      academic_classrooms.name AS classroom_name,
+      academic_classrooms.kind AS classroom_kind
+    FROM academic_timetable_sessions
+    INNER JOIN academic_group_subjects ON academic_group_subjects.id = academic_timetable_sessions.group_subject_id
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_group_subjects.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    INNER JOIN academic_catalog_subjects ON academic_catalog_subjects.id = academic_group_subjects.subject_id
+    INNER JOIN academic_time_slots ON academic_time_slots.id = academic_timetable_sessions.time_slot_id
+    LEFT JOIN academic_teacher_assignments ON academic_teacher_assignments.id = academic_timetable_sessions.teacher_assignment_id
+    LEFT JOIN users ON users.id = academic_teacher_assignments.teacher_id
+    LEFT JOIN academic_classrooms ON academic_classrooms.id = academic_timetable_sessions.classroom_id
+    WHERE academic_timetable_sessions.academic_year_id = ?
+    ORDER BY
+      academic_timetable_sessions.day_of_week ASC,
+      academic_time_slots.slot_order ASC,
+      academic_stages.stage_order ASC,
+      academic_levels.level_order ASC,
+      academic_config_groups.name ASC,
+      academic_catalog_subjects.name ASC,
+      academic_timetable_sessions.id ASC
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicTimetableSessionById(sessionId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT
+      id,
+      academic_year_id,
+      group_subject_id,
+      teacher_assignment_id,
+      day_of_week,
+      time_slot_id,
+      classroom_id,
+      session_type,
+      notes,
+      created_by,
+      created_at,
+      updated_at
+    FROM academic_timetable_sessions
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [sessionId]
+  );
+}
+
+async function createAcademicTimetableSession(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_timetable_sessions (
+      academic_year_id,
+      group_subject_id,
+      teacher_assignment_id,
+      day_of_week,
+      time_slot_id,
+      classroom_id,
+      session_type,
+      notes,
+      created_by
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [
+      data.academicYearId,
+      data.groupSubjectId,
+      data.teacherAssignmentId,
+      data.dayOfWeek,
+      data.timeSlotId,
+      data.classroomId,
+      data.sessionType,
+      data.notes,
+      data.createdBy,
+    ]
+  );
+
+  return findAcademicTimetableSessionById(result.lastID);
+}
+
+async function listAcademicPlanningConflictsByYear(academicYearId, filters = {}) {
+  const db = await getDb();
+  const clauses = ['academic_planning_conflicts.academic_year_id = ?'];
+  const params = [academicYearId];
+
+  if (filters.status) {
+    clauses.push('academic_planning_conflicts.status = ?');
+    params.push(filters.status);
+  }
+
+  if (filters.severity) {
+    clauses.push('academic_planning_conflicts.severity = ?');
+    params.push(filters.severity);
+  }
+
+  if (filters.conflictType) {
+    clauses.push('academic_planning_conflicts.conflict_type = ?');
+    params.push(filters.conflictType);
+  }
+
+  return db.all(
+    `
+    SELECT
+      academic_planning_conflicts.id,
+      academic_planning_conflicts.academic_year_id,
+      academic_planning_conflicts.conflict_type,
+      academic_planning_conflicts.severity,
+      academic_planning_conflicts.status,
+      academic_planning_conflicts.day_of_week,
+      academic_planning_conflicts.time_slot_id,
+      academic_planning_conflicts.teacher_id,
+      academic_planning_conflicts.group_id,
+      academic_planning_conflicts.classroom_id,
+      academic_planning_conflicts.session_id,
+      academic_planning_conflicts.details,
+      academic_planning_conflicts.detected_at,
+      academic_planning_conflicts.resolved_at,
+      academic_planning_conflicts.resolved_by,
+      academic_planning_conflicts.created_at,
+      academic_planning_conflicts.updated_at,
+      academic_time_slots.label AS time_slot_label,
+      academic_time_slots.slot_order AS time_slot_order,
+      users.full_name AS teacher_name,
+      users.username AS teacher_username,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name,
+      academic_classrooms.code AS classroom_code,
+      academic_classrooms.name AS classroom_name,
+      academic_timetable_sessions.day_of_week AS session_day_of_week,
+      academic_timetable_sessions.time_slot_id AS session_time_slot_id
+    FROM academic_planning_conflicts
+    LEFT JOIN academic_time_slots ON academic_time_slots.id = academic_planning_conflicts.time_slot_id
+    LEFT JOIN users ON users.id = academic_planning_conflicts.teacher_id
+    LEFT JOIN academic_config_groups ON academic_config_groups.id = academic_planning_conflicts.group_id
+    LEFT JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    LEFT JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    LEFT JOIN academic_classrooms ON academic_classrooms.id = academic_planning_conflicts.classroom_id
+    LEFT JOIN academic_timetable_sessions ON academic_timetable_sessions.id = academic_planning_conflicts.session_id
+    WHERE ${clauses.join(' AND ')}
+    ORDER BY
+      CASE WHEN academic_planning_conflicts.status = 'open' THEN 0 ELSE 1 END ASC,
+      CASE WHEN academic_planning_conflicts.severity = 'blocking' THEN 0 ELSE 1 END ASC,
+      academic_planning_conflicts.detected_at DESC,
+      academic_planning_conflicts.id DESC
+  `,
+    params
+  );
+}
+
+async function createAcademicPlanningConflict(data) {
+  const db = await getDb();
+  const result = await db.run(
+    `
+    INSERT INTO academic_planning_conflicts (
+      academic_year_id,
+      conflict_type,
+      severity,
+      status,
+      day_of_week,
+      time_slot_id,
+      teacher_id,
+      group_id,
+      classroom_id,
+      session_id,
+      details,
+      resolved_at,
+      resolved_by
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    [
+      data.academicYearId,
+      data.conflictType,
+      data.severity,
+      data.status,
+      data.dayOfWeek,
+      data.timeSlotId,
+      data.teacherId,
+      data.groupId,
+      data.classroomId,
+      data.sessionId,
+      data.details,
+      data.resolvedAt,
+      data.resolvedBy,
+    ]
+  );
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, conflict_type, severity, status, day_of_week, time_slot_id, teacher_id, group_id, classroom_id, session_id, details, detected_at, resolved_at, resolved_by, created_at, updated_at
+    FROM academic_planning_conflicts
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
+}
+
+async function deleteOpenAcademicPlanningConflictsByYear(academicYearId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_planning_conflicts
+    WHERE academic_year_id = ?
+      AND status = 'open'
+  `,
+    [academicYearId]
+  );
+}
+
+async function findAcademicPlanningConflictById(conflictId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, conflict_type, severity, status, day_of_week, time_slot_id, teacher_id, group_id, classroom_id, session_id, details, detected_at, resolved_at, resolved_by, created_at, updated_at
+    FROM academic_planning_conflicts
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [conflictId]
+  );
+}
+
+async function updateAcademicPlanningConflictStatus(conflictId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_planning_conflicts
+    SET status = ?,
+        resolved_at = ?,
+        resolved_by = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.status, data.resolvedAt, data.resolvedBy, conflictId]
+  );
+
+  return findAcademicPlanningConflictById(conflictId);
+}
+
 module.exports = {
   listAcademicYears,
   getAcademicYearStats,
@@ -815,4 +1285,23 @@ module.exports = {
   createAcademicStudentEnrollment,
   findActiveEnrollmentByYearStudent,
   updateAcademicStudentEnrollmentStatus,
+  listAcademicTimeSlotsByYear,
+  findAcademicTimeSlotById,
+  createAcademicTimeSlot,
+  listAcademicSchoolDaysByYear,
+  findAcademicSchoolDayByYearDay,
+  createAcademicSchoolDay,
+  updateAcademicSchoolDay,
+  listAcademicClassrooms,
+  findAcademicClassroomById,
+  createAcademicClassroom,
+  findAcademicTeacherAssignmentById,
+  listAcademicTimetableSessionsByYear,
+  findAcademicTimetableSessionById,
+  createAcademicTimetableSession,
+  listAcademicPlanningConflictsByYear,
+  createAcademicPlanningConflict,
+  deleteOpenAcademicPlanningConflictsByYear,
+  findAcademicPlanningConflictById,
+  updateAcademicPlanningConflictStatus,
 };
