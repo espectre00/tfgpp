@@ -1,10 +1,12 @@
-document.addEventListener('DOMContentLoaded', () => {
+function initAcademicConfigTimetableGrid() {
   const gridElement = document.querySelector('[data-acfg-timetable-grid]');
   const modal = document.querySelector('[data-acfg-grid-modal]');
 
-  if (!gridElement || !modal) {
+  if (!gridElement || !modal || gridElement.dataset.acfgGridInitialized === '1') {
     return;
   }
+
+  gridElement.dataset.acfgGridInitialized = '1';
 
   const form = modal.querySelector('[data-acfg-grid-form]');
   const title = modal.querySelector('[data-acfg-grid-title]');
@@ -15,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeButtons = Array.from(modal.querySelectorAll('[data-acfg-grid-close]'));
   const groupSubjectSelect = form.querySelector('select[name="groupSubjectId"]');
   const teacherAssignmentSelect = form.querySelector('select[name="teacherAssignmentId"]');
-  const classroomSelect = form.querySelector('select[name="classroomId"]');
   const sessionTypeSelect = form.querySelector('select[name="sessionType"]');
   const notesInput = form.querySelector('textarea[name="notes"]');
   const dayOfWeekInput = form.querySelector('input[name="dayOfWeek"]');
@@ -127,7 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setSelectValue(groupSubjectSelect, cell.dataset.groupSubjectId || '');
     syncTeacherAssignmentOptions();
     setSelectValue(teacherAssignmentSelect, cell.dataset.teacherAssignmentId || '');
-    setSelectValue(classroomSelect, cell.dataset.classroomId || '');
     setSelectValue(sessionTypeSelect, cell.dataset.sessionType || 'lectiva');
     notesInput.value = String(cell.dataset.notes || '');
 
@@ -195,6 +195,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const reloadPage = () => {
+    if (window.__acfgLiveRefresh && typeof window.__acfgLiveRefresh === 'function') {
+      window.__acfgLiveRefresh(returnUrl);
+      return;
+    }
+
     window.location.assign(returnUrl);
   };
 
@@ -265,7 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = getPayload();
         delete payload.groupSubjectId;
         delete payload.teacherAssignmentId;
-        delete payload.classroomId;
         delete payload.sessionType;
         delete payload.notes;
 
@@ -277,4 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
+}
+
+window.initAcademicConfigTimetableGrid = initAcademicConfigTimetableGrid;
+document.addEventListener('DOMContentLoaded', initAcademicConfigTimetableGrid);

@@ -1,7 +1,7 @@
 <%
   const checkpointLabelMap = {
     structure: 'Estructura',
-    teaching: 'Docencia y matriculas',
+    teaching: 'Docencia y alumnado',
     timetable: 'Horario',
     conflicts: 'Conflictos',
   };
@@ -125,6 +125,14 @@
           </button>
         </form>
 
+        <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/borrador" class="academic-config-inline-form">
+          <input type="hidden" name="reason" value="Paso manual a borrador desde checklist final" />
+          <button type="submit" class="users-secondary-action" <%= canDraft ? '' : 'disabled' %>>
+            <span class="material-symbols-outlined" aria-hidden="true">edit_document</span>
+            <span>Pasar a borrador</span>
+          </button>
+        </form>
+
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="academic-config-inline-form">
           <input type="hidden" name="reason" value="Publicacion manual desde checklist final" />
           <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %> data-onboarding="checklist-publish">
@@ -152,6 +160,9 @@
             </a>
           </div>
         <% } %>
+      <% } %>
+      <% if (!canDraft) { %>
+        <p class="users-muted-cell">El curso ya esta en borrador.</p>
       <% } %>
       <% if (!canClose) { %>
         <p class="users-muted-cell">Solo se puede cerrar un curso cuando ya esta publicado.</p>

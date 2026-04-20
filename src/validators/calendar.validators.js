@@ -82,13 +82,6 @@ const scheduleSubjectValidator = body('subjectName')
   .isLength({ min: 2, max: 120 })
   .withMessage('La asignatura debe tener entre 2 y 120 caracteres.');
 
-const scheduleClassroomValidator = body('classroom')
-  .trim()
-  .notEmpty()
-  .withMessage('Debes indicar el aula.')
-  .isLength({ min: 2, max: 120 })
-  .withMessage('El aula debe tener entre 2 y 120 caracteres.');
-
 const generalEventValidator = [
   eventTitleValidator,
   eventDescriptionValidator,
@@ -115,7 +108,6 @@ const scheduleBlockValidator = [
   endTimeValidator,
   scheduleGroupValidator,
   scheduleSubjectValidator,
-  scheduleClassroomValidator,
 ];
 
 module.exports = {

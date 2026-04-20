@@ -1,5 +1,84 @@
 const { getDb } = require('../database/connection');
 
+let studentColumnsPromise;
+
+async function getStudentColumnSet() {
+  if (!studentColumnsPromise) {
+    studentColumnsPromise = (async () => {
+      const db = await getDb();
+      const rows = await db.all(
+        `
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'students'
+      `
+      );
+
+      return new Set(rows.map((row) => String(row.column_name)));
+    })();
+  }
+
+  return studentColumnsPromise;
+}
+
+function buildStudentSelectList(studentColumns) {
+  const optionalColumns = [
+    'birth_date',
+    'document_id',
+    'contact_phone',
+    'contact_email',
+    'notes',
+  ];
+
+  return [
+    'id',
+    'first_name',
+    'last_name',
+    ...optionalColumns.map((columnName) =>
+      studentColumns.has(columnName) ? columnName : `NULL AS ${columnName}`
+    ),
+    'created_at',
+    'updated_at',
+  ].join(', ');
+}
+
+async function buildStudentInsertDefinition(data) {
+  const studentColumns = await getStudentColumnSet();
+  const columns = ['first_name', 'last_name'];
+  const params = [data.firstName, data.lastName];
+
+  if (studentColumns.has('birth_date')) {
+    columns.push('birth_date');
+    params.push(data.birthDate || null);
+  }
+
+  if (studentColumns.has('document_id')) {
+    columns.push('document_id');
+    params.push(data.documentId || null);
+  }
+
+  if (studentColumns.has('contact_phone')) {
+    columns.push('contact_phone');
+    params.push(data.contactPhone || null);
+  }
+
+  if (studentColumns.has('contact_email')) {
+    columns.push('contact_email');
+    params.push(data.contactEmail || null);
+  }
+
+  if (studentColumns.has('notes')) {
+    columns.push('notes');
+    params.push(data.notes || null);
+  }
+
+  return {
+    columns,
+    params,
+  };
+}
+
 async function listAcademicYears(filters = {}) {
   const db = await getDb();
   const clauses = [];
@@ -403,10 +482,11 @@ async function findTeacherById(teacherId) {
 
 async function listStudents() {
   const db = await getDb();
+  const studentColumns = await getStudentColumnSet();
 
   return db.all(
     `
-    SELECT id, first_name, last_name, created_at, updated_at
+    SELECT ${buildStudentSelectList(studentColumns)}
     FROM students
     ORDER BY last_name ASC, first_name ASC, id ASC
   `
@@ -415,16 +495,51 @@ async function listStudents() {
 
 async function findStudentById(studentId) {
   const db = await getDb();
+  const studentColumns = await getStudentColumnSet();
 
   return db.get(
     `
-    SELECT id, first_name, last_name, created_at, updated_at
+    SELECT ${buildStudentSelectList(studentColumns)}
     FROM students
     WHERE id = ?
     LIMIT 1
   `,
     [studentId]
   );
+}
+
+async function findStudentByDocumentId(documentId) {
+  const db = await getDb();
+  const studentColumns = await getStudentColumnSet();
+
+  if (!studentColumns.has('document_id')) {
+    return null;
+  }
+
+  return db.get(
+    `
+    SELECT ${buildStudentSelectList(studentColumns)}
+    FROM students
+    WHERE document_id = ?
+    LIMIT 1
+  `,
+    [documentId]
+  );
+}
+
+async function createStudent(data) {
+  const db = await getDb();
+  const { columns, params } = await buildStudentInsertDefinition(data);
+  const placeholders = columns.map(() => '?').join(', ');
+  const result = await db.run(
+    `
+    INSERT INTO students (${columns.join(', ')})
+    VALUES (${placeholders})${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+  `,
+    params
+  );
+
+  return findStudentById(result.lastID);
 }
 
 async function listAcademicGroupSubjectsByYear(academicYearId) {
@@ -828,81 +943,6 @@ async function createAcademicTimeSlot(data) {
   );
 
   return findAcademicTimeSlotById(result.lastID);
-}
-
-async function listAcademicSchoolDaysByYear(academicYearId) {
-  const db = await getDb();
-
-  return db.all(
-    `
-    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
-    FROM academic_school_days
-    WHERE academic_year_id = ?
-    ORDER BY day_of_week ASC, id ASC
-  `,
-    [academicYearId]
-  );
-}
-
-async function findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek) {
-  const db = await getDb();
-
-  return db.get(
-    `
-    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
-    FROM academic_school_days
-    WHERE academic_year_id = ?
-      AND day_of_week = ?
-    LIMIT 1
-  `,
-    [academicYearId, dayOfWeek]
-  );
-}
-
-async function createAcademicSchoolDay(data) {
-  const db = await getDb();
-  const result = await db.run(
-    `
-    INSERT INTO academic_school_days (academic_year_id, day_of_week, label, is_school_day)
-    VALUES (?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
-  `,
-    [data.academicYearId, data.dayOfWeek, data.label, data.isSchoolDay]
-  );
-
-  return db.get(
-    `
-    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
-    FROM academic_school_days
-    WHERE id = ?
-    LIMIT 1
-  `,
-    [result.lastID]
-  );
-}
-
-async function updateAcademicSchoolDay(schoolDayId, data) {
-  const db = await getDb();
-
-  await db.run(
-    `
-    UPDATE academic_school_days
-    SET label = ?,
-        is_school_day = ?,
-        updated_at = now()
-    WHERE id = ?
-  `,
-    [data.label, data.isSchoolDay, schoolDayId]
-  );
-
-  return db.get(
-    `
-    SELECT id, academic_year_id, day_of_week, label, is_school_day, created_at, updated_at
-    FROM academic_school_days
-    WHERE id = ?
-    LIMIT 1
-  `,
-    [schoolDayId]
-  );
 }
 
 async function listAcademicClassrooms(filters = {}) {
@@ -1586,6 +1626,8 @@ module.exports = {
   findTeacherById,
   listStudents,
   findStudentById,
+  findStudentByDocumentId,
+  createStudent,
   listAcademicGroupSubjectsByYear,
   findAcademicGroupById,
   findAcademicGroupSubjectById,
@@ -1605,10 +1647,6 @@ module.exports = {
   listAcademicTimeSlotsByYear,
   findAcademicTimeSlotById,
   createAcademicTimeSlot,
-  listAcademicSchoolDaysByYear,
-  findAcademicSchoolDayByYearDay,
-  createAcademicSchoolDay,
-  updateAcademicSchoolDay,
   listAcademicClassrooms,
   findAcademicClassroomById,
   createAcademicClassroom,

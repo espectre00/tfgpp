@@ -43,13 +43,13 @@
 
   <div class="form-group">
     <label for="role">Rol</label>
-    <select id="role" name="role">
-      <% roleOptions.forEach((option) => { %>
-        <option value="<%= option %>" <%= values.role === option ? 'selected' : '' %>>
-          <%= option === 'admin' ? 'Administrador' : 'Profesor' %>
-        </option>
-      <% }) %>
-    </select>
+      <select id="role" name="role">
+        <% roleOptions.forEach((option) => { %>
+          <option value="<%= option %>" <%= values.role === option ? 'selected' : '' %>>
+            <%= helpers.getRoleLabel(option) %>
+          </option>
+        <% }) %>
+      </select>
     <% if (fieldErrors.role) { %>
       <p class="field-error"><%= fieldErrors.role.msg %></p>
     <% } %>

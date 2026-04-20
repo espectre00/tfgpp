@@ -12,8 +12,6 @@
   const conflictTypeLabels = {
     teacher_overlap: 'Solape docente',
     group_overlap: 'Solape grupo',
-    classroom_overlap: 'Solape aula',
-    missing_classroom: 'Falta aula',
     missing_assignment: 'Falta asignacion',
   };
 %>
@@ -81,8 +79,6 @@
           <option value="" <%= !conflictFilters.conflictType ? 'selected' : '' %>>Todos los tipos</option>
           <option value="teacher_overlap" <%= conflictFilters.conflictType === 'teacher_overlap' ? 'selected' : '' %>>Solape docente</option>
           <option value="group_overlap" <%= conflictFilters.conflictType === 'group_overlap' ? 'selected' : '' %>>Solape grupo</option>
-          <option value="classroom_overlap" <%= conflictFilters.conflictType === 'classroom_overlap' ? 'selected' : '' %>>Solape aula</option>
-          <option value="missing_classroom" <%= conflictFilters.conflictType === 'missing_classroom' ? 'selected' : '' %>>Falta aula</option>
           <option value="missing_assignment" <%= conflictFilters.conflictType === 'missing_assignment' ? 'selected' : '' %>>Falta asignacion</option>
         </select>
       </div>
@@ -205,9 +201,6 @@
                     <% } %>
                     <% if (conflict.group_name) { %>
                       Grupo: <%= conflict.stage_name %> - <%= conflict.level_name %> <%= conflict.group_name %><br />
-                    <% } %>
-                    <% if (conflict.classroom_code) { %>
-                      Aula: <%= conflict.classroom_code %>
                     <% } %>
                   </td>
                   <td class="users-muted-cell"><%= conflict.details %></td>

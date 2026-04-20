@@ -13,6 +13,8 @@ Este indice centraliza la documentacion tecnica y funcional del proyecto.
 ## Modulo Academico
 
 - [Rediseño del modulo academico](ACADEMICO_REDISENO.md)
+- [Plan de Reg. Alumnos y roles](REG_ALUMNOS_Y_ROLES.md)
+- [Progreso de implementacion de Reg. Alumnos](REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md)
 
 ## Modulo Calendario
 

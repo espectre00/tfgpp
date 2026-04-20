@@ -64,6 +64,7 @@ async function seed() {
 
   const adminPassword = await bcrypt.hash('Admin1234', 10);
   const teacherPassword = await bcrypt.hash('Profesor1234', 10);
+  const secretaryPassword = await bcrypt.hash('Secretaria1234', 10);
 
   await db.transaction(async (transactionDb) => {
     await resetSeedData(transactionDb);
@@ -102,6 +103,15 @@ async function seed() {
       VALUES (?, ?, ?, ?, ?, ?)
     `,
       ['Laura Sanchez', 'lsanchez', 'lsanchez@centro.local', teacherPassword, 'profesor', true]
+    );
+
+    await insertAndGetId(
+      transactionDb,
+      `
+      INSERT INTO users (full_name, username, email, password_hash, role, is_active)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `,
+      ['Carmen Martin', 'cmartin', 'cmartin@centro.local', secretaryPassword, 'secretaria', true]
     );
 
     const academicYearMainId = await insertAndGetId(

@@ -127,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const isPrimaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  const isAcademicConfigPage = Boolean(document.querySelector('.academic-config-page'));
 
   const workspaceCourseLinks = Array.from(document.querySelectorAll('[data-course-selector]'));
 
@@ -441,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const courseDeleteModal = document.querySelector('[data-course-delete-modal]');
 
-  if (courseDeleteModal) {
+  if (courseDeleteModal && !isAcademicConfigPage) {
     const courseDeleteTriggers = Array.from(document.querySelectorAll('[data-course-delete-trigger]'));
     const courseDeleteCloseButtons = Array.from(courseDeleteModal.querySelectorAll('[data-course-delete-close]'));
     const courseDeleteCourseName = courseDeleteModal.querySelector('[data-course-delete-course-name]');

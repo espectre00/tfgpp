@@ -1,9 +1,11 @@
-document.addEventListener('DOMContentLoaded', () => {
+function initAcademicConfigOnboarding() {
   const configElement = document.querySelector('[data-academic-config-onboarding]');
 
-  if (!configElement) {
+  if (!configElement || configElement.dataset.acfgOnboardingInitialized === '1') {
     return;
   }
+
+  configElement.dataset.acfgOnboardingInitialized = '1';
 
   const currentStep = String(configElement.dataset.currentStep || '').trim();
   const courseId = String(configElement.dataset.courseId || '').trim();
@@ -30,10 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'teaching-group-subjects',
     'teaching-assignments',
     'teaching-tutorships',
-    'enrollments',
     'timetable-slots',
-    'timetable-days',
-    'timetable-classrooms',
     'timetable-sessions',
     'conflicts',
     'checklist',
@@ -225,31 +224,12 @@ document.addEventListener('DOMContentLoaded', () => {
         },
       ],
     },
-    enrollments: {
-      steps: [
-        {
-          selector: '[data-onboarding="enrollments-form"]',
-          title: 'Matriculas del curso',
-          body: 'Aqui asignas a cada alumno su grupo base dentro del curso activo.',
-        },
-        {
-          selector: '[data-onboarding="enrollments-group-filter"]',
-          title: 'Grupo de destino',
-          body: 'El grupo base condiciona luego vistas operativas y organizacion del alumnado.',
-        },
-        {
-          selector: '[data-onboarding="enrollments-summary"]',
-          title: 'Revision de matriculas',
-          body: 'Comprueba desde el resumen si las matriculas activas, bajas o traslados estan coherentes.',
-        },
-      ],
-    },
     'timetable-slots': {
       steps: [
         {
           selector: '[data-onboarding="timetable-tabs"]',
-          title: 'Horario en cuatro subpasos',
-          body: 'La planificacion se separa en franjas, dias lectivos, aulas y sesiones.',
+          title: 'Horario semanal',
+          body: 'La planificacion se separa en franjas, aulas y sesiones semanales en una rejilla fija de lunes a viernes.',
         },
         {
           selector: '[data-onboarding="timetable-slot-form"]',
@@ -258,45 +238,17 @@ document.addEventListener('DOMContentLoaded', () => {
         },
       ],
     },
-    'timetable-days': {
-      steps: [
-        {
-          selector: '[data-onboarding="timetable-tabs"]',
-          title: 'Dias lectivos',
-          body: 'Despues marca que dias del calendario semanal son lectivos para este curso.',
-        },
-        {
-          selector: '[data-onboarding="timetable-school-week"]',
-          title: 'Configurar dias',
-          body: 'Aqui defines etiqueta y si cada dia cuenta como lectivo o no lectivo.',
-        },
-      ],
-    },
-    'timetable-classrooms': {
-      steps: [
-        {
-          selector: '[data-onboarding="timetable-tabs"]',
-          title: 'Aulas disponibles',
-          body: 'Antes de montar sesiones conviene dejar registradas las aulas que podran usarse.',
-        },
-        {
-          selector: '[data-onboarding="timetable-classroom-form"]',
-          title: 'Alta de aula',
-          body: 'Define codigo, nombre, tipo, capacidad y estado operativo de cada aula.',
-        },
-      ],
-    },
     'timetable-sessions': {
       steps: [
         {
           selector: '[data-onboarding="timetable-tabs"]',
           title: 'Ultimo subpaso del horario',
-          body: 'Cuando ya existen franjas, dias y grupo-asignatura, puedes registrar las sesiones semanales.',
+          body: 'Cuando ya existen franjas y combinaciones grupo-asignatura, puedes registrar las sesiones semanales.',
         },
         {
           selector: '[data-onboarding="timetable-session-form"]',
           title: 'Registrar sesion',
-          body: 'Selecciona grupo-asignatura, dia, franja, aula y, si procede, la asignacion docente correspondiente.',
+          body: 'Selecciona grupo-asignatura, una celda de lunes a viernes y, si procede, la asignacion docente correspondiente.',
         },
       ],
     },
@@ -310,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
           selector: '[data-onboarding="conflicts-recalculate"]',
           title: 'Recalcular ahora',
-          body: 'Tras tocar sesiones, aulas o asignaciones puedes recalcular para refrescar los conflictos abiertos.',
+          body: 'Tras tocar sesiones o asignaciones puedes recalcular para refrescar los conflictos abiertos.',
         },
         {
           selector: '[data-onboarding="conflicts-table"]',
@@ -397,12 +349,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return `teaching-${normalizeSection(params.get('section'), ['group-subjects', 'assignments', 'tutorships'], 'group-subjects')}`;
     }
 
-    if (stepKey === 'enrollments') {
-      return 'enrollments';
-    }
-
     if (stepKey === 'timetable') {
-      return `timetable-${normalizeSection(params.get('section'), ['slots', 'days', 'classrooms', 'sessions'], 'slots')}`;
+      return `timetable-${normalizeSection(params.get('section'), ['slots', 'sessions'], 'sessions')}`;
     }
 
     if (stepKey === 'conflicts') {
@@ -692,14 +640,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return appendCourseId('/admin/config-academica/docencia?section=assignments');
       case 'teaching-tutorships':
         return appendCourseId('/admin/config-academica/docencia?section=tutorships');
-      case 'enrollments':
-        return appendCourseId('/admin/config-academica/matriculas');
       case 'timetable-slots':
         return appendCourseId('/admin/config-academica/horarios?section=slots');
-      case 'timetable-days':
-        return appendCourseId('/admin/config-academica/horarios?section=days');
-      case 'timetable-classrooms':
-        return appendCourseId('/admin/config-academica/horarios?section=classrooms');
       case 'timetable-sessions':
         return appendCourseId('/admin/config-academica/horarios?section=sessions');
       case 'conflicts':
@@ -718,4 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}courseId=${courseId}`;
   }
-});
+}
+
+window.initAcademicConfigOnboarding = initAcademicConfigOnboarding;
+document.addEventListener('DOMContentLoaded', initAcademicConfigOnboarding);

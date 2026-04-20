@@ -4664,6 +4664,11 @@ body.app-body .app-content {
   vertical-align: top;
 }
 
+.academic-config-timetable-grid td.academic-config-grid-slot {
+  padding: 0;
+  vertical-align: stretch;
+}
+
 .academic-config-timetable-hour-col,
 .academic-config-timetable-hour-cell {
   width: 120px;
@@ -4690,23 +4695,25 @@ body.app-body .app-content {
 
 .academic-config-grid-cell {
   width: 100%;
+  height: 100%;
   min-height: 86px;
   display: grid;
   gap: 4px;
   align-content: start;
   justify-items: start;
-  border: 1px solid rgba(169, 180, 185, 0.24);
-  border-radius: 14px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
   padding: 10px;
-  background: #ffffff;
+  background: transparent;
   color: #1f2937;
   cursor: pointer;
   text-align: left;
 }
 
 .academic-config-grid-cell:hover {
-  background: #eef6ff;
-  border-color: rgba(0, 96, 172, 0.28);
+  background: transparent;
 }
 
 .academic-config-grid-cell strong {
@@ -4721,24 +4728,30 @@ body.app-body .app-content {
   line-height: 1.4;
 }
 
-.academic-config-grid-cell.is-filled {
+.academic-config-grid-slot.is-filled {
   background: #eef6ff;
-  border-color: rgba(0, 96, 172, 0.34);
 }
 
-.academic-config-grid-cell.is-empty {
+.academic-config-grid-slot.is-empty {
   background: #f8fafc;
 }
 
-.academic-config-grid-cell.is-disabled {
+.academic-config-grid-slot.is-disabled {
   opacity: 0.65;
-  cursor: not-allowed;
   background: #f1f5f9;
 }
 
+.academic-config-grid-slot.is-empty:hover,
+.academic-config-grid-slot.is-filled:hover {
+  background: #eef6ff;
+}
+
+.academic-config-grid-cell.is-disabled {
+  cursor: not-allowed;
+}
+
 .academic-config-grid-cell.is-disabled:hover {
-  background: #f1f5f9;
-  border-color: rgba(169, 180, 185, 0.24);
+  background: transparent;
 }
 
 .academic-config-grid-cell-add,
@@ -5180,6 +5193,11 @@ body.app-body .app-content {
 .users-role-badge.is-profesor {
   background: #e0e6ee;
   color: #4e545b;
+}
+
+.users-role-badge.is-secretaria {
+  background: #fdf0d5;
+  color: #8a4b08;
 }
 
 .users-status-chip {

@@ -92,10 +92,6 @@ function mapDbErrorToField(error) {
     return { field: 'startTime', message: 'Ya existe una franja con ese tramo horario en el curso seleccionado.' };
   }
 
-  if (message.includes('academic_school_days_academic_year_id_day_of_week_key')) {
-    return { field: 'dayOfWeek', message: 'Ese dia ya existe para el curso seleccionado.' };
-  }
-
   if (message.includes('academic_classrooms_code_key')) {
     return { field: 'code', message: 'Ya existe un aula con ese codigo.' };
   }
@@ -187,7 +183,7 @@ function buildTeachingSectionUrl(courseId, section) {
 function normalizeTimetableSection(value) {
   const normalizedValue = typeof value === 'string' ? value.trim() : '';
 
-  if (normalizedValue === 'days' || normalizedValue === 'classrooms' || normalizedValue === 'sessions') {
+  if (normalizedValue === 'classrooms' || normalizedValue === 'sessions') {
     return normalizedValue;
   }
 
@@ -1075,8 +1071,6 @@ async function showTimetable(req, res, next) {
       activeTimetableSection,
       timeSlotValues: academicConfigService.getTimeSlotFormValues({ academicYearId: selectedCourseId || '' }),
       timeSlotErrors: {},
-      schoolDayValues: academicConfigService.getSchoolDayFormValues({ academicYearId: selectedCourseId || '' }),
-      schoolDayErrors: {},
       classroomValues: academicConfigService.getClassroomFormValues(),
       classroomErrors: {},
       timetableSessionValues: academicConfigService.getTimetableSessionFormValues({ academicYearId: selectedCourseId || '' }),
@@ -1109,8 +1103,6 @@ async function createTimeSlot(req, res, next) {
         activeTimetableSection,
         timeSlotValues: values,
         timeSlotErrors: getFieldErrors(req),
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {},
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
@@ -1136,8 +1128,6 @@ async function createTimeSlot(req, res, next) {
         timeSlotErrors: {
           [error.field]: { msg: error.message },
         },
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {},
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
@@ -1154,85 +1144,6 @@ async function createTimeSlot(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
-        },
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
-        classroomValues: academicConfigService.getClassroomFormValues(req.body),
-        classroomErrors: {},
-        timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
-        timetableSessionErrors: {},
-      });
-    }
-
-    return next(error);
-  }
-}
-
-async function upsertSchoolDay(req, res, next) {
-  const activeTimetableSection = 'days';
-
-  try {
-    const values = academicConfigService.getSchoolDayFormValues(req.body);
-    const validation = validationResult(req);
-    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
-    const pageData = await academicConfigService.getTimetablePageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'timetable', pageData.selectedCourse);
-
-    if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
-        ...pageData,
-        activeTimetableSection,
-        timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
-        timeSlotErrors: {},
-        schoolDayValues: values,
-        schoolDayErrors: getFieldErrors(req),
-        classroomValues: academicConfigService.getClassroomFormValues(req.body),
-        classroomErrors: {},
-        timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
-        timetableSessionErrors: {},
-      });
-    }
-
-    const data = matchedData(req, { locations: ['body'] });
-    await academicConfigService.upsertSchoolDay(data);
-    req.flash('success', 'Dia lectivo actualizado correctamente.');
-    return res.redirect(buildTimetableSectionUrl(data.academicYearId, activeTimetableSection));
-  } catch (error) {
-    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
-    const pageData = await academicConfigService.getTimetablePageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'timetable', pageData.selectedCourse);
-
-    if (isValidationError(error)) {
-      return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
-        ...pageData,
-        activeTimetableSection,
-        timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
-        timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {
-          [error.field]: { msg: error.message },
-        },
-        classroomValues: academicConfigService.getClassroomFormValues(req.body),
-        classroomErrors: {},
-        timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
-        timetableSessionErrors: {},
-      });
-    }
-
-    const dbConflict = mapDbErrorToField(error);
-
-    if (dbConflict) {
-      return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
-        ...pageData,
-        activeTimetableSection,
-        timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
-        timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {
           [dbConflict.field]: { msg: dbConflict.message },
         },
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
@@ -1263,8 +1174,6 @@ async function createClassroom(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: values,
         classroomErrors: getFieldErrors(req),
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
@@ -1288,8 +1197,6 @@ async function createClassroom(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {
           [error.field]: { msg: error.message },
@@ -1308,8 +1215,6 @@ async function createClassroom(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {
           [dbConflict.field]: { msg: dbConflict.message },
@@ -1340,8 +1245,6 @@ async function createTimetableSession(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {},
         timetableSessionValues: values,
@@ -1367,8 +1270,6 @@ async function createTimetableSession(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {},
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
@@ -1391,8 +1292,6 @@ async function createTimetableSession(req, res, next) {
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
         timeSlotErrors: {},
-        schoolDayValues: academicConfigService.getSchoolDayFormValues(req.body),
-        schoolDayErrors: {},
         classroomValues: academicConfigService.getClassroomFormValues(req.body),
         classroomErrors: {},
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
@@ -1404,6 +1303,65 @@ async function createTimetableSession(req, res, next) {
           [dbConflict.field]: { msg: dbConflict.message },
         },
       });
+    }
+
+    return next(error);
+  }
+}
+
+async function autogenerateTimetableGroup(req, res, next) {
+  const fallbackGroupId = parseId(req.body.groupId || req.query.groupId);
+  const fallbackUrl = buildTimetableSectionUrl(
+    req.body.academicYearId || req.query.courseId,
+    'sessions',
+    fallbackGroupId ? `groupId=${fallbackGroupId}` : ''
+  );
+
+  try {
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo autogenerar el horario del grupo.');
+      return res.redirect(fallbackUrl);
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const result = await academicConfigService.autogenerateTimetableForGroup(data, req.session.user.id);
+
+    if (result.status === 'noop') {
+      req.flash('warning', `No habia horas pendientes por repartir en ${result.groupName}.`);
+      return res.redirect(buildTimetableSectionUrl(data.academicYearId, 'sessions', `groupId=${data.groupId}`));
+    }
+
+    if (result.generatedCount > 0) {
+      req.flash(
+        'success',
+        `Autogenerado completado para ${result.groupName}: ${result.generatedCount} sesion(es) lectiva(s) creada(s).`
+      );
+    }
+
+    if (result.unresolvedCount > 0) {
+      const details = [];
+
+      if (result.missingMainHours > 0) {
+        details.push(`${result.missingMainHours} hora(s) sin docente principal`);
+      }
+
+      if (result.noSlotHours > 0) {
+        details.push(`${result.noSlotHours} hora(s) sin hueco valido`);
+      }
+
+      req.flash(
+        result.generatedCount > 0 ? 'warning' : 'error',
+        `Quedaron ${result.unresolvedCount} hora(s) pendientes${details.length ? ` (${details.join(', ')})` : ''}.`
+      );
+    }
+
+    return res.redirect(buildTimetableSectionUrl(data.academicYearId, 'sessions', `groupId=${data.groupId}`));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(fallbackUrl);
     }
 
     return next(error);
@@ -1679,6 +1637,33 @@ async function publishAcademicYear(req, res, next) {
   }
 }
 
+async function draftAcademicYear(req, res, next) {
+  const selectedCourseId = parseId(req.params.courseId || req.body.academicYearId || req.query.courseId);
+
+  try {
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo pasar el curso a borrador.');
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    const courseId = Number(data.courseId);
+
+    await academicConfigService.changeAcademicYearStatus(courseId, 'draft', req.session.user.id, data.reason || null);
+    req.flash('success', 'Curso pasado a borrador correctamente.');
+    return res.redirect(`/admin/config-academica/checklist?courseId=${courseId}`);
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(`/admin/config-academica/checklist?courseId=${selectedCourseId || ''}`);
+    }
+
+    return next(error);
+  }
+}
+
 async function closeAcademicYear(req, res, next) {
   const selectedCourseId = parseId(req.params.courseId || req.body.academicYearId || req.query.courseId);
 
@@ -1741,9 +1726,9 @@ module.exports = {
   createEnrollment,
   showTimetable,
   createTimeSlot,
-  upsertSchoolDay,
   createClassroom,
   createTimetableSession,
+  autogenerateTimetableGroup,
   upsertTimetableGridCell,
   deleteTimetableGridCell,
   recalculateConflicts,
@@ -1751,6 +1736,7 @@ module.exports = {
   updateConflictStatus,
   showChecklist,
   recalculateChecklist,
+  draftAcademicYear,
   publishAcademicYear,
   closeAcademicYear,
   showAudit,

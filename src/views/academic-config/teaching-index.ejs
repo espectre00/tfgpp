@@ -5,7 +5,7 @@
     assignments: `/admin/config-academica/docencia${selectedCourse ? `?courseId=${selectedCourse.id}&section=assignments` : '?section=assignments'}`,
     tutorships: `/admin/config-academica/docencia${selectedCourse ? `?courseId=${selectedCourse.id}&section=tutorships` : '?section=tutorships'}`,
   };
-  const nextStepHref = selectedCourse ? `/admin/config-academica/matriculas?courseId=${selectedCourse.id}` : '/admin/config-academica/matriculas';
+  const nextStepHref = selectedCourse ? `/admin/config-academica/horarios?courseId=${selectedCourse.id}` : '/admin/config-academica/horarios';
   const canConfigureAssignments = groupSubjects.length > 0;
   const canConfigureTutorships = groups.length > 0;
 %>
@@ -482,7 +482,7 @@
               </button>
               <a class="users-ghost-action" href="<%= nextStepHref %>">
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                <span>Continuar con matriculas</span>
+                <span>Continuar con horarios</span>
               </a>
             </div>
           </form>

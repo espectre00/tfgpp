@@ -1,6 +1,6 @@
 <%
   const headerTitle = pageTitle || 'Dashboard';
-  const headerRole = currentUser ? currentUser.role.toUpperCase() : '';
+  const headerRole = currentUser ? helpers.getRoleShortLabel(currentUser.role) : '';
 %>
 
 <header class="topbar dashboard-topbar">

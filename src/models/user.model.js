@@ -131,6 +131,7 @@ async function getUserStats() {
       COUNT(*) AS total,
       SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS adminCount,
       SUM(CASE WHEN role = 'profesor' THEN 1 ELSE 0 END) AS teacherCount,
+      SUM(CASE WHEN role = 'secretaria' THEN 1 ELSE 0 END) AS secretaryCount,
       SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS activeCount
     FROM users
   `);

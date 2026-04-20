@@ -1,3 +1,5 @@
+const { getRoleBadgeClass, getRoleLabel, getRoleShortLabel } = require('./roles');
+
 const STATUS_LABELS = {
   abierta: 'Abierta',
   en_proceso: 'En proceso',
@@ -66,5 +68,8 @@ module.exports = {
     getPriorityLabel,
     getCalendarEventTypeLabel,
     getWeekdayLabel,
+    getRoleLabel,
+    getRoleShortLabel,
+    getRoleBadgeClass,
   },
 };

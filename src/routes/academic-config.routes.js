@@ -13,16 +13,16 @@ const {
   createAcademicGroupSubjectValidator,
   createAcademicTeacherAssignmentValidator,
   createAcademicTutorshipValidator,
-  createAcademicEnrollmentValidator,
   createAcademicTimeSlotValidator,
-  upsertAcademicSchoolDayValidator,
   createAcademicClassroomValidator,
   createAcademicTimetableSessionValidator,
   upsertAcademicTimetableGridCellValidator,
   deleteAcademicTimetableGridCellValidator,
+  autogenerateAcademicTimetableGroupValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
   recalculateAcademicChecklistValidator,
+  draftAcademicYearValidator,
   publishAcademicYearValidator,
   closeAcademicYearValidator,
   deleteAcademicYearValidator,
@@ -72,23 +72,11 @@ router.post(
   academicConfigController.createTutorship
 );
 
-router.get('/admin/config-academica/matriculas', academicConfigController.showEnrollments);
-router.post(
-  '/admin/config-academica/matriculas',
-  createAcademicEnrollmentValidator,
-  academicConfigController.createEnrollment
-);
-
 router.get('/admin/config-academica/horarios', academicConfigController.showTimetable);
 router.post(
   '/admin/config-academica/horarios/franjas',
   createAcademicTimeSlotValidator,
   academicConfigController.createTimeSlot
-);
-router.post(
-  '/admin/config-academica/horarios/dias',
-  upsertAcademicSchoolDayValidator,
-  academicConfigController.upsertSchoolDay
 );
 router.post(
   '/admin/config-academica/horarios/aulas',
@@ -99,6 +87,11 @@ router.post(
   '/admin/config-academica/horarios/sesiones',
   createAcademicTimetableSessionValidator,
   academicConfigController.createTimetableSession
+);
+router.post(
+  '/admin/config-academica/horarios/sesiones/autogenerar',
+  autogenerateAcademicTimetableGroupValidator,
+  academicConfigController.autogenerateTimetableGroup
 );
 router.post(
   '/admin/config-academica/horarios/sesiones/celda',
@@ -128,6 +121,11 @@ router.post(
   '/admin/config-academica/checklist/recalcular',
   recalculateAcademicChecklistValidator,
   academicConfigController.recalculateChecklist
+);
+router.post(
+  '/admin/config-academica/cursos/:courseId/borrador',
+  draftAcademicYearValidator,
+  academicConfigController.draftAcademicYear
 );
 router.post(
   '/admin/config-academica/cursos/:courseId/publicar',

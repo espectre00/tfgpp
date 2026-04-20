@@ -1,11 +1,10 @@
 const bcrypt = require('bcrypt');
 
+const { USER_ROLES, isValidRole } = require('../config/roles');
 const userModel = require('../models/user.model');
 
-const USER_ROLES = ['admin', 'profesor'];
-
 function normalizeUserFilters(query = {}) {
-  const role = USER_ROLES.includes(query.role) ? query.role : '';
+  const role = isValidRole(query.role) ? query.role : '';
   const status = query.status === '1' || query.status === '0' ? query.status : '';
   const search = typeof query.search === 'string' ? query.search.trim().slice(0, 120) : '';
 
@@ -21,7 +20,7 @@ function getUserFormValues(input = {}) {
     fullName: typeof input.fullName === 'string' ? input.fullName.trim() : typeof input.full_name === 'string' ? input.full_name.trim() : '',
     username: typeof input.username === 'string' ? input.username.trim() : '',
     email: typeof input.email === 'string' ? input.email.trim() : '',
-    role: USER_ROLES.includes(input.role) ? input.role : 'profesor',
+    role: isValidRole(input.role) ? input.role : 'profesor',
     isActive:
       input.isActive === '0' || input.is_active === 0 || input.is_active === '0'
         ? '0'
@@ -47,6 +46,7 @@ async function getUserListData(query) {
       total: stats.total || 0,
       adminCount: stats.adminCount || 0,
       teacherCount: stats.teacherCount || 0,
+      secretaryCount: stats.secretaryCount || 0,
       activeCount: stats.activeCount || 0,
     },
     users,

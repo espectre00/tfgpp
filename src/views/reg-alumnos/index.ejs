@@ -1,0 +1,302 @@
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Secretaria</span>
+      <h2>Reg. Alumnos</h2>
+      <p>Gestiona las asignaciones de alumnado al curso y a la clase o grupo previamente configurados por administracion academica.</p>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Curso de trabajo</span>
+        <h3>Seleccion de curso</h3>
+      </div>
+    </div>
+
+    <form method="get" action="/reg-alumnos" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <select id="courseId" name="courseId">
+          <option value="">Selecciona un curso</option>
+          <% courses.forEach((course) => { %>
+            <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
+              <%= course.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span>Aplicar</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <% if (!selectedCourse) { %>
+    <section class="users-directory-card">
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>Selecciona un curso para continuar</h3>
+        <p>Primero elige el curso escolar para asignar alumnado a una clase o grupo.</p>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="users-stats-grid users-stats-grid-three">
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
+          <div>
+            <p class="users-stat-label">Alumnos</p>
+            <h3><%= stats.studentCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">how_to_reg</span></span>
+          <div>
+            <p class="users-stat-label">Matriculas activas</p>
+            <h3><%= stats.activeEnrollmentsCount %></h3>
+          </div>
+        </div>
+      </article>
+
+      <article class="users-stat-card">
+        <div class="users-stat-top">
+          <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">dataset</span></span>
+          <div>
+            <p class="users-stat-label">Movimientos</p>
+            <h3><%= stats.enrollmentsCount %></h3>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Alta completa</span>
+          <h3>Nuevo alumno y asignacion inicial</h3>
+          <p>Crea la ficha basica del alumno y asignalo directamente a su clase o grupo dentro del curso seleccionado.</p>
+        </div>
+      </div>
+
+      <form method="post" action="/reg-alumnos/alumnos" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentFirstName">Nombre</label>
+            <input id="studentFirstName" name="firstName" type="text" value="<%= studentFormValues.firstName %>" />
+            <% if (studentFormErrors.firstName) { %><p class="field-error"><%= studentFormErrors.firstName.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentLastName">Apellidos</label>
+            <input id="studentLastName" name="lastName" type="text" value="<%= studentFormValues.lastName %>" />
+            <% if (studentFormErrors.lastName) { %><p class="field-error"><%= studentFormErrors.lastName.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentBirthDate">Fecha de nacimiento</label>
+            <input id="studentBirthDate" name="birthDate" type="date" value="<%= studentFormValues.birthDate %>" />
+            <% if (studentFormErrors.birthDate) { %><p class="field-error"><%= studentFormErrors.birthDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentDocumentId">Documento</label>
+            <input id="studentDocumentId" name="documentId" type="text" value="<%= studentFormValues.documentId %>" placeholder="DNI / NIE" />
+            <% if (studentFormErrors.documentId) { %><p class="field-error"><%= studentFormErrors.documentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentContactPhone">Telefono contacto</label>
+            <input id="studentContactPhone" name="contactPhone" type="text" value="<%= studentFormValues.contactPhone %>" />
+            <% if (studentFormErrors.contactPhone) { %><p class="field-error"><%= studentFormErrors.contactPhone.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentContactEmail">Email contacto</label>
+            <input id="studentContactEmail" name="contactEmail" type="email" value="<%= studentFormValues.contactEmail %>" />
+            <% if (studentFormErrors.contactEmail) { %><p class="field-error"><%= studentFormErrors.contactEmail.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentGroupId">Clase / Grupo</label>
+            <select id="studentGroupId" name="groupId">
+              <option value="">Selecciona clase</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(studentFormValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (studentFormErrors.groupId) { %><p class="field-error"><%= studentFormErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentEnrollmentStatus">Estado</label>
+            <select id="studentEnrollmentStatus" name="enrollmentStatus">
+              <option value="active" <%= studentFormValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Activa</option>
+              <option value="withdrawn" <%= studentFormValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
+              <option value="moved" <%= studentFormValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
+            </select>
+            <% if (studentFormErrors.enrollmentStatus) { %><p class="field-error"><%= studentFormErrors.enrollmentStatus.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentStartDate">Fecha inicio</label>
+            <input id="studentStartDate" name="startDate" type="date" value="<%= studentFormValues.startDate %>" />
+            <% if (studentFormErrors.startDate) { %><p class="field-error"><%= studentFormErrors.startDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentEndDate">Fecha fin (opcional)</label>
+            <input id="studentEndDate" name="endDate" type="date" value="<%= studentFormValues.endDate %>" />
+            <% if (studentFormErrors.endDate) { %><p class="field-error"><%= studentFormErrors.endDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="studentNotes">Observaciones</label>
+            <textarea id="studentNotes" name="notes" rows="4"><%= studentFormValues.notes %></textarea>
+            <% if (studentFormErrors.notes) { %><p class="field-error"><%= studentFormErrors.notes.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (studentFormErrors.academicYearId) { %><p class="field-error"><%= studentFormErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <span>Crear alumno y asignar</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Asignacion</span>
+          <h3>Movimiento sobre alumno existente</h3>
+          <p>Usa este bloque para registrar cambios de grupo, bajas o traslados sobre alumnos ya creados.</p>
+        </div>
+      </div>
+
+      <form method="post" action="/reg-alumnos/matriculas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label for="enrollmentStudentId">Alumno</label>
+            <select id="enrollmentStudentId" name="studentId">
+              <option value="">Selecciona alumno</option>
+              <% students.forEach((student) => { %>
+                <option value="<%= student.id %>" <%= String(enrollmentValues.studentId) === String(student.id) ? 'selected' : '' %>>
+                  <%= student.last_name %>, <%= student.first_name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (enrollmentErrors.studentId) { %><p class="field-error"><%= enrollmentErrors.studentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentGroupId">Clase / Grupo</label>
+            <select id="enrollmentGroupId" name="groupId">
+              <option value="">Selecciona clase</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(enrollmentValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (enrollmentErrors.groupId) { %><p class="field-error"><%= enrollmentErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStatus">Estado</label>
+            <select id="enrollmentStatus" name="enrollmentStatus">
+              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Activa</option>
+              <option value="withdrawn" <%= enrollmentValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
+              <option value="moved" <%= enrollmentValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
+            </select>
+            <% if (enrollmentErrors.enrollmentStatus) { %><p class="field-error"><%= enrollmentErrors.enrollmentStatus.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStartDate">Fecha inicio</label>
+            <input id="enrollmentStartDate" name="startDate" type="date" value="<%= enrollmentValues.startDate %>" />
+            <% if (enrollmentErrors.startDate) { %><p class="field-error"><%= enrollmentErrors.startDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentEndDate">Fecha fin (opcional)</label>
+            <input id="enrollmentEndDate" name="endDate" type="date" value="<%= enrollmentValues.endDate %>" />
+            <% if (enrollmentErrors.endDate) { %><p class="field-error"><%= enrollmentErrors.endDate.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (enrollmentErrors.academicYearId) { %><p class="field-error"><%= enrollmentErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
+            <span>Guardar registro</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Resumen</span>
+          <h3>Registros del curso <%= selectedCourse.name %></h3>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Clase / Grupo</th>
+              <th>Estado</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (enrollments.length) { %>
+              <% enrollments.forEach((row) => { %>
+                <tr>
+                  <td><strong><%= row.last_name %>, <%= row.first_name %></strong></td>
+                  <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
+                  <td>
+                    <span class="users-role-badge <%= row.enrollment_status === 'active' ? 'is-admin' : 'is-profesor' %>">
+                      <%= row.enrollment_status === 'active' ? 'Activa' : row.enrollment_status === 'withdrawn' ? 'Baja' : 'Traslado' %>
+                    </span>
+                  </td>
+                  <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
+                  <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="users-muted-cell">No hay registros de alumnos para este curso.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</div>

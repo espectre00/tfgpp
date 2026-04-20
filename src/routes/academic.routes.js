@@ -2,11 +2,12 @@ const express = require('express');
 
 const academicController = require('../controllers/academic.controller');
 const { requireAuth } = require('../middleware/auth.middleware');
+const { requireAdminOrTeacher } = require('../middleware/role.middleware');
 const { attendanceSessionValidator, categoryValidator, taskValidator } = require('../validators/academic.validators');
 
 const router = express.Router();
 
-router.use('/academico', requireAuth);
+router.use('/academico', requireAuth, requireAdminOrTeacher);
 
 router.get('/academico', academicController.showCourses);
 router.get('/academico/clases', academicController.showCourses);

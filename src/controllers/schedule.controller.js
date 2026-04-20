@@ -96,6 +96,7 @@ async function createScheduleBlock(req, res, next) {
     await calendarService.createScheduleBlock(
       {
         ...data,
+        classroom: '',
         userId: Number(data.userId),
         dayOfWeek: Number(data.dayOfWeek),
       },
@@ -175,6 +176,7 @@ async function updateScheduleBlock(req, res, next) {
     const data = matchedData(req, { locations: ['body'] });
     await calendarService.updateScheduleBlock(blockId, {
       ...data,
+      classroom: '',
       userId: Number(data.userId),
       dayOfWeek: Number(data.dayOfWeek),
     });

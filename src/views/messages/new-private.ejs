@@ -48,7 +48,7 @@
                   <% } %>
                   <span class="messaging-private-user-copy">
                     <strong><%= user.full_name %></strong>
-                    <span><%= user.username %> · <%= user.role === 'admin' ? 'Administrador' : 'Profesor' %></span>
+                    <span><%= user.username %> · <%= helpers.getRoleLabel(user.role) %></span>
                   </span>
                 </label>
               <% }) %>

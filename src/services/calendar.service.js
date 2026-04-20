@@ -2,6 +2,7 @@ const generalEventModel = require('../models/general-event.model');
 const personalEventModel = require('../models/personal-event.model');
 const scheduleModel = require('../models/schedule.model');
 const userModel = require('../models/user.model');
+const academicService = require('./academic.service');
 
 const GENERAL_EVENT_TYPES = [
   'reunion',
@@ -199,7 +200,7 @@ function timeStringToMinutes(value) {
     return null;
   }
 
-  const matchedTime = value.trim().match(/^(\d{2}):(\d{2})$/);
+  const matchedTime = value.trim().match(/^(\d{2}):(\d{2})(?::\d{2})?$/);
 
   if (!matchedTime) {
     return null;
@@ -213,6 +214,10 @@ function timeStringToMinutes(value) {
   }
 
   return hours * 60 + minutes;
+}
+
+function normalizeScheduleTimeLabel(value) {
+  return typeof value === 'string' ? value.trim().slice(0, 5) : '';
 }
 
 function buildHourTicks() {
@@ -281,8 +286,8 @@ function buildWeeklyScheduleViewModel(groupedBlocks, config = SCHEDULE_VIEW_CONF
         return {
           id: block.id,
           dayOfWeek: day,
-          startTime: block.start_time,
-          endTime: block.end_time,
+          startTime: normalizeScheduleTimeLabel(block.start_time),
+          endTime: normalizeScheduleTimeLabel(block.end_time),
           startMinute,
           endMinute,
           durationMinutes,
@@ -381,10 +386,9 @@ async function deletePersonalEvent(id, userId) {
 }
 
 async function getOwnScheduleData(userId, options = {}) {
-  const [user, blocksRaw] = await Promise.all([
-    userModel.findById(userId),
-    scheduleModel.listScheduleBlocksByUser(userId),
-  ]);
+  await academicService.syncAcademicConfigToAcademicWorkspace(userId);
+
+  const [user, blocksRaw] = await Promise.all([userModel.findById(userId), scheduleModel.listScheduleBlocksByUser(userId)]);
   const shouldUseSimulated = options.forceSimulated === true;
   const blocks = shouldUseSimulated ? buildSimulatedScheduleBlocks(userId) : blocksRaw;
   const groupedBlocks = groupScheduleBlocksByDay(blocks);
@@ -405,6 +409,8 @@ async function getOwnScheduleData(userId, options = {}) {
 }
 
 async function getScheduleManagementData(targetUserId) {
+  await academicService.syncAcademicConfigToAcademicWorkspace(targetUserId);
+
   const [users, user, blocks] = await Promise.all([
     userModel.listActiveUsers(),
     userModel.findById(targetUserId),

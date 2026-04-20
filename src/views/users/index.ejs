@@ -1,10 +1,6 @@
 <%
   const inactiveCount = Math.max(0, Number(stats.total || 0) - Number(stats.activeCount || 0));
 
-  function getRoleLabel(role) {
-    return role === 'admin' ? 'Administrador' : 'Profesor';
-  }
-
   function getInitials(fullName) {
     return String(fullName || '')
       .split(/\s+/)
@@ -75,6 +71,19 @@
 
     <article class="users-stat-card">
       <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true">
+          <span class="material-symbols-outlined">badge</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Secretaria</p>
+          <h3><%= stats.secretaryCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Usuarios de secretaria con acceso administrativo parcial.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
         <span class="users-stat-icon users-stat-icon-success" aria-hidden="true">
           <span class="material-symbols-outlined">verified_user</span>
         </span>
@@ -111,7 +120,7 @@
         <select id="role" name="role">
           <option value="">Todos los roles</option>
           <% roleOptions.forEach((option) => { %>
-            <option value="<%= option %>" <%= filters.role === option ? 'selected' : '' %>><%= getRoleLabel(option) %></option>
+            <option value="<%= option %>" <%= filters.role === option ? 'selected' : '' %>><%= helpers.getRoleLabel(option) %></option>
           <% }) %>
         </select>
       </div>
@@ -173,8 +182,8 @@
                 <td class="users-muted-cell"><%= user.username %></td>
                 <td class="users-muted-cell"><%= user.email %></td>
                 <td>
-                  <span class="users-role-badge <%= user.role === 'admin' ? 'is-admin' : 'is-profesor' %>">
-                    <%= getRoleLabel(user.role) %>
+                  <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>">
+                    <%= helpers.getRoleLabel(user.role) %>
                   </span>
                 </td>
                 <td>

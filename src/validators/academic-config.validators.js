@@ -264,26 +264,6 @@ const createAcademicTimeSlotValidator = [
     .withMessage('El indicador de recreo no es valido.'),
 ];
 
-const upsertAcademicSchoolDayValidator = [
-  positiveId('academicYearId', 'un curso escolar'),
-  body('dayOfWeek')
-    .trim()
-    .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
-    .isInt({ min: 1, max: 7 })
-    .withMessage('El dia de la semana no es valido.'),
-  body('label')
-    .trim()
-    .notEmpty()
-    .withMessage('Debes indicar la etiqueta del dia.')
-    .isLength({ min: 2, max: 30 })
-    .withMessage('La etiqueta del dia debe tener entre 2 y 30 caracteres.'),
-  body('isSchoolDay')
-    .trim()
-    .isIn(['0', '1'])
-    .withMessage('El estado lectivo del dia no es valido.'),
-];
-
 const createAcademicClassroomValidator = [
   positiveId('academicYearId', 'un curso escolar'),
   body('code')
@@ -326,7 +306,7 @@ const createAcademicTimetableSessionValidator = [
     .trim()
     .notEmpty()
     .withMessage('Debes indicar el dia de la semana.')
-    .isInt({ min: 1, max: 7 })
+    .isInt({ min: 1, max: 5 })
     .withMessage('El dia de la semana no es valido.'),
   positiveId('timeSlotId', 'una franja horaria'),
   body('classroomId')
@@ -389,6 +369,11 @@ const deleteAcademicTimetableGridCellValidator = [
   positiveId('timeSlotId', 'una franja horaria'),
 ];
 
+const autogenerateAcademicTimetableGroupValidator = [
+  positiveId('academicYearId', 'un curso escolar'),
+  positiveId('groupId', 'un grupo'),
+];
+
 const recalculateAcademicConflictsValidator = [
   positiveId('academicYearId', 'un curso escolar'),
 ];
@@ -412,6 +397,20 @@ const publishAcademicYearValidator = [
     .withMessage('Debes indicar el curso a publicar.')
     .isInt({ min: 1 })
     .withMessage('El curso a publicar no es valido.'),
+  body('reason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 400 })
+    .withMessage('La observacion no puede superar los 400 caracteres.'),
+];
+
+const draftAcademicYearValidator = [
+  param('courseId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes indicar el curso a pasar a borrador.')
+    .isInt({ min: 1 })
+    .withMessage('El curso a pasar a borrador no es valido.'),
   body('reason')
     .optional({ checkFalsy: true })
     .trim()
@@ -454,14 +453,15 @@ module.exports = {
   createAcademicTutorshipValidator,
   createAcademicEnrollmentValidator,
   createAcademicTimeSlotValidator,
-  upsertAcademicSchoolDayValidator,
   createAcademicClassroomValidator,
   createAcademicTimetableSessionValidator,
   upsertAcademicTimetableGridCellValidator,
   deleteAcademicTimetableGridCellValidator,
+  autogenerateAcademicTimetableGroupValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
   recalculateAcademicChecklistValidator,
+  draftAcademicYearValidator,
   publishAcademicYearValidator,
   closeAcademicYearValidator,
   deleteAcademicYearValidator,

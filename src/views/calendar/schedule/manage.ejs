@@ -56,7 +56,6 @@
                 <strong><%= block.subject_name %></strong>
                 <p><%= block.group_name %></p>
                 <span><%= block.start_time %> - <%= block.end_time %></span>
-                <small><%= block.classroom %></small>
                 <div class="inline-actions table-actions-wrap top-gap-small">
                   <a class="text-link" href="/calendario/horario/<%= block.id %>/editar">Editar</a>
                   <form method="post" action="/calendario/horario/<%= block.id %>/eliminar" onsubmit="return confirm('¿Seguro que quieres eliminar este bloque horario?');">

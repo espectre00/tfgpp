@@ -1,5 +1,5 @@
 <%
-  const roleLabel = currentUser.role === 'admin' ? 'Administrador' : 'Profesor';
+  const roleLabel = helpers.getRoleLabel(currentUser.role);
   const openIncidentsCount = relevantIncidents.length;
 
   function truncateText(value, maxLength) {

@@ -9,6 +9,7 @@ const chatRoutes = require('./chat.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const incidentRoutes = require('./incident.routes');
 const realtimeRoutes = require('./realtime.routes');
+const studentRegistryRoutes = require('./student-registry.routes');
 const userRoutes = require('./user.routes');
 
 const router = express.Router();
@@ -30,6 +31,7 @@ router.use(incidentRoutes);
 router.use(announcementRoutes);
 router.use(chatRoutes);
 router.use(realtimeRoutes);
+router.use(studentRegistryRoutes);
 router.use(userRoutes);
 
 module.exports = router;
