@@ -1,5 +1,4 @@
 const academicConfigModel = require('../models/academic-config.model');
-const academicService = require('./academic.service');
 
 const COURSE_STATUSES = ['draft', 'in_review', 'published', 'closed'];
 const SUBJECT_KINDS = ['troncal', 'especifica', 'optativa', 'ambito', 'modulo'];
@@ -13,19 +12,6 @@ const CONFLICT_SEVERITIES = ['blocking', 'warning'];
 const CONFLICT_STATUSES = ['open', 'resolved', 'ignored'];
 const CHECKPOINT_KEYS = ['structure', 'teaching', 'timetable', 'conflicts'];
 const CHECKPOINT_STATUSES = ['ok', 'warning', 'error'];
-const TIMETABLE_GRID_DAYS = [1, 2, 3, 4, 5];
-const FIXED_TIMETABLE_SLOTS = [
-  { startTime: '08:00', endTime: '09:00' },
-  { startTime: '09:00', endTime: '10:00' },
-  { startTime: '10:00', endTime: '11:00' },
-  { startTime: '11:00', endTime: '12:00' },
-  { startTime: '12:00', endTime: '13:00' },
-  { startTime: '13:00', endTime: '14:00' },
-  { startTime: '14:00', endTime: '15:00' },
-  { startTime: '15:00', endTime: '16:00' },
-  { startTime: '16:00', endTime: '17:00' },
-  { startTime: '17:00', endTime: '18:00' },
-];
 const SCHOOL_DAY_LABELS = {
   1: 'Lunes',
   2: 'Martes',
@@ -37,56 +23,6 @@ const SCHOOL_DAY_LABELS = {
 };
 
 const STATUS_TRANSITION_TARGETS = ['published', 'closed'];
-const ACADEMIC_CONFIG_FLOW_STEPS = [
-  {
-    key: 'course',
-    label: 'Curso',
-    shortLabel: '1',
-    href: '/admin/config-academica/cursos',
-  },
-  {
-    key: 'structure',
-    label: 'Estructura',
-    shortLabel: '2',
-    href: '/admin/config-academica/estructura',
-  },
-  {
-    key: 'subjects',
-    label: 'Asignaturas',
-    shortLabel: '3',
-    href: '/admin/config-academica/asignaturas',
-  },
-  {
-    key: 'teaching',
-    label: 'Docencia',
-    shortLabel: '4',
-    href: '/admin/config-academica/docencia',
-  },
-  {
-    key: 'enrollments',
-    label: 'Matriculas',
-    shortLabel: '5',
-    href: '/admin/config-academica/matriculas',
-  },
-  {
-    key: 'timetable',
-    label: 'Horarios',
-    shortLabel: '6',
-    href: '/admin/config-academica/horarios',
-  },
-  {
-    key: 'conflicts',
-    label: 'Conflictos',
-    shortLabel: '7',
-    href: '/admin/config-academica/conflictos',
-  },
-  {
-    key: 'checklist',
-    label: 'Checklist',
-    shortLabel: '8',
-    href: '/admin/config-academica/checklist',
-  },
-];
 
 function createValidationError(field, message) {
   const error = new Error(message);
@@ -512,317 +448,6 @@ function resolveSelectedCourse(courses, requestedCourseId) {
   return courses[0];
 }
 
-function appendCourseIdToUrl(baseUrl, selectedCourse) {
-  if (!selectedCourse || !selectedCourse.id) {
-    return baseUrl;
-  }
-
-  const separator = baseUrl.includes('?') ? '&' : '?';
-  return `${baseUrl}${separator}courseId=${selectedCourse.id}`;
-}
-
-function formatCourseStatusLabel(status) {
-  if (status === 'published') {
-    return 'Publicado';
-  }
-
-  if (status === 'closed') {
-    return 'Cerrado';
-  }
-
-  if (status === 'in_review') {
-    return 'En revision';
-  }
-
-  return 'Borrador';
-}
-
-async function getAcademicConfigFlow(currentStepKey, selectedCourse) {
-  const normalizedCurrentStepKey =
-    typeof currentStepKey === 'string' && currentStepKey.trim() ? String(currentStepKey).trim() : 'home';
-
-  if (!selectedCourse) {
-    const steps = ACADEMIC_CONFIG_FLOW_STEPS.map((step, index) => ({
-      ...step,
-      href: step.href,
-      status: index === 0 ? 'pending' : 'blocked',
-      isCurrent: normalizedCurrentStepKey === step.key,
-      isCompleted: false,
-      isBlocked: index !== 0,
-    }));
-
-    return {
-      currentStepKey: normalizedCurrentStepKey,
-      selectedCourse: null,
-      selectedCourseLabel: 'Ningun curso seleccionado',
-      selectedCourseStatusLabel: 'Pendiente',
-      completedStepsCount: 0,
-      totalSteps: ACADEMIC_CONFIG_FLOW_STEPS.length,
-      summaryLabel: 'Selecciona o crea un curso para iniciar el flujo.',
-      steps,
-      nextStep: steps[0] || null,
-      homeUrl: '/admin/config-academica',
-      onboardingEnabled: false,
-    };
-  }
-
-  const [stages, levels, groups, offerings, groupSubjects, teacherAssignments, enrollments, timeSlots, schoolDays, sessions, conflicts] =
-    await Promise.all([
-      academicConfigModel.listAcademicStagesByYear(selectedCourse.id),
-      academicConfigModel.listAcademicLevelsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicConfigGroupsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicSubjectOfferingsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicGroupSubjectsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicTeacherAssignmentsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicStudentEnrollmentsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicTimeSlotsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicSchoolDaysByYear(selectedCourse.id),
-      academicConfigModel.listAcademicTimetableSessionsByYear(selectedCourse.id),
-      academicConfigModel.listAcademicPlanningConflictsByYear(selectedCourse.id, {
-        status: 'open',
-        severity: 'blocking',
-        conflictType: null,
-      }),
-    ]);
-
-  const completionMap = {
-    course: true,
-    structure: Boolean(stages.length && levels.length && groups.length),
-    subjects: Boolean(offerings.length),
-    teaching: Boolean(groupSubjects.length && teacherAssignments.length),
-    enrollments: Boolean(enrollments.filter((item) => item.enrollment_status === 'active').length),
-    timetable: Boolean(timeSlots.length && schoolDays.some((day) => day.is_school_day) && sessions.length),
-    conflicts: Boolean(sessions.length) && conflicts.length === 0,
-    checklist: ['published', 'closed'].includes(String(selectedCourse.status || '').trim()),
-  };
-
-  let previousStepsCompleted = true;
-  const steps = ACADEMIC_CONFIG_FLOW_STEPS.map((step) => {
-    const isCompleted = Boolean(completionMap[step.key]);
-    const isCurrent = normalizedCurrentStepKey === step.key;
-    const isBlocked = !previousStepsCompleted && !isCompleted;
-    let status = 'pending';
-
-    if (isCompleted) {
-      status = 'completed';
-    } else if (isCurrent) {
-      status = 'current';
-    } else if (isBlocked) {
-      status = 'blocked';
-    }
-
-    previousStepsCompleted = previousStepsCompleted && isCompleted;
-
-    return {
-      ...step,
-      href: appendCourseIdToUrl(step.href, selectedCourse),
-      status,
-      isCurrent,
-      isCompleted,
-      isBlocked,
-    };
-  });
-
-  const completedStepsCount = steps.filter((step) => step.isCompleted).length;
-  const nextStep = steps.find((step) => !step.isCompleted) || steps[steps.length - 1] || null;
-
-  return {
-    currentStepKey: normalizedCurrentStepKey,
-    selectedCourse,
-    selectedCourseLabel: selectedCourse.name,
-    selectedCourseStatusLabel: formatCourseStatusLabel(selectedCourse.status),
-    completedStepsCount,
-    totalSteps: ACADEMIC_CONFIG_FLOW_STEPS.length,
-    summaryLabel: nextStep && !nextStep.isCompleted ? `Siguiente paso recomendado: ${nextStep.label}.` : 'Curso listo para revisar o publicar.',
-    steps,
-    nextStep,
-    homeUrl: appendCourseIdToUrl('/admin/config-academica', selectedCourse),
-    onboardingEnabled: false,
-  };
-}
-
-function getTimetableGridCellFormValues(input = {}) {
-  const sessionType = TIMETABLE_SESSION_TYPES.includes(String(input.sessionType || input.session_type || '').trim())
-    ? String(input.sessionType || input.session_type).trim()
-    : 'lectiva';
-
-  return {
-    academicYearId:
-      typeof input.academicYearId === 'string'
-        ? input.academicYearId
-        : input.academic_year_id != null
-          ? String(input.academic_year_id)
-          : '',
-    groupId: typeof input.groupId === 'string' ? input.groupId : input.group_id != null ? String(input.group_id) : '',
-    dayOfWeek:
-      typeof input.dayOfWeek === 'string'
-        ? input.dayOfWeek
-        : input.day_of_week != null
-          ? String(input.day_of_week)
-          : '1',
-    timeSlotId:
-      typeof input.timeSlotId === 'string'
-        ? input.timeSlotId
-        : input.time_slot_id != null
-          ? String(input.time_slot_id)
-          : '',
-    groupSubjectId:
-      typeof input.groupSubjectId === 'string'
-        ? input.groupSubjectId
-        : input.group_subject_id != null
-          ? String(input.group_subject_id)
-          : '',
-    teacherAssignmentId:
-      typeof input.teacherAssignmentId === 'string'
-        ? input.teacherAssignmentId
-        : input.teacher_assignment_id != null
-          ? String(input.teacher_assignment_id)
-          : '',
-    classroomId:
-      typeof input.classroomId === 'string'
-        ? input.classroomId
-        : input.classroom_id != null
-          ? String(input.classroom_id)
-          : '',
-    sessionType,
-    notes: typeof input.notes === 'string' ? input.notes.trim().slice(0, 600) : '',
-  };
-}
-
-function buildTimetableGridRows(timeSlots = []) {
-  const byRange = new Map();
-
-  for (const slot of timeSlots) {
-    const startTime = String(slot.start_time || '').slice(0, 5);
-    const endTime = String(slot.end_time || '').slice(0, 5);
-
-    if (!startTime || !endTime) {
-      continue;
-    }
-
-    const key = `${startTime}-${endTime}`;
-
-    if (!byRange.has(key)) {
-      byRange.set(key, slot);
-      continue;
-    }
-
-    const existing = byRange.get(key);
-    if (Number(slot.slot_order) < Number(existing.slot_order)) {
-      byRange.set(key, slot);
-    }
-  }
-
-  return FIXED_TIMETABLE_SLOTS.map((fixedSlot, index) => {
-    const key = `${fixedSlot.startTime}-${fixedSlot.endTime}`;
-    const slot = byRange.get(key) || null;
-
-    return {
-      hour: 8 + index,
-      label: fixedSlot.startTime,
-      timeSlotId: slot ? Number(slot.id) : null,
-      hasSlot: Boolean(slot),
-      slot: slot
-        ? {
-            id: Number(slot.id),
-            label: slot.label,
-            slotOrder: Number(slot.slot_order),
-            startTime: String(slot.start_time).slice(0, 5),
-            endTime: String(slot.end_time).slice(0, 5),
-            isBreak: Boolean(slot.is_break),
-          }
-        : null,
-    };
-  });
-}
-
-function buildTimetableGridData({ rows, groups, sessions, groupSubjects, teacherAssignments }) {
-  const groupSubjectsById = new Map(groupSubjects.map((row) => [Number(row.id), row]));
-  const assignmentById = new Map(teacherAssignments.map((row) => [Number(row.id), row]));
-  const sessionsBySignature = new Map();
-
-  for (const session of sessions) {
-    const groupId = Number(session.group_id);
-    const dayOfWeek = Number(session.day_of_week);
-    const timeSlotId = Number(session.time_slot_id);
-
-    const signature = `${groupId}:${dayOfWeek}:${timeSlotId}`;
-    sessionsBySignature.set(signature, session);
-  }
-
-  const dayNames = {
-    1: 'Lunes',
-    2: 'Martes',
-    3: 'Miercoles',
-    4: 'Jueves',
-    5: 'Viernes',
-  };
-
-  const columns = TIMETABLE_GRID_DAYS.map((day) => ({
-    dayOfWeek: day,
-    label: dayNames[day],
-  }));
-
-  const matrixRows = rows.map((row) => {
-    const cells = columns.map((column) => {
-      const cell = {
-        dayOfWeek: column.dayOfWeek,
-        hasSlot: row.hasSlot,
-        timeSlotId: row.timeSlotId,
-        groups: [],
-      };
-
-      if (!row.hasSlot) {
-        return cell;
-      }
-
-      for (const group of groups) {
-        const groupId = Number(group.id);
-        const signature = `${groupId}:${column.dayOfWeek}:${row.timeSlotId}`;
-        const session = sessionsBySignature.get(signature) || null;
-        const assignment = session && session.teacher_assignment_id
-          ? assignmentById.get(Number(session.teacher_assignment_id)) || null
-          : null;
-        const groupSubject = session ? groupSubjectsById.get(Number(session.group_subject_id)) || null : null;
-
-        cell.groups.push({
-          groupId,
-          groupName: group.name,
-          stageName: group.stage_name,
-          levelName: group.level_name,
-          hasSession: Boolean(session),
-          session: session
-            ? {
-                id: Number(session.id),
-                groupSubjectId: Number(session.group_subject_id),
-                teacherAssignmentId: session.teacher_assignment_id ? Number(session.teacher_assignment_id) : null,
-                classroomId: session.classroom_id ? Number(session.classroom_id) : null,
-                sessionType: session.session_type,
-                notes: session.notes || '',
-                subjectName: session.subject_name || (groupSubject ? groupSubject.subject_name : ''),
-                subjectCode: session.subject_code || (groupSubject ? groupSubject.subject_code : ''),
-                teacherName: session.teacher_name || (assignment ? assignment.teacher_name : ''),
-                classroomCode: session.classroom_code || '',
-              }
-            : null,
-        });
-      }
-
-      return cell;
-    });
-
-    return {
-      ...row,
-      cells,
-    };
-  });
-
-  return {
-    columns,
-    rows: matrixRows,
-  };
-}
-
 async function getCoursesPageData(query = {}) {
   const filters = normalizeCourseFilters(query);
   const [stats, courses] = await Promise.all([
@@ -832,11 +457,9 @@ async function getCoursesPageData(query = {}) {
       status: filters.status || null,
     }),
   ]);
-  const selectedCourse = resolveSelectedCourse(courses, query.courseId);
 
   return {
     filters,
-    selectedCourse,
     stats: {
       total: Number(stats.total || 0),
       draftCount: Number(stats.draft_count || 0),
@@ -876,29 +499,6 @@ async function createAcademicYear(data, currentUserId) {
     basedOnYearId: data.basedOnYearId ? Number(data.basedOnYearId) : null,
     createdBy: currentUserId,
   });
-}
-
-async function deleteAcademicYear(academicYearId, currentUserId) {
-  const numericAcademicYearId = Number(academicYearId);
-  const academicYear = await assertAcademicYearExists(numericAcademicYearId);
-
-  if (academicYear.status !== 'draft') {
-    throw createValidationError('courseId', 'Solo se puede eliminar un curso en estado borrador.');
-  }
-
-  await saveAuditEntry({
-    academicYearId: numericAcademicYearId,
-    actionKey: 'course_deleted',
-    entityType: 'academic_year',
-    entityId: numericAcademicYearId,
-    actorUserId: currentUserId,
-    payloadJson: {
-      courseName: academicYear.name,
-      status: academicYear.status,
-    },
-  });
-
-  return academicConfigModel.deleteAcademicYear(numericAcademicYearId);
 }
 
 async function getStructurePageData(courseId) {
@@ -990,7 +590,7 @@ async function createGroup(data) {
     throw createValidationError('levelId', 'El nivel seleccionado no pertenece al curso indicado.');
   }
 
-  const group = await academicConfigModel.createAcademicConfigGroup({
+  return academicConfigModel.createAcademicConfigGroup({
     academicYearId,
     levelId,
     name: data.name,
@@ -998,17 +598,6 @@ async function createGroup(data) {
     shift: data.shift,
     isActive: normalizeBooleanFlag(data.isActive, true),
   });
-
-  const inheritedGroupSubjectsCount = await propagateOfferingsToGroups({
-    academicYearId,
-    levelId,
-    groupIds: [Number(group.id)],
-  });
-
-  return {
-    group,
-    inheritedGroupSubjectsCount,
-  };
 }
 
 async function getSubjectsPageData(query = {}) {
@@ -1090,92 +679,13 @@ async function createSubjectOffering(data) {
     throw createValidationError('subjectId', 'La asignatura seleccionada no existe.');
   }
 
-  const offering = await academicConfigModel.createAcademicSubjectOffering({
+  return academicConfigModel.createAcademicSubjectOffering({
     academicYearId,
     levelId,
     subjectId,
     isOptative: normalizeBooleanFlag(data.isOptative, false),
     weeklyHoursTarget: Number(data.weeklyHoursTarget),
   });
-
-  const propagatedGroupSubjectsCount = await propagateOfferingsToGroups({
-    academicYearId,
-    levelId,
-    subjectId,
-  });
-
-  return {
-    offering,
-    propagatedGroupSubjectsCount,
-  };
-}
-
-async function propagateOfferingsToGroups({ academicYearId, levelId, subjectId = null, groupIds = null }) {
-  const [groups, offerings] = await Promise.all([
-    academicConfigModel.listAcademicConfigGroupsByYear(academicYearId),
-    academicConfigModel.listAcademicSubjectOfferingsByYear(academicYearId),
-  ]);
-
-  const normalizedLevelId = Number(levelId);
-  const normalizedSubjectId = subjectId ? Number(subjectId) : null;
-  const normalizedGroupIds = Array.isArray(groupIds)
-    ? new Set(groupIds.map((groupId) => Number(groupId)).filter((groupId) => Number.isInteger(groupId) && groupId > 0))
-    : null;
-
-  const levelGroups = groups.filter((group) => {
-    if (Number(group.level_id) !== normalizedLevelId) {
-      return false;
-    }
-
-    if (!normalizedGroupIds) {
-      return true;
-    }
-
-    return normalizedGroupIds.has(Number(group.id));
-  });
-
-  const levelOfferings = offerings.filter((offering) => {
-    if (Number(offering.level_id) !== normalizedLevelId) {
-      return false;
-    }
-
-    if (!normalizedSubjectId) {
-      return true;
-    }
-
-    return Number(offering.subject_id) === normalizedSubjectId;
-  });
-
-  if (!levelGroups.length || !levelOfferings.length) {
-    return 0;
-  }
-
-  let createdCount = 0;
-
-  for (const group of levelGroups) {
-    for (const offering of levelOfferings) {
-      const exists = await academicConfigModel.findAcademicGroupSubjectByYearGroupSubject(
-        academicYearId,
-        Number(group.id),
-        Number(offering.subject_id)
-      );
-
-      if (exists) {
-        continue;
-      }
-
-      await academicConfigModel.createAcademicGroupSubject({
-        academicYearId,
-        groupId: Number(group.id),
-        subjectId: Number(offering.subject_id),
-        weeklyHoursTarget: Number(offering.weekly_hours_target),
-        isOptative: Boolean(offering.is_optative),
-      });
-      createdCount += 1;
-    }
-  }
-
-  return createdCount;
 }
 
 async function getTeachingPageData(courseId) {
@@ -1476,150 +986,53 @@ async function getTimetablePageData(query = {}) {
   const courses = await academicConfigModel.listAcademicYears({});
   const selectedCourse = resolveSelectedCourse(courses, query.courseId);
   const classroomFilters = normalizeClassroomFilters(query);
-  const selectedGroupId = parseId(query.groupId);
 
   if (!selectedCourse) {
     return {
       courses,
       selectedCourse: null,
       classroomFilters,
-      groups: [],
-      selectedGroup: null,
       timeSlots: [],
       schoolDays: [],
       classrooms: [],
       groupSubjects: [],
       teacherAssignments: [],
-      selectedGroupSubjects: [],
-      selectedGroupTeacherAssignments: [],
       sessions: [],
-      timetableGrid: {
-        columns: TIMETABLE_GRID_DAYS.map((day) => ({ dayOfWeek: day, label: SCHOOL_DAY_LABELS[day] || String(day) })),
-        rows: buildTimetableGridRows([]).map((row) => ({ ...row, cells: [] })),
-      },
       stats: {
         slotsCount: 0,
         schoolDaysCount: 0,
-        groupsCount: 0,
         classroomsCount: 0,
         sessionsCount: 0,
       },
     };
   }
 
-  const timeSlots = await ensureFixedTimetableSlotsForYear(selectedCourse.id);
-
-  const [schoolDays, classrooms, groups, groupSubjects, teacherAssignments, sessions] = await Promise.all([
+  const [timeSlots, schoolDays, classrooms, groupSubjects, teacherAssignments, sessions] = await Promise.all([
+    academicConfigModel.listAcademicTimeSlotsByYear(selectedCourse.id),
     academicConfigModel.listAcademicSchoolDaysByYear(selectedCourse.id),
     academicConfigModel.listAcademicClassrooms(classroomFilters),
-    academicConfigModel.listAcademicConfigGroupsByYear(selectedCourse.id),
     academicConfigModel.listAcademicGroupSubjectsByYear(selectedCourse.id),
     academicConfigModel.listAcademicTeacherAssignmentsByYear(selectedCourse.id),
     academicConfigModel.listAcademicTimetableSessionsByYear(selectedCourse.id),
   ]);
 
-  const selectedGroup =
-    (selectedGroupId && groups.find((group) => Number(group.id) === Number(selectedGroupId))) || groups[0] || null;
-  const selectedGroupNumericId = selectedGroup ? Number(selectedGroup.id) : null;
-  const selectedGroupSubjects = selectedGroup
-    ? groupSubjects.filter((row) => Number(row.group_id) === selectedGroupNumericId)
-    : [];
-  const selectedGroupTeacherAssignments = selectedGroup
-    ? teacherAssignments.filter((row) => Number(row.group_id) === selectedGroupNumericId)
-    : [];
-  const selectedGroupSessions = selectedGroup
-    ? sessions.filter((row) => Number(row.group_id) === selectedGroupNumericId)
-    : [];
-  const timetableGridRows = buildTimetableGridRows(timeSlots);
-  const timetableGrid = selectedGroup
-    ? buildTimetableGridData({
-        rows: timetableGridRows,
-        groups: [selectedGroup],
-        sessions: selectedGroupSessions,
-        groupSubjects: selectedGroupSubjects,
-        teacherAssignments: selectedGroupTeacherAssignments,
-      })
-    : {
-        columns: TIMETABLE_GRID_DAYS.map((day) => ({ dayOfWeek: day, label: SCHOOL_DAY_LABELS[day] || String(day) })),
-        rows: timetableGridRows.map((row) => ({
-          ...row,
-          cells: TIMETABLE_GRID_DAYS.map((day) => ({
-            dayOfWeek: day,
-            hasSlot: row.hasSlot,
-            timeSlotId: row.timeSlotId,
-            groups: [],
-          })),
-        })),
-      };
-
   return {
     courses,
     selectedCourse,
     classroomFilters,
-    groups,
-    selectedGroup,
     timeSlots,
     schoolDays,
     classrooms,
     groupSubjects,
     teacherAssignments,
-    selectedGroupSubjects,
-    selectedGroupTeacherAssignments,
     sessions,
-    timetableGrid,
     stats: {
       slotsCount: timeSlots.length,
       schoolDaysCount: schoolDays.filter((day) => day.is_school_day).length,
-      groupsCount: groups.length,
       classroomsCount: classrooms.length,
       sessionsCount: sessions.length,
     },
   };
-}
-
-async function ensureFixedTimetableSlotsForYear(academicYearId) {
-  const normalizedAcademicYearId = Number(academicYearId);
-
-  if (!Number.isInteger(normalizedAcademicYearId) || normalizedAcademicYearId <= 0) {
-    return [];
-  }
-
-  const existingSlots = await academicConfigModel.listAcademicTimeSlotsByYear(normalizedAcademicYearId);
-  const existingByRange = new Map();
-
-  for (const slot of existingSlots) {
-    const key = `${String(slot.start_time).slice(0, 5)}-${String(slot.end_time).slice(0, 5)}`;
-
-    if (!existingByRange.has(key)) {
-      existingByRange.set(key, slot);
-      continue;
-    }
-
-    const current = existingByRange.get(key);
-    if (Number(slot.slot_order) < Number(current.slot_order)) {
-      existingByRange.set(key, slot);
-    }
-  }
-
-  for (let index = 0; index < FIXED_TIMETABLE_SLOTS.length; index += 1) {
-    const fixedSlot = FIXED_TIMETABLE_SLOTS[index];
-    const key = `${fixedSlot.startTime}-${fixedSlot.endTime}`;
-
-    if (existingByRange.has(key)) {
-      continue;
-    }
-
-    await academicConfigModel.createAcademicTimeSlot({
-      academicYearId: normalizedAcademicYearId,
-      label: `${fixedSlot.startTime}-${fixedSlot.endTime}`,
-      slotOrder: index + 1,
-      startTime: fixedSlot.startTime,
-      endTime: fixedSlot.endTime,
-      isBreak: false,
-    });
-  }
-
-  return academicConfigModel.listAcademicTimeSlotsByYear(normalizedAcademicYearId);
 }
 
 async function createTimeSlot(data) {
@@ -1734,7 +1147,7 @@ async function createTimetableSession(data, currentUserId) {
     throw createValidationError('classroomId', 'El aula seleccionada no existe o esta inactiva.');
   }
 
-  const createdSession = await academicConfigModel.createAcademicTimetableSession({
+  return academicConfigModel.createAcademicTimetableSession({
     academicYearId,
     groupSubjectId,
     teacherAssignmentId,
@@ -1745,205 +1158,6 @@ async function createTimetableSession(data, currentUserId) {
     notes: data.notes || null,
     createdBy: currentUserId,
   });
-
-  await synchronizeTeachersForAcademicYearAssignments(academicYearId, [teacherAssignmentId]);
-
-  return createdSession;
-}
-
-async function synchronizeTeachersForAcademicYearAssignments(academicYearId, teacherAssignmentIds = []) {
-  const normalizedAcademicYearId = Number(academicYearId);
-  if (!Number.isInteger(normalizedAcademicYearId) || normalizedAcademicYearId <= 0) {
-    return;
-  }
-
-  const uniqueAssignmentIds = [...new Set((teacherAssignmentIds || []).map((value) => Number(value)).filter((value) => Number.isInteger(value) && value > 0))];
-
-  if (!uniqueAssignmentIds.length) {
-    return;
-  }
-
-  const teacherIds = new Set();
-
-  for (const assignmentId of uniqueAssignmentIds) {
-    const assignment = await academicConfigModel.findAcademicTeacherAssignmentById(assignmentId);
-
-    if (!assignment || Number(assignment.academic_year_id) !== normalizedAcademicYearId) {
-      continue;
-    }
-
-    const teacherId = Number(assignment.teacher_id);
-    if (Number.isInteger(teacherId) && teacherId > 0) {
-      teacherIds.add(teacherId);
-    }
-  }
-
-  for (const teacherId of teacherIds) {
-    await academicService.syncAcademicConfigToAcademicWorkspace(teacherId, {
-      academicYearId: normalizedAcademicYearId,
-    });
-  }
-}
-
-async function upsertTimetableGridCell(data, currentUserId) {
-  const academicYearId = Number(data.academicYearId);
-  const groupId = Number(data.groupId);
-  const dayOfWeek = Number(data.dayOfWeek);
-  const timeSlotId = Number(data.timeSlotId);
-  const groupSubjectId = Number(data.groupSubjectId);
-  const teacherAssignmentId = data.teacherAssignmentId ? Number(data.teacherAssignmentId) : null;
-  const classroomId = data.classroomId ? Number(data.classroomId) : null;
-  const sessionType = TIMETABLE_SESSION_TYPES.includes(String(data.sessionType || '').trim())
-    ? String(data.sessionType).trim()
-    : 'lectiva';
-
-  const [academicYear, group, timeSlot, schoolDay, groupSubject, teacherAssignment, classroom, existingSessions] = await Promise.all([
-    assertAcademicYearExists(academicYearId),
-    academicConfigModel.findAcademicGroupById(groupId),
-    academicConfigModel.findAcademicTimeSlotById(timeSlotId),
-    academicConfigModel.findAcademicSchoolDayByYearDay(academicYearId, dayOfWeek),
-    academicConfigModel.findAcademicGroupSubjectById(groupSubjectId),
-    teacherAssignmentId ? academicConfigModel.findAcademicTeacherAssignmentById(teacherAssignmentId) : Promise.resolve(null),
-    classroomId ? academicConfigModel.findAcademicClassroomById(classroomId) : Promise.resolve(null),
-    academicConfigModel.listAcademicTimetableSessionsByYearGroupDayTime(academicYearId, groupId, dayOfWeek, timeSlotId),
-  ]);
-  ensureAcademicYearEditable(academicYear);
-
-  const orderedExistingSessions = Array.isArray(existingSessions)
-    ? [...existingSessions].sort((left, right) => Number(left.id) - Number(right.id))
-    : [];
-  const existingSession = orderedExistingSessions[0] || null;
-
-  if (!group || Number(group.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupId', 'El grupo seleccionado no pertenece al curso indicado.');
-  }
-
-  if (!timeSlot || Number(timeSlot.academic_year_id) !== academicYearId) {
-    throw createValidationError('timeSlotId', 'La franja horaria seleccionada no pertenece al curso indicado.');
-  }
-
-  if (!schoolDay || !schoolDay.is_school_day) {
-    throw createValidationError('dayOfWeek', 'El dia seleccionado no es lectivo para ese curso.');
-  }
-
-  if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId || Number(groupSubject.group_id) !== groupId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al grupo y curso indicados.');
-  }
-
-  if (teacherAssignment) {
-    if (
-      Number(teacherAssignment.academic_year_id) !== academicYearId ||
-      Number(teacherAssignment.group_subject_id) !== groupSubjectId
-    ) {
-      throw createValidationError(
-        'teacherAssignmentId',
-        'La asignacion docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
-      );
-    }
-  }
-
-  if (!teacherAssignment && sessionType === 'lectiva') {
-    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignacion docente.');
-  }
-
-  if (classroomId && (!classroom || !classroom.is_active)) {
-    throw createValidationError('classroomId', 'El aula seleccionada no existe o esta inactiva.');
-  }
-
-  const payload = {
-    academicYearId,
-    groupSubjectId,
-    teacherAssignmentId,
-    dayOfWeek,
-    timeSlotId,
-    classroomId,
-    sessionType,
-    notes: data.notes || null,
-  };
-
-  const previousTeacherAssignmentIds = orderedExistingSessions
-    .map((row) => Number(row.teacher_assignment_id))
-    .filter((value) => Number.isInteger(value) && value > 0);
-
-  let session = null;
-  let action = 'created';
-
-  if (existingSession) {
-    session = await academicConfigModel.updateAcademicTimetableSession(Number(existingSession.id), payload);
-
-    if (orderedExistingSessions.length > 1) {
-      const staleSessions = orderedExistingSessions.slice(1);
-
-      for (const staleSession of staleSessions) {
-        await academicConfigModel.deleteAcademicTimetableSession(Number(staleSession.id));
-      }
-    }
-
-    action = 'updated';
-  } else {
-    session = await academicConfigModel.createAcademicTimetableSession({
-      ...payload,
-      createdBy: currentUserId,
-    });
-  }
-
-  await synchronizeTeachersForAcademicYearAssignments(academicYearId, [...previousTeacherAssignmentIds, teacherAssignmentId]);
-
-  return {
-    action,
-    session,
-  };
-}
-
-async function deleteTimetableGridCell(data) {
-  const academicYearId = Number(data.academicYearId);
-  const groupId = Number(data.groupId);
-  const dayOfWeek = Number(data.dayOfWeek);
-  const timeSlotId = Number(data.timeSlotId);
-
-  const [academicYear, group, timeSlot, existingSessions] = await Promise.all([
-    assertAcademicYearExists(academicYearId),
-    academicConfigModel.findAcademicGroupById(groupId),
-    academicConfigModel.findAcademicTimeSlotById(timeSlotId),
-    academicConfigModel.listAcademicTimetableSessionsByYearGroupDayTime(academicYearId, groupId, dayOfWeek, timeSlotId),
-  ]);
-  ensureAcademicYearEditable(academicYear);
-
-  const orderedExistingSessions = Array.isArray(existingSessions)
-    ? [...existingSessions].sort((left, right) => Number(left.id) - Number(right.id))
-    : [];
-
-  if (!group || Number(group.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupId', 'El grupo seleccionado no pertenece al curso indicado.');
-  }
-
-  if (!timeSlot || Number(timeSlot.academic_year_id) !== academicYearId) {
-    throw createValidationError('timeSlotId', 'La franja horaria seleccionada no pertenece al curso indicado.');
-  }
-
-  if (!orderedExistingSessions.length) {
-    return {
-      deleted: false,
-      sessionId: null,
-      deletedCount: 0,
-    };
-  }
-
-  const previousTeacherAssignmentIds = orderedExistingSessions
-    .map((row) => Number(row.teacher_assignment_id))
-    .filter((value) => Number.isInteger(value) && value > 0);
-
-  for (const session of orderedExistingSessions) {
-    await academicConfigModel.deleteAcademicTimetableSession(Number(session.id));
-  }
-
-  await synchronizeTeachersForAcademicYearAssignments(academicYearId, previousTeacherAssignmentIds);
-
-  return {
-    deleted: true,
-    sessionId: Number(orderedExistingSessions[0].id),
-    deletedCount: orderedExistingSessions.length,
-  };
 }
 
 function buildConflictSignature(session) {
@@ -2454,12 +1668,9 @@ module.exports = {
   getSchoolDayFormValues,
   getClassroomFormValues,
   getTimetableSessionFormValues,
-  getTimetableGridCellFormValues,
-  getAcademicConfigFlow,
   getConfigHomePageData,
   getCoursesPageData,
   createAcademicYear,
-  deleteAcademicYear,
   getStructurePageData,
   createStage,
   createLevel,
@@ -2478,8 +1689,6 @@ module.exports = {
   upsertSchoolDay,
   createClassroom,
   createTimetableSession,
-  upsertTimetableGridCell,
-  deleteTimetableGridCell,
   detectPlanningConflictsForYear,
   getConflictsPageData,
   updateConflictStatus,

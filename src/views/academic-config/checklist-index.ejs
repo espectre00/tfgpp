@@ -5,22 +5,9 @@
     timetable: 'Horario',
     conflicts: 'Conflictos',
   };
-  const checkpointHrefMap = selectedCourse
-    ? {
-        structure: `/admin/config-academica/estructura?courseId=${selectedCourse.id}&section=groups`,
-        teaching: `/admin/config-academica/docencia?courseId=${selectedCourse.id}&section=assignments`,
-        timetable: `/admin/config-academica/horarios?courseId=${selectedCourse.id}&section=sessions`,
-        conflicts: `/admin/config-academica/conflictos?courseId=${selectedCourse.id}`,
-      }
-    : {};
-  const firstPendingCheckpoint = checkpoints.find(
-    (checkpoint) => checkpoint.status !== 'ok' && checkpointHrefMap[checkpoint.checkpoint_key]
-  );
 %>
 
 <div class="users-page academic-config-page">
-  <%- include('../partials/academic-config-flow-header') %>
-
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -76,7 +63,7 @@
       </div>
     </section>
   <% } else { %>
-    <section class="users-stats-grid users-stats-grid-three" data-onboarding="checklist-global-status">
+    <section class="users-stats-grid users-stats-grid-three">
       <article class="users-stat-card">
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">task_alt</span></span>
@@ -127,7 +114,7 @@
 
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="academic-config-inline-form">
           <input type="hidden" name="reason" value="Publicacion manual desde checklist final" />
-          <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %> data-onboarding="checklist-publish">
+          <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %>>
             <span class="material-symbols-outlined" aria-hidden="true">publish</span>
             <span>Publicar curso</span>
           </button>
@@ -135,7 +122,7 @@
 
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/cerrar" class="academic-config-inline-form">
           <input type="hidden" name="reason" value="Cierre manual desde checklist final" />
-          <button type="submit" class="users-secondary-action" <%= canClose ? '' : 'disabled' %> data-onboarding="checklist-close">
+          <button type="submit" class="users-secondary-action" <%= canClose ? '' : 'disabled' %>>
             <span class="material-symbols-outlined" aria-hidden="true">lock</span>
             <span>Cerrar curso</span>
           </button>
@@ -144,14 +131,6 @@
 
       <% if (!canPublish) { %>
         <p class="users-muted-cell">No se puede publicar mientras existan bloqueos de checklist o conflictos bloqueantes abiertos.</p>
-        <% if (firstPendingCheckpoint) { %>
-          <div class="users-filter-actions academic-config-inline-actions">
-            <a class="users-ghost-action" href="<%= checkpointHrefMap[firstPendingCheckpoint.checkpoint_key] %>">
-              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-              <span>Ir a <%= checkpointLabelMap[firstPendingCheckpoint.checkpoint_key] || firstPendingCheckpoint.label %></span>
-            </a>
-          </div>
-        <% } %>
       <% } %>
       <% if (!canClose) { %>
         <p class="users-muted-cell">Solo se puede cerrar un curso cuando ya esta publicado.</p>
@@ -166,14 +145,13 @@
         </div>
       </div>
 
-      <div class="users-table-wrap" data-onboarding="checklist-blocks">
+      <div class="users-table-wrap">
         <table class="users-table">
           <thead>
             <tr>
               <th>Bloque</th>
               <th>Estado</th>
               <th>Detalle</th>
-              <th>Accion</th>
             </tr>
           </thead>
           <tbody>
@@ -187,21 +165,11 @@
                     </span>
                   </td>
                   <td class="users-muted-cell"><%= checkpoint.details || '-' %></td>
-                  <td>
-                    <% if (checkpointHrefMap[checkpoint.checkpoint_key]) { %>
-                      <a class="users-ghost-action" href="<%= checkpointHrefMap[checkpoint.checkpoint_key] %>">
-                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                        <span>Ir al paso</span>
-                      </a>
-                    <% } else { %>
-                      <span class="users-muted-cell">-</span>
-                    <% } %>
-                  </td>
                 </tr>
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="4" class="users-muted-cell">No hay checkpoints calculados para este curso.</td>
+                <td colspan="3" class="users-muted-cell">No hay checkpoints calculados para este curso.</td>
               </tr>
             <% } %>
           </tbody>

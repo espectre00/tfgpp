@@ -1,6 +1,4 @@
 <div class="users-page academic-config-page">
-  <%- include('../partials/academic-config-flow-header') %>
-
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -90,7 +88,7 @@
         </div>
       </div>
 
-      <form method="post" action="/admin/config-academica/matriculas" class="form-stack" data-onboarding="enrollments-form">
+      <form method="post" action="/admin/config-academica/matriculas" class="form-stack">
         <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
         <div class="users-filter-bar">
@@ -109,7 +107,7 @@
 
           <div class="form-group">
             <label for="enrollmentGroupId">Grupo</label>
-            <select id="enrollmentGroupId" name="groupId" data-onboarding="enrollments-group-filter">
+            <select id="enrollmentGroupId" name="groupId">
               <option value="">Selecciona grupo</option>
               <% groups.forEach((group) => { %>
                 <option value="<%= group.id %>" <%= String(enrollmentValues.groupId) === String(group.id) ? 'selected' : '' %>>
@@ -162,7 +160,7 @@
         </div>
       </div>
 
-      <div class="users-table-wrap" data-onboarding="enrollments-summary">
+      <div class="users-table-wrap">
         <table class="users-table">
           <thead>
             <tr>

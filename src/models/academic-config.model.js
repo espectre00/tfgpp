@@ -81,18 +81,6 @@ async function createAcademicYear(data) {
   return findAcademicYearById(result.lastID);
 }
 
-async function deleteAcademicYear(academicYearId) {
-  const db = await getDb();
-
-  return db.run(
-    `
-    DELETE FROM academic_years
-    WHERE id = ?
-  `,
-    [academicYearId]
-  );
-}
-
 async function listAcademicStagesByYear(academicYearId) {
   const db = await getDb();
 
@@ -536,11 +524,9 @@ async function listAcademicTeacherAssignmentsByYear(academicYearId) {
       academic_teacher_assignments.updated_at,
       users.full_name AS teacher_name,
       users.username AS teacher_username,
-      academic_config_groups.id AS group_id,
       academic_config_groups.name AS group_name,
       academic_levels.name AS level_name,
       academic_stages.name AS stage_name,
-      academic_catalog_subjects.id AS subject_id,
       academic_catalog_subjects.name AS subject_name,
       academic_catalog_subjects.code AS subject_code
     FROM academic_teacher_assignments
@@ -1062,67 +1048,6 @@ async function findAcademicTimetableSessionById(sessionId) {
   );
 }
 
-async function findAcademicTimetableSessionByYearGroupDayTime(academicYearId, groupId, dayOfWeek, timeSlotId) {
-  const db = await getDb();
-
-  return db.get(
-    `
-    SELECT
-      academic_timetable_sessions.id,
-      academic_timetable_sessions.academic_year_id,
-      academic_timetable_sessions.group_subject_id,
-      academic_timetable_sessions.teacher_assignment_id,
-      academic_timetable_sessions.day_of_week,
-      academic_timetable_sessions.time_slot_id,
-      academic_timetable_sessions.classroom_id,
-      academic_timetable_sessions.session_type,
-      academic_timetable_sessions.notes,
-      academic_timetable_sessions.created_by,
-      academic_timetable_sessions.created_at,
-      academic_timetable_sessions.updated_at
-    FROM academic_timetable_sessions
-    INNER JOIN academic_group_subjects ON academic_group_subjects.id = academic_timetable_sessions.group_subject_id
-    WHERE academic_timetable_sessions.academic_year_id = ?
-      AND academic_group_subjects.group_id = ?
-      AND academic_timetable_sessions.day_of_week = ?
-      AND academic_timetable_sessions.time_slot_id = ?
-    ORDER BY academic_timetable_sessions.id ASC
-    LIMIT 1
-  `,
-    [academicYearId, groupId, dayOfWeek, timeSlotId]
-  );
-}
-
-async function listAcademicTimetableSessionsByYearGroupDayTime(academicYearId, groupId, dayOfWeek, timeSlotId) {
-  const db = await getDb();
-
-  return db.all(
-    `
-    SELECT
-      academic_timetable_sessions.id,
-      academic_timetable_sessions.academic_year_id,
-      academic_timetable_sessions.group_subject_id,
-      academic_timetable_sessions.teacher_assignment_id,
-      academic_timetable_sessions.day_of_week,
-      academic_timetable_sessions.time_slot_id,
-      academic_timetable_sessions.classroom_id,
-      academic_timetable_sessions.session_type,
-      academic_timetable_sessions.notes,
-      academic_timetable_sessions.created_by,
-      academic_timetable_sessions.created_at,
-      academic_timetable_sessions.updated_at
-    FROM academic_timetable_sessions
-    INNER JOIN academic_group_subjects ON academic_group_subjects.id = academic_timetable_sessions.group_subject_id
-    WHERE academic_timetable_sessions.academic_year_id = ?
-      AND academic_group_subjects.group_id = ?
-      AND academic_timetable_sessions.day_of_week = ?
-      AND academic_timetable_sessions.time_slot_id = ?
-    ORDER BY academic_timetable_sessions.id ASC
-  `,
-    [academicYearId, groupId, dayOfWeek, timeSlotId]
-  );
-}
-
 async function createAcademicTimetableSession(data) {
   const db = await getDb();
   const result = await db.run(
@@ -1154,50 +1079,6 @@ async function createAcademicTimetableSession(data) {
   );
 
   return findAcademicTimetableSessionById(result.lastID);
-}
-
-async function updateAcademicTimetableSession(sessionId, data) {
-  const db = await getDb();
-
-  await db.run(
-    `
-    UPDATE academic_timetable_sessions
-    SET
-      group_subject_id = ?,
-      teacher_assignment_id = ?,
-      day_of_week = ?,
-      time_slot_id = ?,
-      classroom_id = ?,
-      session_type = ?,
-      notes = ?,
-      updated_at = now()
-    WHERE id = ?
-  `,
-    [
-      data.groupSubjectId,
-      data.teacherAssignmentId,
-      data.dayOfWeek,
-      data.timeSlotId,
-      data.classroomId,
-      data.sessionType,
-      data.notes,
-      sessionId,
-    ]
-  );
-
-  return findAcademicTimetableSessionById(sessionId);
-}
-
-async function deleteAcademicTimetableSession(sessionId) {
-  const db = await getDb();
-
-  return db.run(
-    `
-    DELETE FROM academic_timetable_sessions
-    WHERE id = ?
-  `,
-    [sessionId]
-  );
 }
 
 async function listAcademicPlanningConflictsByYear(academicYearId, filters = {}) {
@@ -1566,7 +1447,6 @@ module.exports = {
   getAcademicYearStats,
   findAcademicYearById,
   createAcademicYear,
-  deleteAcademicYear,
   listAcademicStagesByYear,
   findAcademicStageById,
   createAcademicStage,
@@ -1615,11 +1495,7 @@ module.exports = {
   findAcademicTeacherAssignmentById,
   listAcademicTimetableSessionsByYear,
   findAcademicTimetableSessionById,
-  findAcademicTimetableSessionByYearGroupDayTime,
-  listAcademicTimetableSessionsByYearGroupDayTime,
   createAcademicTimetableSession,
-  updateAcademicTimetableSession,
-  deleteAcademicTimetableSession,
   listAcademicPlanningConflictsByYear,
   createAcademicPlanningConflict,
   deleteOpenAcademicPlanningConflictsByYear,

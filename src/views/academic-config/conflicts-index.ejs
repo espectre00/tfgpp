@@ -19,8 +19,6 @@
 %>
 
 <div class="users-page academic-config-page">
-  <%- include('../partials/academic-config-flow-header') %>
-
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -107,7 +105,7 @@
       </div>
     </section>
   <% } else { %>
-    <section class="users-stats-grid users-stats-grid-three" data-onboarding="conflicts-stats">
+    <section class="users-stats-grid users-stats-grid-three">
       <article class="users-stat-card">
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">warning</span></span>
@@ -147,7 +145,7 @@
         </div>
       </div>
 
-      <form method="post" action="/admin/config-academica/conflictos/recalcular" class="users-filter-actions" data-onboarding="conflicts-recalculate">
+      <form method="post" action="/admin/config-academica/conflictos/recalcular" class="users-filter-actions">
         <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
         <button type="submit" class="users-secondary-action users-secondary-action-primary">
           <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
@@ -164,7 +162,7 @@
         </div>
       </div>
 
-      <div class="users-table-wrap" data-onboarding="conflicts-table">
+      <div class="users-table-wrap">
         <table class="users-table">
           <thead>
             <tr>

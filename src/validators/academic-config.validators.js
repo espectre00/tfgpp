@@ -345,50 +345,6 @@ const createAcademicTimetableSessionValidator = [
     .withMessage('Las notas no pueden superar los 600 caracteres.'),
 ];
 
-const upsertAcademicTimetableGridCellValidator = [
-  positiveId('academicYearId', 'un curso escolar'),
-  positiveId('groupId', 'un grupo'),
-  body('dayOfWeek')
-    .trim()
-    .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
-    .isInt({ min: 1, max: 5 })
-    .withMessage('El dia de la semana no es valido.'),
-  positiveId('timeSlotId', 'una franja horaria'),
-  positiveId('groupSubjectId', 'una combinacion grupo-asignatura'),
-  body('teacherAssignmentId')
-    .optional({ checkFalsy: true })
-    .trim()
-    .isInt({ min: 1 })
-    .withMessage('La asignacion docente no es valida.'),
-  body('classroomId')
-    .optional({ checkFalsy: true })
-    .trim()
-    .isInt({ min: 1 })
-    .withMessage('El aula seleccionada no es valida.'),
-  body('sessionType')
-    .trim()
-    .isIn(TIMETABLE_SESSION_TYPES)
-    .withMessage('El tipo de sesion no es valido.'),
-  body('notes')
-    .optional({ checkFalsy: true })
-    .trim()
-    .isLength({ max: 600 })
-    .withMessage('Las notas no pueden superar los 600 caracteres.'),
-];
-
-const deleteAcademicTimetableGridCellValidator = [
-  positiveId('academicYearId', 'un curso escolar'),
-  positiveId('groupId', 'un grupo'),
-  body('dayOfWeek')
-    .trim()
-    .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
-    .isInt({ min: 1, max: 5 })
-    .withMessage('El dia de la semana no es valido.'),
-  positiveId('timeSlotId', 'una franja horaria'),
-];
-
 const recalculateAcademicConflictsValidator = [
   positiveId('academicYearId', 'un curso escolar'),
 ];
@@ -433,15 +389,6 @@ const closeAcademicYearValidator = [
     .withMessage('La observacion no puede superar los 400 caracteres.'),
 ];
 
-const deleteAcademicYearValidator = [
-  param('courseId')
-    .trim()
-    .notEmpty()
-    .withMessage('Debes indicar el curso a eliminar.')
-    .isInt({ min: 1 })
-    .withMessage('El curso a eliminar no es valido.'),
-];
-
 module.exports = {
   createAcademicYearValidator,
   createAcademicStageValidator,
@@ -457,12 +404,9 @@ module.exports = {
   upsertAcademicSchoolDayValidator,
   createAcademicClassroomValidator,
   createAcademicTimetableSessionValidator,
-  upsertAcademicTimetableGridCellValidator,
-  deleteAcademicTimetableGridCellValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
   recalculateAcademicChecklistValidator,
   publishAcademicYearValidator,
   closeAcademicYearValidator,
-  deleteAcademicYearValidator,
 };

@@ -92,13 +92,11 @@ async function loadContextOr404(req, res) {
 async function showCourses(req, res, next) {
   try {
     const dashboardData = await academicService.getTeacherAcademicDashboardData(req.session.user.id);
-    const teacherSchedule = await academicService.getTeacherScheduleSummary(req.session.user.id, { skipSync: true });
     const selectedCourseId = parseId(req.query.curso);
 
     return res.render('academic/index', {
       pageTitle: 'Academico',
       selectedCourseId,
-      teacherSchedule,
       ...dashboardData,
     });
   } catch (error) {
@@ -806,15 +804,11 @@ async function showSummary(req, res, next) {
     const context = await loadContextOr404(req, res);
     if (!context) return;
 
-    const teacherSchedule = await academicService.getTeacherScheduleSummary(req.session.user.id);
-
     return renderAssignmentView(res, 'academic/summary', {
       pageTitle: 'Resumen de clase',
       context,
       activeTab: 'summary',
-      extra: {
-        teacherSchedule,
-      },
+      extra: {},
     });
   } catch (error) {
     return next(error);
