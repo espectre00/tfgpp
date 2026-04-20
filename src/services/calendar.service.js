@@ -385,7 +385,7 @@ async function getOwnScheduleData(userId, options = {}) {
     userModel.findById(userId),
     scheduleModel.listScheduleBlocksByUser(userId),
   ]);
-  const shouldUseSimulated = options.forceSimulated === true || !blocksRaw.length;
+  const shouldUseSimulated = options.forceSimulated === true;
   const blocks = shouldUseSimulated ? buildSimulatedScheduleBlocks(userId) : blocksRaw;
   const groupedBlocks = groupScheduleBlocksByDay(blocks);
   const viewConfig = { ...SCHEDULE_VIEW_CONFIG };

@@ -439,6 +439,142 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const courseDeleteModal = document.querySelector('[data-course-delete-modal]');
+
+  if (courseDeleteModal) {
+    const courseDeleteTriggers = Array.from(document.querySelectorAll('[data-course-delete-trigger]'));
+    const courseDeleteCloseButtons = Array.from(courseDeleteModal.querySelectorAll('[data-course-delete-close]'));
+    const courseDeleteCourseName = courseDeleteModal.querySelector('[data-course-delete-course-name]');
+    const courseDeleteForm = courseDeleteModal.querySelector('[data-course-delete-form]');
+    const courseDeleteConfirmButton = courseDeleteModal.querySelector('[data-course-delete-confirm]');
+    const courseDeleteConfirmLabel = courseDeleteModal.querySelector('[data-course-delete-confirm-label]');
+    const courseDeletePrimaryCloseButton = courseDeleteCloseButtons[0] || null;
+    let courseDeleteCountdownTimer = null;
+    let courseDeleteCountdownValue = 5;
+    let lastCourseDeleteTrigger = null;
+
+    const isCourseDeleteModalOpen = () => !courseDeleteModal.hidden;
+
+    const clearCourseDeleteCountdown = () => {
+      if (courseDeleteCountdownTimer) {
+        window.clearInterval(courseDeleteCountdownTimer);
+        courseDeleteCountdownTimer = null;
+      }
+    };
+
+    const renderCourseDeleteCountdownLabel = () => {
+      if (!courseDeleteConfirmLabel) {
+        return;
+      }
+
+      if (courseDeleteCountdownValue <= 0) {
+        courseDeleteConfirmLabel.textContent = 'Confirmar eliminacion';
+        return;
+      }
+
+      courseDeleteConfirmLabel.textContent = `Confirmar en ${courseDeleteCountdownValue} s`;
+    };
+
+    const startCourseDeleteCountdown = () => {
+      if (!courseDeleteConfirmButton) {
+        return;
+      }
+
+      clearCourseDeleteCountdown();
+      courseDeleteCountdownValue = 5;
+      courseDeleteConfirmButton.disabled = true;
+      renderCourseDeleteCountdownLabel();
+
+      courseDeleteCountdownTimer = window.setInterval(() => {
+        courseDeleteCountdownValue -= 1;
+
+        if (courseDeleteCountdownValue <= 0) {
+          clearCourseDeleteCountdown();
+          courseDeleteCountdownValue = 0;
+          courseDeleteConfirmButton.disabled = false;
+        }
+
+        renderCourseDeleteCountdownLabel();
+      }, 1000);
+    };
+
+    const closeCourseDeleteModal = (restoreFocus = true) => {
+      clearCourseDeleteCountdown();
+      courseDeleteModal.hidden = true;
+      courseDeleteModal.classList.add('is-hidden');
+      document.body.classList.remove('acfg-confirm-modal-open');
+
+      if (courseDeleteConfirmButton) {
+        courseDeleteConfirmButton.disabled = true;
+      }
+
+      courseDeleteCountdownValue = 5;
+      renderCourseDeleteCountdownLabel();
+
+      if (restoreFocus && lastCourseDeleteTrigger instanceof HTMLElement) {
+        lastCourseDeleteTrigger.focus();
+      }
+    };
+
+    const openCourseDeleteModal = (trigger) => {
+      const courseId = String(trigger.dataset.courseId || '').trim();
+      const courseName = String(trigger.dataset.courseName || '').trim();
+
+      if (!courseId || !courseDeleteForm) {
+        return;
+      }
+
+      lastCourseDeleteTrigger = trigger;
+      courseDeleteForm.action = `/admin/config-academica/cursos/${courseId}/eliminar`;
+
+      if (courseDeleteCourseName) {
+        courseDeleteCourseName.textContent = courseName || 'este curso';
+      }
+
+      courseDeleteModal.hidden = false;
+      courseDeleteModal.classList.remove('is-hidden');
+      document.body.classList.add('acfg-confirm-modal-open');
+
+      startCourseDeleteCountdown();
+
+      if (courseDeletePrimaryCloseButton instanceof HTMLElement) {
+        courseDeletePrimaryCloseButton.focus();
+      }
+    };
+
+    courseDeleteTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        openCourseDeleteModal(trigger);
+      });
+    });
+
+    courseDeleteCloseButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        closeCourseDeleteModal(true);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isCourseDeleteModalOpen()) {
+        return;
+      }
+
+      event.preventDefault();
+      closeCourseDeleteModal(true);
+    });
+
+    if (courseDeleteForm) {
+      courseDeleteForm.addEventListener('submit', (event) => {
+        if (courseDeleteConfirmButton && courseDeleteConfirmButton.disabled) {
+          event.preventDefault();
+          return;
+        }
+
+        clearCourseDeleteCountdown();
+      });
+    }
+  }
+
   const realtimeConfigElement = document.querySelector('.app-realtime-config');
   const messageToastStack = document.querySelector('[data-message-toast-stack]');
   const sidebarMessagesLink = document.querySelector('[data-sidebar-messages-link]');

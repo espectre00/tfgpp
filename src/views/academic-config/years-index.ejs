@@ -1,4 +1,6 @@
 <div class="users-page academic-config-page">
+  <%- include('../partials/academic-config-flow-header') %>
+
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -71,16 +73,16 @@
       </div>
     </div>
 
-    <form method="post" action="/admin/config-academica/cursos" class="form-stack">
+    <form method="post" action="/admin/config-academica/cursos" class="form-stack" data-onboarding="course-form">
       <div class="form-group">
         <label for="name">Nombre</label>
-        <input id="name" name="name" type="text" value="<%= createValues.name %>" placeholder="Ejemplo: 2026/2027" />
+        <input id="name" name="name" type="text" value="<%= createValues.name %>" placeholder="Ejemplo: 2026/2027" data-onboarding="course-name" />
         <% if (createErrors.name) { %>
           <p class="field-error"><%= createErrors.name.msg %></p>
         <% } %>
       </div>
 
-      <div class="users-filter-bar">
+      <div class="users-filter-bar" data-onboarding="course-dates">
         <div class="form-group">
           <label for="startDate">Fecha de inicio</label>
           <input id="startDate" name="startDate" type="date" value="<%= createValues.startDate %>" />
@@ -113,7 +115,7 @@
 
       <div class="form-group">
         <label for="basedOnYearId">Basado en curso anterior (opcional)</label>
-        <select id="basedOnYearId" name="basedOnYearId">
+        <select id="basedOnYearId" name="basedOnYearId" data-onboarding="course-based-on">
           <option value="">Sin base</option>
           <% courses.forEach((course) => { %>
             <option value="<%= course.id %>" <%= String(createValues.basedOnYearId || '') === String(course.id) ? 'selected' : '' %>>
@@ -127,7 +129,7 @@
       </div>
 
       <div class="users-filter-actions">
-        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary" data-onboarding="course-submit-continue">
           <span class="material-symbols-outlined" aria-hidden="true">save</span>
           <span>Crear curso</span>
         </button>
@@ -185,7 +187,7 @@
               <th>Fin</th>
               <th>Estado</th>
               <th>Creado por</th>
-              <th>Acceso rapido</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -203,9 +205,21 @@
                 </td>
                 <td class="users-muted-cell"><%= course.created_by_name || '-' %></td>
                 <td>
-                  <a class="users-icon-action" href="/admin/config-academica/estructura?courseId=<%= course.id %>" title="Abrir estructura">
-                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                  </a>
+                  <div class="users-row-actions">
+                    <a class="users-icon-action" href="/admin/config-academica/estructura?courseId=<%= course.id %>" title="Abrir estructura">
+                      <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    </a>
+                    <button
+                      type="button"
+                      class="users-icon-action users-icon-action-danger"
+                      title="Eliminar curso"
+                      data-course-delete-trigger
+                      data-course-id="<%= course.id %>"
+                      data-course-name="<%= course.name %>"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             <% }) %>
@@ -222,4 +236,32 @@
       </div>
     <% } %>
   </section>
+
+  <div class="acfg-confirm-modal is-hidden" data-course-delete-modal hidden>
+    <div class="acfg-confirm-modal-backdrop" data-course-delete-close></div>
+    <div class="acfg-confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="course-delete-title">
+      <button type="button" class="acfg-confirm-modal-close" aria-label="Cerrar" data-course-delete-close>
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+
+      <p class="users-section-kicker">Accion irreversible</p>
+      <h3 id="course-delete-title">Eliminar curso escolar</h3>
+      <p>
+        Vas a eliminar el curso <strong data-course-delete-course-name>-</strong>. Esta accion no se puede deshacer.
+      </p>
+
+      <form method="post" action="" data-course-delete-form>
+        <div class="acfg-confirm-modal-actions">
+          <button type="button" class="users-ghost-action" data-course-delete-close>
+            <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+            <span>Cancelar</span>
+          </button>
+          <button type="submit" class="users-danger-action" data-course-delete-confirm disabled>
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <span data-course-delete-confirm-label>Confirmar en 5 s</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>

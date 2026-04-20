@@ -1,4 +1,6 @@
 <div class="users-page academic-config-page">
+  <%- include('../partials/academic-config-flow-header') %>
+
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -15,10 +17,10 @@
       </div>
     </div>
 
-    <form method="get" action="/admin/config-academica" class="users-filter-bar">
+    <form method="get" action="/admin/config-academica" class="users-filter-bar" data-onboarding="config-home-course-filter">
       <div class="users-filter-select">
         <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-        <select id="courseId" name="courseId">
+        <select id="courseId" name="courseId" data-onboarding="config-home-course-select">
           <option value="">Selecciona un curso</option>
           <% courses.forEach((course) => { %>
             <option value="<%= course.id %>" <%= selectedCourse && Number(selectedCourse.id) === Number(course.id) ? 'selected' : '' %>>
@@ -75,7 +77,7 @@
       </div>
     </div>
 
-    <div class="users-cards-grid">
+    <div class="users-cards-grid" data-onboarding="config-home-next-step">
       <article class="users-card-option">
         <h4>Cursos</h4>
         <p>Alta y gestion del ciclo de vida del curso escolar.</p>

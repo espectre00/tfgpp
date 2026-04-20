@@ -69,6 +69,95 @@ async function createScheduleBlock(data) {
   return findScheduleBlockById(result.lastID);
 }
 
+async function findScheduleBlockByUserDayTime(userId, dayOfWeek, startTime, endTime) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT
+      id,
+      user_id,
+      day_of_week,
+      start_time,
+      end_time,
+      group_name,
+      subject_name,
+      classroom,
+      created_by,
+      created_at,
+      updated_at
+    FROM schedule_blocks
+    WHERE user_id = ?
+      AND day_of_week = ?
+      AND start_time = ?
+      AND end_time = ?
+    LIMIT 1
+  `,
+    [userId, dayOfWeek, startTime, endTime]
+  );
+}
+
+async function findScheduleBlockByUserDayGroupSubject(userId, dayOfWeek, groupName, subjectName) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT
+      id,
+      user_id,
+      day_of_week,
+      start_time,
+      end_time,
+      group_name,
+      subject_name,
+      classroom,
+      created_by,
+      created_at,
+      updated_at
+    FROM schedule_blocks
+    WHERE user_id = ?
+      AND day_of_week = ?
+      AND group_name = ?
+      AND subject_name = ?
+    LIMIT 1
+  `,
+    [userId, dayOfWeek, groupName, subjectName]
+  );
+}
+
+async function updateScheduleBlockById(id, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE schedule_blocks
+    SET
+      start_time = ?,
+      end_time = ?,
+      group_name = ?,
+      subject_name = ?,
+      classroom = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `,
+    [data.startTime, data.endTime, data.groupName, data.subjectName, data.classroom, id]
+  );
+
+  return findScheduleBlockById(id);
+}
+
+async function deleteScheduleBlocksByUser(userId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM schedule_blocks
+    WHERE user_id = ?
+  `,
+    [userId]
+  );
+}
+
 async function updateScheduleBlock(id, data) {
   const db = await getDb();
 
@@ -100,7 +189,11 @@ async function deleteScheduleBlock(id) {
 module.exports = {
   listScheduleBlocksByUser,
   findScheduleBlockById,
+  findScheduleBlockByUserDayTime,
+  findScheduleBlockByUserDayGroupSubject,
   createScheduleBlock,
+  updateScheduleBlockById,
   updateScheduleBlock,
   deleteScheduleBlock,
+  deleteScheduleBlocksByUser,
 };

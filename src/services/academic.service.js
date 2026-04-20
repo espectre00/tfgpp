@@ -1,4 +1,5 @@
 const academicModel = require('../models/academic.model');
+const scheduleModel = require('../models/schedule.model');
 
 const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'justified'];
 
@@ -145,6 +146,20 @@ function getPendingDefaultCategoryTemplates(categories) {
 
 function formatGroupLabel(group) {
   return `${group.level_name} ${group.section_name}`;
+}
+
+function buildGroupLabel(levelName, sectionName) {
+  return `${String(levelName || '').trim()} ${String(sectionName || '').trim()}`.trim();
+}
+
+function normalizeClockLabel(value) {
+  const raw = String(value || '').trim();
+  if (!raw) {
+    return '';
+  }
+
+  const matched = raw.match(/^(\d{2}:\d{2})/);
+  return matched ? matched[1] : raw;
 }
 
 function roundGrade(value) {
@@ -706,7 +721,113 @@ async function getTeacherCourses(teacherId) {
   return groupTeacherCourses(rows);
 }
 
+async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
+  const configAssignments = await academicModel.listTeacherAcademicConfigAssignments(teacherId);
+  const preferredAcademicYearId = Number(options.academicYearId);
+  const hasPreferredAcademicYearId = Number.isInteger(preferredAcademicYearId) && preferredAcademicYearId > 0;
+
+  if (!configAssignments.length) {
+    return {
+      academicYearId: hasPreferredAcademicYearId ? preferredAcademicYearId : null,
+      synchronizedAssignments: 0,
+      synchronizedScheduleBlocks: 0,
+      synchronizedGroups: 0,
+    };
+  }
+
+  const selectedAcademicYearId = hasPreferredAcademicYearId && configAssignments.some(
+    (row) => Number(row.academic_year_id) === preferredAcademicYearId
+  )
+    ? preferredAcademicYearId
+    : Number(configAssignments[0].academic_year_id);
+  const yearAssignments = configAssignments.filter(
+    (row) => Number(row.academic_year_id) === selectedAcademicYearId
+  );
+
+  const groupByConfigGroupId = new Map();
+  const subjectByConfigSubjectId = new Map();
+  let synchronizedAssignments = 0;
+
+  for (const row of yearAssignments) {
+    const configGroupId = Number(row.config_group_id);
+    const configSubjectId = Number(row.config_subject_id);
+    let legacyGroup = groupByConfigGroupId.get(configGroupId);
+    let legacySubject = subjectByConfigSubjectId.get(configSubjectId);
+
+    if (!legacyGroup) {
+      legacyGroup = await academicModel.ensureAcademicGroup({
+        levelName: row.level_name,
+        sectionName: row.group_name,
+      });
+      groupByConfigGroupId.set(configGroupId, legacyGroup);
+    }
+
+    if (!legacySubject) {
+      legacySubject = await academicModel.ensureAcademicSubject({
+        name: row.subject_name,
+      });
+      subjectByConfigSubjectId.set(configSubjectId, legacySubject);
+    }
+
+    await academicModel.ensureTeachingAssignment({
+      teacherId,
+      groupId: Number(legacyGroup.id),
+      subjectId: Number(legacySubject.id),
+    });
+    synchronizedAssignments += 1;
+  }
+
+  const activeEnrollments = await academicModel.listActiveAcademicConfigEnrollmentsByYear(selectedAcademicYearId);
+  const studentsByConfigGroupId = new Map();
+
+  for (const enrollment of activeEnrollments) {
+    const configGroupId = Number(enrollment.group_id);
+
+    if (!studentsByConfigGroupId.has(configGroupId)) {
+      studentsByConfigGroupId.set(configGroupId, []);
+    }
+
+    studentsByConfigGroupId.get(configGroupId).push(Number(enrollment.student_id));
+  }
+
+  for (const [configGroupId, legacyGroup] of groupByConfigGroupId.entries()) {
+    const studentIds = studentsByConfigGroupId.get(configGroupId) || [];
+    await academicModel.replaceGroupStudents(Number(legacyGroup.id), studentIds);
+  }
+
+  const configScheduleRows = await academicModel.listTeacherAcademicConfigScheduleByYear(teacherId, selectedAcademicYearId);
+  let synchronizedScheduleBlocks = 0;
+
+  await scheduleModel.deleteScheduleBlocksByUser(teacherId);
+
+  for (const session of configScheduleRows) {
+    const groupLabel = buildGroupLabel(session.level_name, session.group_name);
+    const classroomLabel = session.classroom_code || session.classroom_name || 'Sin aula';
+
+    await scheduleModel.createScheduleBlock({
+      userId: teacherId,
+      dayOfWeek: Number(session.day_of_week),
+      startTime: normalizeClockLabel(session.start_time),
+      endTime: normalizeClockLabel(session.end_time),
+      groupName: groupLabel,
+      subjectName: session.subject_name,
+      classroom: classroomLabel,
+      createdBy: teacherId,
+    });
+    synchronizedScheduleBlocks += 1;
+  }
+
+  return {
+    academicYearId: selectedAcademicYearId,
+    synchronizedAssignments,
+    synchronizedScheduleBlocks,
+    synchronizedGroups: groupByConfigGroupId.size,
+  };
+}
+
 async function getTeacherAcademicDashboardData(teacherId) {
+  await syncAcademicConfigToAcademicWorkspace(teacherId);
+
   const [overviewRows, uniqueStudentsResult, recentTasks, recentAttendance] = await Promise.all([
     academicModel.listTeacherAssignmentsOverview(teacherId),
     academicModel.countTeacherUniqueStudents(teacherId),
@@ -794,6 +915,8 @@ async function ensureDefaultCategoriesForAssignment(assignmentId, categories) {
 }
 
 async function getAssignmentContext(teacherId, assignmentId) {
+  await syncAcademicConfigToAcademicWorkspace(teacherId);
+
   const assignment = await academicModel.findTeachingAssignmentForTeacher(assignmentId, teacherId);
 
   if (!assignment) {
@@ -837,6 +960,88 @@ async function getAssignmentContext(teacherId, assignmentId) {
     attendance,
     groupAssignments,
     courses,
+  };
+}
+
+async function getTeacherScheduleSummary(teacherId, options = {}) {
+  const shouldSkipSync = options && options.skipSync === true;
+  const syncInfo = shouldSkipSync
+    ? {
+        academicYearId: null,
+        synchronizedAssignments: 0,
+        synchronizedScheduleBlocks: 0,
+        synchronizedGroups: 0,
+      }
+    : await syncAcademicConfigToAcademicWorkspace(teacherId);
+  const scheduleRows = await scheduleModel.listScheduleBlocksByUser(teacherId);
+
+  const weekRows = scheduleRows.filter((row) => Number.isInteger(Number(row.day_of_week)) && Number(row.day_of_week) >= 1 && Number(row.day_of_week) <= 5);
+  const uniqueSubjects = new Set(weekRows.map((row) => String(row.subject_name || '').trim()).filter(Boolean));
+  const uniqueGroups = new Set(weekRows.map((row) => String(row.group_name || '').trim()).filter(Boolean));
+
+  const byDay = new Map();
+
+  for (const row of weekRows) {
+    const day = Number(row.day_of_week);
+    if (!byDay.has(day)) {
+      byDay.set(day, []);
+    }
+
+    byDay.get(day).push({
+      startTime: normalizeClockLabel(row.start_time),
+      endTime: normalizeClockLabel(row.end_time),
+      subjectName: row.subject_name,
+      groupName: row.group_name,
+      classroom: row.classroom,
+    });
+  }
+
+  const dayOrder = [1, 2, 3, 4, 5];
+  const dayNames = {
+    1: 'Lunes',
+    2: 'Martes',
+    3: 'Miercoles',
+    4: 'Jueves',
+    5: 'Viernes',
+  };
+
+  const days = dayOrder.map((day) => {
+    const blocks = (byDay.get(day) || []).sort((a, b) => {
+      const left = `${a.startTime}-${a.endTime}`;
+      const right = `${b.startTime}-${b.endTime}`;
+      return left.localeCompare(right);
+    });
+
+    return {
+      dayOfWeek: day,
+      label: dayNames[day],
+      blocks,
+    };
+  });
+
+  const nextBlock = weekRows
+    .map((row) => ({
+      dayOfWeek: Number(row.day_of_week),
+      label: dayNames[Number(row.day_of_week)] || 'Dia',
+      startTime: row.start_time,
+      endTime: row.end_time,
+      subjectName: row.subject_name,
+      groupName: row.group_name,
+      classroom: row.classroom,
+    }))
+    .sort((a, b) => {
+      const left = `${String(a.dayOfWeek).padStart(2, '0')}-${a.startTime}`;
+      const right = `${String(b.dayOfWeek).padStart(2, '0')}-${b.startTime}`;
+      return left.localeCompare(right);
+    })[0] || null;
+
+  return {
+    syncInfo,
+    totalBlocks: weekRows.length,
+    totalGroups: uniqueGroups.size,
+    totalSubjects: uniqueSubjects.size,
+    days,
+    nextBlock,
   };
 }
 
@@ -1082,6 +1287,8 @@ module.exports = {
   buildStudentProfile,
   buildClassReport,
   getTeacherCourses,
+  syncAcademicConfigToAcademicWorkspace,
+  getTeacherScheduleSummary,
   getTeacherAcademicDashboardData,
   getTeacherGroupAssignments,
   getAssignmentContext,

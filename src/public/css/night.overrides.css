@@ -229,6 +229,7 @@
 [data-theme='night'] .dashboard-logout-button.button.button-secondary,
 [data-theme='night'] .dashboard-circle-button,
 [data-theme='night'] .users-icon-action,
+[data-theme='night'] .acfg-confirm-modal-close,
 [data-theme='night'] .incidents-icon-action,
 [data-theme='night'] .announcements-icon-action,
 [data-theme='night'] .calendar-icon-action,
@@ -245,6 +246,7 @@
 [data-theme='night'] .dashboard-logout-button.button.button-secondary:hover,
 [data-theme='night'] .dashboard-circle-button:hover,
 [data-theme='night'] .users-icon-action:hover,
+[data-theme='night'] .acfg-confirm-modal-close:hover,
 [data-theme='night'] .incidents-icon-action:hover,
 [data-theme='night'] .announcements-icon-action:hover,
 [data-theme='night'] .calendar-icon-action:hover,
@@ -275,6 +277,7 @@
 [data-theme='night'] .dashboard-card-modern,
 [data-theme='night'] .users-stat-card,
 [data-theme='night'] .users-directory-card,
+[data-theme='night'] .acfg-confirm-modal-card,
 [data-theme='night'] .users-form-card,
 [data-theme='night'] .users-info-card,
 [data-theme='night'] .incidents-stat-card,
@@ -458,6 +461,21 @@
   border-color: rgba(121, 168, 255, 0.34);
   background: linear-gradient(180deg, #273754 0%, #22314b 100%);
   box-shadow: 0 8px 18px rgba(6, 10, 17, 0.35);
+}
+
+[data-theme='night'] .acfg-confirm-modal-backdrop {
+  background: rgba(1, 4, 10, 0.7);
+}
+
+[data-theme='night'] .users-icon-action-danger {
+  border-color: rgba(252, 129, 129, 0.45);
+  color: #ffb6b6;
+}
+
+[data-theme='night'] .users-icon-action-danger:hover {
+  border-color: rgba(255, 173, 173, 0.62);
+  background: rgba(255, 107, 107, 0.2);
+  color: #ffe0e0;
 }
 
 [data-theme='night'] .schedule-block.tone-2 {
