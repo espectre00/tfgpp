@@ -528,7 +528,12 @@
 [data-theme='night'] .academic-form-stack textarea,
 [data-theme='night'] .login-input-wrap,
 [data-theme='night'] .login-input-wrap input,
-[data-theme='night'] .academic-gradebook-score-cell .academic-gradebook-input,
+[data-theme='night'] .academic-gradebook-score-cell .academic-gradebook-input {
+  background: transparent;
+  border-color: transparent;
+  color: var(--night-text-1);
+}
+
 [data-theme='night'] .academic-gradebook-input {
   background: var(--night-bg-1);
   border-color: var(--night-line);
