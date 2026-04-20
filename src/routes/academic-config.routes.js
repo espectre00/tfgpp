@@ -18,11 +18,14 @@ const {
   upsertAcademicSchoolDayValidator,
   createAcademicClassroomValidator,
   createAcademicTimetableSessionValidator,
+  upsertAcademicTimetableGridCellValidator,
+  deleteAcademicTimetableGridCellValidator,
   recalculateAcademicConflictsValidator,
   updateAcademicConflictStatusValidator,
   recalculateAcademicChecklistValidator,
   publishAcademicYearValidator,
   closeAcademicYearValidator,
+  deleteAcademicYearValidator,
 } = require('../validators/academic-config.validators');
 
 const router = express.Router();
@@ -33,6 +36,11 @@ router.get('/admin/config-academica', academicConfigController.showConfigHome);
 
 router.get('/admin/config-academica/cursos', academicConfigController.listAcademicYears);
 router.post('/admin/config-academica/cursos', createAcademicYearValidator, academicConfigController.createAcademicYear);
+router.post(
+  '/admin/config-academica/cursos/:courseId/eliminar',
+  deleteAcademicYearValidator,
+  academicConfigController.deleteAcademicYear
+);
 
 router.get('/admin/config-academica/estructura', academicConfigController.showStructure);
 router.post('/admin/config-academica/estructura/etapas', createAcademicStageValidator, academicConfigController.createStage);
@@ -91,6 +99,16 @@ router.post(
   '/admin/config-academica/horarios/sesiones',
   createAcademicTimetableSessionValidator,
   academicConfigController.createTimetableSession
+);
+router.post(
+  '/admin/config-academica/horarios/sesiones/celda',
+  upsertAcademicTimetableGridCellValidator,
+  academicConfigController.upsertTimetableGridCell
+);
+router.post(
+  '/admin/config-academica/horarios/sesiones/celda/eliminar',
+  deleteAcademicTimetableGridCellValidator,
+  academicConfigController.deleteTimetableGridCell
 );
 
 router.get('/admin/config-academica/conflictos', academicConfigController.showConflicts);
