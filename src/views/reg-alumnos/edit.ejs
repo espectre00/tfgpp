@@ -1,0 +1,153 @@
+<%
+  const fullName = `${student.first_name} ${student.last_name}`.trim();
+  const currentEnrollment = selectedCourseEnrollment || activeEnrollment;
+  const isReadOnly = Boolean(student.is_archived);
+%>
+
+<div class="users-form-page student-registry-edit-page">
+  <section class="users-form-hero">
+    <div>
+      <span class="dashboard-kicker">Edicion</span>
+      <h2>Editar alumno</h2>
+      <p><%= isReadOnly ? 'Ficha archivada en modo solo lectura.' : 'Actualiza la ficha basica del alumno. Los movimientos academicos siguen gestionandose desde Reg. Alumnos.' %></p>
+    </div>
+
+    <div class="users-hero-actions">
+      <a class="users-ghost-action" href="<%= studentShowPath %>">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver a la ficha</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="users-form-layout users-form-layout-edit">
+    <article class="users-form-card">
+      <div class="users-card-header">
+        <div>
+          <span class="users-section-kicker">Ficha basica</span>
+          <h3>Datos personales del alumno</h3>
+        </div>
+      </div>
+
+      <% if (isReadOnly) { %>
+        <div class="student-registry-readonly-banner">
+          <div>
+            <span class="users-section-kicker">Bloqueo</span>
+            <h3>Ficha archivada en modo solo lectura</h3>
+            <p>La ruta de edicion sigue disponible para consulta, pero no admite cambios hasta que reactives la ficha desde la vista principal.</p>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (fieldErrors.studentId) { %><p class="field-error"><%= fieldErrors.studentId.msg %></p><% } %>
+
+      <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>" class="form-stack users-form-stack">
+        <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
+        <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
+        <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
+        <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
+        <input type="hidden" name="registryGroupId" value="<%= registryFilters.groupId || '' %>" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentFirstName">Nombre</label>
+            <input id="studentFirstName" name="firstName" type="text" value="<%= values.firstName %>" <%= isReadOnly ? 'disabled' : '' %> />
+            <% if (fieldErrors.firstName) { %><p class="field-error"><%= fieldErrors.firstName.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentLastName">Apellidos</label>
+            <input id="studentLastName" name="lastName" type="text" value="<%= values.lastName %>" <%= isReadOnly ? 'disabled' : '' %> />
+            <% if (fieldErrors.lastName) { %><p class="field-error"><%= fieldErrors.lastName.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentBirthDate">Fecha de nacimiento</label>
+            <input id="studentBirthDate" name="birthDate" type="date" value="<%= values.birthDate %>" <%= isReadOnly ? 'disabled' : '' %> />
+            <% if (fieldErrors.birthDate) { %><p class="field-error"><%= fieldErrors.birthDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentDocumentId">Documento</label>
+            <input
+              id="studentDocumentId"
+              name="documentId"
+              type="text"
+              value="<%= values.documentId %>"
+              placeholder="DNI / NIE"
+              <%= isReadOnly ? 'disabled' : '' %>
+            />
+            <% if (fieldErrors.documentId) { %><p class="field-error"><%= fieldErrors.documentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentContactPhone">Telefono contacto</label>
+            <input id="studentContactPhone" name="contactPhone" type="text" value="<%= values.contactPhone %>" <%= isReadOnly ? 'disabled' : '' %> />
+            <% if (fieldErrors.contactPhone) { %><p class="field-error"><%= fieldErrors.contactPhone.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentContactEmail">Email contacto</label>
+            <input id="studentContactEmail" name="contactEmail" type="email" value="<%= values.contactEmail %>" <%= isReadOnly ? 'disabled' : '' %> />
+            <% if (fieldErrors.contactEmail) { %><p class="field-error"><%= fieldErrors.contactEmail.msg %></p><% } %>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="studentNotes">Observaciones</label>
+            <textarea id="studentNotes" name="notes" rows="5" <%= isReadOnly ? 'disabled' : '' %>><%= values.notes %></textarea>
+            <% if (fieldErrors.notes) { %><p class="field-error"><%= fieldErrors.notes.msg %></p><% } %>
+          </div>
+        </div>
+
+        <div class="users-form-actions">
+          <a class="users-ghost-action" href="<%= studentShowPath %>">Cancelar</a>
+          <% if (!isReadOnly) { %>
+            <button type="submit" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              <span>Guardar cambios</span>
+            </button>
+          <% } %>
+        </div>
+      </form>
+    </article>
+
+    <aside class="users-side-stack">
+      <article class="users-info-card users-account-summary-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Alumno</span>
+            <h3>Resumen actual</h3>
+          </div>
+        </div>
+
+        <div class="users-account-summary-body">
+          <div class="users-account-summary-copy">
+            <strong><%= fullName %></strong>
+            <span><%= student.document_id || 'Sin documento' %></span>
+          </div>
+
+          <dl class="users-detail-list users-account-summary-details">
+            <div>
+              <dt>Email</dt>
+              <dd><%= student.contact_email || '-' %></dd>
+            </div>
+            <div>
+              <dt>Telefono</dt>
+              <dd><%= student.contact_phone || '-' %></dd>
+            </div>
+            <div>
+              <dt>Curso visible</dt>
+              <dd><%= selectedCourse ? selectedCourse.name : '-' %></dd>
+            </div>
+            <div>
+              <dt>Clase actual</dt>
+              <dd>
+                <%= currentEnrollment ? `${currentEnrollment.stage_name} - ${currentEnrollment.level_name} ${currentEnrollment.group_name}` : '-' %>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    </aside>
+  </section>
+</div>

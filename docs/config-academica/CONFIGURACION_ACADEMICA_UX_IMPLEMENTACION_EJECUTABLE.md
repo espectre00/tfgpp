@@ -14,7 +14,7 @@ Este documento define:
 
 Complementa, no sustituye, a:
 
-- `docs/CONFIGURACION_ACADEMICA_UX_REDISENO_FLUJO.md`
+- `CONFIGURACION_ACADEMICA_UX_REDISENO_FLUJO.md`
 
 ---
 

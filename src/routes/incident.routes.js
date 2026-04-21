@@ -6,6 +6,7 @@ const {
   createIncidentValidator,
   updateIncidentValidator,
   updateIncidentStatusValidator,
+  updateIncidentAssignmentValidator,
 } = require('../validators/incident.validators');
 
 const router = express.Router();
@@ -19,5 +20,6 @@ router.get('/incidencias/:id', incidentController.showIncident);
 router.get('/incidencias/:id/editar', incidentController.showEditIncident);
 router.post('/incidencias/:id', updateIncidentValidator, incidentController.updateIncident);
 router.post('/incidencias/:id/estado', updateIncidentStatusValidator, incidentController.updateIncidentStatus);
+router.post('/incidencias/:id/asignacion', updateIncidentAssignmentValidator, incidentController.updateIncidentAssignment);
 
 module.exports = router;

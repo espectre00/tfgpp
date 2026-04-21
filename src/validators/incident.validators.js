@@ -33,6 +33,14 @@ const statusValidator = body('status')
   .isIn(INCIDENT_STATUSES)
   .withMessage('El estado seleccionado no es valido.');
 
+const assignedToValidator = body('assignedTo')
+  .trim()
+  .customSanitizer((value) => (value === '' ? null : value))
+  .optional({ nullable: true })
+  .isInt({ min: 1 })
+  .withMessage('El responsable seleccionado no es valido.')
+  .toInt();
+
 const createIncidentValidator = [
   titleValidator,
   descriptionValidator,
@@ -48,9 +56,11 @@ const updateIncidentValidator = [
 ];
 
 const updateIncidentStatusValidator = [statusValidator];
+const updateIncidentAssignmentValidator = [assignedToValidator];
 
 module.exports = {
   createIncidentValidator,
   updateIncidentValidator,
   updateIncidentStatusValidator,
+  updateIncidentAssignmentValidator,
 };

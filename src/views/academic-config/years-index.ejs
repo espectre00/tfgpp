@@ -1,4 +1,5 @@
 <div class="users-page academic-config-page">
+  <% const isEditingCourse = Number.isInteger(Number(editingCourseId)) && Number(editingCourseId) > 0; %>
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -68,47 +69,57 @@
   <section class="users-directory-card">
     <div class="users-directory-header">
       <div>
-        <span class="users-section-kicker">Nuevo curso</span>
-        <h3>Alta de curso escolar</h3>
+        <span class="users-section-kicker"><%= isEditingCourse ? 'Edicion' : 'Nuevo curso' %></span>
+        <h3><%= isEditingCourse ? 'Editar curso escolar' : 'Alta de curso escolar' %></h3>
       </div>
     </div>
 
-    <form method="post" action="/admin/config-academica/cursos" class="form-stack" data-onboarding="course-form">
+    <form
+      method="post"
+      action="<%= isEditingCourse ? `/admin/config-academica/cursos/${editingCourseId}` : '/admin/config-academica/cursos' %>"
+      class="form-stack"
+      data-onboarding="course-form"
+    >
       <div class="form-group">
         <label for="name">Nombre</label>
-        <input id="name" name="name" type="text" value="<%= createValues.name %>" placeholder="Ejemplo: 2026/2027" data-onboarding="course-name" />
-        <% if (createErrors.name) { %>
-          <p class="field-error"><%= createErrors.name.msg %></p>
+        <input id="name" name="name" type="text" value="<%= courseValues.name %>" placeholder="Ejemplo: 2026/2027" data-onboarding="course-name" />
+        <% if (courseErrors.name) { %>
+          <p class="field-error"><%= courseErrors.name.msg %></p>
         <% } %>
       </div>
 
       <div class="users-filter-bar" data-onboarding="course-dates">
         <div class="form-group">
           <label for="startDate">Fecha de inicio</label>
-          <input id="startDate" name="startDate" type="date" value="<%= createValues.startDate %>" />
-          <% if (createErrors.startDate) { %>
-            <p class="field-error"><%= createErrors.startDate.msg %></p>
+          <input id="startDate" name="startDate" type="date" value="<%= courseValues.startDate %>" />
+          <% if (courseErrors.startDate) { %>
+            <p class="field-error"><%= courseErrors.startDate.msg %></p>
           <% } %>
         </div>
 
         <div class="form-group">
           <label for="endDate">Fecha de fin</label>
-          <input id="endDate" name="endDate" type="date" value="<%= createValues.endDate %>" />
-          <% if (createErrors.endDate) { %>
-            <p class="field-error"><%= createErrors.endDate.msg %></p>
+          <input id="endDate" name="endDate" type="date" value="<%= courseValues.endDate %>" />
+          <% if (courseErrors.endDate) { %>
+            <p class="field-error"><%= courseErrors.endDate.msg %></p>
           <% } %>
         </div>
 
         <div class="form-group">
           <label for="status">Estado</label>
-          <select id="status" name="status">
-            <option value="draft" <%= createValues.status === 'draft' ? 'selected' : '' %>>Borrador</option>
-            <option value="in_review" <%= createValues.status === 'in_review' ? 'selected' : '' %>>En revision</option>
-            <option value="published" <%= createValues.status === 'published' ? 'selected' : '' %>>Publicado</option>
-            <option value="closed" <%= createValues.status === 'closed' ? 'selected' : '' %>>Cerrado</option>
-          </select>
-          <% if (createErrors.status) { %>
-            <p class="field-error"><%= createErrors.status.msg %></p>
+          <% if (isEditingCourse) { %>
+            <input id="status" type="text" value="<%= courseValues.status === 'published' ? 'Publicado' : courseValues.status === 'closed' ? 'Cerrado' : courseValues.status === 'in_review' ? 'En revision' : 'Borrador' %>" disabled />
+            <p class="users-muted-cell">El estado se gestiona desde el checklist del curso.</p>
+          <% } else { %>
+            <select id="status" name="status">
+              <option value="draft" <%= courseValues.status === 'draft' ? 'selected' : '' %>>Borrador</option>
+              <option value="in_review" <%= courseValues.status === 'in_review' ? 'selected' : '' %>>En revision</option>
+              <option value="published" <%= courseValues.status === 'published' ? 'selected' : '' %>>Publicado</option>
+              <option value="closed" <%= courseValues.status === 'closed' ? 'selected' : '' %>>Cerrado</option>
+            </select>
+            <% if (courseErrors.status) { %>
+              <p class="field-error"><%= courseErrors.status.msg %></p>
+            <% } %>
           <% } %>
         </div>
       </div>
@@ -118,21 +129,29 @@
         <select id="basedOnYearId" name="basedOnYearId" data-onboarding="course-based-on">
           <option value="">Sin base</option>
           <% courses.forEach((course) => { %>
-            <option value="<%= course.id %>" <%= String(createValues.basedOnYearId || '') === String(course.id) ? 'selected' : '' %>>
-              <%= course.name %>
-            </option>
+            <% if (!isEditingCourse || Number(course.id) !== Number(editingCourseId)) { %>
+              <option value="<%= course.id %>" <%= String(courseValues.basedOnYearId || '') === String(course.id) ? 'selected' : '' %>>
+                <%= course.name %>
+              </option>
+            <% } %>
           <% }) %>
         </select>
-        <% if (createErrors.basedOnYearId) { %>
-          <p class="field-error"><%= createErrors.basedOnYearId.msg %></p>
+        <% if (courseErrors.basedOnYearId) { %>
+          <p class="field-error"><%= courseErrors.basedOnYearId.msg %></p>
         <% } %>
       </div>
 
       <div class="users-filter-actions">
         <button type="submit" class="users-secondary-action users-secondary-action-primary" data-onboarding="course-submit-continue">
-          <span class="material-symbols-outlined" aria-hidden="true">save</span>
-          <span>Crear curso</span>
+          <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingCourse ? 'save' : 'add' %></span>
+          <span><%= isEditingCourse ? 'Guardar cambios' : 'Crear curso' %></span>
         </button>
+        <% if (isEditingCourse) { %>
+          <a class="users-ghost-action" href="/admin/config-academica/cursos">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            <span>Cancelar edicion</span>
+          </a>
+        <% } %>
       </div>
     </form>
   </section>
@@ -206,6 +225,9 @@
                 <td class="users-muted-cell"><%= course.created_by_name || '-' %></td>
                 <td>
                   <div class="users-row-actions">
+                    <a class="users-icon-action" href="/admin/config-academica/cursos?edit=<%= course.id %>" title="Editar curso">
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    </a>
                     <a class="users-icon-action" href="/admin/config-academica/estructura?courseId=<%= course.id %>" title="Abrir estructura">
                       <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                     </a>

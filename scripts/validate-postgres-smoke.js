@@ -128,6 +128,7 @@ async function main() {
   const marker = `smoke-${Date.now()}`;
   const created = {
     incidentId: null,
+    teacherIncidentId: null,
     announcementId: null,
     personalEventId: null,
     conversationId: null,
@@ -135,20 +136,25 @@ async function main() {
 
   const usersResult = await pool.query(
     `
-    SELECT id, username, role
+    SELECT id, username, role, is_active
     FROM users
-    WHERE username IN ('admin', 'mlopez', 'agarcia', 'lsanchez')
+    WHERE is_active = true
     ORDER BY id ASC
   `
   );
 
   const adminUser = usersResult.rows.find((row) => row.username === 'admin');
-  const teacherOne = usersResult.rows.find((row) => row.username === 'mlopez');
-  const teacherTwo = usersResult.rows.find((row) => row.username === 'agarcia');
+  const teachers = usersResult.rows.filter((row) => row.role === 'profesor');
+  const secretaryUser = usersResult.rows.find((row) => row.role === 'secretaria') || null;
+  const teacherOne = teachers.find((row) => row.username === 'mlopez') || teachers[0] || null;
+  const teacherTwo =
+    teachers.find((row) => row.username === 'agarcia' && row.id !== (teacherOne ? teacherOne.id : null)) ||
+    teachers.find((row) => row.id !== (teacherOne ? teacherOne.id : null)) ||
+    null;
 
   assert(adminUser, 'No existe el usuario admin para la validacion funcional.');
-  assert(teacherOne, 'No existe el usuario mlopez para la validacion funcional.');
-  assert(teacherTwo, 'No existe el usuario agarcia para la validacion funcional.');
+  assert(teacherOne, 'No existe ningun profesor activo para la validacion funcional.');
+  assert(teacherTwo, 'No existen al menos dos profesores activos para la validacion funcional.');
 
   const adminAssignmentResult = await pool.query(
     'SELECT id FROM teaching_assignments WHERE teacher_id = $1 ORDER BY id ASC LIMIT 1',
@@ -222,6 +228,22 @@ async function main() {
     });
     assert(response.status === 302, 'Actualizar estado de incidencia no redirige.');
 
+    response = await admin.form(`/incidencias/${created.incidentId}/asignacion`, {
+      assignedTo: teacherOne.id,
+    });
+    assert(response.status === 302, 'Asignar responsable de incidencia no redirige.');
+
+    if (secretaryUser) {
+      response = await admin.form(`/incidencias/${created.incidentId}/asignacion`, {
+        assignedTo: secretaryUser.id,
+      });
+      assert(response.status === 302, 'Asignar incidencia a secretaria no redirige.');
+      assert(
+        response.headers.get('location') === `/incidencias/${created.incidentId}`,
+        'Asignar incidencia a secretaria no vuelve al detalle.'
+      );
+    }
+
     response = await admin.form('/comunicados', {
       title: `Comunicado ${marker}`,
       content: `Contenido de prueba suficiente para ${marker}`,
@@ -282,6 +304,7 @@ async function main() {
 
     for (const path of [
       '/incidencias',
+      '/incidencias/nueva',
       '/comunicados',
       '/calendario/personal',
       '/calendario/horario',
@@ -296,21 +319,78 @@ async function main() {
       assert(response.status === 200, `GET ${path} no devuelve 200 para profesor.`);
     }
 
+    response = await teacher.form('/incidencias', {
+      title: `Incidencia profesor ${marker}`,
+      description: `Descripcion de incidencia del profesor ${marker}`,
+      location: 'Aula TIC 2',
+      priority: 'alta',
+    });
+    assert(response.status === 302, 'Crear incidencia como profesor no redirige.');
+    created.teacherIncidentId = Number(response.headers.get('location').split('/').pop());
+    assert(Number.isInteger(created.teacherIncidentId), 'No se pudo obtener el ID de la incidencia creada por profesor.');
+
+    response = await teacher.request(`/incidencias/${created.incidentId}/editar`);
+    assert(response.status === 302, 'Profesor editando incidencia ajena no redirige.');
+    assert(
+      response.headers.get('location') === `/incidencias/${created.incidentId}`,
+      'Profesor editando incidencia ajena no vuelve al detalle.'
+    );
+
+    response = await teacher.form(`/incidencias/${created.incidentId}/estado`, {
+      status: 'abierta',
+    });
+    assert(response.status === 302, 'Profesor cambiando estado ajeno no redirige.');
+    assert(
+      response.headers.get('location') === `/incidencias/${created.incidentId}`,
+      'Profesor cambiando estado ajeno no vuelve al detalle.'
+    );
+
+    response = await teacher.form(`/incidencias/${created.incidentId}/asignacion`, {
+      assignedTo: teacherTwo.id,
+    });
+    assert(response.status === 302, 'Profesor reasignando incidencia ajena no redirige.');
+    assert(
+      response.headers.get('location') === `/incidencias/${created.incidentId}`,
+      'Profesor reasignando incidencia ajena no vuelve al detalle.'
+    );
+
+    response = await teacher.request(`/incidencias/${created.teacherIncidentId}/editar`);
+    assert(response.status === 200, 'Profesor no puede entrar a editar su propia incidencia abierta.');
+
+    response = await teacher.form(`/incidencias/${created.teacherIncidentId}`, {
+      title: `Incidencia profesor ${marker} actualizada`,
+      description: `Descripcion actualizada del profesor ${marker}`,
+      location: 'Aula TIC 2',
+      priority: 'media',
+    });
+    assert(response.status === 302, 'Profesor actualizando su propia incidencia no redirige.');
+    assert(
+      response.headers.get('location') === `/incidencias/${created.teacherIncidentId}`,
+      'Profesor actualizando su propia incidencia no vuelve al detalle.'
+    );
+
     response = await teacher.form('/logout', {});
     assert(response.status === 302, 'Logout profesor no redirige.');
     assert(response.headers.get('location') === '/login', 'Logout profesor no redirige a /login.');
 
     const checks = await Promise.all([
-      pool.query('SELECT status FROM incidents WHERE id = $1', [created.incidentId]),
+      pool.query('SELECT status, assigned_to FROM incidents WHERE id = $1', [created.incidentId]),
+      pool.query('SELECT title, priority, status FROM incidents WHERE id = $1', [created.teacherIncidentId]),
       pool.query('SELECT title FROM announcements WHERE id = $1', [created.announcementId]),
       pool.query('SELECT category FROM personal_events WHERE id = $1', [created.personalEventId]),
       pool.query('SELECT COUNT(*)::int AS count FROM messages WHERE conversation_id = $1', [created.conversationId]),
     ]);
 
     assert(checks[0].rows[0].status === 'resuelta', 'La incidencia creada no quedo actualizada.');
-    assert(Boolean(checks[1].rows[0].title), 'El comunicado creado no existe en base de datos.');
-    assert(checks[2].rows[0].category === 'Smoke', 'El evento personal creado no existe en base de datos.');
-    assert(checks[3].rows[0].count === 1, 'El grupo creado no contiene el mensaje esperado.');
+    assert(checks[0].rows[0].assigned_to === teacherOne.id, 'La incidencia creada no quedo asignada al responsable esperado.');
+    assert(
+      checks[1].rows[0].title.includes('actualizada') && checks[1].rows[0].priority === 'media',
+      'La incidencia propia del profesor no quedo editada como se esperaba.'
+    );
+    assert(checks[1].rows[0].status === 'abierta', 'El profesor pudo alterar indebidamente el estado de la incidencia.');
+    assert(Boolean(checks[2].rows[0].title), 'El comunicado creado no existe en base de datos.');
+    assert(checks[3].rows[0].category === 'Smoke', 'El evento personal creado no existe en base de datos.');
+    assert(checks[4].rows[0].count === 1, 'El grupo creado no contiene el mensaje esperado.');
 
     console.log(
       JSON.stringify(
@@ -345,6 +425,10 @@ async function main() {
 
     if (created.incidentId) {
       await pool.query('DELETE FROM incidents WHERE id = $1', [created.incidentId]);
+    }
+
+    if (created.teacherIncidentId) {
+      await pool.query('DELETE FROM incidents WHERE id = $1', [created.teacherIncidentId]);
     }
 
     if (server) {

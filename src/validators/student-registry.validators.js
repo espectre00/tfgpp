@@ -10,7 +10,7 @@ const positiveId = (field, label) =>
     .isInt({ min: 1 })
     .withMessage(`El valor de ${label} no es valido.`);
 
-const createStudentRegistrationValidator = [
+const studentProfileFieldsValidator = [
   body('firstName')
     .trim()
     .notEmpty()
@@ -49,6 +49,10 @@ const createStudentRegistrationValidator = [
     .trim()
     .isLength({ max: 1500 })
     .withMessage('Las observaciones no pueden superar 1500 caracteres.'),
+];
+
+const createStudentRegistrationValidator = [
+  ...studentProfileFieldsValidator,
   positiveId('academicYearId', 'un curso escolar'),
   positiveId('groupId', 'una clase o grupo'),
   body('enrollmentStatus')
@@ -68,7 +72,17 @@ const createStudentRegistrationValidator = [
     .withMessage('La fecha de fin de matricula no es valida.'),
 ];
 
-const deleteStudentValidator = [
+const updateStudentValidator = [
+  param('studentId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes seleccionar un alumno valido.')
+    .isInt({ min: 1 })
+    .withMessage('El alumno seleccionado no es valido.'),
+  ...studentProfileFieldsValidator,
+];
+
+const archiveStudentValidator = [
   param('studentId')
     .trim()
     .notEmpty()
@@ -83,7 +97,23 @@ const deleteStudentValidator = [
     .withMessage('El curso seleccionado no es valido.'),
 ];
 
+const reactivateStudentValidator = [
+  param('studentId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes seleccionar un alumno valido.')
+    .isInt({ min: 1 })
+    .withMessage('El alumno seleccionado no es valido.'),
+  body('courseId')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isInt({ min: 1 })
+    .withMessage('El curso seleccionado no es valido.'),
+];
+
 module.exports = {
   createStudentRegistrationValidator,
-  deleteStudentValidator,
+  updateStudentValidator,
+  archiveStudentValidator,
+  reactivateStudentValidator,
 };

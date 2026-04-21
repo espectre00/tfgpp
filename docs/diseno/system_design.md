@@ -129,4 +129,4 @@ Definida en `tailwind.config.js` y alineada con el diseno:
 
 ---
 
-Si quieres, en el siguiente paso puedo sacar esta misma paleta en formato de design tokens JSON (`docs/system_design.tokens.json`) para usarla directamente en frontend o Figma Tokens.
+Si quieres, en el siguiente paso puedo sacar esta misma paleta en formato de design tokens JSON (`docs/diseno/system_design.tokens.json`) para usarla directamente en frontend o Figma Tokens.

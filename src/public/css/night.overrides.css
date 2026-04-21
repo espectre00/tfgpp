@@ -639,6 +639,15 @@
   border-color: #63414a;
 }
 
+[data-theme='night'] .student-registry-readonly-banner {
+  background: #3f3421;
+  border-color: #5b4a2e;
+}
+
+[data-theme='night'] .student-registry-readonly-banner p {
+  color: #f1cb86;
+}
+
 [data-theme='night'] .message-toast-link {
   color: #96beff;
 }

@@ -6,7 +6,7 @@ Documento operativo para implementar el modulo sprint a sprint con tareas verifi
 
 - Sprint 1: completado y operativo en panel admin.
 - Sprint 2: completado y operativo en panel admin.
-- Evidencias tecnicas y validaciones: ver `docs/CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md`.
+- Evidencias tecnicas y validaciones: ver `CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md`.
 - Nota: este checklist se mantiene como guia base de alcance; los endpoints reales implementados usan la ruta unificada `/admin/config-academica/*`.
 
 ## Convenciones de seguimiento

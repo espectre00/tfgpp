@@ -5,9 +5,15 @@
     levels: `/admin/config-academica/estructura${selectedCourse ? `?courseId=${selectedCourse.id}&section=levels` : '?section=levels'}`,
     groups: `/admin/config-academica/estructura${selectedCourse ? `?courseId=${selectedCourse.id}&section=groups` : '?section=groups'}`,
   };
+  const stageEditBaseUrl = selectedCourse ? `/admin/config-academica/estructura?courseId=${selectedCourse.id}&section=stages&editStageId=` : '/admin/config-academica/estructura?section=stages&editStageId=';
+  const levelEditBaseUrl = selectedCourse ? `/admin/config-academica/estructura?courseId=${selectedCourse.id}&section=levels&editLevelId=` : '/admin/config-academica/estructura?section=levels&editLevelId=';
+  const groupEditBaseUrl = selectedCourse ? `/admin/config-academica/estructura?courseId=${selectedCourse.id}&section=groups&editGroupId=` : '/admin/config-academica/estructura?section=groups&editGroupId=';
   const subjectsHref = selectedCourse ? `/admin/config-academica/asignaturas?courseId=${selectedCourse.id}&section=catalog` : '/admin/config-academica/asignaturas';
   const canConfigureLevels = stages.length > 0;
   const canConfigureGroups = levels.length > 0;
+  const isEditingStage = Number.isInteger(Number(editingStageId)) && Number(editingStageId) > 0;
+  const isEditingLevel = Number.isInteger(Number(editingLevelId)) && Number(editingLevelId) > 0;
+  const isEditingGroup = Number.isInteger(Number(editingGroupId)) && Number(editingGroupId) > 0;
 %>
 
 <div class="users-page academic-config-page">
@@ -132,11 +138,16 @@
         <div class="users-directory-header">
           <div>
             <span class="users-section-kicker">Subpaso 1</span>
-            <h3>Crear etapa</h3>
+            <h3><%= isEditingStage ? 'Editar etapa' : 'Crear etapa' %></h3>
           </div>
         </div>
 
-        <form method="post" action="/admin/config-academica/estructura/etapas?section=stages" class="form-stack" data-onboarding="structure-stage-form">
+        <form
+          method="post"
+          action="<%= isEditingStage ? `/admin/config-academica/estructura/etapas/${editingStageId}?section=stages` : '/admin/config-academica/estructura/etapas?section=stages' %>"
+          class="form-stack"
+          data-onboarding="structure-stage-form"
+        >
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
@@ -157,8 +168,16 @@
           </div>
           <% if (stageErrors.academicYearId) { %><p class="field-error"><%= stageErrors.academicYearId.msg %></p><% } %>
           <div class="users-filter-actions academic-config-inline-actions">
-            <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir etapa</span></button>
-            <% if (stages.length) { %>
+            <button type="submit" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingStage ? 'save' : 'add' %></span>
+              <span><%= isEditingStage ? 'Guardar cambios' : 'Anadir etapa' %></span>
+            </button>
+            <% if (isEditingStage) { %>
+              <a class="users-ghost-action" href="<%= structureSectionUrls.stages %>">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <span>Cancelar edicion</span>
+              </a>
+            <% } else if (stages.length) { %>
               <a class="users-ghost-action" href="<%= structureSectionUrls.levels %>">
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                 <span>Continuar con niveles</span>
@@ -191,11 +210,16 @@
           <div class="users-directory-header">
             <div>
               <span class="users-section-kicker">Subpaso 2</span>
-              <h3>Crear nivel</h3>
+              <h3><%= isEditingLevel ? 'Editar nivel' : 'Crear nivel' %></h3>
             </div>
           </div>
 
-          <form method="post" action="/admin/config-academica/estructura/niveles?section=levels" class="form-stack" data-onboarding="structure-level-form">
+          <form
+            method="post"
+            action="<%= isEditingLevel ? `/admin/config-academica/estructura/niveles/${editingLevelId}?section=levels` : '/admin/config-academica/estructura/niveles?section=levels' %>"
+            class="form-stack"
+            data-onboarding="structure-level-form"
+          >
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
             <div class="users-filter-bar">
               <div class="form-group">
@@ -226,8 +250,16 @@
             </div>
             <% if (levelErrors.academicYearId) { %><p class="field-error"><%= levelErrors.academicYearId.msg %></p><% } %>
             <div class="users-filter-actions academic-config-inline-actions">
-              <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir nivel</span></button>
-              <% if (levels.length) { %>
+              <button type="submit" class="users-secondary-action users-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingLevel ? 'save' : 'add' %></span>
+                <span><%= isEditingLevel ? 'Guardar cambios' : 'Anadir nivel' %></span>
+              </button>
+              <% if (isEditingLevel) { %>
+                <a class="users-ghost-action" href="<%= structureSectionUrls.levels %>">
+                  <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  <span>Cancelar edicion</span>
+                </a>
+              <% } else if (levels.length) { %>
                 <a class="users-ghost-action" href="<%= structureSectionUrls.groups %>">
                   <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                   <span>Continuar con grupos</span>
@@ -261,7 +293,7 @@
           <div class="users-directory-header">
             <div>
               <span class="users-section-kicker">Subpaso 3</span>
-              <h3>Crear grupo</h3>
+              <h3><%= isEditingGroup ? 'Editar grupo' : 'Crear grupo' %></h3>
             </div>
             <div class="users-directory-summary">
               <span class="academic-summary-chip <%= groups.length ? 'is-success' : 'is-warning' %>">
@@ -270,7 +302,12 @@
             </div>
           </div>
 
-          <form method="post" action="/admin/config-academica/estructura/grupos?section=groups" class="form-stack" data-onboarding="structure-group-form">
+          <form
+            method="post"
+            action="<%= isEditingGroup ? `/admin/config-academica/estructura/grupos/${editingGroupId}?section=groups` : '/admin/config-academica/estructura/grupos?section=groups' %>"
+            class="form-stack"
+            data-onboarding="structure-group-form"
+          >
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
             <div class="users-filter-bar">
               <div class="form-group">
@@ -313,11 +350,21 @@
             </div>
             <% if (groupErrors.academicYearId) { %><p class="field-error"><%= groupErrors.academicYearId.msg %></p><% } %>
             <div class="users-filter-actions academic-config-inline-actions">
-              <button type="submit" class="users-secondary-action users-secondary-action-primary"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Anadir grupo</span></button>
-              <a class="users-ghost-action" href="<%= subjectsHref %>">
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                <span>Continuar con asignaturas</span>
-              </a>
+              <button type="submit" class="users-secondary-action users-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingGroup ? 'save' : 'add' %></span>
+                <span><%= isEditingGroup ? 'Guardar cambios' : 'Anadir grupo' %></span>
+              </button>
+              <% if (isEditingGroup) { %>
+                <a class="users-ghost-action" href="<%= structureSectionUrls.groups %>">
+                  <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  <span>Cancelar edicion</span>
+                </a>
+              <% } else { %>
+                <a class="users-ghost-action" href="<%= subjectsHref %>">
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                  <span>Continuar con asignaturas</span>
+                </a>
+              <% } %>
             </div>
           </form>
         </section>
@@ -342,7 +389,18 @@
                   <p class="academic-config-structure-code"><%= stage.code %></p>
                   <h4><%= stage.name %></h4>
                 </div>
-                <span class="academic-summary-chip <%= stageLevels.length ? 'is-success' : 'is-warning' %>"><%= stageLevels.length %> nivel<%= stageLevels.length === 1 ? '' : 'es' %></span>
+                <div class="users-row-actions">
+                  <span class="academic-summary-chip <%= stageLevels.length ? 'is-success' : 'is-warning' %>"><%= stageLevels.length %> nivel<%= stageLevels.length === 1 ? '' : 'es' %></span>
+                  <a class="users-icon-action" href="<%= `${stageEditBaseUrl}${stage.id}` %>" title="Editar etapa">
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                  </a>
+                  <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminara la etapa y toda su estructura dependiente. Continuar?')">
+                    <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                    <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar etapa">
+                      <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  </form>
+                </div>
               </header>
 
               <% if (stageLevels.length) { %>
@@ -355,14 +413,36 @@
                           <p class="academic-config-structure-code"><%= level.code %></p>
                           <h5><%= level.name %></h5>
                         </div>
-                        <span class="academic-summary-chip <%= levelGroups.length ? 'is-success' : 'is-warning' %>"><%= levelGroups.length %> grupo<%= levelGroups.length === 1 ? '' : 's' %></span>
+                        <div class="users-row-actions">
+                          <span class="academic-summary-chip <%= levelGroups.length ? 'is-success' : 'is-warning' %>"><%= levelGroups.length %> grupo<%= levelGroups.length === 1 ? '' : 's' %></span>
+                          <a class="users-icon-action" href="<%= `${levelEditBaseUrl}${level.id}` %>" title="Editar nivel">
+                            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                          </a>
+                          <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminara el nivel y todos sus grupos dependientes. Continuar?')">
+                            <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                            <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar nivel">
+                              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                            </button>
+                          </form>
+                        </div>
                       </div>
 
                       <% if (levelGroups.length) { %>
                         <div class="academic-config-structure-groups">
                           <% levelGroups.forEach((group) => { %>
                             <div class="academic-config-structure-group">
-                              <strong><%= group.name %></strong>
+                              <div class="users-row-actions">
+                                <strong><%= group.name %></strong>
+                                <a class="users-icon-action" href="<%= `${groupEditBaseUrl}${group.id}` %>" title="Editar grupo">
+                                  <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                </a>
+                                <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminara el grupo y sus relaciones dependientes. Continuar?')">
+                                  <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                                  <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar grupo">
+                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                  </button>
+                                </form>
+                              </div>
                               <span>Cap. <%= group.capacity %></span>
                               <span><%= group.shift %></span>
                               <span class="users-status-chip <%= group.is_active ? 'is-active' : 'is-inactive' %>">

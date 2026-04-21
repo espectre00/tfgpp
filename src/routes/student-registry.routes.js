@@ -6,7 +6,9 @@ const { requireRoles } = require('../middleware/role.middleware');
 const { createAcademicEnrollmentValidator } = require('../validators/academic-config.validators');
 const {
   createStudentRegistrationValidator,
-  deleteStudentValidator,
+  updateStudentValidator,
+  archiveStudentValidator,
+  reactivateStudentValidator,
 } = require('../validators/student-registry.validators');
 
 const router = express.Router();
@@ -15,7 +17,11 @@ router.use('/reg-alumnos', requireAuth, requireRoles(['admin', 'secretaria']));
 
 router.get('/reg-alumnos', studentRegistryController.showRegistry);
 router.post('/reg-alumnos/alumnos', createStudentRegistrationValidator, studentRegistryController.createStudent);
-router.post('/reg-alumnos/alumnos/:studentId/eliminar', deleteStudentValidator, studentRegistryController.deleteStudent);
+router.get('/reg-alumnos/alumnos/:studentId', studentRegistryController.showStudent);
+router.get('/reg-alumnos/alumnos/:studentId/editar', studentRegistryController.showEditStudent);
+router.post('/reg-alumnos/alumnos/:studentId', updateStudentValidator, studentRegistryController.updateStudent);
+router.post('/reg-alumnos/alumnos/:studentId/archivar', archiveStudentValidator, studentRegistryController.archiveStudent);
+router.post('/reg-alumnos/alumnos/:studentId/reactivar', reactivateStudentValidator, studentRegistryController.reactivateStudent);
 router.post('/reg-alumnos/matriculas', createAcademicEnrollmentValidator, studentRegistryController.createEnrollment);
 
 module.exports = router;

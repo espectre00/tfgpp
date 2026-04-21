@@ -7,6 +7,8 @@
     "dev": "nodemon --watch server.js --watch src --ext js,ejs,css,json server.js",
     "start": "node server.js",
     "seed": "node src/database/seed.js",
+    "test": "node tests/run-integration-suite.js",
+    "test:integration": "node tests/run-integration-suite.js",
     "smoke:postgres": "node scripts/validate-postgres-smoke.js",
     "css:build": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css",
     "css:watch": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css --watch"

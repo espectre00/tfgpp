@@ -68,6 +68,7 @@ Incluye:
 - cambio de grupo
 - baja
 - traslado
+- archivado y reactivacion de ficha
 - historico de movimientos
 
 ## Flujo funcional deseado
@@ -147,6 +148,8 @@ Campos de asignacion academica:
 4. Si un alumno cambia de grupo, el movimiento debe quedar registrado en historico.
 5. Si un alumno causa baja o traslado, no se debe borrar su ficha.
 6. `Reg. Alumnos` es el unico punto visible para gestionar altas y movimientos de alumnado.
+7. No se puede archivar una ficha si el alumno mantiene matricula activa en ese curso.
+8. La ficha archivada queda en modo solo lectura hasta reactivacion.
 
 ## Criterio tecnico importante
 

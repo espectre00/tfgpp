@@ -1,3 +1,12 @@
+<%
+  const archiveVisibilityLabel =
+    enrollmentFilters.archiveVisibility === 'archivadas'
+      ? 'archivadas'
+      : enrollmentFilters.archiveVisibility === 'todas'
+        ? 'totales'
+        : 'operativas';
+%>
+
 <div class="users-page student-registry-page">
   <section class="users-hero">
     <div>
@@ -53,7 +62,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
           <div>
-            <p class="users-stat-label">Alumnos</p>
+            <p class="users-stat-label">Fichas <%= archiveVisibilityLabel %></p>
             <h3><%= stats.studentCount %></h3>
           </div>
         </div>
@@ -73,7 +82,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">dataset</span></span>
           <div>
-            <p class="users-stat-label">Movimientos</p>
+            <p class="users-stat-label">Movimientos visibles</p>
             <h3><%= stats.enrollmentsCount %></h3>
           </div>
         </div>
@@ -185,84 +194,13 @@
     <section class="users-directory-card">
       <div class="users-directory-header">
         <div>
-          <span class="users-section-kicker">Asignacion</span>
-          <h3>Movimiento sobre alumno existente</h3>
-          <p>Usa este bloque para registrar cambios de grupo, bajas o traslados sobre alumnos ya creados.</p>
-        </div>
-      </div>
-
-      <form method="post" action="/reg-alumnos/matriculas" class="form-stack">
-        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-
-        <div class="users-filter-bar">
-          <div class="form-group">
-            <label for="enrollmentStudentId">Alumno</label>
-            <select id="enrollmentStudentId" name="studentId">
-              <option value="">Selecciona alumno</option>
-              <% students.forEach((student) => { %>
-                <option value="<%= student.id %>" <%= String(enrollmentValues.studentId) === String(student.id) ? 'selected' : '' %>>
-                  <%= student.last_name %>, <%= student.first_name %>
-                </option>
-              <% }) %>
-            </select>
-            <% if (enrollmentErrors.studentId) { %><p class="field-error"><%= enrollmentErrors.studentId.msg %></p><% } %>
-          </div>
-
-          <div class="form-group">
-            <label for="enrollmentGroupId">Clase / Grupo</label>
-            <select id="enrollmentGroupId" name="groupId">
-              <option value="">Selecciona clase</option>
-              <% groups.forEach((group) => { %>
-                <option value="<%= group.id %>" <%= String(enrollmentValues.groupId) === String(group.id) ? 'selected' : '' %>>
-                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
-                </option>
-              <% }) %>
-            </select>
-            <% if (enrollmentErrors.groupId) { %><p class="field-error"><%= enrollmentErrors.groupId.msg %></p><% } %>
-          </div>
-
-          <div class="form-group">
-            <label for="enrollmentStatus">Estado</label>
-            <select id="enrollmentStatus" name="enrollmentStatus">
-              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Activa</option>
-              <option value="withdrawn" <%= enrollmentValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
-              <option value="moved" <%= enrollmentValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
-            </select>
-            <% if (enrollmentErrors.enrollmentStatus) { %><p class="field-error"><%= enrollmentErrors.enrollmentStatus.msg %></p><% } %>
-          </div>
-
-          <div class="form-group">
-            <label for="enrollmentStartDate">Fecha inicio</label>
-            <input id="enrollmentStartDate" name="startDate" type="date" value="<%= enrollmentValues.startDate %>" />
-            <% if (enrollmentErrors.startDate) { %><p class="field-error"><%= enrollmentErrors.startDate.msg %></p><% } %>
-          </div>
-
-          <div class="form-group">
-            <label for="enrollmentEndDate">Fecha fin (opcional)</label>
-            <input id="enrollmentEndDate" name="endDate" type="date" value="<%= enrollmentValues.endDate %>" />
-            <% if (enrollmentErrors.endDate) { %><p class="field-error"><%= enrollmentErrors.endDate.msg %></p><% } %>
-          </div>
-        </div>
-
-        <% if (enrollmentErrors.academicYearId) { %><p class="field-error"><%= enrollmentErrors.academicYearId.msg %></p><% } %>
-
-        <div class="users-filter-actions">
-          <button type="submit" class="users-secondary-action users-secondary-action-primary">
-            <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
-            <span>Guardar registro</span>
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <section class="users-directory-card">
-      <div class="users-directory-header">
-        <div>
           <span class="users-section-kicker">Resumen</span>
           <h3>Registros del curso <%= selectedCourse.name %></h3>
-          <p>Busca rapidamente por nombre, documento, email, grupo o estado antes de revisar o eliminar alumnos.</p>
+          <p>Busca rapidamente por nombre, documento, email, grupo, estado o visibilidad de ficha antes de revisar, archivar o reactivar alumnos.</p>
         </div>
       </div>
+
+      <% const registryQuerySuffix = registryQuery ? `?${registryQuery}` : ''; %>
 
       <form method="get" action="/reg-alumnos" class="users-filter-bar student-registry-summary-filters">
         <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" />
@@ -285,6 +223,15 @@
             <option value="active" <%= enrollmentFilters.status === 'active' ? 'selected' : '' %>>Activa</option>
             <option value="withdrawn" <%= enrollmentFilters.status === 'withdrawn' ? 'selected' : '' %>>Baja</option>
             <option value="moved" <%= enrollmentFilters.status === 'moved' ? 'selected' : '' %>>Traslado</option>
+          </select>
+        </div>
+
+        <div class="users-filter-select">
+          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <select id="registryArchiveVisibility" name="archiveVisibility">
+            <option value="operativas" <%= enrollmentFilters.archiveVisibility === 'operativas' ? 'selected' : '' %>>Fichas operativas</option>
+            <option value="archivadas" <%= enrollmentFilters.archiveVisibility === 'archivadas' ? 'selected' : '' %>>Fichas archivadas</option>
+            <option value="todas" <%= enrollmentFilters.archiveVisibility === 'todas' ? 'selected' : '' %>>Todas las fichas</option>
           </select>
         </div>
 
@@ -331,31 +278,71 @@
                   <td><strong><%= row.last_name %>, <%= row.first_name %></strong></td>
                   <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
                   <td>
-                    <span class="users-role-badge <%= row.enrollment_status === 'active' ? 'is-admin' : 'is-profesor' %>">
-                      <%= row.enrollment_status === 'active' ? 'Activa' : row.enrollment_status === 'withdrawn' ? 'Baja' : 'Traslado' %>
-                    </span>
+                    <div class="student-registry-status-cell">
+                      <span class="users-role-badge <%= row.enrollment_status === 'active' ? 'is-admin' : 'is-profesor' %>">
+                        <%= row.enrollment_status === 'active' ? 'Activa' : row.enrollment_status === 'withdrawn' ? 'Baja' : 'Traslado' %>
+                      </span>
+                      <% if (row.is_archived) { %>
+                        <span class="users-role-badge is-secretaria">Ficha archivada</span>
+                      <% } %>
+                    </div>
                   </td>
                   <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
                   <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
                   <td>
                     <div class="users-row-actions">
-                      <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/eliminar">
-                        <button
-                          type="button"
-                          class="users-icon-action users-icon-action-danger"
-                          aria-label="Eliminar alumno <%= row.first_name %> <%= row.last_name %>"
-                          title="Eliminar alumno"
-                          data-student-delete-trigger
-                          data-student-id="<%= row.student_id %>"
-                          data-student-name="<%= row.first_name %> <%= row.last_name %>"
-                          data-course-id="<%= selectedCourse.id %>"
-                          data-search="<%= enrollmentFilters.search || '' %>"
-                          data-status="<%= enrollmentFilters.status || '' %>"
-                          data-group-id="<%= enrollmentFilters.groupId || '' %>"
+                      <a
+                        class="users-icon-action"
+                        href="/reg-alumnos/alumnos/<%= row.student_id %><%= registryQuerySuffix %>"
+                        aria-label="Ver ficha de <%= row.first_name %> <%= row.last_name %>"
+                        title="Ver ficha"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                      </a>
+                      <% if (!row.is_archived) { %>
+                        <a
+                          class="users-icon-action"
+                          href="/reg-alumnos/alumnos/<%= row.student_id %>/editar<%= registryQuerySuffix %>"
+                          aria-label="Editar alumno <%= row.first_name %> <%= row.last_name %>"
+                          title="Editar alumno"
                         >
-                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                        </button>
-                      </form>
+                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                        </a>
+                        <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/archivar">
+                          <button
+                            type="button"
+                            class="users-icon-action users-icon-action-danger"
+                            aria-label="Archivar ficha de <%= row.first_name %> <%= row.last_name %>"
+                            title="Archivar ficha"
+                            data-student-delete-trigger
+                            data-student-id="<%= row.student_id %>"
+                            data-student-name="<%= row.first_name %> <%= row.last_name %>"
+                            data-course-id="<%= selectedCourse.id %>"
+                            data-search="<%= enrollmentFilters.search || '' %>"
+                            data-status="<%= enrollmentFilters.status || '' %>"
+                            data-archive-visibility="<%= enrollmentFilters.archiveVisibility || 'operativas' %>"
+                            data-group-id="<%= enrollmentFilters.groupId || '' %>"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+                          </button>
+                        </form>
+                      <% } else { %>
+                        <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/reactivar">
+                          <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" />
+                          <input type="hidden" name="search" value="<%= enrollmentFilters.search || '' %>" />
+                          <input type="hidden" name="status" value="<%= enrollmentFilters.status || '' %>" />
+                          <input type="hidden" name="archiveVisibility" value="<%= enrollmentFilters.archiveVisibility || 'operativas' %>" />
+                          <input type="hidden" name="groupId" value="<%= enrollmentFilters.groupId || '' %>" />
+                          <button
+                            type="submit"
+                            class="users-icon-action"
+                            aria-label="Reactivar ficha de <%= row.first_name %> <%= row.last_name %>"
+                            title="Reactivar ficha"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
+                          </button>
+                        </form>
+                      <% } %>
                     </div>
                   </td>
                 </tr>
@@ -363,7 +350,7 @@
             <% } else { %>
               <tr>
                 <td colspan="6" class="users-muted-cell">
-                  <%= enrollmentFilters.search || enrollmentFilters.status || enrollmentFilters.groupId
+                  <%= enrollmentFilters.search || enrollmentFilters.status || enrollmentFilters.archiveVisibility !== 'operativas' || enrollmentFilters.groupId
                     ? 'No hay alumnos que coincidan con los filtros seleccionados.'
                     : 'No hay registros de alumnos para este curso.' %>
                 </td>
@@ -382,16 +369,22 @@
         </button>
 
         <p class="users-section-kicker">Accion irreversible</p>
-        <h3 id="student-delete-title">Eliminar alumno</h3>
+        <h3 id="student-delete-title">Archivar ficha</h3>
         <p>
-          Vas a eliminar a <strong data-student-delete-student-name>-</strong>. Tambien se eliminaran sus matriculas y
-          registros dependientes. Esta accion no se puede deshacer.
+          Vas a archivar la ficha de <strong data-student-delete-student-name>-</strong>. La ficha seguira disponible
+          para consulta, pero quedara en modo solo lectura hasta reactivacion.
         </p>
 
         <form method="post" action="" data-student-delete-form>
           <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" data-student-delete-course-id />
           <input type="hidden" name="search" value="<%= enrollmentFilters.search || '' %>" data-student-delete-search />
           <input type="hidden" name="status" value="<%= enrollmentFilters.status || '' %>" data-student-delete-status />
+          <input
+            type="hidden"
+            name="archiveVisibility"
+            value="<%= enrollmentFilters.archiveVisibility || 'operativas' %>"
+            data-student-delete-archive-visibility
+          />
           <input type="hidden" name="groupId" value="<%= enrollmentFilters.groupId || '' %>" data-student-delete-group-id />
 
           <div class="acfg-confirm-modal-actions">
@@ -399,8 +392,8 @@
               <span class="material-symbols-outlined" aria-hidden="true">undo</span>
               <span>Cancelar</span>
             </button>
-            <button type="submit" class="users-danger-action" data-student-delete-confirm disabled>
-              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <button type="submit" class="users-secondary-action users-secondary-action-primary" data-student-delete-confirm disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
               <span data-student-delete-confirm-label>Confirmar en 5 s</span>
             </button>
           </div>

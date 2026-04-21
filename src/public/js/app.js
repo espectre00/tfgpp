@@ -588,6 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const studentDeleteCourseIdInput = studentDeleteModal.querySelector('[data-student-delete-course-id]');
     const studentDeleteSearchInput = studentDeleteModal.querySelector('[data-student-delete-search]');
     const studentDeleteStatusInput = studentDeleteModal.querySelector('[data-student-delete-status]');
+    const studentDeleteArchiveVisibilityInput = studentDeleteModal.querySelector('[data-student-delete-archive-visibility]');
     const studentDeleteGroupIdInput = studentDeleteModal.querySelector('[data-student-delete-group-id]');
     const studentDeletePrimaryCloseButton = studentDeleteCloseButtons[0] || null;
     let studentDeleteCountdownTimer = null;
@@ -609,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (studentDeleteCountdownValue <= 0) {
-        studentDeleteConfirmLabel.textContent = 'Confirmar eliminacion';
+        studentDeleteConfirmLabel.textContent = 'Confirmar archivado';
         return;
       }
 
@@ -667,7 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       lastStudentDeleteTrigger = trigger;
-      studentDeleteForm.action = `/reg-alumnos/alumnos/${studentId}/eliminar`;
+      studentDeleteForm.action = `/reg-alumnos/alumnos/${studentId}/archivar`;
 
       if (studentDeleteStudentName) {
         studentDeleteStudentName.textContent = studentName || 'este alumno';
@@ -683,6 +684,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (studentDeleteStatusInput) {
         studentDeleteStatusInput.value = String(trigger.dataset.status || '').trim();
+      }
+
+      if (studentDeleteArchiveVisibilityInput) {
+        studentDeleteArchiveVisibilityInput.value = String(trigger.dataset.archiveVisibility || 'operativas').trim();
       }
 
       if (studentDeleteGroupIdInput) {

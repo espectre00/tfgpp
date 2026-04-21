@@ -48,6 +48,7 @@
           <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
           <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
         </div>
+        <p>Responsable actual: <strong><%= incident.assigned_to_name || 'Sin asignar' %></strong></p>
         <p>Ultima actualizacion: <strong><%= helpers.formatDate(incident.updated_at) %></strong></p>
       </article>
 

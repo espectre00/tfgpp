@@ -618,6 +618,12 @@ textarea {
   border-color: #f5c7ca;
 }
 
+.alert-warning {
+  background: #fff4d8;
+  color: #8a4b08;
+  border-color: #f4deb0;
+}
+
 .message-toast-stack {
   position: fixed;
   top: 1rem;
@@ -5523,6 +5529,12 @@ body.app-body .app-content {
   min-height: 48px;
 }
 
+.student-registry-status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .student-registry-page .users-directory-card > .form-stack {
   padding: 0 28px 28px;
 }
@@ -5587,6 +5599,37 @@ body.app-body .app-content {
 
 .student-registry-page .users-filter-actions {
   align-items: flex-end;
+}
+
+.student-registry-readonly-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: #fff8e8;
+  border: 1px solid #f1deae;
+}
+
+.student-registry-readonly-banner h3 {
+  margin: 0.15rem 0 0.45rem;
+}
+
+.student-registry-readonly-banner p {
+  margin: 0;
+  color: #7c5b17;
+}
+
+.student-registry-inline-form {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .student-registry-readonly-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 
 .student-registry-page .field-error {

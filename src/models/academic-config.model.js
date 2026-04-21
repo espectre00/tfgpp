@@ -29,6 +29,9 @@ function buildStudentSelectList(studentColumns) {
     'contact_phone',
     'contact_email',
     'notes',
+    'is_archived',
+    'archived_at',
+    'archived_by',
   ];
 
   return [
@@ -75,6 +78,42 @@ async function buildStudentInsertDefinition(data) {
 
   return {
     columns,
+    params,
+  };
+}
+
+async function buildStudentUpdateDefinition(data) {
+  const studentColumns = await getStudentColumnSet();
+  const clauses = ['first_name = ?', 'last_name = ?'];
+  const params = [data.firstName, data.lastName];
+
+  if (studentColumns.has('birth_date')) {
+    clauses.push('birth_date = ?');
+    params.push(data.birthDate || null);
+  }
+
+  if (studentColumns.has('document_id')) {
+    clauses.push('document_id = ?');
+    params.push(data.documentId || null);
+  }
+
+  if (studentColumns.has('contact_phone')) {
+    clauses.push('contact_phone = ?');
+    params.push(data.contactPhone || null);
+  }
+
+  if (studentColumns.has('contact_email')) {
+    clauses.push('contact_email = ?');
+    params.push(data.contactEmail || null);
+  }
+
+  if (studentColumns.has('notes')) {
+    clauses.push('notes = ?');
+    params.push(data.notes || null);
+  }
+
+  return {
+    clauses,
     params,
   };
 }
@@ -160,6 +199,25 @@ async function createAcademicYear(data) {
   return findAcademicYearById(result.lastID);
 }
 
+async function updateAcademicYear(academicYearId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_years
+    SET name = ?,
+        start_date = ?,
+        end_date = ?,
+        based_on_year_id = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.name, data.startDate, data.endDate, data.basedOnYearId, academicYearId]
+  );
+
+  return findAcademicYearById(academicYearId);
+}
+
 async function deleteAcademicYear(academicYearId) {
   const db = await getDb();
 
@@ -212,6 +270,36 @@ async function createAcademicStage(data) {
   );
 
   return findAcademicStageById(result.lastID);
+}
+
+async function updateAcademicStage(stageId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_stages
+    SET code = ?,
+        name = ?,
+        stage_order = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.code, data.name, data.stageOrder, stageId]
+  );
+
+  return findAcademicStageById(stageId);
+}
+
+async function deleteAcademicStage(stageId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_stages
+    WHERE id = ?
+  `,
+    [stageId]
+  );
 }
 
 async function listAcademicLevelsByYear(academicYearId) {
@@ -267,6 +355,37 @@ async function createAcademicLevel(data) {
   return findAcademicLevelById(result.lastID);
 }
 
+async function updateAcademicLevel(levelId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_levels
+    SET stage_id = ?,
+        code = ?,
+        name = ?,
+        level_order = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.stageId, data.code, data.name, data.levelOrder, levelId]
+  );
+
+  return findAcademicLevelById(levelId);
+}
+
+async function deleteAcademicLevel(levelId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_levels
+    WHERE id = ?
+  `,
+    [levelId]
+  );
+}
+
 async function listAcademicConfigGroupsByYear(academicYearId) {
   const db = await getDb();
 
@@ -315,6 +434,38 @@ async function createAcademicConfigGroup(data) {
     LIMIT 1
   `,
     [result.lastID]
+  );
+}
+
+async function updateAcademicConfigGroup(groupId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_config_groups
+    SET level_id = ?,
+        name = ?,
+        capacity = ?,
+        shift = ?,
+        is_active = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.levelId, data.name, data.capacity, data.shift, data.isActive, groupId]
+  );
+
+  return findAcademicGroupById(groupId);
+}
+
+async function deleteAcademicConfigGroup(groupId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_config_groups
+    WHERE id = ?
+  `,
+    [groupId]
   );
 }
 
@@ -385,6 +536,38 @@ async function createAcademicCatalogSubject(data) {
   return findAcademicCatalogSubjectById(result.lastID);
 }
 
+async function updateAcademicCatalogSubject(subjectId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_catalog_subjects
+    SET code = ?,
+        name = ?,
+        kind = ?,
+        weekly_hours_ref = ?,
+        is_active = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.code, data.name, data.kind, data.weeklyHoursRef, data.isActive, subjectId]
+  );
+
+  return findAcademicCatalogSubjectById(subjectId);
+}
+
+async function deleteAcademicCatalogSubject(subjectId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_catalog_subjects
+    WHERE id = ?
+  `,
+    [subjectId]
+  );
+}
+
 async function listAcademicSubjectOfferingsByYear(academicYearId) {
   const db = await getDb();
 
@@ -436,6 +619,51 @@ async function createAcademicSubjectOffering(data) {
   );
 }
 
+async function findAcademicSubjectOfferingById(offeringId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, level_id, subject_id, is_optative, weekly_hours_target, created_at, updated_at
+    FROM academic_subject_offerings
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [offeringId]
+  );
+}
+
+async function updateAcademicSubjectOffering(offeringId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_subject_offerings
+    SET level_id = ?,
+        subject_id = ?,
+        is_optative = ?,
+        weekly_hours_target = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.levelId, data.subjectId, data.isOptative, data.weeklyHoursTarget, offeringId]
+  );
+
+  return findAcademicSubjectOfferingById(offeringId);
+}
+
+async function deleteAcademicSubjectOffering(offeringId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_subject_offerings
+    WHERE id = ?
+  `,
+    [offeringId]
+  );
+}
+
 async function findAcademicSubjectOfferingByYearLevelSubject(academicYearId, levelId, subjectId) {
   const db = await getDb();
 
@@ -480,28 +708,30 @@ async function findTeacherById(teacherId) {
   );
 }
 
-async function listStudents() {
+async function listStudents(filters = {}) {
   const db = await getDb();
   const studentColumns = await getStudentColumnSet();
+  const clauses = [];
+  const params = [];
+
+  if (studentColumns.has('is_archived')) {
+    if (filters.archiveVisibility === 'operativas') {
+      clauses.push('COALESCE(is_archived, false) = false');
+    } else if (filters.archiveVisibility === 'archivadas') {
+      clauses.push('COALESCE(is_archived, false) = true');
+    }
+  }
+
+  const whereClause = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
 
   return db.all(
     `
     SELECT ${buildStudentSelectList(studentColumns)}
     FROM students
+    ${whereClause}
     ORDER BY last_name ASC, first_name ASC, id ASC
-  `
-  );
-}
-
-async function deleteStudent(studentId) {
-  const db = await getDb();
-
-  return db.run(
-    `
-    DELETE FROM students
-    WHERE id = ?
   `,
-    [studentId]
+    params
   );
 }
 
@@ -552,6 +782,59 @@ async function createStudent(data) {
   );
 
   return findStudentById(result.lastID);
+}
+
+async function updateStudent(studentId, data) {
+  const db = await getDb();
+  const { clauses, params } = await buildStudentUpdateDefinition(data);
+
+  await db.run(
+    `
+    UPDATE students
+    SET ${clauses.join(', ')},
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [...params, studentId]
+  );
+
+  return findStudentById(studentId);
+}
+
+async function archiveStudent(studentId, archivedByUserId = null) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE students
+    SET is_archived = true,
+        archived_at = now(),
+        archived_by = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [archivedByUserId, studentId]
+  );
+
+  return findStudentById(studentId);
+}
+
+async function reactivateStudent(studentId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE students
+    SET is_archived = false,
+        archived_at = null,
+        archived_by = null,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [studentId]
+  );
+
+  return findStudentById(studentId);
 }
 
 async function listAcademicGroupSubjectsByYear(academicYearId) {
@@ -648,6 +931,37 @@ async function createAcademicGroupSubject(data) {
   return findAcademicGroupSubjectById(result.lastID);
 }
 
+async function updateAcademicGroupSubject(groupSubjectId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_group_subjects
+    SET group_id = ?,
+        subject_id = ?,
+        weekly_hours_target = ?,
+        is_optative = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.groupId, data.subjectId, data.weeklyHoursTarget, data.isOptative, groupSubjectId]
+  );
+
+  return findAcademicGroupSubjectById(groupSubjectId);
+}
+
+async function deleteAcademicGroupSubject(groupSubjectId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_group_subjects
+    WHERE id = ?
+  `,
+    [groupSubjectId]
+  );
+}
+
 async function listAcademicTeacherAssignmentsByYear(academicYearId) {
   const db = await getDb();
 
@@ -709,6 +1023,36 @@ async function createAcademicTeacherAssignment(data) {
     LIMIT 1
   `,
     [result.lastID]
+  );
+}
+
+async function updateAcademicTeacherAssignment(teacherAssignmentId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_teacher_assignments
+    SET group_subject_id = ?,
+        teacher_id = ?,
+        assignment_role = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.groupSubjectId, data.teacherId, data.assignmentRole, teacherAssignmentId]
+  );
+
+  return findAcademicTeacherAssignmentById(teacherAssignmentId);
+}
+
+async function deleteAcademicTeacherAssignment(teacherAssignmentId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_teacher_assignments
+    WHERE id = ?
+  `,
+    [teacherAssignmentId]
   );
 }
 
@@ -802,6 +1146,52 @@ async function createAcademicTutorship(data) {
   );
 }
 
+async function findAcademicTutorshipById(tutorshipId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, teacher_id, from_date, to_date, is_active, created_at, updated_at
+    FROM academic_group_tutorships
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [tutorshipId]
+  );
+}
+
+async function updateAcademicTutorship(tutorshipId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_group_tutorships
+    SET group_id = ?,
+        teacher_id = ?,
+        from_date = ?,
+        to_date = ?,
+        is_active = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.groupId, data.teacherId, data.fromDate, data.toDate, data.isActive, tutorshipId]
+  );
+
+  return findAcademicTutorshipById(tutorshipId);
+}
+
+async function deleteAcademicTutorship(tutorshipId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_group_tutorships
+    WHERE id = ?
+  `,
+    [tutorshipId]
+  );
+}
+
 async function findActiveTutorshipByYearGroup(academicYearId, groupId) {
   const db = await getDb();
 
@@ -859,6 +1249,14 @@ async function listAcademicStudentEnrollmentsByYear(academicYearId, filters = {}
     params.push(filters.groupId);
   }
 
+  if (studentColumns.has('is_archived')) {
+    if (filters.archiveVisibility === 'operativas') {
+      clauses.push('COALESCE(students.is_archived, false) = false');
+    } else if (filters.archiveVisibility === 'archivadas') {
+      clauses.push('COALESCE(students.is_archived, false) = true');
+    }
+  }
+
   return db.all(
     `
     SELECT
@@ -875,6 +1273,9 @@ async function listAcademicStudentEnrollmentsByYear(academicYearId, filters = {}
       students.last_name,
       ${studentColumns.has('document_id') ? 'students.document_id' : 'NULL AS document_id'},
       ${studentColumns.has('contact_email') ? 'students.contact_email' : 'NULL AS contact_email'},
+      ${studentColumns.has('is_archived') ? 'students.is_archived' : 'false AS is_archived'},
+      ${studentColumns.has('archived_at') ? 'students.archived_at' : 'NULL AS archived_at'},
+      ${studentColumns.has('archived_by') ? 'students.archived_by' : 'NULL AS archived_by'},
       academic_config_groups.name AS group_name,
       academic_levels.name AS level_name,
       academic_stages.name AS stage_name
@@ -940,6 +1341,41 @@ async function updateAcademicStudentEnrollmentStatus(enrollmentId, data) {
   );
 }
 
+async function transferAcademicStudentEnrollment(data) {
+  const db = await getDb();
+
+  return db.transaction(async (transactionDb) => {
+    await transactionDb.run(
+      `
+      UPDATE academic_student_enrollments
+      SET enrollment_status = 'moved',
+          end_date = ?,
+          updated_at = now()
+      WHERE id = ?
+    `,
+      [data.previousEndDate, data.fromEnrollmentId]
+    );
+
+    const result = await transactionDb.run(
+      `
+      INSERT INTO academic_student_enrollments (academic_year_id, student_id, group_id, enrollment_status, start_date, end_date)
+      VALUES (?, ?, ?, 'active', ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
+    `,
+      [data.academicYearId, data.studentId, data.toGroupId, data.startDate, null]
+    );
+
+    return transactionDb.get(
+      `
+      SELECT id, academic_year_id, student_id, group_id, enrollment_status, start_date, end_date, created_at, updated_at
+      FROM academic_student_enrollments
+      WHERE id = ?
+      LIMIT 1
+    `,
+      [result.lastID]
+    );
+  });
+}
+
 async function findActiveEnrollmentByYearStudent(academicYearId, studentId) {
   const db = await getDb();
 
@@ -971,6 +1407,42 @@ async function findEnrollmentByYearStudent(academicYearId, studentId) {
     LIMIT 1
   `,
     [academicYearId, studentId]
+  );
+}
+
+async function listAcademicStudentEnrollmentsByStudent(studentId) {
+  const db = await getDb();
+
+  return db.all(
+    `
+    SELECT
+      academic_student_enrollments.id,
+      academic_student_enrollments.academic_year_id,
+      academic_student_enrollments.student_id,
+      academic_student_enrollments.group_id,
+      academic_student_enrollments.enrollment_status,
+      academic_student_enrollments.start_date,
+      academic_student_enrollments.end_date,
+      academic_student_enrollments.created_at,
+      academic_student_enrollments.updated_at,
+      academic_years.name AS academic_year_name,
+      academic_years.status AS academic_year_status,
+      academic_config_groups.name AS group_name,
+      academic_levels.name AS level_name,
+      academic_stages.name AS stage_name
+    FROM academic_student_enrollments
+    INNER JOIN academic_years ON academic_years.id = academic_student_enrollments.academic_year_id
+    INNER JOIN academic_config_groups ON academic_config_groups.id = academic_student_enrollments.group_id
+    INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
+    INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
+    WHERE academic_student_enrollments.student_id = ?
+    ORDER BY
+      academic_years.start_date DESC,
+      CASE WHEN academic_student_enrollments.enrollment_status = 'active' THEN 0 ELSE 1 END ASC,
+      academic_student_enrollments.start_date DESC,
+      academic_student_enrollments.id DESC
+  `,
+    [studentId]
   );
 }
 
@@ -1013,6 +1485,38 @@ async function createAcademicTimeSlot(data) {
   );
 
   return findAcademicTimeSlotById(result.lastID);
+}
+
+async function updateAcademicTimeSlot(timeSlotId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_time_slots
+    SET label = ?,
+        slot_order = ?,
+        start_time = ?,
+        end_time = ?,
+        is_break = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.label, data.slotOrder, data.startTime, data.endTime, data.isBreak, timeSlotId]
+  );
+
+  return findAcademicTimeSlotById(timeSlotId);
+}
+
+async function deleteAcademicTimeSlot(timeSlotId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_time_slots
+    WHERE id = ?
+  `,
+    [timeSlotId]
+  );
 }
 
 async function listAcademicClassrooms(filters = {}) {
@@ -1068,6 +1572,38 @@ async function createAcademicClassroom(data) {
   );
 
   return findAcademicClassroomById(result.lastID);
+}
+
+async function updateAcademicClassroom(classroomId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_classrooms
+    SET code = ?,
+        name = ?,
+        kind = ?,
+        capacity = ?,
+        is_active = ?,
+        updated_at = now()
+    WHERE id = ?
+  `,
+    [data.code, data.name, data.kind, data.capacity, data.isActive, classroomId]
+  );
+
+  return findAcademicClassroomById(classroomId);
+}
+
+async function deleteAcademicClassroom(classroomId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_classrooms
+    WHERE id = ?
+  `,
+    [classroomId]
+  );
 }
 
 async function findAcademicTeacherAssignmentById(teacherAssignmentId) {
@@ -1676,52 +2212,79 @@ module.exports = {
   getAcademicYearStats,
   findAcademicYearById,
   createAcademicYear,
+  updateAcademicYear,
   deleteAcademicYear,
   listAcademicStagesByYear,
   findAcademicStageById,
   createAcademicStage,
+  updateAcademicStage,
+  deleteAcademicStage,
   listAcademicLevelsByYear,
   findAcademicLevelById,
   createAcademicLevel,
+  updateAcademicLevel,
+  deleteAcademicLevel,
   listAcademicConfigGroupsByYear,
   createAcademicConfigGroup,
+  updateAcademicConfigGroup,
+  deleteAcademicConfigGroup,
   listAcademicCatalogSubjects,
   getAcademicCatalogSubjectStats,
   findAcademicCatalogSubjectById,
   createAcademicCatalogSubject,
+  updateAcademicCatalogSubject,
+  deleteAcademicCatalogSubject,
   listAcademicSubjectOfferingsByYear,
   createAcademicSubjectOffering,
+  findAcademicSubjectOfferingById,
   findAcademicSubjectOfferingByYearLevelSubject,
+  updateAcademicSubjectOffering,
+  deleteAcademicSubjectOffering,
   listTeachers,
   findTeacherById,
   listStudents,
-  deleteStudent,
   findStudentById,
   findStudentByDocumentId,
   createStudent,
+  updateStudent,
+  archiveStudent,
+  reactivateStudent,
   listAcademicGroupSubjectsByYear,
   findAcademicGroupById,
   findAcademicGroupSubjectById,
   findAcademicGroupSubjectByYearGroupSubject,
   createAcademicGroupSubject,
+  updateAcademicGroupSubject,
+  deleteAcademicGroupSubject,
   listAcademicTeacherAssignmentsByYear,
   createAcademicTeacherAssignment,
+  updateAcademicTeacherAssignment,
+  deleteAcademicTeacherAssignment,
   findAcademicTeacherAssignmentByYearGroupSubjectTeacher,
   findMainTeacherAssignmentByGroupSubject,
   listAcademicTutorshipsByYear,
   createAcademicTutorship,
+  findAcademicTutorshipById,
+  updateAcademicTutorship,
+  deleteAcademicTutorship,
   findActiveTutorshipByYearGroup,
   listAcademicStudentEnrollmentsByYear,
   createAcademicStudentEnrollment,
   findActiveEnrollmentByYearStudent,
   findEnrollmentByYearStudent,
+  listAcademicStudentEnrollmentsByStudent,
   updateAcademicStudentEnrollmentStatus,
+  transferAcademicStudentEnrollment,
   listAcademicTimeSlotsByYear,
   findAcademicTimeSlotById,
   createAcademicTimeSlot,
+  updateAcademicTimeSlot,
+  deleteAcademicTimeSlot,
   listAcademicClassrooms,
   findAcademicClassroomById,
   createAcademicClassroom,
+  updateAcademicClassroom,
+  deleteAcademicClassroom,
   findAcademicTeacherAssignmentById,
   listAcademicTimetableSessionsByYear,
   findAcademicTimetableSessionById,

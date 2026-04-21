@@ -1,0 +1,321 @@
+<%
+  const enrollmentFocus = selectedCourseEnrollment || activeEnrollment;
+  const fullName = `${student.first_name} ${student.last_name}`.trim();
+  const isArchived = Boolean(student.is_archived);
+  const statusLabel = (status) => {
+    if (status === 'active') return 'Activa';
+    if (status === 'withdrawn') return 'Baja';
+    if (status === 'moved') return 'Traslado';
+    return status || '-';
+  };
+  const statusClass = (status) => (status === 'active' ? 'is-admin' : 'is-profesor');
+%>
+
+<div class="users-form-page student-registry-detail-page">
+  <section class="users-form-hero">
+    <div>
+      <span class="dashboard-kicker">Ficha de alumno</span>
+      <h2><%= fullName %></h2>
+      <p>Consulta los datos basicos del alumno y revisa el historico academico y los movimientos registrados.</p>
+    </div>
+
+    <div class="users-hero-actions">
+      <a class="users-ghost-action" href="<%= registryBackPath %>">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+      <% if (!isArchived) { %>
+        <a class="users-secondary-action users-secondary-action-primary" href="<%= studentEditPath %>">
+          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          <span>Editar ficha</span>
+        </a>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (isArchived) { %>
+    <section class="users-directory-card">
+      <div class="student-registry-readonly-banner">
+        <div>
+          <span class="users-section-kicker">Ficha archivada</span>
+          <h3>Ficha archivada en modo solo lectura</h3>
+          <p>La consulta y el historico siguen disponibles, pero la edicion y los movimientos academicos estan bloqueados hasta reactivacion.</p>
+        </div>
+
+        <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>/reactivar" class="student-registry-inline-form">
+          <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
+          <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
+          <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
+          <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
+          <input type="hidden" name="groupId" value="<%= registryFilters.groupId || '' %>" />
+          <input type="hidden" name="returnToStudent" value="1" />
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
+            <span>Reactivar ficha</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="users-form-layout users-form-layout-edit">
+    <article class="users-form-card">
+      <div class="users-card-header">
+        <div>
+          <span class="users-section-kicker">Datos personales</span>
+          <h3>Informacion registrada</h3>
+        </div>
+      </div>
+
+      <dl class="users-detail-list users-account-summary-details">
+        <div>
+          <dt>Nombre</dt>
+          <dd><%= student.first_name %></dd>
+        </div>
+        <div>
+          <dt>Apellidos</dt>
+          <dd><%= student.last_name %></dd>
+        </div>
+        <div>
+          <dt>Fecha de nacimiento</dt>
+          <dd><%= student.birth_date ? helpers.formatDate(student.birth_date) : '-' %></dd>
+        </div>
+        <div>
+          <dt>Documento</dt>
+          <dd><%= student.document_id || '-' %></dd>
+        </div>
+        <div>
+          <dt>Telefono</dt>
+          <dd><%= student.contact_phone || '-' %></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><%= student.contact_email || '-' %></dd>
+        </div>
+        <div>
+          <dt>Alta en sistema</dt>
+          <dd><%= helpers.formatDate(student.created_at) %></dd>
+        </div>
+        <div>
+          <dt>Ultima actualizacion</dt>
+          <dd><%= helpers.formatDate(student.updated_at) %></dd>
+        </div>
+      </dl>
+
+      <div class="form-group form-group-full">
+        <label>Observaciones</label>
+        <div class="users-info-card">
+          <p><%= student.notes || 'Sin observaciones registradas.' %></p>
+        </div>
+      </div>
+    </article>
+
+    <aside class="users-side-stack">
+      <article class="users-info-card users-account-summary-card">
+        <div class="users-card-header">
+          <div>
+            <span class="users-section-kicker">Situacion actual</span>
+            <h3><%= selectedCourse ? `Curso ${selectedCourse.name}` : 'Ultimo movimiento' %></h3>
+          </div>
+        </div>
+
+        <% if (enrollmentFocus) { %>
+          <div class="users-info-pills users-account-summary-pills">
+            <span class="users-role-badge <%= statusClass(enrollmentFocus.enrollment_status) %>"><%= statusLabel(enrollmentFocus.enrollment_status) %></span>
+            <% if (isArchived) { %>
+              <span class="users-role-badge is-secretaria">Ficha archivada</span>
+            <% } %>
+          </div>
+
+          <dl class="users-detail-list users-account-summary-details">
+            <div>
+              <dt>Curso</dt>
+              <dd><%= enrollmentFocus.academic_year_name %></dd>
+            </div>
+            <div>
+              <dt>Clase / Grupo</dt>
+              <dd><%= enrollmentFocus.stage_name %> - <%= enrollmentFocus.level_name %> <%= enrollmentFocus.group_name %></dd>
+            </div>
+            <div>
+              <dt>Inicio</dt>
+              <dd><%= helpers.formatDate(enrollmentFocus.start_date) %></dd>
+            </div>
+            <div>
+              <dt>Fin</dt>
+              <dd><%= enrollmentFocus.end_date ? helpers.formatDate(enrollmentFocus.end_date) : '-' %></dd>
+            </div>
+            <% if (isArchived) { %>
+              <div>
+                <dt>Archivada el</dt>
+                <dd><%= student.archived_at ? helpers.formatDate(student.archived_at) : '-' %></dd>
+              </div>
+            <% } %>
+          </dl>
+        <% } else { %>
+          <p>No hay movimientos academicos registrados para este alumno.</p>
+        <% } %>
+      </article>
+    </aside>
+  </section>
+
+  <section class="users-directory-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Movimiento academico</span>
+          <h3>Registrar alta, baja o traslado</h3>
+          <p>Opera directamente sobre este alumno dentro del curso visible. Los traslados cierran la matricula activa y abren la nueva en el grupo destino.</p>
+        </div>
+      </div>
+
+    <% if (isArchived) { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        </div>
+        <h3>Movimientos bloqueados</h3>
+        <p>Ficha archivada en modo solo lectura. Reactivala antes de registrar movimientos de alta, baja o traslado.</p>
+      </div>
+    <% } else if (selectedCourse) { %>
+      <form method="post" action="/reg-alumnos/matriculas" class="form-stack">
+        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <input type="hidden" name="studentId" value="<%= student.id %>" />
+        <input type="hidden" name="returnToStudent" value="1" />
+        <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
+        <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
+        <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
+        <input type="hidden" name="registryGroupId" value="<%= registryFilters.groupId || '' %>" />
+
+        <div class="users-filter-bar">
+          <div class="form-group">
+            <label>Alumno</label>
+            <input type="text" value="<%= fullName %>" disabled />
+            <% if (enrollmentErrors.studentId) { %><p class="field-error"><%= enrollmentErrors.studentId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentGroupId">Clase / Grupo</label>
+            <select id="enrollmentGroupId" name="groupId">
+              <option value="">Selecciona clase</option>
+              <% groups.forEach((group) => { %>
+                <option value="<%= group.id %>" <%= String(enrollmentValues.groupId) === String(group.id) ? 'selected' : '' %>>
+                  <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (enrollmentErrors.groupId) { %><p class="field-error"><%= enrollmentErrors.groupId.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStatus">Operacion</label>
+            <select id="enrollmentStatus" name="enrollmentStatus">
+              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Alta / activacion</option>
+              <option value="withdrawn" <%= enrollmentValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
+              <option value="moved" <%= enrollmentValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
+            </select>
+            <% if (enrollmentErrors.enrollmentStatus) { %><p class="field-error"><%= enrollmentErrors.enrollmentStatus.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentStartDate">Fecha inicio</label>
+            <input id="enrollmentStartDate" name="startDate" type="date" value="<%= enrollmentValues.startDate %>" />
+            <% if (enrollmentErrors.startDate) { %><p class="field-error"><%= enrollmentErrors.startDate.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="enrollmentEndDate">Fecha fin (opcional)</label>
+            <input id="enrollmentEndDate" name="endDate" type="date" value="<%= enrollmentValues.endDate %>" />
+            <% if (enrollmentErrors.endDate) { %><p class="field-error"><%= enrollmentErrors.endDate.msg %></p><% } %>
+          </div>
+        </div>
+
+        <% if (enrollmentErrors.academicYearId) { %><p class="field-error"><%= enrollmentErrors.academicYearId.msg %></p><% } %>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
+            <span>Guardar movimiento</span>
+          </button>
+        </div>
+      </form>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        </div>
+        <h3>No hay curso visible para operar</h3>
+        <p>Accede a la ficha desde un curso concreto o registra primero una matricula para poder mover al alumno.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <% if (!isArchived) { %>
+    <section class="users-directory-card">
+      <div class="student-registry-readonly-banner">
+        <div>
+          <span class="users-section-kicker">Cierre de ficha</span>
+          <h3>Archivar ficha</h3>
+          <p>Archiva la ficha cuando el alumno ya tenga registrada la baja o el traslado y no mantenga matricula activa en este curso.</p>
+        </div>
+
+        <% if (selectedCourse) { %>
+          <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>/archivar" class="student-registry-inline-form">
+            <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
+            <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
+            <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
+            <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
+            <input type="hidden" name="groupId" value="<%= registryFilters.groupId || '' %>" />
+            <input type="hidden" name="returnToStudent" value="1" />
+            <button type="submit" class="users-secondary-action">
+              <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+              <span>Archivar ficha</span>
+            </button>
+          </form>
+        <% } else { %>
+          <p>No hay curso visible para archivar la ficha desde esta pantalla.</p>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Historico</span>
+        <h3>Historico academico y movimientos</h3>
+      </div>
+    </div>
+
+    <div class="users-table-wrap">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Clase / Grupo</th>
+            <th>Estado</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (enrollmentHistory.length) { %>
+            <% enrollmentHistory.forEach((row) => { %>
+              <tr>
+                <td><strong><%= row.academic_year_name %></strong></td>
+                <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
+                <td>
+                  <span class="users-role-badge <%= statusClass(row.enrollment_status) %>"><%= statusLabel(row.enrollment_status) %></span>
+                </td>
+                <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
+                <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="5" class="users-muted-cell">No hay historial academico para este alumno.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

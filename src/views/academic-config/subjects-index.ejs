@@ -5,6 +5,8 @@
     offerings: `/admin/config-academica/asignaturas${selectedCourse ? `?courseId=${selectedCourse.id}&section=offerings` : '?section=offerings'}`,
   };
   const teachingHref = selectedCourse ? `/admin/config-academica/docencia?courseId=${selectedCourse.id}&section=group-subjects` : '/admin/config-academica/docencia';
+  const subjectEditBaseUrl = selectedCourse ? `/admin/config-academica/asignaturas?courseId=${selectedCourse.id}&section=catalog&editSubjectId=` : '/admin/config-academica/asignaturas?section=catalog&editSubjectId=';
+  const offeringEditBaseUrl = selectedCourse ? `/admin/config-academica/asignaturas?courseId=${selectedCourse.id}&section=offerings&editOfferingId=` : '/admin/config-academica/asignaturas?section=offerings&editOfferingId=';
   const canConfigureOfferings = Boolean(selectedCourse && levels.length && subjects.length);
   let offeringsBlockerHref = selectedCourse ? `/admin/config-academica/estructura?courseId=${selectedCourse.id}` : '/admin/config-academica/cursos';
   let offeringsBlockerLabel = selectedCourse ? 'Ir a estructura' : 'Ir a cursos';
@@ -13,6 +15,8 @@
     offeringsBlockerHref = subjectsSectionUrls.catalog;
     offeringsBlockerLabel = 'Ir a catalogo';
   }
+  const isEditingSubject = Number.isInteger(Number(editingSubjectId)) && Number(editingSubjectId) > 0;
+  const isEditingOffering = Number.isInteger(Number(editingOfferingId)) && Number(editingOfferingId) > 0;
 %>
 
 <div class="users-page academic-config-page">
@@ -128,7 +132,7 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Subpaso 1</span>
-          <h3>Nueva asignatura de catalogo</h3>
+          <h3><%= isEditingSubject ? 'Editar asignatura de catalogo' : 'Nueva asignatura de catalogo' %></h3>
         </div>
         <div class="users-directory-summary">
           <span class="academic-summary-chip <%= subjectStats.total ? 'is-success' : 'is-warning' %>">
@@ -137,7 +141,12 @@
         </div>
       </div>
 
-      <form method="post" action="/admin/config-academica/asignaturas<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" class="form-stack" data-onboarding="subjects-catalog-form">
+      <form
+        method="post"
+        action="<%= isEditingSubject ? `/admin/config-academica/asignaturas/${editingSubjectId}${selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog'}` : `/admin/config-academica/asignaturas${selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog'}` %>"
+        class="form-stack"
+        data-onboarding="subjects-catalog-form"
+      >
         <div class="users-filter-bar">
           <div class="form-group">
             <label for="subjectCode">Codigo</label>
@@ -181,10 +190,15 @@
 
         <div class="users-filter-actions academic-config-inline-actions">
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
-            <span class="material-symbols-outlined" aria-hidden="true">add</span>
-            <span>Anadir asignatura</span>
+            <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingSubject ? 'save' : 'add' %></span>
+            <span><%= isEditingSubject ? 'Guardar cambios' : 'Anadir asignatura' %></span>
           </button>
-          <% if (selectedCourse) { %>
+          <% if (isEditingSubject) { %>
+            <a class="users-ghost-action" href="<%= subjectsSectionUrls.catalog %>">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              <span>Cancelar edicion</span>
+            </a>
+          <% } else if (selectedCourse) { %>
             <a class="users-ghost-action" href="<%= subjectsSectionUrls.offerings %>">
               <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
               <span>Continuar con oferta</span>
@@ -211,6 +225,7 @@
               <th>Tipo</th>
               <th>Horas ref.</th>
               <th>Estado</th>
+              <th class="users-table-actions-head">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -227,11 +242,23 @@
                       <span><%= subject.is_active ? 'Activa' : 'Inactiva' %></span>
                     </span>
                   </td>
+                  <td>
+                    <div class="users-row-actions">
+                      <a class="users-icon-action" href="<%= `${subjectEditBaseUrl}${subject.id}` %>" title="Editar asignatura">
+                        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      </a>
+                      <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminara la asignatura del catalogo. Continuar?')">
+                        <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignatura">
+                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
                 </tr>
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="users-muted-cell">No hay asignaturas en el catalogo con los filtros aplicados.</td>
+                <td colspan="6" class="users-muted-cell">No hay asignaturas en el catalogo con los filtros aplicados.</td>
               </tr>
             <% } %>
           </tbody>
@@ -258,11 +285,11 @@
         </div>
       </section>
     <% } else { %>
-      <section class="users-directory-card">
-        <div class="users-directory-header">
-          <div>
-            <span class="users-section-kicker">Subpaso 2</span>
-            <h3>Asignar asignaturas al curso <%= selectedCourse.name %></h3>
+        <section class="users-directory-card">
+          <div class="users-directory-header">
+            <div>
+              <span class="users-section-kicker">Subpaso 2</span>
+            <h3><%= isEditingOffering ? `Editar oferta de ${selectedCourse.name}` : `Asignar asignaturas al curso ${selectedCourse.name}` %></h3>
           </div>
           <div class="users-directory-summary">
             <span class="academic-summary-chip <%= offerings.length ? 'is-success' : 'is-warning' %>">
@@ -271,11 +298,13 @@
           </div>
         </div>
 
-        <form method="post" action="/admin/config-academica/asignaturas/ofertas?section=offerings" class="form-stack">
+        <form method="post" action="<%= isEditingOffering ? `/admin/config-academica/asignaturas/ofertas/${editingOfferingId}?section=offerings` : '/admin/config-academica/asignaturas/ofertas?section=offerings' %>" class="form-stack">
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
           <p class="users-muted-cell">
-            Al guardar una oferta, el sistema la propaga automaticamente a todos los grupos del nivel que aun no tengan esa combinacion.
+            <%= isEditingOffering
+              ? 'Editar la oferta no modifica automaticamente las combinaciones grupo-asignatura ya propagadas.'
+              : 'Al guardar una oferta, el sistema la propaga automaticamente a todos los grupos del nivel que aun no tengan esa combinacion.' %>
           </p>
 
           <div class="users-filter-bar" data-onboarding="subjects-offering-panel">
@@ -325,13 +354,20 @@
 
           <div class="users-filter-actions academic-config-inline-actions">
             <button type="submit" class="users-secondary-action users-secondary-action-primary">
-              <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
-              <span>Registrar oferta y propagar</span>
+              <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingOffering ? 'save' : 'playlist_add' %></span>
+              <span><%= isEditingOffering ? 'Guardar cambios' : 'Registrar oferta y propagar' %></span>
             </button>
-            <a class="users-ghost-action" href="<%= teachingHref %>">
-              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-              <span>Continuar con docencia</span>
-            </a>
+            <% if (isEditingOffering) { %>
+              <a class="users-ghost-action" href="<%= subjectsSectionUrls.offerings %>">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <span>Cancelar edicion</span>
+              </a>
+            <% } else { %>
+              <a class="users-ghost-action" href="<%= teachingHref %>">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                <span>Continuar con docencia</span>
+              </a>
+            <% } %>
           </div>
         </form>
       </section>
@@ -354,6 +390,7 @@
                 <th>Tipo</th>
                 <th>Horas objetivo</th>
                 <th>Oferta</th>
+                <th class="users-table-actions-head">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -370,11 +407,24 @@
                         <%= offering.is_optative ? 'Optativa' : 'Obligatoria' %>
                       </span>
                     </td>
+                    <td>
+                      <div class="users-row-actions">
+                        <a class="users-icon-action" href="<%= `${offeringEditBaseUrl}${offering.id}` %>" title="Editar oferta">
+                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                        </a>
+                        <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminara la oferta anual. Las combinaciones ya propagadas a grupos no se eliminaran. Continuar?')">
+                          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar oferta">
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
                   </tr>
                 <% }) %>
               <% } else { %>
                 <tr>
-                  <td colspan="6" class="users-muted-cell">No hay ofertas registradas en este curso.</td>
+                  <td colspan="7" class="users-muted-cell">No hay ofertas registradas en este curso.</td>
                 </tr>
               <% } %>
             </tbody>

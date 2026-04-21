@@ -158,6 +158,58 @@ function buildStructureSectionUrl(courseId, section) {
   return `/admin/config-academica/estructura?courseId=${normalizedCourseId}&section=${normalizedSection}`;
 }
 
+async function renderStructurePage(
+  res,
+  selectedCourseId,
+  activeStructureSection,
+  {
+    stageValues,
+    stageErrors = {},
+    levelValues,
+    levelErrors = {},
+    groupValues,
+    groupErrors = {},
+    editingStageId = null,
+    editingLevelId = null,
+    editingGroupId = null,
+  } = {},
+  statusCode = 200
+) {
+  const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
+  await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
+
+  const editingStage = editingStageId
+    ? structureData.stages.find((item) => Number(item.id) === Number(editingStageId)) || null
+    : null;
+  const editingLevel = editingLevelId
+    ? structureData.levels.find((item) => Number(item.id) === Number(editingLevelId)) || null
+    : null;
+  const editingGroup = editingGroupId
+    ? structureData.groups.find((item) => Number(item.id) === Number(editingGroupId)) || null
+    : null;
+
+  return res.status(statusCode).render('academic-config/structure-index', {
+    pageTitle: 'Configuracion academica - Estructura',
+    ...structureData,
+    activeStructureSection,
+    editingStageId: editingStage ? Number(editingStage.id) : null,
+    editingLevelId: editingLevel ? Number(editingLevel.id) : null,
+    editingGroupId: editingGroup ? Number(editingGroup.id) : null,
+    stageValues:
+      stageValues ||
+      academicConfigService.getStageFormValues(editingStage || { academicYearId: selectedCourseId || '' }),
+    stageErrors,
+    levelValues:
+      levelValues ||
+      academicConfigService.getLevelFormValues(editingLevel || { academicYearId: selectedCourseId || '' }),
+    levelErrors,
+    groupValues:
+      groupValues ||
+      academicConfigService.getGroupFormValues(editingGroup || { academicYearId: selectedCourseId || '' }),
+    groupErrors,
+  });
+}
+
 function buildSubjectsSectionUrl(courseId, section) {
   const normalizedSection = normalizeSubjectsSection(section);
   const normalizedCourseId = parseId(courseId);
@@ -167,6 +219,98 @@ function buildSubjectsSectionUrl(courseId, section) {
   }
 
   return `/admin/config-academica/asignaturas?courseId=${normalizedCourseId}&section=${normalizedSection}`;
+}
+
+async function renderSubjectsPage(
+  res,
+  selectedCourseId,
+  activeSubjectsSection,
+  {
+    subjectSearch = '',
+    subjectValues,
+    subjectErrors = {},
+    offeringValues,
+    offeringErrors = {},
+    editingSubjectId = null,
+    editingOfferingId = null,
+  } = {},
+  statusCode = 200
+) {
+  const pageData = await academicConfigService.getSubjectsPageData({ courseId: selectedCourseId, search: subjectSearch });
+  await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
+
+  const editingSubject = editingSubjectId
+    ? pageData.subjects.find((item) => Number(item.id) === Number(editingSubjectId)) || null
+    : null;
+  const editingOffering = editingOfferingId
+    ? pageData.offerings.find((item) => Number(item.id) === Number(editingOfferingId)) || null
+    : null;
+
+  return res.status(statusCode).render('academic-config/subjects-index', {
+    pageTitle: 'Configuracion academica - Asignaturas',
+    ...pageData,
+    activeSubjectsSection,
+    editingSubjectId: editingSubject ? Number(editingSubject.id) : null,
+    editingOfferingId: editingOffering ? Number(editingOffering.id) : null,
+    subjectValues: subjectValues || academicConfigService.getSubjectFormValues(editingSubject || {}),
+    subjectErrors,
+    offeringValues:
+      offeringValues ||
+      academicConfigService.getOfferingFormValues(editingOffering || { academicYearId: selectedCourseId || '' }),
+    offeringErrors,
+  });
+}
+
+async function renderTeachingPage(
+  res,
+  selectedCourseId,
+  activeTeachingSection,
+  {
+    groupSubjectValues,
+    groupSubjectErrors = {},
+    teacherAssignmentValues,
+    teacherAssignmentErrors = {},
+    tutorshipValues,
+    tutorshipErrors = {},
+    editingGroupSubjectId = null,
+    editingTeacherAssignmentId = null,
+    editingTutorshipId = null,
+  } = {},
+  statusCode = 200
+) {
+  const pageData = await academicConfigService.getTeachingPageData(selectedCourseId);
+  await setAcademicConfigFlow(res, 'teaching', pageData.selectedCourse);
+
+  const editingGroupSubject = editingGroupSubjectId
+    ? pageData.groupSubjects.find((item) => Number(item.id) === Number(editingGroupSubjectId)) || null
+    : null;
+  const editingTeacherAssignment = editingTeacherAssignmentId
+    ? pageData.teacherAssignments.find((item) => Number(item.id) === Number(editingTeacherAssignmentId)) || null
+    : null;
+  const editingTutorship = editingTutorshipId
+    ? pageData.tutorships.find((item) => Number(item.id) === Number(editingTutorshipId)) || null
+    : null;
+
+  return res.status(statusCode).render('academic-config/teaching-index', {
+    pageTitle: 'Configuracion academica - Docencia',
+    ...pageData,
+    activeTeachingSection,
+    editingGroupSubjectId: editingGroupSubject ? Number(editingGroupSubject.id) : null,
+    editingTeacherAssignmentId: editingTeacherAssignment ? Number(editingTeacherAssignment.id) : null,
+    editingTutorshipId: editingTutorship ? Number(editingTutorship.id) : null,
+    groupSubjectValues:
+      groupSubjectValues ||
+      academicConfigService.getGroupSubjectFormValues(editingGroupSubject || { academicYearId: selectedCourseId || '' }),
+    groupSubjectErrors,
+    teacherAssignmentValues:
+      teacherAssignmentValues ||
+      academicConfigService.getTeacherAssignmentFormValues(editingTeacherAssignment || { academicYearId: selectedCourseId || '' }),
+    teacherAssignmentErrors,
+    tutorshipValues:
+      tutorshipValues ||
+      academicConfigService.getTutorshipFormValues(editingTutorship || { academicYearId: selectedCourseId || '' }),
+    tutorshipErrors,
+  });
 }
 
 function buildTeachingSectionUrl(courseId, section) {
@@ -208,21 +352,105 @@ function buildTimetableSectionUrl(courseId, section, extraQuery = '') {
   return `/admin/config-academica/horarios?${params.join('&')}`;
 }
 
+async function renderTimetablePage(
+  res,
+  selectedCourseId,
+  activeTimetableSection,
+  {
+    timeSlotValues,
+    timeSlotErrors = {},
+    classroomValues,
+    classroomErrors = {},
+    timetableSessionValues,
+    timetableSessionErrors = {},
+    timetableGridCellValues,
+    timetableGridCellErrors = {},
+    editingTimeSlotId = null,
+    editingClassroomId = null,
+  } = {},
+  statusCode = 200,
+  extraQuery = {}
+) {
+  const pageData = await academicConfigService.getTimetablePageData({
+    ...extraQuery,
+    courseId: selectedCourseId,
+  });
+  await setAcademicConfigFlow(res, 'timetable', pageData.selectedCourse);
+
+  const editingTimeSlot = editingTimeSlotId
+    ? pageData.timeSlots.find((item) => Number(item.id) === Number(editingTimeSlotId)) || null
+    : null;
+  const editingClassroom = editingClassroomId
+    ? pageData.classrooms.find((item) => Number(item.id) === Number(editingClassroomId)) || null
+    : null;
+
+  return res.status(statusCode).render('academic-config/timetable-index', {
+    pageTitle: 'Configuracion academica - Horarios',
+    ...pageData,
+    activeTimetableSection,
+    editingTimeSlotId: editingTimeSlot ? Number(editingTimeSlot.id) : null,
+    editingClassroomId: editingClassroom ? Number(editingClassroom.id) : null,
+    timeSlotValues:
+      timeSlotValues ||
+      academicConfigService.getTimeSlotFormValues(editingTimeSlot || { academicYearId: selectedCourseId || '' }),
+    timeSlotErrors,
+    classroomValues:
+      classroomValues || academicConfigService.getClassroomFormValues(editingClassroom || { academicYearId: selectedCourseId || '' }),
+    classroomErrors,
+    timetableSessionValues:
+      timetableSessionValues || academicConfigService.getTimetableSessionFormValues({ academicYearId: selectedCourseId || '' }),
+    timetableSessionErrors,
+    timetableGridCellValues:
+      timetableGridCellValues ||
+      academicConfigService.getTimetableGridCellFormValues({
+        academicYearId: selectedCourseId || '',
+        groupId: pageData.selectedGroup ? pageData.selectedGroup.id : '',
+      }),
+    timetableGridCellErrors,
+  });
+}
+
 async function setAcademicConfigFlow(res, currentStepKey, selectedCourse) {
   res.locals.academicConfigFlow = await academicConfigService.getAcademicConfigFlow(currentStepKey, selectedCourse || null);
 }
 
+async function renderCoursesPage(
+  res,
+  query,
+  {
+    courseValues = null,
+    courseErrors = {},
+    editingCourseId = null,
+  } = {},
+  statusCode = 200
+) {
+  const pageData = await academicConfigService.getCoursesPageData(query);
+  await setAcademicConfigFlow(res, 'course', pageData.selectedCourse);
+  const editingCourse = editingCourseId
+    ? pageData.courses.find((item) => Number(item.id) === Number(editingCourseId)) || null
+    : null;
+
+  return res.status(statusCode).render('academic-config/years-index', {
+    pageTitle: 'Configuracion academica - Curso escolar',
+      ...pageData,
+      editingCourseId: editingCourse ? Number(editingCourse.id) : null,
+      courseValues: courseValues || academicConfigService.getCourseFormValues(editingCourse || {}),
+    courseErrors,
+  });
+}
+
 async function listAcademicYears(req, res, next) {
   try {
-    const pageData = await academicConfigService.getCoursesPageData(req.query);
-    await setAcademicConfigFlow(res, 'course', pageData.selectedCourse);
-
-    return res.render('academic-config/years-index', {
-      pageTitle: 'Configuracion academica - Curso escolar',
-      ...pageData,
-      createValues: academicConfigService.getCourseFormValues(),
-      createErrors: {},
-    });
+    const editingCourseId = parseId(req.query.edit);
+    return renderCoursesPage(
+      res,
+      req.query,
+      {
+        courseValues: editingCourseId ? null : academicConfigService.getCourseFormValues(),
+        courseErrors: {},
+        editingCourseId,
+      }
+    );
   } catch (error) {
     return next(error);
   }
@@ -247,63 +475,134 @@ async function createAcademicYear(req, res, next) {
   try {
     const values = academicConfigService.getCourseFormValues(req.body);
     const validation = validationResult(req);
-    const pageData = await academicConfigService.getCoursesPageData(req.query);
-    await setAcademicConfigFlow(res, 'course', pageData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/years-index', {
-        pageTitle: 'Configuracion academica - Curso escolar',
-        ...pageData,
-        createValues: values,
-        createErrors: getFieldErrors(req),
-      });
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: getFieldErrors(req),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
 
     if (new Date(data.endDate) < new Date(data.startDate)) {
-      return res.status(422).render('academic-config/years-index', {
-        pageTitle: 'Configuracion academica - Curso escolar',
-        ...pageData,
-        createValues: values,
-        createErrors: {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: {
           endDate: {
             msg: 'La fecha de fin no puede ser anterior a la fecha de inicio.',
           },
         },
-      });
+        },
+        422
+      );
     }
 
     await academicConfigService.createAcademicYear(data, req.session.user.id);
     req.flash('success', 'Curso escolar creado correctamente.');
     return res.redirect('/admin/config-academica/cursos');
   } catch (error) {
-    const pageData = await academicConfigService.getCoursesPageData(req.query);
     const values = academicConfigService.getCourseFormValues(req.body);
-    await setAcademicConfigFlow(res, 'course', pageData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/years-index', {
-        pageTitle: 'Configuracion academica - Curso escolar',
-        ...pageData,
-        createValues: values,
-        createErrors: {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: {
           [error.field]: { msg: error.message },
         },
-      });
+        },
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/years-index', {
-        pageTitle: 'Configuracion academica - Curso escolar',
-        ...pageData,
-        createValues: values,
-        createErrors: {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: {
           [dbConflict.field]: { msg: dbConflict.message },
         },
-      });
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateAcademicYear(req, res, next) {
+  try {
+    const validation = validationResult(req);
+    const values = academicConfigService.getCourseFormValues(req.body);
+    const editingCourseId = parseId(req.params.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: getFieldErrors(req),
+          editingCourseId,
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateAcademicYear(Number(data.courseId), data);
+    req.flash('success', 'Curso escolar actualizado correctamente.');
+    return res.redirect('/admin/config-academica/cursos');
+  } catch (error) {
+    const values = academicConfigService.getCourseFormValues(req.body);
+    const editingCourseId = parseId(req.params.courseId);
+
+    if (isValidationError(error)) {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: {
+            [error.field]: { msg: error.message },
+          },
+          editingCourseId,
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderCoursesPage(
+        res,
+        req.query,
+        {
+          courseValues: values,
+          courseErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          editingCourseId,
+        },
+        422
+      );
     }
 
     return next(error);
@@ -341,19 +640,14 @@ async function showStructure(req, res, next) {
   try {
     const selectedCourseId = parseId(req.query.courseId);
     const activeStructureSection = normalizeStructureSection(req.query.section);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
+    const editingStageId = activeStructureSection === 'stages' ? parseId(req.query.editStageId) : null;
+    const editingLevelId = activeStructureSection === 'levels' ? parseId(req.query.editLevelId) : null;
+    const editingGroupId = activeStructureSection === 'groups' ? parseId(req.query.editGroupId) : null;
 
-    return res.render('academic-config/structure-index', {
-      pageTitle: 'Configuracion academica - Estructura',
-      ...structureData,
-      activeStructureSection,
-      stageValues: academicConfigService.getStageFormValues({ academicYearId: selectedCourseId || '' }),
-      stageErrors: {},
-      levelValues: academicConfigService.getLevelFormValues({ academicYearId: selectedCourseId || '' }),
-      levelErrors: {},
-      groupValues: academicConfigService.getGroupFormValues({ academicYearId: selectedCourseId || '' }),
-      groupErrors: {},
+    return renderStructurePage(res, selectedCourseId, activeStructureSection, {
+      editingStageId,
+      editingLevelId,
+      editingGroupId,
     });
   } catch (error) {
     return next(error);
@@ -367,21 +661,20 @@ async function createStage(req, res, next) {
     const values = academicConfigService.getStageFormValues(req.body);
     const validation = validationResult(req);
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: values,
-        stageErrors: getFieldErrors(req),
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        {
+          stageValues: values,
+          stageErrors: getFieldErrors(req),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -390,41 +683,141 @@ async function createStage(req, res, next) {
     return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
   } catch (error) {
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {
-          [error.field]: { msg: error.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          stageErrors: {
+            [error.field]: { msg: error.message },
+          },
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
         },
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          stageErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
         },
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateStage(req, res, next) {
+  const activeStructureSection = 'stages';
+  const editingStageId = parseId(req.params.stageId);
+
+  try {
+    const values = academicConfigService.getStageFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          editingStageId,
+          stageValues: values,
+          stageErrors: getFieldErrors(req),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateStage(data);
+    req.flash('success', 'Etapa actualizada correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (isValidationError(error)) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          editingStageId,
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          stageErrors: {
+            [error.field]: { msg: error.message },
+          },
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          editingStageId,
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          stageErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteStage(req, res, next) {
+  const activeStructureSection = 'stages';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la etapa.');
+      return res.redirect(buildStructureSectionUrl(selectedCourseId, activeStructureSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteStage(data.stageId, data.academicYearId);
+    req.flash('success', 'Etapa eliminada correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildStructureSectionUrl(req.body.academicYearId, activeStructureSection));
     }
 
     return next(error);
@@ -438,21 +831,20 @@ async function createLevel(req, res, next) {
     const values = academicConfigService.getLevelFormValues(req.body);
     const validation = validationResult(req);
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: values,
-        levelErrors: getFieldErrors(req),
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: values,
+          levelErrors: getFieldErrors(req),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -461,41 +853,141 @@ async function createLevel(req, res, next) {
     return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
   } catch (error) {
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {
-          [error.field]: { msg: error.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          levelErrors: {
+            [error.field]: { msg: error.message },
+          },
+          groupValues: academicConfigService.getGroupFormValues(req.body),
         },
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          levelErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          groupValues: academicConfigService.getGroupFormValues(req.body),
         },
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {},
-      });
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateLevel(req, res, next) {
+  const activeStructureSection = 'levels';
+  const editingLevelId = parseId(req.params.levelId);
+
+  try {
+    const values = academicConfigService.getLevelFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          editingLevelId,
+          levelValues: values,
+          levelErrors: getFieldErrors(req),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateLevel(data);
+    req.flash('success', 'Nivel actualizado correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (isValidationError(error)) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          editingLevelId,
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          levelErrors: {
+            [error.field]: { msg: error.message },
+          },
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          editingLevelId,
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          levelErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteLevel(req, res, next) {
+  const activeStructureSection = 'levels';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar el nivel.');
+      return res.redirect(buildStructureSectionUrl(selectedCourseId, activeStructureSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteLevel(data.levelId, data.academicYearId);
+    req.flash('success', 'Nivel eliminado correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildStructureSectionUrl(req.body.academicYearId, activeStructureSection));
     }
 
     return next(error);
@@ -509,21 +1001,20 @@ async function createGroup(req, res, next) {
     const values = academicConfigService.getGroupFormValues(req.body);
     const validation = validationResult(req);
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: values,
-        groupErrors: getFieldErrors(req),
-      });
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: values,
+          groupErrors: getFieldErrors(req),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -542,41 +1033,141 @@ async function createGroup(req, res, next) {
     return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
   } catch (error) {
     const selectedCourseId = parseId(req.body.academicYearId);
-    const structureData = await academicConfigService.getStructurePageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'structure', structureData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {
-          [error.field]: { msg: error.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+          groupErrors: {
+            [error.field]: { msg: error.message },
+          },
         },
-      });
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/structure-index', {
-        pageTitle: 'Configuracion academica - Estructura',
-        ...structureData,
+      return renderStructurePage(
+        res,
+        selectedCourseId,
         activeStructureSection,
-        stageValues: academicConfigService.getStageFormValues(req.body),
-        stageErrors: {},
-        levelValues: academicConfigService.getLevelFormValues(req.body),
-        levelErrors: {},
-        groupValues: academicConfigService.getGroupFormValues(req.body),
-        groupErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+          groupErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
         },
-      });
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateGroup(req, res, next) {
+  const activeStructureSection = 'groups';
+  const editingGroupId = parseId(req.params.groupId);
+
+  try {
+    const values = academicConfigService.getGroupFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          editingGroupId,
+          groupValues: values,
+          groupErrors: getFieldErrors(req),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateGroup(data);
+    req.flash('success', 'Grupo actualizado correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (isValidationError(error)) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          editingGroupId,
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+          groupErrors: {
+            [error.field]: { msg: error.message },
+          },
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderStructurePage(
+        res,
+        selectedCourseId,
+        activeStructureSection,
+        {
+          stageValues: academicConfigService.getStageFormValues(req.body),
+          levelValues: academicConfigService.getLevelFormValues(req.body),
+          editingGroupId,
+          groupValues: academicConfigService.getGroupFormValues(req.body),
+          groupErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteGroup(req, res, next) {
+  const activeStructureSection = 'groups';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar el grupo.');
+      return res.redirect(buildStructureSectionUrl(selectedCourseId, activeStructureSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteGroup(data.groupId, data.academicYearId);
+    req.flash('success', 'Grupo eliminado correctamente.');
+    return res.redirect(buildStructureSectionUrl(data.academicYearId, activeStructureSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildStructureSectionUrl(req.body.academicYearId, activeStructureSection));
     }
 
     return next(error);
@@ -587,20 +1178,13 @@ async function showSubjects(req, res, next) {
   try {
     const selectedCourseId = parseId(req.query.courseId);
     const activeSubjectsSection = normalizeSubjectsSection(req.query.section);
-    const pageData = await academicConfigService.getSubjectsPageData({
-      ...req.query,
-      courseId: selectedCourseId,
-    });
-    await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
+    const editingSubjectId = activeSubjectsSection === 'catalog' ? parseId(req.query.editSubjectId) : null;
+    const editingOfferingId = activeSubjectsSection === 'offerings' ? parseId(req.query.editOfferingId) : null;
 
-    return res.render('academic-config/subjects-index', {
-      pageTitle: 'Configuracion academica - Asignaturas',
-      ...pageData,
-      activeSubjectsSection,
-      subjectValues: academicConfigService.getSubjectFormValues(),
-      subjectErrors: {},
-      offeringValues: academicConfigService.getOfferingFormValues({ academicYearId: selectedCourseId || '' }),
-      offeringErrors: {},
+    return renderSubjectsPage(res, selectedCourseId, activeSubjectsSection, {
+      subjectSearch: req.query.search || '',
+      editingSubjectId,
+      editingOfferingId,
     });
   } catch (error) {
     return next(error);
@@ -614,19 +1198,20 @@ async function createSubject(req, res, next) {
     const values = academicConfigService.getSubjectFormValues(req.body);
     const validation = validationResult(req);
     const selectedCourseId = parseId(req.query.courseId || req.body.academicYearId);
-    const pageData = await academicConfigService.getSubjectsPageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: values,
-        subjectErrors: getFieldErrors(req),
-        offeringValues: academicConfigService.getOfferingFormValues(req.body),
-        offeringErrors: {},
-      });
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: values,
+          subjectErrors: getFieldErrors(req),
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -636,37 +1221,146 @@ async function createSubject(req, res, next) {
     return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
   } catch (error) {
     const selectedCourseId = parseId(req.query.courseId || req.body.academicYearId);
-    const pageData = await academicConfigService.getSubjectsPageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: academicConfigService.getSubjectFormValues(req.body),
-        subjectErrors: {
-          [error.field]: { msg: error.message },
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          subjectErrors: {
+            [error.field]: { msg: error.message },
+          },
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
         },
-        offeringValues: academicConfigService.getOfferingFormValues(req.body),
-        offeringErrors: {},
-      });
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: academicConfigService.getSubjectFormValues(req.body),
-        subjectErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          subjectErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
         },
-        offeringValues: academicConfigService.getOfferingFormValues(req.body),
-        offeringErrors: {},
-      });
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateSubject(req, res, next) {
+  const activeSubjectsSection = 'catalog';
+  const editingSubjectId = parseId(req.params.subjectId);
+
+  try {
+    const values = academicConfigService.getSubjectFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.query.courseId || req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          editingSubjectId,
+          subjectValues: values,
+          subjectErrors: getFieldErrors(req),
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateSubject(data);
+    req.flash('success', 'Asignatura actualizada correctamente.');
+    return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.query.courseId || req.body.academicYearId);
+
+    if (isValidationError(error)) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          editingSubjectId,
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          subjectErrors: {
+            [error.field]: { msg: error.message },
+          },
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          editingSubjectId,
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          subjectErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteSubject(req, res, next) {
+  const activeSubjectsSection = 'catalog';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.query.courseId || req.body.academicYearId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la asignatura.');
+      return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+    }
+
+    const data = matchedData(req, { locations: ['params'] });
+    await academicConfigService.deleteSubject(data.subjectId);
+    req.flash('success', 'Asignatura eliminada correctamente.');
+    return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildSubjectsSectionUrl(req.query.courseId || req.body.academicYearId, activeSubjectsSection));
+    }
+
+    if (String(error.message || '').includes('FOREIGN KEY')) {
+      req.flash('error', 'No puedes eliminar una asignatura que ya esta usada en oferta anual o docencia.');
+      return res.redirect(buildSubjectsSectionUrl(req.query.courseId || req.body.academicYearId, activeSubjectsSection));
     }
 
     return next(error);
@@ -680,19 +1374,20 @@ async function createSubjectOffering(req, res, next) {
     const values = academicConfigService.getOfferingFormValues(req.body);
     const validation = validationResult(req);
     const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
-    const pageData = await academicConfigService.getSubjectsPageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
 
     if (!validation.isEmpty()) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: academicConfigService.getSubjectFormValues(req.body),
-        subjectErrors: {},
-        offeringValues: values,
-        offeringErrors: getFieldErrors(req),
-      });
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          offeringValues: values,
+          offeringErrors: getFieldErrors(req),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -711,37 +1406,141 @@ async function createSubjectOffering(req, res, next) {
     return res.redirect(buildSubjectsSectionUrl(data.academicYearId, activeSubjectsSection));
   } catch (error) {
     const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
-    const pageData = await academicConfigService.getSubjectsPageData({ ...req.query, courseId: selectedCourseId });
-    await setAcademicConfigFlow(res, 'subjects', pageData.selectedCourse);
 
     if (isValidationError(error)) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: academicConfigService.getSubjectFormValues(req.body),
-        subjectErrors: {},
-        offeringValues: academicConfigService.getOfferingFormValues(req.body),
-        offeringErrors: {
-          [error.field]: { msg: error.message },
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+          offeringErrors: {
+            [error.field]: { msg: error.message },
+          },
         },
-      });
+        422
+      );
     }
 
     const dbConflict = mapDbErrorToField(error);
 
     if (dbConflict) {
-      return res.status(422).render('academic-config/subjects-index', {
-        pageTitle: 'Configuracion academica - Asignaturas',
-        ...pageData,
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
         activeSubjectsSection,
-        subjectValues: academicConfigService.getSubjectFormValues(req.body),
-        subjectErrors: {},
-        offeringValues: academicConfigService.getOfferingFormValues(req.body),
-        offeringErrors: {
-          [dbConflict.field]: { msg: dbConflict.message },
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+          offeringErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
         },
-      });
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function updateSubjectOffering(req, res, next) {
+  const activeSubjectsSection = 'offerings';
+  const editingOfferingId = parseId(req.params.offeringId);
+
+  try {
+    const values = academicConfigService.getOfferingFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          editingOfferingId,
+          offeringValues: values,
+          offeringErrors: getFieldErrors(req),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateSubjectOffering(data);
+    req.flash('success', 'Oferta actualizada correctamente.');
+    return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          editingOfferingId,
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+          offeringErrors: {
+            [error.field]: { msg: error.message },
+          },
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderSubjectsPage(
+        res,
+        selectedCourseId,
+        activeSubjectsSection,
+        {
+          subjectSearch: req.query.search || '',
+          subjectValues: academicConfigService.getSubjectFormValues(req.body),
+          editingOfferingId,
+          offeringValues: academicConfigService.getOfferingFormValues(req.body),
+          offeringErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteSubjectOffering(req, res, next) {
+  const activeSubjectsSection = 'offerings';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la oferta.');
+      return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteSubjectOffering(data.offeringId, data.academicYearId);
+    req.flash('success', 'Oferta eliminada correctamente. Las combinaciones ya propagadas a grupos no se han modificado.');
+    return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildSubjectsSectionUrl(req.body.academicYearId || req.query.courseId, activeSubjectsSection));
     }
 
     return next(error);
@@ -752,19 +1551,14 @@ async function showTeaching(req, res, next) {
   try {
     const selectedCourseId = parseId(req.query.courseId);
     const activeTeachingSection = normalizeTeachingSection(req.query.section);
-    const pageData = await academicConfigService.getTeachingPageData(selectedCourseId);
-    await setAcademicConfigFlow(res, 'teaching', pageData.selectedCourse);
+    const editingGroupSubjectId = activeTeachingSection === 'group-subjects' ? parseId(req.query.editGroupSubjectId) : null;
+    const editingTeacherAssignmentId = activeTeachingSection === 'assignments' ? parseId(req.query.editTeacherAssignmentId) : null;
+    const editingTutorshipId = activeTeachingSection === 'tutorships' ? parseId(req.query.editTutorshipId) : null;
 
-    return res.render('academic-config/teaching-index', {
-      pageTitle: 'Configuracion academica - Docencia',
-      ...pageData,
-      activeTeachingSection,
-      groupSubjectValues: academicConfigService.getGroupSubjectFormValues({ academicYearId: selectedCourseId || '' }),
-      groupSubjectErrors: {},
-      teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues({ academicYearId: selectedCourseId || '' }),
-      teacherAssignmentErrors: {},
-      tutorshipValues: academicConfigService.getTutorshipFormValues({ academicYearId: selectedCourseId || '' }),
-      tutorshipErrors: {},
+    return renderTeachingPage(res, selectedCourseId, activeTeachingSection, {
+      editingGroupSubjectId,
+      editingTeacherAssignmentId,
+      editingTutorshipId,
     });
   } catch (error) {
     return next(error);
@@ -842,6 +1636,106 @@ async function createGroupSubject(req, res, next) {
   }
 }
 
+async function updateGroupSubject(req, res, next) {
+  const activeTeachingSection = 'group-subjects';
+  const editingGroupSubjectId = parseId(req.params.groupSubjectId);
+
+  try {
+    const values = academicConfigService.getGroupSubjectFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          editingGroupSubjectId,
+          groupSubjectValues: values,
+          groupSubjectErrors: getFieldErrors(req),
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateGroupSubject(data);
+    req.flash('success', 'Combinacion grupo-asignatura actualizada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          editingGroupSubjectId,
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          groupSubjectErrors: {
+            [error.field]: { msg: error.message },
+          },
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          editingGroupSubjectId,
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          groupSubjectErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteGroupSubject(req, res, next) {
+  const activeTeachingSection = 'group-subjects';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la combinacion grupo-asignatura.');
+      return res.redirect(buildTeachingSectionUrl(selectedCourseId, activeTeachingSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteGroupSubject(data.groupSubjectId, data.academicYearId);
+    req.flash('success', 'Combinacion grupo-asignatura eliminada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildTeachingSectionUrl(req.body.academicYearId || req.query.courseId, activeTeachingSection));
+    }
+
+    return next(error);
+  }
+}
+
 async function createTeacherAssignment(req, res, next) {
   const activeTeachingSection = 'assignments';
 
@@ -913,6 +1807,106 @@ async function createTeacherAssignment(req, res, next) {
   }
 }
 
+async function updateTeacherAssignment(req, res, next) {
+  const activeTeachingSection = 'assignments';
+  const editingTeacherAssignmentId = parseId(req.params.teacherAssignmentId);
+
+  try {
+    const values = academicConfigService.getTeacherAssignmentFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          editingTeacherAssignmentId,
+          teacherAssignmentValues: values,
+          teacherAssignmentErrors: getFieldErrors(req),
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateTeacherAssignment(data);
+    req.flash('success', 'Asignacion docente actualizada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          editingTeacherAssignmentId,
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          teacherAssignmentErrors: {
+            [error.field]: { msg: error.message },
+          },
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          editingTeacherAssignmentId,
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          teacherAssignmentErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteTeacherAssignment(req, res, next) {
+  const activeTeachingSection = 'assignments';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la asignacion docente.');
+      return res.redirect(buildTeachingSectionUrl(selectedCourseId, activeTeachingSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteTeacherAssignment(data.teacherAssignmentId, data.academicYearId);
+    req.flash('success', 'Asignacion docente eliminada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildTeachingSectionUrl(req.body.academicYearId || req.query.courseId, activeTeachingSection));
+    }
+
+    return next(error);
+  }
+}
+
 async function createTutorship(req, res, next) {
   const activeTeachingSection = 'tutorships';
 
@@ -978,6 +1972,106 @@ async function createTutorship(req, res, next) {
           [dbConflict.field]: { msg: dbConflict.message },
         },
       });
+    }
+
+    return next(error);
+  }
+}
+
+async function updateTutorship(req, res, next) {
+  const activeTeachingSection = 'tutorships';
+  const editingTutorshipId = parseId(req.params.tutorshipId);
+
+  try {
+    const values = academicConfigService.getTutorshipFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          editingTutorshipId,
+          tutorshipValues: values,
+          tutorshipErrors: getFieldErrors(req),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateTutorship(data);
+    req.flash('success', 'Tutoria actualizada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          editingTutorshipId,
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+          tutorshipErrors: {
+            [error.field]: { msg: error.message },
+          },
+        },
+        422
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderTeachingPage(
+        res,
+        selectedCourseId,
+        activeTeachingSection,
+        {
+          groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
+          teacherAssignmentValues: academicConfigService.getTeacherAssignmentFormValues(req.body),
+          editingTutorshipId,
+          tutorshipValues: academicConfigService.getTutorshipFormValues(req.body),
+          tutorshipErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+        },
+        422
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteTutorship(req, res, next) {
+  const activeTeachingSection = 'tutorships';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la tutoria.');
+      return res.redirect(buildTeachingSectionUrl(selectedCourseId, activeTeachingSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteTutorship(data.tutorshipId, data.academicYearId);
+    req.flash('success', 'Tutoria eliminada correctamente.');
+    return res.redirect(buildTeachingSectionUrl(data.academicYearId, activeTeachingSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildTeachingSectionUrl(req.body.academicYearId || req.query.courseId, activeTeachingSection));
     }
 
     return next(error);
@@ -1059,28 +2153,20 @@ async function showTimetable(req, res, next) {
   try {
     const selectedCourseId = parseId(req.query.courseId);
     const activeTimetableSection = normalizeTimetableSection(req.query.section);
-    const pageData = await academicConfigService.getTimetablePageData({
-      ...req.query,
-      courseId: selectedCourseId,
-    });
-    await setAcademicConfigFlow(res, 'timetable', pageData.selectedCourse);
+    const editingTimeSlotId = activeTimetableSection === 'slots' ? parseId(req.query.editTimeSlotId) : null;
+    const editingClassroomId = activeTimetableSection === 'classrooms' ? parseId(req.query.editClassroomId) : null;
 
-    return res.render('academic-config/timetable-index', {
-      pageTitle: 'Configuracion academica - Horarios',
-      ...pageData,
+    return renderTimetablePage(
+      res,
+      selectedCourseId,
       activeTimetableSection,
-      timeSlotValues: academicConfigService.getTimeSlotFormValues({ academicYearId: selectedCourseId || '' }),
-      timeSlotErrors: {},
-      classroomValues: academicConfigService.getClassroomFormValues(),
-      classroomErrors: {},
-      timetableSessionValues: academicConfigService.getTimetableSessionFormValues({ academicYearId: selectedCourseId || '' }),
-      timetableSessionErrors: {},
-      timetableGridCellValues: academicConfigService.getTimetableGridCellFormValues({
-        academicYearId: selectedCourseId || '',
-        groupId: pageData.selectedGroup ? pageData.selectedGroup.id : '',
-      }),
-      timetableGridCellErrors: {},
-    });
+      {
+        editingTimeSlotId,
+        editingClassroomId,
+      },
+      200,
+      req.query
+    );
   } catch (error) {
     return next(error);
   }
@@ -1157,6 +2243,114 @@ async function createTimeSlot(req, res, next) {
   }
 }
 
+async function updateTimeSlot(req, res, next) {
+  const activeTimetableSection = 'slots';
+  const editingTimeSlotId = parseId(req.params.timeSlotId);
+
+  try {
+    const values = academicConfigService.getTimeSlotFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          editingTimeSlotId,
+          timeSlotValues: values,
+          timeSlotErrors: getFieldErrors(req),
+          classroomValues: academicConfigService.getClassroomFormValues(req.body),
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateTimeSlot(data);
+    req.flash('success', 'Franja horaria actualizada correctamente.');
+    return res.redirect(buildTimetableSectionUrl(data.academicYearId, activeTimetableSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          editingTimeSlotId,
+          timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
+          timeSlotErrors: {
+            [error.field]: { msg: error.message },
+          },
+          classroomValues: academicConfigService.getClassroomFormValues(req.body),
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          editingTimeSlotId,
+          timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
+          timeSlotErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          classroomValues: academicConfigService.getClassroomFormValues(req.body),
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteTimeSlot(req, res, next) {
+  const activeTimetableSection = 'slots';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la franja horaria.');
+      return res.redirect(buildTimetableSectionUrl(selectedCourseId, activeTimetableSection));
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.deleteTimeSlot(data.timeSlotId, data.academicYearId);
+    req.flash('success', 'Franja horaria eliminada correctamente.');
+    return res.redirect(buildTimetableSectionUrl(data.academicYearId, activeTimetableSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
+    }
+
+    if (String(error.message || '').includes('FOREIGN KEY')) {
+      req.flash('error', 'No puedes eliminar una franja que ya esta usada en sesiones de horario.');
+      return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
+    }
+
+    return next(error);
+  }
+}
+
 async function createClassroom(req, res, next) {
   const activeTimetableSection = 'classrooms';
 
@@ -1222,6 +2416,114 @@ async function createClassroom(req, res, next) {
         timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
         timetableSessionErrors: {},
       });
+    }
+
+    return next(error);
+  }
+}
+
+async function updateClassroom(req, res, next) {
+  const activeTimetableSection = 'classrooms';
+  const editingClassroomId = parseId(req.params.classroomId);
+
+  try {
+    const values = academicConfigService.getClassroomFormValues(req.body);
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
+          editingClassroomId,
+          classroomValues: values,
+          classroomErrors: getFieldErrors(req),
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body', 'params'] });
+    await academicConfigService.updateClassroom(data);
+    req.flash('success', 'Aula actualizada correctamente.');
+    return res.redirect(buildTimetableSectionUrl(selectedCourseId, activeTimetableSection));
+  } catch (error) {
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (isValidationError(error)) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
+          editingClassroomId,
+          classroomValues: academicConfigService.getClassroomFormValues(req.body),
+          classroomErrors: {
+            [error.field]: { msg: error.message },
+          },
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    const dbConflict = mapDbErrorToField(error);
+
+    if (dbConflict) {
+      return renderTimetablePage(
+        res,
+        selectedCourseId,
+        activeTimetableSection,
+        {
+          timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
+          editingClassroomId,
+          classroomValues: academicConfigService.getClassroomFormValues(req.body),
+          classroomErrors: {
+            [dbConflict.field]: { msg: dbConflict.message },
+          },
+          timetableSessionValues: academicConfigService.getTimetableSessionFormValues(req.body),
+        },
+        422,
+        req.query
+      );
+    }
+
+    return next(error);
+  }
+}
+
+async function deleteClassroom(req, res, next) {
+  const activeTimetableSection = 'classrooms';
+
+  try {
+    const validation = validationResult(req);
+    const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
+
+    if (!validation.isEmpty()) {
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar el aula.');
+      return res.redirect(buildTimetableSectionUrl(selectedCourseId, activeTimetableSection));
+    }
+
+    const data = matchedData(req, { locations: ['params'] });
+    await academicConfigService.deleteClassroom(data.classroomId);
+    req.flash('success', 'Aula eliminada correctamente.');
+    return res.redirect(buildTimetableSectionUrl(selectedCourseId, activeTimetableSection));
+  } catch (error) {
+    if (isValidationError(error)) {
+      req.flash('error', error.message);
+      return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
+    }
+
+    if (String(error.message || '').includes('FOREIGN KEY')) {
+      req.flash('error', 'No puedes eliminar un aula que ya esta usada en sesiones de horario.');
+      return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
     }
 
     return next(error);
@@ -1710,23 +3012,44 @@ module.exports = {
   showConfigHome,
   listAcademicYears,
   createAcademicYear,
+  updateAcademicYear,
   deleteAcademicYear,
   showStructure,
   createStage,
+  updateStage,
+  deleteStage,
   createLevel,
+  updateLevel,
+  deleteLevel,
   createGroup,
+  updateGroup,
+  deleteGroup,
   showSubjects,
   createSubject,
+  updateSubject,
+  deleteSubject,
   createSubjectOffering,
+  updateSubjectOffering,
+  deleteSubjectOffering,
   showTeaching,
   createGroupSubject,
+  updateGroupSubject,
+  deleteGroupSubject,
   createTeacherAssignment,
+  updateTeacherAssignment,
+  deleteTeacherAssignment,
   createTutorship,
+  updateTutorship,
+  deleteTutorship,
   showEnrollments,
   createEnrollment,
   showTimetable,
   createTimeSlot,
+  updateTimeSlot,
+  deleteTimeSlot,
   createClassroom,
+  updateClassroom,
+  deleteClassroom,
   createTimetableSession,
   autogenerateTimetableGroup,
   upsertTimetableGridCell,

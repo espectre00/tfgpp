@@ -131,6 +131,7 @@
               <th>Prioridad</th>
               <th>Estado</th>
               <th>Creador</th>
+              <th>Responsable</th>
               <th>Fecha</th>
               <th class="incidents-table-actions-head">Acciones</th>
             </tr>
@@ -155,15 +156,18 @@
                   <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
                 </td>
                 <td class="incidents-muted-cell"><%= incident.created_by_name %></td>
+                <td class="incidents-muted-cell"><%= incident.assigned_to_name || 'Sin asignar' %></td>
                 <td class="incidents-muted-cell"><%= helpers.formatDate(incident.created_at) %></td>
                 <td>
                   <div class="incidents-row-actions">
                     <a class="incidents-icon-action" href="/incidencias/<%= incident.id %>" aria-label="Ver incidencia <%= incident.title %>" title="Ver detalle">
                       <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                     </a>
-                    <a class="incidents-icon-action" href="/incidencias/<%= incident.id %>/editar" aria-label="Editar incidencia <%= incident.title %>" title="Editar incidencia">
-                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                    </a>
+                    <% if (currentUser && (currentUser.role === 'admin' || (currentUser.id === incident.created_by && incident.status !== 'resuelta'))) { %>
+                      <a class="incidents-icon-action" href="/incidencias/<%= incident.id %>/editar" aria-label="Editar incidencia <%= incident.title %>" title="Editar incidencia">
+                        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      </a>
+                    <% } %>
                   </div>
                 </td>
               </tr>

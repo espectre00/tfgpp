@@ -19,6 +19,7 @@ async function resetSeedData(db) {
       user_sessions,
       academic_audit_log,
       academic_year_status_history,
+      incident_history,
       academic_configuration_checkpoints,
       academic_planning_conflicts,
       academic_timetable_sessions,
@@ -990,20 +991,90 @@ async function seed() {
     }
 
     const incidentRows = [
-      ['Proyector del aula 2A sin imagen', 'El proyector enciende pero no muestra senal desde el ordenador del aula.', 'Aula 2A', 'alta', 'abierta', teacherOneId],
-      ['Impresora con atasco frecuente', 'La impresora de la sala de profesores se atasca al imprimir varias paginas.', 'Sala de profesores', 'media', 'en_proceso', teacherTwoId],
-      ['Conexion lenta en aula de informatica', 'Los equipos tardan varios minutos en cargar recursos compartidos.', 'Aula de informatica', 'alta', 'abierta', teacherThreeId],
-      ['Altavoces sin sonido en biblioteca', 'El equipo multimedia no saca audio durante las presentaciones.', 'Biblioteca', 'baja', 'resuelta', adminId],
+      {
+        title: 'Proyector del aula 2A sin imagen',
+        description: 'El proyector enciende pero no muestra senal desde el ordenador del aula.',
+        location: 'Aula 2A',
+        priority: 'alta',
+        status: 'abierta',
+        createdBy: teacherOneId,
+        assignedTo: null,
+      },
+      {
+        title: 'Impresora con atasco frecuente',
+        description: 'La impresora de la sala de profesores se atasca al imprimir varias paginas.',
+        location: 'Sala de profesores',
+        priority: 'media',
+        status: 'en_proceso',
+        createdBy: teacherTwoId,
+        assignedTo: adminId,
+      },
+      {
+        title: 'Conexion lenta en aula de informatica',
+        description: 'Los equipos tardan varios minutos en cargar recursos compartidos.',
+        location: 'Aula de informatica',
+        priority: 'alta',
+        status: 'abierta',
+        createdBy: teacherThreeId,
+        assignedTo: teacherOneId,
+      },
+      {
+        title: 'Altavoces sin sonido en biblioteca',
+        description: 'El equipo multimedia no saca audio durante las presentaciones.',
+        location: 'Biblioteca',
+        priority: 'baja',
+        status: 'resuelta',
+        createdBy: adminId,
+        assignedTo: adminId,
+      },
     ];
 
     for (const row of incidentRows) {
+      const incidentId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO incidents (title, description, location, priority, status, created_by, assigned_to, assigned_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          row.title,
+          row.description,
+          row.location,
+          row.priority,
+          row.status,
+          row.createdBy,
+          row.assignedTo,
+          row.assignedTo ? '2026-04-20T09:00:00Z' : null,
+        ]
+      );
+
       await transactionDb.run(
         `
-        INSERT INTO incidents (title, description, location, priority, status, created_by)
+        INSERT INTO incident_history (incident_id, action_key, actor_user_id, to_status, payload_json, created_at)
         VALUES (?, ?, ?, ?, ?, ?)
       `,
-        row
+        [incidentId, 'created', row.createdBy, 'abierta', JSON.stringify({ source: 'seed' }), '2026-04-20T08:30:00Z']
       );
+
+      if (row.assignedTo) {
+        await transactionDb.run(
+          `
+          INSERT INTO incident_history (incident_id, action_key, actor_user_id, to_assigned_to, created_at)
+          VALUES (?, ?, ?, ?, ?)
+        `,
+          [incidentId, 'assigned', adminId, row.assignedTo, '2026-04-20T09:00:00Z']
+        );
+      }
+
+      if (row.status !== 'abierta') {
+        await transactionDb.run(
+          `
+          INSERT INTO incident_history (incident_id, action_key, actor_user_id, from_status, to_status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `,
+          [incidentId, 'status_changed', adminId, 'abierta', row.status, '2026-04-20T09:30:00Z']
+        );
+      }
     }
 
     const announcementRows = [

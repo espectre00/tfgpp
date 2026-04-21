@@ -83,7 +83,7 @@ organizada por capas (routes/controllers/services/models/views).
 │  ├─ services/
 │  ├─ validators/
 │  └─ views/
-├─ ACADEMICO_REDISENO.md
+├─ docs/
 ├─ .env.example
 ├─ package.json
 ├─ tailwind.config.js
@@ -171,8 +171,27 @@ Disponible por defecto en `http://localhost:3000`.
 - `npm run dev`: servidor con nodemon
 - `npm start`: servidor en modo normal
 - `npm run seed`: reinicia DB con datos de ejemplo
+- `npm test`: suite de integracion HTTP para auth, permisos, comunicados, incidencias y `Reg. Alumnos`
+- `npm run test:integration`: alias explicito de la suite de integracion
+- `npm run smoke:postgres`: smoke amplio contra Postgres con datos demo
 - `npm run css:build`: compila Tailwind
 - `npm run css:watch`: compila Tailwind en watch
+
+## Tests automatizados
+
+La base automatizada actual usa `node:test` y levanta la aplicacion real contra la base configurada en `.env`.
+
+- `npm test`
+  - valida login y proteccion de rutas privadas
+  - comprueba permisos por rol en `usuarios`, `Reg. Alumnos` y `Config. academica`
+  - cubre validaciones 422 de formularios sensibles
+  - recorre happy path de `comunicados`
+  - recorre happy path basico de `Reg. Alumnos`
+- `npm run smoke:postgres`
+  - ejecuta un recorrido mas grande entre modulos
+  - es util como comprobacion manual amplia, pero depende mas del seed/demo disponible
+
+En este entorno la suite de `node:test` se ejecuta con `--test-isolation=none` para evitar problemas de `spawn EPERM`.
 
 ## Scripts auxiliares de base de datos
 
@@ -253,14 +272,14 @@ El esquema incluye, entre otras, estas tablas:
 
 - Passwords hasheadas con `bcrypt`
 - Rutas privadas protegidas por sesion
-- Restricciones por rol (`admin` / `profesor`)
+- Restricciones por rol (`admin` / `profesor` / `secretaria`)
 - Validacion server-side en formularios
 - Control de acceso en conversaciones de mensajeria
 - Rehidratacion de usuario de sesion contra DB para evitar sesiones obsoletas tras reseed
 
 ## Academico: documentacion y estado
 
-- Documento funcional/tecnico: `ACADEMICO_REDISENO.md`
+- Documento funcional/tecnico: `docs/modulos/academico/ACADEMICO_REDISENO.md`
 - Implementado actualmente:
   - panel academico global y workspace clase/materia
   - resumen de clase
@@ -276,15 +295,15 @@ El esquema incluye, entre otras, estas tablas:
 
 ## Planificacion TFG (configuracion academica)
 
-- Roadmap tecnico por sprints: `docs/CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md`
-- Version corta para presentacion: `docs/CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md`
-- Checklist operativo de ejecucion: `docs/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
+- Roadmap tecnico por sprints: `docs/config-academica/CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md`
+- Version corta para presentacion: `docs/config-academica/CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md`
+- Checklist operativo de ejecucion: `docs/config-academica/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
 
 ## Notas importantes
 
 - `npm run seed` borra y recrea datos de demo.
 - Este proyecto esta preparado para entorno local o red interna educativa.
-- Documentacion tecnica de mensajeria realtime: `docs/mensajeria-realtime-vercel-pusher.md`.
+- Documentacion tecnica de mensajeria realtime: `docs/modulos/mensajeria/mensajeria-realtime-vercel-pusher.md`.
 
 ## Trabajo en varios equipos (recomendado)
 

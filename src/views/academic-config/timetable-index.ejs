@@ -18,6 +18,10 @@
     selectedGroupSubjects.some((row) => Number(row.weekly_hours_target) > 0)
   );
   const conflictsHref = selectedCourse ? `/admin/config-academica/conflictos?courseId=${selectedCourse.id}` : '/admin/config-academica/conflictos';
+  const timeSlotEditBaseUrl = selectedCourse ? `/admin/config-academica/horarios?courseId=${selectedCourse.id}&section=slots&editTimeSlotId=` : '/admin/config-academica/horarios?section=slots&editTimeSlotId=';
+  const classroomEditBaseUrl = selectedCourse ? `/admin/config-academica/horarios?courseId=${selectedCourse.id}&section=classrooms&editClassroomId=` : '/admin/config-academica/horarios?section=classrooms&editClassroomId=';
+  const isEditingTimeSlot = Number.isInteger(Number(editingTimeSlotId)) && Number(editingTimeSlotId) > 0;
+  const isEditingClassroom = Number.isInteger(Number(editingClassroomId)) && Number(editingClassroomId) > 0;
 
   const buildQuery = (overrides = {}) => {
     const pairs = {
@@ -122,6 +126,211 @@
       </div>
     </section>
   <% } else { %>
+    <section class="users-form-layout users-form-layout-edit academic-top-gap">
+      <article class="users-directory-card">
+        <div class="users-directory-header">
+          <div>
+            <span class="users-section-kicker">Base horaria</span>
+            <h3><%= isEditingTimeSlot ? 'Editar franja' : 'Crear franja horaria' %></h3>
+          </div>
+        </div>
+
+        <form method="post" action="<%= isEditingTimeSlot ? `/admin/config-academica/horarios/franjas/${editingTimeSlotId}?section=slots` : '/admin/config-academica/horarios/franjas?section=slots' %>" class="form-stack">
+          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+          <div class="users-filter-bar">
+            <div class="form-group">
+              <label for="timeSlotLabel">Etiqueta</label>
+              <input id="timeSlotLabel" name="label" type="text" value="<%= timeSlotValues.label %>" />
+              <% if (timeSlotErrors.label) { %><p class="field-error"><%= timeSlotErrors.label.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="slotOrder">Orden</label>
+              <input id="slotOrder" name="slotOrder" type="number" min="1" max="30" value="<%= timeSlotValues.slotOrder %>" />
+              <% if (timeSlotErrors.slotOrder) { %><p class="field-error"><%= timeSlotErrors.slotOrder.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="startTime">Inicio</label>
+              <input id="startTime" name="startTime" type="time" value="<%= timeSlotValues.startTime %>" />
+              <% if (timeSlotErrors.startTime) { %><p class="field-error"><%= timeSlotErrors.startTime.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="endTime">Fin</label>
+              <input id="endTime" name="endTime" type="time" value="<%= timeSlotValues.endTime %>" />
+              <% if (timeSlotErrors.endTime) { %><p class="field-error"><%= timeSlotErrors.endTime.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="isBreak">Tipo</label>
+              <select id="isBreak" name="isBreak">
+                <option value="0" <%= timeSlotValues.isBreak === '0' ? 'selected' : '' %>>Lectiva</option>
+                <option value="1" <%= timeSlotValues.isBreak === '1' ? 'selected' : '' %>>Recreo / pausa</option>
+              </select>
+              <% if (timeSlotErrors.isBreak) { %><p class="field-error"><%= timeSlotErrors.isBreak.msg %></p><% } %>
+            </div>
+          </div>
+          <% if (timeSlotErrors.academicYearId) { %><p class="field-error"><%= timeSlotErrors.academicYearId.msg %></p><% } %>
+          <div class="users-filter-actions academic-config-inline-actions">
+            <button type="submit" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingTimeSlot ? 'save' : 'add' %></span>
+              <span><%= isEditingTimeSlot ? 'Guardar cambios' : 'Crear franja' %></span>
+            </button>
+            <% if (isEditingTimeSlot) { %>
+              <a class="users-ghost-action" href="/admin/config-academica/horarios?courseId=<%= selectedCourse.id %>&section=slots">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <span>Cancelar edicion</span>
+              </a>
+            <% } %>
+          </div>
+        </form>
+
+        <div class="users-table-wrap academic-top-gap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Etiqueta</th>
+                <th>Tramo</th>
+                <th>Orden</th>
+                <th>Tipo</th>
+                <th class="users-table-actions-head">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (timeSlots.length) { %>
+                <% timeSlots.forEach((slot) => { %>
+                  <tr>
+                    <td><strong><%= slot.label %></strong></td>
+                    <td class="users-muted-cell"><%= slot.start_time %> - <%= slot.end_time %></td>
+                    <td class="users-muted-cell"><%= slot.slot_order %></td>
+                    <td><span class="users-role-badge <%= slot.is_break ? 'is-profesor' : 'is-admin' %>"><%= slot.is_break ? 'Pausa' : 'Lectiva' %></span></td>
+                    <td>
+                      <div class="users-row-actions">
+                        <a class="users-icon-action" href="<%= `${timeSlotEditBaseUrl}${slot.id}` %>" title="Editar franja">
+                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                        </a>
+                        <form method="post" action="/admin/config-academica/horarios/franjas/<%= slot.id %>/eliminar?section=slots" onsubmit="return confirm('Se eliminara la franja horaria. Continuar?')">
+                          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar franja">
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="5" class="users-muted-cell">No hay franjas registradas para este curso.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="users-directory-card">
+        <div class="users-directory-header">
+          <div>
+            <span class="users-section-kicker">Espacios</span>
+            <h3><%= isEditingClassroom ? 'Editar aula' : 'Crear aula' %></h3>
+          </div>
+        </div>
+
+        <form method="post" action="<%= isEditingClassroom ? `/admin/config-academica/horarios/aulas/${editingClassroomId}?section=classrooms` : '/admin/config-academica/horarios/aulas?section=classrooms' %>" class="form-stack">
+          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+          <div class="users-filter-bar">
+            <div class="form-group">
+              <label for="classroomCode">Codigo</label>
+              <input id="classroomCode" name="code" type="text" value="<%= classroomValues.code %>" />
+              <% if (classroomErrors.code) { %><p class="field-error"><%= classroomErrors.code.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="classroomName">Nombre</label>
+              <input id="classroomName" name="name" type="text" value="<%= classroomValues.name %>" />
+              <% if (classroomErrors.name) { %><p class="field-error"><%= classroomErrors.name.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="classroomKind">Tipo</label>
+              <select id="classroomKind" name="kind">
+                <option value="general" <%= classroomValues.kind === 'general' ? 'selected' : '' %>>General</option>
+                <option value="lab" <%= classroomValues.kind === 'lab' ? 'selected' : '' %>>Lab</option>
+                <option value="informatica" <%= classroomValues.kind === 'informatica' ? 'selected' : '' %>>Informatica</option>
+                <option value="taller" <%= classroomValues.kind === 'taller' ? 'selected' : '' %>>Taller</option>
+                <option value="biblioteca" <%= classroomValues.kind === 'biblioteca' ? 'selected' : '' %>>Biblioteca</option>
+                <option value="gimnasio" <%= classroomValues.kind === 'gimnasio' ? 'selected' : '' %>>Gimnasio</option>
+                <option value="otros" <%= classroomValues.kind === 'otros' ? 'selected' : '' %>>Otros</option>
+              </select>
+              <% if (classroomErrors.kind) { %><p class="field-error"><%= classroomErrors.kind.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="classroomCapacity">Capacidad</label>
+              <input id="classroomCapacity" name="capacity" type="number" min="1" max="120" value="<%= classroomValues.capacity %>" />
+              <% if (classroomErrors.capacity) { %><p class="field-error"><%= classroomErrors.capacity.msg %></p><% } %>
+            </div>
+            <div class="form-group">
+              <label for="classroomActive">Estado</label>
+              <select id="classroomActive" name="isActive">
+                <option value="1" <%= classroomValues.isActive === '1' ? 'selected' : '' %>>Activa</option>
+                <option value="0" <%= classroomValues.isActive === '0' ? 'selected' : '' %>>Inactiva</option>
+              </select>
+              <% if (classroomErrors.isActive) { %><p class="field-error"><%= classroomErrors.isActive.msg %></p><% } %>
+            </div>
+          </div>
+          <% if (classroomErrors.academicYearId) { %><p class="field-error"><%= classroomErrors.academicYearId.msg %></p><% } %>
+          <div class="users-filter-actions academic-config-inline-actions">
+            <button type="submit" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingClassroom ? 'save' : 'add' %></span>
+              <span><%= isEditingClassroom ? 'Guardar cambios' : 'Crear aula' %></span>
+            </button>
+            <% if (isEditingClassroom) { %>
+              <a class="users-ghost-action" href="/admin/config-academica/horarios?courseId=<%= selectedCourse.id %>&section=classrooms">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <span>Cancelar edicion</span>
+              </a>
+            <% } %>
+          </div>
+        </form>
+
+        <div class="users-table-wrap academic-top-gap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Codigo</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Capacidad</th>
+                <th>Estado</th>
+                <th class="users-table-actions-head">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (classrooms.length) { %>
+                <% classrooms.forEach((classroom) => { %>
+                  <tr>
+                    <td><strong><%= classroom.code %></strong></td>
+                    <td><%= classroom.name %></td>
+                    <td class="users-muted-cell"><%= classroom.kind %></td>
+                    <td class="users-muted-cell"><%= classroom.capacity %></td>
+                    <td><span class="users-status-chip <%= classroom.is_active ? 'is-active' : 'is-inactive' %>"><span class="users-status-dot" aria-hidden="true"></span><span><%= classroom.is_active ? 'Activa' : 'Inactiva' %></span></span></td>
+                    <td>
+                      <div class="users-row-actions">
+                        <a class="users-icon-action" href="<%= `${classroomEditBaseUrl}${classroom.id}` %>" title="Editar aula">
+                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                        </a>
+                        <form method="post" action="/admin/config-academica/horarios/aulas/<%= classroom.id %>/eliminar?section=classrooms" onsubmit="return confirm('Se eliminara el aula. Continuar?')">
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar aula">
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="6" class="users-muted-cell">No hay aulas registradas.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
     <section class="users-directory-card">
       <div class="users-directory-header">
         <div>

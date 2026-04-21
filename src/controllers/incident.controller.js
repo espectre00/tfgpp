@@ -17,6 +17,26 @@ function renderIncidentNotFound(res) {
   });
 }
 
+function denyIncidentEdit(req, res, incidentId, incident) {
+  const message =
+    incident && incident.status === 'resuelta'
+      ? 'Solo administracion puede editar una incidencia resuelta.'
+      : 'Solo la persona que la registro o administracion pueden editar esta incidencia.';
+
+  req.flash('error', message);
+  return res.redirect(`/incidencias/${incidentId}`);
+}
+
+function denyIncidentStatusChange(req, res, incidentId) {
+  req.flash('error', 'Solo administracion puede cambiar el estado de una incidencia.');
+  return res.redirect(`/incidencias/${incidentId}`);
+}
+
+function denyIncidentAssignment(req, res, incidentId) {
+  req.flash('error', 'Solo administracion puede asignar responsable a una incidencia.');
+  return res.redirect(`/incidencias/${incidentId}`);
+}
+
 function getStatusOptions() {
   return incidentService.INCIDENT_STATUSES;
 }
@@ -89,10 +109,21 @@ async function showIncident(req, res, next) {
       return renderIncidentNotFound(res);
     }
 
+    const canAssign = incidentService.canAssignIncident(req.session.user);
+    const [historyEntries, assignableUsers] = await Promise.all([
+      incidentService.getIncidentHistory(incidentId),
+      canAssign ? incidentService.getAssignableUsers() : Promise.resolve([]),
+    ]);
+
     return res.render('incidents/show', {
       pageTitle: 'Detalle de incidencia',
       incident,
+      historyEntries,
+      assignableUsers,
       statusOptions: getStatusOptions(),
+      canEdit: incidentService.canEditIncident(req.session.user, incident),
+      canChangeStatus: incidentService.canChangeIncidentStatus(req.session.user),
+      canAssign,
     });
   } catch (error) {
     return next(error);
@@ -111,6 +142,10 @@ async function showEditIncident(req, res, next) {
 
     if (!incident) {
       return renderIncidentNotFound(res);
+    }
+
+    if (!incidentService.canEditIncident(req.session.user, incident)) {
+      return denyIncidentEdit(req, res, incidentId, incident);
     }
 
     return res.render('incidents/edit', {
@@ -139,6 +174,10 @@ async function updateIncident(req, res, next) {
       return renderIncidentNotFound(res);
     }
 
+    if (!incidentService.canEditIncident(req.session.user, incident)) {
+      return denyIncidentEdit(req, res, incidentId, incident);
+    }
+
     const errors = validationResult(req);
     const values = incidentService.getIncidentFormValues(req.body);
 
@@ -153,7 +192,7 @@ async function updateIncident(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    await incidentService.updateIncident(incidentId, data);
+    await incidentService.updateIncident(incidentId, data, req.session.user, incident);
 
     req.flash('success', 'La incidencia se ha actualizado correctamente.');
     return res.redirect(`/incidencias/${incidentId}`);
@@ -176,6 +215,10 @@ async function updateIncidentStatus(req, res, next) {
       return renderIncidentNotFound(res);
     }
 
+    if (!incidentService.canChangeIncidentStatus(req.session.user, incident)) {
+      return denyIncidentStatusChange(req, res, incidentId);
+    }
+
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
@@ -184,9 +227,55 @@ async function updateIncidentStatus(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    await incidentService.changeIncidentStatus(incidentId, data.status);
+    await incidentService.changeIncidentStatus(incidentId, data.status, req.session.user, incident);
 
     req.flash('success', 'El estado de la incidencia se ha actualizado.');
+    return res.redirect(`/incidencias/${incidentId}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateIncidentAssignment(req, res, next) {
+  try {
+    const incidentId = parseIncidentId(req.params.id);
+
+    if (!incidentId) {
+      return renderIncidentNotFound(res);
+    }
+
+    const incident = await incidentService.getIncidentById(incidentId);
+
+    if (!incident) {
+      return renderIncidentNotFound(res);
+    }
+
+    if (!incidentService.canAssignIncident(req.session.user)) {
+      return denyIncidentAssignment(req, res, incidentId);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      req.flash('error', 'El responsable seleccionado no es valido.');
+      return res.redirect(`/incidencias/${incidentId}`);
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const assignedTo = Object.prototype.hasOwnProperty.call(data, 'assignedTo') ? data.assignedTo : null;
+
+    if (assignedTo) {
+      const assignee = await incidentService.findAssignableUserById(assignedTo);
+
+      if (!assignee) {
+        req.flash('error', 'La persona responsable debe ser un usuario activo de administracion o profesorado.');
+        return res.redirect(`/incidencias/${incidentId}`);
+      }
+    }
+
+    await incidentService.changeIncidentAssignment(incidentId, assignedTo, req.session.user, incident);
+
+    req.flash('success', assignedTo ? 'La incidencia ya tiene responsable asignado.' : 'La incidencia ha quedado sin responsable asignado.');
     return res.redirect(`/incidencias/${incidentId}`);
   } catch (error) {
     return next(error);
@@ -201,4 +290,5 @@ module.exports = {
   showEditIncident,
   updateIncident,
   updateIncidentStatus,
+  updateIncidentAssignment,
 };
