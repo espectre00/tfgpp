@@ -998,19 +998,21 @@ async function deleteAcademicYear(academicYearId, currentUserId) {
     throw createValidationError('courseId', 'Solo se puede eliminar un curso en estado borrador.');
   }
 
-  await saveAuditEntry({
-    academicYearId: numericAcademicYearId,
-    actionKey: 'course_deleted',
-    entityType: 'academic_year',
-    entityId: numericAcademicYearId,
-    actorUserId: currentUserId,
-    payloadJson: {
-      courseName: academicYear.name,
-      status: academicYear.status,
-    },
-  });
+  const teacherAssignments = await academicConfigModel.listAcademicTeacherAssignmentsByYear(numericAcademicYearId);
+  const affectedTeacherIds = [...new Set(
+    teacherAssignments
+      .map((row) => Number(row.teacher_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  )];
 
-  return academicConfigModel.deleteAcademicYear(numericAcademicYearId);
+  await academicService.purgeAcademicConfigYearFromAcademicWorkspace(numericAcademicYearId, teacherAssignments);
+  const deletionResult = await academicConfigModel.deleteAcademicYear(numericAcademicYearId);
+
+  for (const teacherId of affectedTeacherIds) {
+    await academicService.syncAcademicConfigToAcademicWorkspace(teacherId);
+  }
+
+  return deletionResult;
 }
 
 async function getStructurePageData(courseId) {
@@ -1479,7 +1481,7 @@ async function createTutorship(data) {
   });
 }
 
-async function getEnrollmentsPageData(courseId) {
+async function getEnrollmentsPageData(courseId, filters = {}) {
   const courses = await academicConfigModel.listAcademicYears({});
   const selectedCourse = resolveSelectedCourse(courses, courseId);
 
@@ -1490,6 +1492,11 @@ async function getEnrollmentsPageData(courseId) {
       groups: [],
       students: [],
       enrollments: [],
+      enrollmentFilters: {
+        search: '',
+        status: '',
+        groupId: null,
+      },
       stats: {
         enrollmentsCount: 0,
         activeEnrollmentsCount: 0,
@@ -1501,7 +1508,7 @@ async function getEnrollmentsPageData(courseId) {
   const [groups, students, enrollments] = await Promise.all([
     academicConfigModel.listAcademicConfigGroupsByYear(selectedCourse.id),
     academicConfigModel.listStudents(),
-    academicConfigModel.listAcademicStudentEnrollmentsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicStudentEnrollmentsByYear(selectedCourse.id, filters),
   ]);
 
   const activeEnrollmentsCount = enrollments.filter((row) => row.enrollment_status === 'active').length;
@@ -1512,6 +1519,11 @@ async function getEnrollmentsPageData(courseId) {
     groups,
     students,
     enrollments,
+    enrollmentFilters: {
+      search: filters.search || '',
+      status: filters.status || '',
+      groupId: Number.isInteger(Number(filters.groupId)) ? Number(filters.groupId) : null,
+    },
     stats: {
       enrollmentsCount: enrollments.length,
       activeEnrollmentsCount,

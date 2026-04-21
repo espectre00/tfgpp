@@ -73,40 +73,6 @@
     </article>
   </section>
 
-  <% if (teacherSchedule) { %>
-    <section class="academic-surface-card">
-      <div class="academic-card-header">
-        <div>
-          <span class="academic-section-kicker">Horario sincronizado</span>
-          <h3>Reflejo de Configuracion Academica</h3>
-        </div>
-        <div class="academic-row-actions academic-row-actions-wrap">
-          <span class="academic-summary-chip"><%= teacherSchedule.totalBlocks %> bloque<%= teacherSchedule.totalBlocks === 1 ? '' : 's' %></span>
-          <span class="academic-summary-chip"><%= teacherSchedule.totalGroups %> grupo<%= teacherSchedule.totalGroups === 1 ? '' : 's' %></span>
-          <span class="academic-summary-chip"><%= teacherSchedule.totalSubjects %> asignatura<%= teacherSchedule.totalSubjects === 1 ? '' : 's' %></span>
-          <a class="academic-ghost-action" href="/calendario/horario">
-            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-            <span>Ver horario completo</span>
-          </a>
-        </div>
-      </div>
-
-      <% if (teacherSchedule.nextBlock) { %>
-        <p class="academic-metric-copy">
-          Siguiente bloque visible: <strong><%= teacherSchedule.nextBlock.label %></strong> · <strong><%= teacherSchedule.nextBlock.startTime %> - <%= teacherSchedule.nextBlock.endTime %></strong> · <%= teacherSchedule.nextBlock.subjectName %> (<%= teacherSchedule.nextBlock.groupName %>)
-        </p>
-      <% } else { %>
-        <p class="academic-metric-copy">Todavia no hay bloques horarios sincronizados para este docente.</p>
-      <% } %>
-
-      <% if (teacherSchedule.syncInfo && teacherSchedule.syncInfo.academicYearId) { %>
-        <p class="academic-metric-copy">
-          Sincronizacion aplicada desde curso academico <strong>#<%= teacherSchedule.syncInfo.academicYearId %></strong>.
-        </p>
-      <% } %>
-    </section>
-  <% } %>
-
   <% if (assignments.length) { %>
     <section class="academic-dashboard-grid">
       <section class="academic-surface-card academic-surface-card-padless">

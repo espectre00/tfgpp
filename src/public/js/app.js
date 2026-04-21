@@ -576,6 +576,163 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const studentDeleteModal = document.querySelector('[data-student-delete-modal]');
+
+  if (studentDeleteModal) {
+    const studentDeleteTriggers = Array.from(document.querySelectorAll('[data-student-delete-trigger]'));
+    const studentDeleteCloseButtons = Array.from(studentDeleteModal.querySelectorAll('[data-student-delete-close]'));
+    const studentDeleteStudentName = studentDeleteModal.querySelector('[data-student-delete-student-name]');
+    const studentDeleteForm = studentDeleteModal.querySelector('[data-student-delete-form]');
+    const studentDeleteConfirmButton = studentDeleteModal.querySelector('[data-student-delete-confirm]');
+    const studentDeleteConfirmLabel = studentDeleteModal.querySelector('[data-student-delete-confirm-label]');
+    const studentDeleteCourseIdInput = studentDeleteModal.querySelector('[data-student-delete-course-id]');
+    const studentDeleteSearchInput = studentDeleteModal.querySelector('[data-student-delete-search]');
+    const studentDeleteStatusInput = studentDeleteModal.querySelector('[data-student-delete-status]');
+    const studentDeleteGroupIdInput = studentDeleteModal.querySelector('[data-student-delete-group-id]');
+    const studentDeletePrimaryCloseButton = studentDeleteCloseButtons[0] || null;
+    let studentDeleteCountdownTimer = null;
+    let studentDeleteCountdownValue = 5;
+    let lastStudentDeleteTrigger = null;
+
+    const isStudentDeleteModalOpen = () => !studentDeleteModal.hidden;
+
+    const clearStudentDeleteCountdown = () => {
+      if (studentDeleteCountdownTimer) {
+        window.clearInterval(studentDeleteCountdownTimer);
+        studentDeleteCountdownTimer = null;
+      }
+    };
+
+    const renderStudentDeleteCountdownLabel = () => {
+      if (!studentDeleteConfirmLabel) {
+        return;
+      }
+
+      if (studentDeleteCountdownValue <= 0) {
+        studentDeleteConfirmLabel.textContent = 'Confirmar eliminacion';
+        return;
+      }
+
+      studentDeleteConfirmLabel.textContent = `Confirmar en ${studentDeleteCountdownValue} s`;
+    };
+
+    const startStudentDeleteCountdown = () => {
+      if (!studentDeleteConfirmButton) {
+        return;
+      }
+
+      clearStudentDeleteCountdown();
+      studentDeleteCountdownValue = 5;
+      studentDeleteConfirmButton.disabled = true;
+      renderStudentDeleteCountdownLabel();
+
+      studentDeleteCountdownTimer = window.setInterval(() => {
+        studentDeleteCountdownValue -= 1;
+
+        if (studentDeleteCountdownValue <= 0) {
+          clearStudentDeleteCountdown();
+          studentDeleteCountdownValue = 0;
+          studentDeleteConfirmButton.disabled = false;
+        }
+
+        renderStudentDeleteCountdownLabel();
+      }, 1000);
+    };
+
+    const closeStudentDeleteModal = (restoreFocus = true) => {
+      clearStudentDeleteCountdown();
+      studentDeleteModal.hidden = true;
+      studentDeleteModal.classList.add('is-hidden');
+      document.body.classList.remove('acfg-confirm-modal-open');
+
+      if (studentDeleteConfirmButton) {
+        studentDeleteConfirmButton.disabled = true;
+      }
+
+      studentDeleteCountdownValue = 5;
+      renderStudentDeleteCountdownLabel();
+
+      if (restoreFocus && lastStudentDeleteTrigger instanceof HTMLElement) {
+        lastStudentDeleteTrigger.focus();
+      }
+    };
+
+    const openStudentDeleteModal = (trigger) => {
+      const studentId = String(trigger.dataset.studentId || '').trim();
+      const studentName = String(trigger.dataset.studentName || '').trim();
+      const courseId = String(trigger.dataset.courseId || '').trim();
+
+      if (!studentId || !courseId || !studentDeleteForm) {
+        return;
+      }
+
+      lastStudentDeleteTrigger = trigger;
+      studentDeleteForm.action = `/reg-alumnos/alumnos/${studentId}/eliminar`;
+
+      if (studentDeleteStudentName) {
+        studentDeleteStudentName.textContent = studentName || 'este alumno';
+      }
+
+      if (studentDeleteCourseIdInput) {
+        studentDeleteCourseIdInput.value = courseId;
+      }
+
+      if (studentDeleteSearchInput) {
+        studentDeleteSearchInput.value = String(trigger.dataset.search || '').trim();
+      }
+
+      if (studentDeleteStatusInput) {
+        studentDeleteStatusInput.value = String(trigger.dataset.status || '').trim();
+      }
+
+      if (studentDeleteGroupIdInput) {
+        studentDeleteGroupIdInput.value = String(trigger.dataset.groupId || '').trim();
+      }
+
+      studentDeleteModal.hidden = false;
+      studentDeleteModal.classList.remove('is-hidden');
+      document.body.classList.add('acfg-confirm-modal-open');
+
+      startStudentDeleteCountdown();
+
+      if (studentDeletePrimaryCloseButton instanceof HTMLElement) {
+        studentDeletePrimaryCloseButton.focus();
+      }
+    };
+
+    studentDeleteTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        openStudentDeleteModal(trigger);
+      });
+    });
+
+    studentDeleteCloseButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        closeStudentDeleteModal(true);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isStudentDeleteModalOpen()) {
+        return;
+      }
+
+      event.preventDefault();
+      closeStudentDeleteModal(true);
+    });
+
+    if (studentDeleteForm) {
+      studentDeleteForm.addEventListener('submit', (event) => {
+        if (studentDeleteConfirmButton && studentDeleteConfirmButton.disabled) {
+          event.preventDefault();
+          return;
+        }
+
+        clearStudentDeleteCountdown();
+      });
+    }
+  }
+
   const realtimeConfigElement = document.querySelector('.app-realtime-config');
   const messageToastStack = document.querySelector('[data-message-toast-stack]');
   const sidebarMessagesLink = document.querySelector('[data-sidebar-messages-link]');

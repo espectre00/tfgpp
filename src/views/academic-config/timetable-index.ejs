@@ -63,10 +63,18 @@
         : 'Ir a docencia';
 %>
 
-<div class="users-page academic-config-page">
+<div class="users-page academic-config-page academic-config-page-timetable">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Horarios y planificacion semanal</h2>
+      <p>Organiza franjas, grupos y sesiones lectivas del curso en una rejilla editable por celda.</p>
+    </div>
+  </section>
+
   <%- include('../partials/academic-config-flow-header') %>
 
-  <form method="get" action="/admin/config-academica/horarios" class="users-filter-bar">
+  <form method="get" action="/admin/config-academica/horarios" class="users-filter-bar academic-config-context-filter">
     <div class="users-filter-select">
       <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
       <select id="courseId" name="courseId">

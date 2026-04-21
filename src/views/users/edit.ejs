@@ -1,6 +1,12 @@
 <%
   const roleLabel = helpers.getRoleLabel(user.role);
   const statusLabel = user.is_active ? 'Activo' : 'Inactivo';
+  const initials = String(user.full_name || 'Usuario')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
 %>
 
 <div class="users-form-page">
@@ -42,34 +48,57 @@
     </article>
 
     <aside class="users-side-stack">
-      <article class="users-info-card">
+      <article class="users-info-card users-account-summary-card">
         <div class="users-card-header">
           <div>
             <span class="users-section-kicker">Resumen actual</span>
             <h3>Estado de la cuenta</h3>
           </div>
         </div>
-        <div class="users-info-pills">
-          <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>"><%= roleLabel %></span>
-          <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">
-            <span class="users-status-dot" aria-hidden="true"></span>
-            <span><%= statusLabel %></span>
-          </span>
+
+        <div class="users-account-summary-body">
+          <div class="users-account-summary-identity">
+            <div class="users-account-summary-avatar-shell">
+              <% if (user.profile_photo_url) { %>
+                <img
+                  class="users-account-summary-avatar-image"
+                  src="<%= user.profile_photo_url %>"
+                  alt="Foto de perfil de <%= user.full_name %>"
+                />
+              <% } else { %>
+                <span class="users-account-summary-avatar" aria-hidden="true"><%= initials %></span>
+              <% } %>
+            </div>
+
+            <div class="users-account-summary-copy">
+              <strong><%= user.full_name %></strong>
+              <span>@<%= user.username %></span>
+            </div>
+          </div>
+
+          <div class="users-info-pills users-account-summary-pills">
+            <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>"><%= roleLabel %></span>
+            <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">
+              <span class="users-status-dot" aria-hidden="true"></span>
+              <span><%= statusLabel %></span>
+            </span>
+          </div>
+
+          <dl class="users-detail-list users-account-summary-details">
+            <div>
+              <dt>Usuario</dt>
+              <dd><%= user.username %></dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd><%= user.email %></dd>
+            </div>
+            <div>
+              <dt>Actualizado</dt>
+              <dd><%= helpers.formatDate(user.updated_at) %></dd>
+            </div>
+          </dl>
         </div>
-        <dl class="users-detail-list">
-          <div>
-            <dt>Usuario</dt>
-            <dd><%= user.username %></dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd><%= user.email %></dd>
-          </div>
-          <div>
-            <dt>Actualizado</dt>
-            <dd><%= helpers.formatDate(user.updated_at) %></dd>
-          </div>
-        </dl>
       </article>
 
       <article class="users-info-card users-security-card">

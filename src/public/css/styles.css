@@ -186,7 +186,7 @@
   --fc-page-bg-color: #ffffff;
   --fc-neutral-bg-color: #f8fafc;
   --fc-neutral-text-color: #334155;
-  --fc-today-bg-color: rgba(191, 219, 254, 0.55);
+  --fc-today-bg-color: rgba(121, 168, 255, 0.16);
   --fc-list-event-hover-bg-color: #eef4fb;
   --fc-event-text-color: #102236;
   --fc-button-text-color: #334155;
@@ -591,7 +591,13 @@ textarea {
 .alerts-stack {
   display: grid;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+}
+
+.app-main .alerts-stack {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
 }
 
 .alert {
@@ -4219,7 +4225,7 @@ body.app-body .app-content {
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 28px 0;
+  padding: 28px 28px 28px;
 }
 
 .users-directory-header h3 {
@@ -4461,6 +4467,120 @@ body.app-body .app-content {
 .academic-config-page .users-secondary-action .material-symbols-outlined {
   font-size: 1.05rem;
   line-height: 1;
+}
+
+.academic-config-page .academic-config-context-filter {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgba(169, 180, 185, 0.2);
+  border-radius: 20px;
+  background: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border-bottom: 0;
+}
+
+.academic-config-page .academic-config-context-filter .users-filter-select {
+  min-width: 0;
+}
+
+.academic-config-page .academic-config-context-filter .users-filter-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  align-items: end;
+  padding-top: 4px;
+}
+
+.academic-config-page .users-directory-card > .academic-config-context-filter {
+  margin: 0 var(--acfg-card-x) var(--acfg-card-x);
+  margin-top: 20px;
+}
+
+.academic-config-page > .academic-config-context-filter {
+  margin-bottom: var(--acfg-section-gap, 24px);
+  padding: 20px var(--acfg-card-x);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.academic-config-page-teaching,
+.academic-config-page-timetable,
+.academic-config-page-conflicts,
+.academic-config-page-checklist {
+  --acfg-section-gap: 26px;
+}
+
+.academic-config-page-teaching > .academic-config-flow-card,
+.academic-config-page-teaching > .users-hero,
+.academic-config-page-teaching > .users-stats-grid,
+.academic-config-page-teaching > .users-directory-card,
+.academic-config-page-timetable > .academic-config-flow-card,
+.academic-config-page-timetable > .users-filter-bar,
+.academic-config-page-timetable > .users-directory-card,
+.academic-config-page-conflicts > .academic-config-flow-card,
+.academic-config-page-conflicts > .users-hero,
+.academic-config-page-conflicts > .users-stats-grid,
+.academic-config-page-conflicts > .users-directory-card,
+.academic-config-page-checklist > .academic-config-flow-card,
+.academic-config-page-checklist > .users-hero,
+.academic-config-page-checklist > .users-stats-grid,
+.academic-config-page-checklist > .users-directory-card {
+  margin-bottom: var(--acfg-section-gap);
+}
+
+.academic-config-page-teaching .users-directory-header,
+.academic-config-page-timetable .users-directory-header,
+.academic-config-page-conflicts .users-directory-header,
+.academic-config-page-checklist .users-directory-header {
+  gap: 18px;
+}
+
+.academic-config-page-teaching .users-directory-card > .users-table-wrap,
+.academic-config-page-timetable .users-directory-card > .users-table-wrap,
+.academic-config-page-conflicts .users-directory-card > .users-table-wrap,
+.academic-config-page-checklist .users-directory-card > .users-table-wrap {
+  padding-top: 14px;
+}
+
+.academic-config-page-teaching .users-directory-card > .users-filter-actions,
+.academic-config-page-teaching .users-directory-card > .academic-config-action-cluster,
+.academic-config-page-timetable .users-directory-card > .users-filter-actions,
+.academic-config-page-timetable .users-directory-card > .academic-config-action-cluster,
+.academic-config-page-conflicts .users-directory-card > .users-filter-actions,
+.academic-config-page-conflicts .users-directory-card > .academic-config-action-cluster,
+.academic-config-page-checklist .users-directory-card > .users-filter-actions,
+.academic-config-page-checklist .users-directory-card > .academic-config-action-cluster {
+  padding-top: 16px;
+  gap: 12px;
+}
+
+.academic-config-page-teaching .academic-config-substep-bar,
+.academic-config-page-timetable .academic-config-timetable-grid-shell {
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.academic-config-page-teaching .academic-config-inline-actions,
+.academic-config-page-teaching .academic-config-empty-actions,
+.academic-config-page-timetable .academic-config-inline-actions,
+.academic-config-page-timetable .academic-config-empty-actions,
+.academic-config-page-conflicts .academic-config-inline-actions,
+.academic-config-page-conflicts .academic-config-empty-actions,
+.academic-config-page-checklist .academic-config-inline-actions,
+.academic-config-page-checklist .academic-config-empty-actions {
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+}
+
+.academic-config-page-timetable .academic-config-timetable-grid-help {
+  margin-top: 2px;
+}
+
+.academic-config-page-conflicts [data-onboarding='conflicts-recalculate'] {
+  margin-top: 20px;
 }
 
 .academic-config-flow-card {
@@ -5170,6 +5290,7 @@ body.app-body .app-content {
 
 .users-user-meta,
 .users-muted-cell {
+  margin: 0;
   color: #64748b;
   font-size: 0.88rem;
 }
@@ -5375,6 +5496,106 @@ body.app-body .app-content {
   border-color: rgba(0, 96, 172, 0.3);
 }
 
+.student-registry-page .users-hero p,
+.student-registry-page .users-directory-header p {
+  max-width: 74ch;
+}
+
+.student-registry-page > .users-directory-card,
+.student-registry-page > .users-stats-grid {
+  margin-top: 24px;
+}
+
+.student-registry-page > .users-hero + .users-directory-card,
+.student-registry-page > .users-hero + .users-stats-grid {
+  margin-top: 0;
+}
+
+.student-registry-page .student-registry-summary-filters {
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(190px, 0.7fr)) auto;
+}
+
+.student-registry-page .student-registry-summary-filters .users-filter-actions {
+  align-items: stretch;
+}
+
+.student-registry-page .student-registry-summary-filters .users-ghost-action {
+  min-height: 48px;
+}
+
+.student-registry-page .users-directory-card > .form-stack {
+  padding: 0 28px 28px;
+}
+
+.student-registry-page .users-directory-card > .form-stack .users-filter-bar {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.student-registry-page .form-grid {
+  gap: 20px 18px;
+}
+
+.student-registry-page .form-group {
+  gap: 10px;
+}
+
+.student-registry-page .form-group label {
+  padding-left: 2px;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.student-registry-page .form-group input,
+.student-registry-page .form-group select,
+.student-registry-page .form-group textarea {
+  min-height: 52px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f8fafc;
+  line-height: 1.35;
+}
+
+.student-registry-page .form-group textarea {
+  min-height: 124px;
+  padding-top: 15px;
+}
+
+.student-registry-page .form-group input::placeholder,
+.student-registry-page .form-group textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.student-registry-page .form-group input[type='date'],
+.student-registry-page .form-group select {
+  padding-right: 16px;
+}
+
+.student-registry-page .users-filter-bar .form-group {
+  align-content: start;
+}
+
+.student-registry-page .users-filter-select select {
+  min-height: 52px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  padding-left: 46px;
+}
+
+.student-registry-page .users-filter-actions {
+  align-items: flex-end;
+}
+
+.student-registry-page .field-error {
+  margin-top: -2px;
+  padding-left: 2px;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
 .users-form-actions,
 .users-info-pills {
   display: flex;
@@ -5395,6 +5616,86 @@ body.app-body .app-content {
   display: grid;
   align-content: start;
   gap: 24px;
+}
+
+.users-account-summary-body {
+  display: grid;
+  gap: 22px;
+  padding: 24px 28px 0;
+}
+
+.users-account-summary-identity {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.users-account-summary-avatar-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.users-account-summary-avatar,
+.users-account-summary-avatar-image {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.users-account-summary-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1d4ed8;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.users-account-summary-avatar-image {
+  display: block;
+  object-fit: cover;
+  border: 1px solid rgba(169, 180, 185, 0.32);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+}
+
+.users-account-summary-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.users-account-summary-copy strong {
+  color: #1f2937;
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-family: 'Manrope', sans-serif;
+}
+
+.users-account-summary-copy span {
+  color: #64748b;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.users-account-summary-pills {
+  justify-content: center;
+}
+
+.users-account-summary-details {
+  padding: 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+  padding-top: 20px;
+  gap: 16px;
+}
+
+.users-account-summary-details div {
+  padding: 0;
 }
 
 .users-info-card p,
@@ -7326,7 +7627,8 @@ body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messag
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 0px;
+  margin-top: 20px;
 }
 
 .academic-tab-pill {
@@ -8061,7 +8363,7 @@ body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messag
 .academic-dashboard-compact-list {
   display: grid;
   gap: 12px;
-  padding: 24px 28px 28px;
+  padding: 24px 0px 28px;
 }
 
 .academic-alert-card,
@@ -8196,6 +8498,14 @@ body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messag
   .users-filter-actions {
     grid-column: 1 / -1;
     justify-content: flex-start;
+  }
+
+  .academic-config-page .academic-config-context-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .academic-config-page .academic-config-context-filter .users-filter-actions {
+    justify-content: flex-end;
   }
 
   .incidents-filter-actions {
@@ -8428,6 +8738,14 @@ body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messag
     grid-template-columns: 1fr;
   }
 
+  .academic-config-page .academic-config-context-filter {
+    grid-template-columns: 1fr;
+  }
+
+  .academic-config-page .academic-config-context-filter .users-filter-actions {
+    justify-content: flex-end;
+  }
+
   .academic-config-page .academic-config-table-action-form {
     justify-content: flex-start;
   }
@@ -8610,6 +8928,10 @@ body.app-body.app-body-messaging .messaging-thread-card.is-thread-active .messag
   .academic-config-page .users-table td .users-filter-actions,
   .academic-config-page .users-filter-actions {
     justify-content: flex-start;
+  }
+
+  .academic-config-page .academic-config-context-filter .users-filter-actions {
+    justify-content: flex-end;
   }
 
   .academic-config-page .academic-config-table-action-form {
@@ -8817,7 +9139,7 @@ body.app-body.app-body-agenda .app-content {
   --fc-page-bg-color: transparent;
   --fc-neutral-bg-color: #ffffff;
   --fc-neutral-text-color: #334155;
-  --fc-today-bg-color: rgba(0, 96, 172, 0.08);
+  --fc-today-bg-color: rgba(121, 168, 255, 0.16);
   --fc-list-event-hover-bg-color: #eef4fb;
   --fc-event-text-color: #102236;
   --fc-button-text-color: #334155;
@@ -8927,17 +9249,41 @@ body.app-body.app-body-agenda .app-content {
 .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-today,
 .calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-today .fc-timegrid-col-frame,
 .calendar-live-root-agenda .fc .fc-day.fc-day-today {
-  background: rgba(191, 219, 254, 0.45) !important;
-  background-color: rgba(191, 219, 254, 0.45) !important;
+  background: rgba(121, 168, 255, 0.16) !important;
+  background-color: rgba(121, 168, 255, 0.16) !important;
 }
 
 .calendar-live-root-agenda .fc .fc-daygrid-day.is-active-date,
 .calendar-live-root-agenda .fc .fc-timegrid-col.is-active-date {
-  box-shadow: inset 0 0 0 2px rgba(0, 96, 172, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(0, 96, 172, 0.34);
+  background: rgba(191, 219, 254, 0.62) !important;
+  background-color: rgba(191, 219, 254, 0.62) !important;
 }
 
+.users-account-summary-details dd {
+  color: #334155;
+  word-break: break-word;
+}
+
+.calendar-live-root-agenda .fc .fc-day.fc-day-today.is-active-date,
+.calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-today.is-active-date,
+.calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-today.is-active-date,
+.calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-today.is-active-date .fc-daygrid-day-frame,
+.calendar-live-root-agenda .fc td.fc-timegrid-col.fc-day-today.is-active-date .fc-timegrid-col-frame {
+  background: rgba(191, 219, 254, 0.62) !important;
+  background-color: rgba(191, 219, 254, 0.62) !important;
+}
+
+.calendar-live-root-agenda .fc .fc-daygrid-day.is-active-date .fc-daygrid-day-frame,
 .calendar-live-root-agenda .fc .fc-timegrid-col.is-active-date .fc-timegrid-col-frame {
-  background: rgba(0, 96, 172, 0.04);
+  background: rgba(191, 219, 254, 0.62) !important;
+  background-color: rgba(191, 219, 254, 0.62) !important;
+}
+
+.calendar-live-root-agenda .fc .fc-day-today.is-active-date .fc-daygrid-day-number,
+.calendar-live-root-agenda .fc .fc-daygrid-day.is-active-date .fc-daygrid-day-number {
+  background: #0060ac;
+  color: #f7fbff;
 }
 
 .calendar-live-root-agenda .fc .fc-timegrid-now-indicator-line,
@@ -9975,6 +10321,92 @@ body.app-body.app-body-schedule .app-content {
     radial-gradient(circle at top right, rgba(81, 126, 218, 0.18), transparent 34%),
     linear-gradient(180deg, rgba(17, 25, 40, 0.96), rgba(22, 33, 51, 0.98));
   box-shadow: 0 20px 44px rgba(6, 10, 17, 0.36);
+}
+
+[data-theme='night'] .academic-config-page .academic-config-context-filter {
+  background: #1f2a3f;
+  border-color: #334259;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+[data-theme='night'] .academic-config-page > .academic-config-context-filter {
+  background: #162030;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+[data-theme='night'] .academic-config-timetable-grid-wrap {
+  background: #162030;
+  border-color: #334259;
+}
+
+[data-theme='night'] .academic-config-timetable-grid th,
+[data-theme='night'] .academic-config-timetable-grid td {
+  border-color: #334259;
+}
+
+[data-theme='night'] .academic-config-timetable-hour-col,
+[data-theme='night'] .academic-config-timetable-hour-cell,
+[data-theme='night'] .academic-config-timetable-day-col {
+  background: #202c42;
+  color: #e7edf7;
+}
+
+[data-theme='night'] .academic-config-timetable-hour-cell span {
+  color: #9fb0ca;
+}
+
+[data-theme='night'] .academic-config-grid-slot.is-filled {
+  background: rgba(64, 108, 189, 0.2);
+}
+
+[data-theme='night'] .academic-config-grid-slot.is-empty {
+  background: #182235;
+}
+
+[data-theme='night'] .academic-config-grid-slot.is-disabled {
+  background: #1a2436;
+  opacity: 1;
+}
+
+[data-theme='night'] .academic-config-grid-slot.is-empty:hover,
+[data-theme='night'] .academic-config-grid-slot.is-filled:hover {
+  background: rgba(79, 124, 204, 0.24);
+}
+
+[data-theme='night'] .academic-config-grid-cell {
+  color: #dfe8f7;
+}
+
+[data-theme='night'] .academic-config-grid-cell strong {
+  color: #f3f7ff;
+}
+
+[data-theme='night'] .academic-config-grid-cell span,
+[data-theme='night'] .academic-config-grid-cell small,
+[data-theme='night'] .academic-config-grid-cell-add,
+[data-theme='night'] .academic-config-grid-cell-muted {
+  color: #a8b3c5;
+}
+
+[data-theme='night'] .academic-config-grid-modal-card {
+  background: #162030;
+  border-color: #334259;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme='night'] .academic-config-grid-modal-backdrop {
+  background: rgba(6, 10, 17, 0.72);
+}
+
+[data-theme='night'] .academic-config-grid-modal-close {
+  background: #202c42;
+  border-color: #3b4c69;
+  color: #c9d4e8;
+}
+
+[data-theme='night'] .academic-config-grid-modal-close:hover {
+  background: #2a3954;
+  border-color: #5f7ca8;
 }
 
 [data-theme='night'] .academic-config-flow-copy h3,

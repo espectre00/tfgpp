@@ -1,4 +1,4 @@
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 
 const { ENROLLMENT_STATUSES } = require('../services/academic-config.service');
 
@@ -68,6 +68,22 @@ const createStudentRegistrationValidator = [
     .withMessage('La fecha de fin de matricula no es valida.'),
 ];
 
+const deleteStudentValidator = [
+  param('studentId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes seleccionar un alumno valido.')
+    .isInt({ min: 1 })
+    .withMessage('El alumno seleccionado no es valido.'),
+  body('courseId')
+    .trim()
+    .notEmpty()
+    .withMessage('Debes seleccionar un curso valido.')
+    .isInt({ min: 1 })
+    .withMessage('El curso seleccionado no es valido.'),
+];
+
 module.exports = {
   createStudentRegistrationValidator,
+  deleteStudentValidator,
 };

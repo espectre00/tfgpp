@@ -115,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return normalizedValue.charAt(0).toUpperCase() + normalizedValue.slice(1);
   };
 
+  const isNightTheme = () => document.documentElement.getAttribute('data-theme') === 'night';
+
   const addMinutes = (time, minutes) => {
     const matched = String(time || '').match(/^(\d{2}):(\d{2})$/);
 
@@ -516,6 +518,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const applyTodayHighlight = () => {
+    const shouldForceNightStyles = isNightTheme();
+    const todayBackground = 'rgba(121, 168, 255, 0.22)';
+    const todayNumberBackground = 'rgba(121, 168, 255, 0.34)';
     const todayElements = Array.from(
       calendarRoot.querySelectorAll(
         '.fc-day-today, td.fc-daygrid-day.fc-day-today, td.fc-timegrid-col.fc-day-today, .fc-timegrid-col-frame, .fc-daygrid-day-frame'
@@ -531,19 +536,30 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      element.style.backgroundColor = 'rgba(191, 219, 254, 0.45)';
-      element.style.background = 'rgba(191, 219, 254, 0.45)';
+      if (shouldForceNightStyles) {
+        element.style.backgroundColor = todayBackground;
+        element.style.background = todayBackground;
+      } else {
+        element.style.removeProperty('background-color');
+        element.style.removeProperty('background');
+      }
     });
 
     const todayNumbers = Array.from(calendarRoot.querySelectorAll('.fc-day-today .fc-daygrid-day-number'));
 
     todayNumbers.forEach((element) => {
-      element.style.backgroundColor = 'rgba(191, 219, 254, 0.78)';
-      element.style.background = 'rgba(191, 219, 254, 0.78)';
+      if (shouldForceNightStyles) {
+        element.style.backgroundColor = todayNumberBackground;
+        element.style.background = todayNumberBackground;
+      } else {
+        element.style.removeProperty('background-color');
+        element.style.removeProperty('background');
+      }
     });
   };
 
   const applyWeekendHighlight = () => {
+    const weekendBackground = isNightTheme() ? '#1f2a3f' : '#e2e8f0';
     const weekendElements = Array.from(
       calendarRoot.querySelectorAll(
         '.fc-day-sat, .fc-day-sun, td.fc-daygrid-day.fc-day-sat, td.fc-daygrid-day.fc-day-sun, td.fc-timegrid-col.fc-day-sat, td.fc-timegrid-col.fc-day-sun'
@@ -560,9 +576,46 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      element.style.backgroundColor = '#f3f4f6';
-      element.style.background = '#f3f4f6';
+      element.style.backgroundColor = weekendBackground;
+      element.style.background = weekendBackground;
     });
+  };
+
+  const applyHeaderHighlight = () => {
+    const shouldForceNightStyles = isNightTheme();
+    const headerBackground = '#202c42';
+    const headerTextColor = '#c9d4e8';
+
+    const headerContainers = Array.from(
+      calendarRoot.querySelectorAll('.fc-col-header-cell, .fc-scrollgrid-section-header > *, .fc-col-header .fc-scrollgrid-sync-inner')
+    );
+
+    headerContainers.forEach((element) => {
+      if (shouldForceNightStyles) {
+        element.style.backgroundColor = headerBackground;
+        element.style.background = headerBackground;
+      } else {
+        element.style.removeProperty('background-color');
+        element.style.removeProperty('background');
+      }
+    });
+
+    const headerLabels = Array.from(calendarRoot.querySelectorAll('.fc-col-header-cell-cushion'));
+
+    headerLabels.forEach((element) => {
+      if (shouldForceNightStyles) {
+        element.style.color = headerTextColor;
+      } else {
+        element.style.removeProperty('color');
+      }
+    });
+  };
+
+  const refreshThemeHighlights = () => {
+    applyHeaderHighlight();
+    applyWeekendHighlight();
+    applyTodayHighlight();
+    updateActiveDateStyles();
   };
 
   const resetMonthViewLayout = () => {
@@ -763,10 +816,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       syncHistoryState();
       window.requestAnimationFrame(() => {
-        applyWeekendHighlight();
-        applyTodayHighlight();
+        refreshThemeHighlights();
         updateCustomToolbar();
-        updateActiveDateStyles();
         updateCalendarSizingByView();
       });
     },
@@ -903,11 +954,30 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeObserver.observe(agendaStage);
   }
 
+  if (typeof window.MutationObserver === 'function') {
+    const themeObserver = new window.MutationObserver((mutations) => {
+      const hasThemeChange = mutations.some(
+        (mutation) => mutation.type === 'attributes' && mutation.attributeName === 'data-theme'
+      );
+
+      if (!hasThemeChange) {
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        refreshThemeHighlights();
+      });
+    });
+
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+
   syncQuickCreateFields();
   calendar.render();
-  applyWeekendHighlight();
-  applyTodayHighlight();
+  refreshThemeHighlights();
   updateCustomToolbar();
   updateCalendarSizingByView();
-  updateActiveDateStyles();
 });

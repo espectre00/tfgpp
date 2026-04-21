@@ -75,6 +75,20 @@ function getStudentFormValues(input = {}) {
   };
 }
 
+function normalizeStudentRegistryFilters(input = {}) {
+  const search = typeof input.search === 'string' ? input.search.trim().slice(0, 120) : '';
+  const status = ['active', 'withdrawn', 'moved'].includes(String(input.status || '').trim())
+    ? String(input.status).trim()
+    : '';
+  const groupId = Number.parseInt(String(input.groupId || ''), 10);
+
+  return {
+    search,
+    status,
+    groupId: Number.isInteger(groupId) && groupId > 0 ? groupId : null,
+  };
+}
+
 async function createStudentWithEnrollment(data) {
   const documentId = normalizeDocumentId(data.documentId);
 
@@ -108,7 +122,36 @@ async function createStudentWithEnrollment(data) {
   return student;
 }
 
+async function deleteStudent(studentId, academicYearId = null) {
+  const numericStudentId = Number(studentId);
+  const student = await academicConfigModel.findStudentById(numericStudentId);
+
+  if (!student) {
+    throw createValidationError('studentId', 'El alumno seleccionado no existe.');
+  }
+
+  if (academicYearId) {
+    const numericAcademicYearId = Number(academicYearId);
+    const academicYear = await academicConfigModel.findAcademicYearById(numericAcademicYearId);
+
+    if (!academicYear) {
+      throw createValidationError('courseId', 'El curso seleccionado no existe.');
+    }
+
+    const enrollment = await academicConfigModel.findEnrollmentByYearStudent(numericAcademicYearId, numericStudentId);
+
+    if (!enrollment) {
+      throw createValidationError('studentId', 'El alumno seleccionado no pertenece al curso indicado.');
+    }
+  }
+
+  await academicConfigModel.deleteStudent(numericStudentId);
+  return student;
+}
+
 module.exports = {
+  normalizeStudentRegistryFilters,
   getStudentFormValues,
   createStudentWithEnrollment,
+  deleteStudent,
 };

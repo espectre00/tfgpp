@@ -16,9 +16,7 @@
   };
 %>
 
-<div class="users-page academic-config-page">
-  <%- include('../partials/academic-config-flow-header') %>
-
+<div class="users-page academic-config-page academic-config-page-conflicts">
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Configuracion academica</span>
@@ -26,6 +24,8 @@
       <p>Revisa y gestiona conflictos bloqueantes detectados en la planificacion horaria del curso.</p>
     </div>
   </section>
+
+  <%- include('../partials/academic-config-flow-header') %>
 
   <section class="users-directory-card">
     <div class="users-directory-header">
@@ -41,7 +41,7 @@
       </div>
     </div>
 
-    <form method="get" action="/admin/config-academica/conflictos" class="users-filter-bar">
+    <form method="get" action="/admin/config-academica/conflictos" class="users-filter-bar academic-config-context-filter">
       <div class="users-filter-select">
         <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
         <select id="courseId" name="courseId">

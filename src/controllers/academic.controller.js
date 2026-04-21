@@ -114,6 +114,7 @@ async function showCourse(req, res, next) {
       return renderNotFound(res, 'Curso no encontrado');
     }
 
+    await academicService.syncAcademicConfigToAcademicWorkspace(req.session.user.id);
     const assignments = await academicService.getTeacherGroupAssignments(req.session.user.id, groupId);
 
     if (!assignments.length) {

@@ -493,6 +493,18 @@ async function listStudents() {
   );
 }
 
+async function deleteStudent(studentId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM students
+    WHERE id = ?
+  `,
+    [studentId]
+  );
+}
+
 async function findStudentById(studentId) {
   const db = await getDb();
   const studentColumns = await getStudentColumnSet();
@@ -806,8 +818,46 @@ async function findActiveTutorshipByYearGroup(academicYearId, groupId) {
   );
 }
 
-async function listAcademicStudentEnrollmentsByYear(academicYearId) {
+async function listAcademicStudentEnrollmentsByYear(academicYearId, filters = {}) {
   const db = await getDb();
+  const studentColumns = await getStudentColumnSet();
+  const clauses = ['academic_student_enrollments.academic_year_id = ?'];
+  const params = [academicYearId];
+
+  if (filters.search) {
+    const searchTerm = `%${filters.search}%`;
+    const searchClauses = [
+      'LOWER(students.first_name) LIKE LOWER(?)',
+      'LOWER(students.last_name) LIKE LOWER(?)',
+      "LOWER(COALESCE(students.first_name, '') || ' ' || COALESCE(students.last_name, '')) LIKE LOWER(?)",
+      'LOWER(academic_config_groups.name) LIKE LOWER(?)',
+      'LOWER(academic_levels.name) LIKE LOWER(?)',
+      'LOWER(academic_stages.name) LIKE LOWER(?)',
+    ];
+    params.push(searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm);
+
+    if (studentColumns.has('document_id')) {
+      searchClauses.push('LOWER(COALESCE(students.document_id, \'\')) LIKE LOWER(?)');
+      params.push(searchTerm);
+    }
+
+    if (studentColumns.has('contact_email')) {
+      searchClauses.push('LOWER(COALESCE(students.contact_email, \'\')) LIKE LOWER(?)');
+      params.push(searchTerm);
+    }
+
+    clauses.push(`(${searchClauses.join(' OR ')})`);
+  }
+
+  if (filters.status) {
+    clauses.push('academic_student_enrollments.enrollment_status = ?');
+    params.push(filters.status);
+  }
+
+  if (filters.groupId) {
+    clauses.push('academic_student_enrollments.group_id = ?');
+    params.push(filters.groupId);
+  }
 
   return db.all(
     `
@@ -823,6 +873,8 @@ async function listAcademicStudentEnrollmentsByYear(academicYearId) {
       academic_student_enrollments.updated_at,
       students.first_name,
       students.last_name,
+      ${studentColumns.has('document_id') ? 'students.document_id' : 'NULL AS document_id'},
+      ${studentColumns.has('contact_email') ? 'students.contact_email' : 'NULL AS contact_email'},
       academic_config_groups.name AS group_name,
       academic_levels.name AS level_name,
       academic_stages.name AS stage_name
@@ -831,14 +883,14 @@ async function listAcademicStudentEnrollmentsByYear(academicYearId) {
     INNER JOIN academic_config_groups ON academic_config_groups.id = academic_student_enrollments.group_id
     INNER JOIN academic_levels ON academic_levels.id = academic_config_groups.level_id
     INNER JOIN academic_stages ON academic_stages.id = academic_levels.stage_id
-    WHERE academic_student_enrollments.academic_year_id = ?
+    WHERE ${clauses.join(' AND ')}
     ORDER BY
       CASE WHEN academic_student_enrollments.enrollment_status = 'active' THEN 0 ELSE 1 END ASC,
       students.last_name ASC,
       students.first_name ASC,
       academic_student_enrollments.id ASC
   `,
-    [academicYearId]
+    params
   );
 }
 
@@ -898,6 +950,24 @@ async function findActiveEnrollmentByYearStudent(academicYearId, studentId) {
     WHERE academic_year_id = ?
       AND student_id = ?
       AND enrollment_status = 'active'
+    LIMIT 1
+  `,
+    [academicYearId, studentId]
+  );
+}
+
+async function findEnrollmentByYearStudent(academicYearId, studentId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, academic_year_id, student_id, group_id, enrollment_status, start_date, end_date, created_at, updated_at
+    FROM academic_student_enrollments
+    WHERE academic_year_id = ?
+      AND student_id = ?
+    ORDER BY
+      CASE WHEN enrollment_status = 'active' THEN 0 ELSE 1 END ASC,
+      id ASC
     LIMIT 1
   `,
     [academicYearId, studentId]
@@ -1625,6 +1695,7 @@ module.exports = {
   listTeachers,
   findTeacherById,
   listStudents,
+  deleteStudent,
   findStudentById,
   findStudentByDocumentId,
   createStudent,
@@ -1643,6 +1714,7 @@ module.exports = {
   listAcademicStudentEnrollmentsByYear,
   createAcademicStudentEnrollment,
   findActiveEnrollmentByYearStudent,
+  findEnrollmentByYearStudent,
   updateAcademicStudentEnrollmentStatus,
   listAcademicTimeSlotsByYear,
   findAcademicTimeSlotById,

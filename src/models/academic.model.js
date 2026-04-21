@@ -13,9 +13,15 @@ async function listTeacherGroups(teacherId) {
       academic_subjects.id AS subject_id,
       academic_subjects.name AS subject_name
     FROM teaching_assignments
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     WHERE teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     ORDER BY academic_groups.level_name ASC, academic_groups.section_name ASC, academic_subjects.name ASC
   `,
     [teacherId]
@@ -74,9 +80,15 @@ async function listTeacherAssignmentsOverview(teacherId) {
         WHERE evaluation_tasks.assignment_id = teaching_assignments.id
       ) AS last_task_date
     FROM teaching_assignments
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     WHERE teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     ORDER BY academic_groups.level_name ASC, academic_groups.section_name ASC, academic_subjects.name ASC
   `,
     [teacherId]
@@ -89,8 +101,14 @@ async function countTeacherUniqueStudents(teacherId) {
     `
     SELECT COUNT(DISTINCT group_students.student_id) AS count
     FROM teaching_assignments
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN group_students ON group_students.group_id = teaching_assignments.group_id
     WHERE teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
   `,
     [teacherId]
   );
@@ -112,10 +130,16 @@ async function listRecentTasksForTeacher(teacherId, limit = 6) {
       academic_subjects.name AS subject_name
     FROM evaluation_tasks
     INNER JOIN teaching_assignments ON teaching_assignments.id = evaluation_tasks.assignment_id
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     LEFT JOIN evaluation_categories ON evaluation_categories.id = evaluation_tasks.category_id
     WHERE teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     ORDER BY evaluation_tasks.task_date DESC, evaluation_tasks.id DESC
     LIMIT ?
   `,
@@ -140,10 +164,16 @@ async function listRecentAttendanceSessionsForTeacher(teacherId, limit = 6) {
       SUM(CASE WHEN attendance_records.status = 'justified' THEN 1 ELSE 0 END) AS justified_count
     FROM attendance_sessions
     INNER JOIN teaching_assignments ON teaching_assignments.id = attendance_sessions.assignment_id
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     LEFT JOIN attendance_records ON attendance_records.session_id = attendance_sessions.id
     WHERE teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     GROUP BY
       attendance_sessions.id,
       attendance_sessions.assignment_id,
@@ -171,9 +201,15 @@ async function listTeacherAssignmentsByGroup(teacherId, groupId) {
       academic_subjects.id AS subject_id,
       academic_subjects.name AS subject_name
     FROM teaching_assignments
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     WHERE teaching_assignments.teacher_id = ? AND teaching_assignments.group_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     ORDER BY academic_subjects.name ASC
   `,
     [teacherId, groupId]
@@ -196,10 +232,16 @@ async function findTeachingAssignmentForTeacher(assignmentId, teacherId) {
       users.full_name AS teacher_name,
       users.username AS teacher_username
     FROM teaching_assignments
+    LEFT JOIN academic_teacher_assignments source_academic_teacher_assignments
+      ON source_academic_teacher_assignments.id = teaching_assignments.source_config_assignment_id
     INNER JOIN academic_groups ON academic_groups.id = teaching_assignments.group_id
     INNER JOIN academic_subjects ON academic_subjects.id = teaching_assignments.subject_id
     INNER JOIN users ON users.id = teaching_assignments.teacher_id
     WHERE teaching_assignments.id = ? AND teaching_assignments.teacher_id = ?
+      AND (
+        teaching_assignments.source_config_assignment_id IS NULL
+        OR source_academic_teacher_assignments.id IS NOT NULL
+      )
     LIMIT 1
   `,
     [assignmentId, teacherId]
@@ -637,7 +679,7 @@ async function findAcademicGroupByLevelAndSection(levelName, sectionName) {
 
   return db.get(
     `
-    SELECT id, level_name, section_name, created_at, updated_at
+    SELECT id, level_name, section_name, source_config_group_id, source_academic_year_id, created_at, updated_at
     FROM academic_groups
     WHERE level_name = ? AND section_name = ?
     LIMIT 1
@@ -646,19 +688,33 @@ async function findAcademicGroupByLevelAndSection(levelName, sectionName) {
   );
 }
 
+async function findAcademicGroupBySourceConfigGroupId(sourceConfigGroupId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, level_name, section_name, source_config_group_id, source_academic_year_id, created_at, updated_at
+    FROM academic_groups
+    WHERE source_config_group_id = ?
+    LIMIT 1
+  `,
+    [sourceConfigGroupId]
+  );
+}
+
 async function createAcademicGroup(data) {
   const db = await getDb();
   const result = await db.run(
     `
-    INSERT INTO academic_groups (level_name, section_name)
-    VALUES (?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+    INSERT INTO academic_groups (level_name, section_name, source_config_group_id, source_academic_year_id)
+    VALUES (?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [data.levelName, data.sectionName]
+    [data.levelName, data.sectionName, data.sourceConfigGroupId || null, data.sourceAcademicYearId || null]
   );
 
   return db.get(
     `
-    SELECT id, level_name, section_name, created_at, updated_at
+    SELECT id, level_name, section_name, source_config_group_id, source_academic_year_id, created_at, updated_at
     FROM academic_groups
     WHERE id = ?
     LIMIT 1
@@ -667,11 +723,60 @@ async function createAcademicGroup(data) {
   );
 }
 
+async function updateAcademicGroupSyncSource(groupId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_groups
+    SET
+      level_name = ?,
+      section_name = ?,
+      source_config_group_id = ?,
+      source_academic_year_id = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `,
+    [data.levelName, data.sectionName, data.sourceConfigGroupId || null, data.sourceAcademicYearId || null, groupId]
+  );
+
+  return db.get(
+    `
+    SELECT id, level_name, section_name, source_config_group_id, source_academic_year_id, created_at, updated_at
+    FROM academic_groups
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [groupId]
+  );
+}
+
 async function ensureAcademicGroup(data) {
+  const sourceConfigGroupId = Number(data.sourceConfigGroupId);
+  const hasSourceConfigGroupId = Number.isInteger(sourceConfigGroupId) && sourceConfigGroupId > 0;
+
+  if (hasSourceConfigGroupId) {
+    const existingBySource = await findAcademicGroupBySourceConfigGroupId(sourceConfigGroupId);
+    if (existingBySource) {
+      return updateAcademicGroupSyncSource(existingBySource.id, {
+        levelName: data.levelName,
+        sectionName: data.sectionName,
+        sourceConfigGroupId,
+        sourceAcademicYearId: data.sourceAcademicYearId,
+      });
+    }
+  }
+
   const existing = await findAcademicGroupByLevelAndSection(data.levelName, data.sectionName);
 
   if (existing) {
-    return existing;
+    return updateAcademicGroupSyncSource(existing.id, {
+      levelName: data.levelName,
+      sectionName: data.sectionName,
+      sourceConfigGroupId: hasSourceConfigGroupId ? sourceConfigGroupId : existing.source_config_group_id,
+      sourceAcademicYearId:
+        data.sourceAcademicYearId || existing.source_academic_year_id || null,
+    });
   }
 
   try {
@@ -679,7 +784,18 @@ async function ensureAcademicGroup(data) {
   } catch (error) {
     const message = String(error && error.message ? error.message : '').toLowerCase();
     if (message.includes('academic_groups_level_name_section_name_key')) {
-      return findAcademicGroupByLevelAndSection(data.levelName, data.sectionName);
+      const conflicted = await findAcademicGroupByLevelAndSection(data.levelName, data.sectionName);
+      if (!conflicted) {
+        throw error;
+      }
+
+      return updateAcademicGroupSyncSource(conflicted.id, {
+        levelName: data.levelName,
+        sectionName: data.sectionName,
+        sourceConfigGroupId: hasSourceConfigGroupId ? sourceConfigGroupId : conflicted.source_config_group_id,
+        sourceAcademicYearId:
+          data.sourceAcademicYearId || conflicted.source_academic_year_id || null,
+      });
     }
 
     throw error;
@@ -691,7 +807,7 @@ async function findAcademicSubjectByName(name) {
 
   return db.get(
     `
-    SELECT id, name, created_at, updated_at
+    SELECT id, name, source_catalog_subject_id, created_at, updated_at
     FROM academic_subjects
     WHERE LOWER(name) = LOWER(?)
     LIMIT 1
@@ -700,19 +816,33 @@ async function findAcademicSubjectByName(name) {
   );
 }
 
+async function findAcademicSubjectBySourceCatalogSubjectId(sourceCatalogSubjectId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, name, source_catalog_subject_id, created_at, updated_at
+    FROM academic_subjects
+    WHERE source_catalog_subject_id = ?
+    LIMIT 1
+  `,
+    [sourceCatalogSubjectId]
+  );
+}
+
 async function createAcademicSubject(data) {
   const db = await getDb();
   const result = await db.run(
     `
-    INSERT INTO academic_subjects (name)
-    VALUES (?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+    INSERT INTO academic_subjects (name, source_catalog_subject_id)
+    VALUES (?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [data.name]
+    [data.name, data.sourceCatalogSubjectId || null]
   );
 
   return db.get(
     `
-    SELECT id, name, created_at, updated_at
+    SELECT id, name, source_catalog_subject_id, created_at, updated_at
     FROM academic_subjects
     WHERE id = ?
     LIMIT 1
@@ -721,11 +851,53 @@ async function createAcademicSubject(data) {
   );
 }
 
+async function updateAcademicSubjectSyncSource(subjectId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE academic_subjects
+    SET
+      name = ?,
+      source_catalog_subject_id = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `,
+    [data.name, data.sourceCatalogSubjectId || null, subjectId]
+  );
+
+  return db.get(
+    `
+    SELECT id, name, source_catalog_subject_id, created_at, updated_at
+    FROM academic_subjects
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [subjectId]
+  );
+}
+
 async function ensureAcademicSubject(data) {
+  const sourceCatalogSubjectId = Number(data.sourceCatalogSubjectId);
+  const hasSourceCatalogSubjectId = Number.isInteger(sourceCatalogSubjectId) && sourceCatalogSubjectId > 0;
+
+  if (hasSourceCatalogSubjectId) {
+    const existingBySource = await findAcademicSubjectBySourceCatalogSubjectId(sourceCatalogSubjectId);
+    if (existingBySource) {
+      return updateAcademicSubjectSyncSource(existingBySource.id, {
+        name: data.name,
+        sourceCatalogSubjectId,
+      });
+    }
+  }
+
   const existing = await findAcademicSubjectByName(data.name);
 
   if (existing) {
-    return existing;
+    return updateAcademicSubjectSyncSource(existing.id, {
+      name: data.name,
+      sourceCatalogSubjectId: hasSourceCatalogSubjectId ? sourceCatalogSubjectId : existing.source_catalog_subject_id,
+    });
   }
 
   try {
@@ -733,7 +905,15 @@ async function ensureAcademicSubject(data) {
   } catch (error) {
     const message = String(error && error.message ? error.message : '').toLowerCase();
     if (message.includes('academic_subjects_name_key')) {
-      return findAcademicSubjectByName(data.name);
+      const conflicted = await findAcademicSubjectByName(data.name);
+      if (!conflicted) {
+        throw error;
+      }
+
+      return updateAcademicSubjectSyncSource(conflicted.id, {
+        name: data.name,
+        sourceCatalogSubjectId: hasSourceCatalogSubjectId ? sourceCatalogSubjectId : conflicted.source_catalog_subject_id,
+      });
     }
 
     throw error;
@@ -745,7 +925,7 @@ async function findTeachingAssignmentByTeacherGroupSubject(teacherId, groupId, s
 
   return db.get(
     `
-    SELECT id, teacher_id, group_id, subject_id, created_at, updated_at
+    SELECT id, teacher_id, group_id, subject_id, source_config_assignment_id, source_academic_year_id, created_at, updated_at
     FROM teaching_assignments
     WHERE teacher_id = ? AND group_id = ? AND subject_id = ?
     LIMIT 1
@@ -754,19 +934,39 @@ async function findTeachingAssignmentByTeacherGroupSubject(teacherId, groupId, s
   );
 }
 
+async function findTeachingAssignmentBySourceConfigAssignmentId(sourceConfigAssignmentId) {
+  const db = await getDb();
+
+  return db.get(
+    `
+    SELECT id, teacher_id, group_id, subject_id, source_config_assignment_id, source_academic_year_id, created_at, updated_at
+    FROM teaching_assignments
+    WHERE source_config_assignment_id = ?
+    LIMIT 1
+  `,
+    [sourceConfigAssignmentId]
+  );
+}
+
 async function createTeachingAssignment(data) {
   const db = await getDb();
   const result = await db.run(
     `
-    INSERT INTO teaching_assignments (teacher_id, group_id, subject_id)
-    VALUES (?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+    INSERT INTO teaching_assignments (teacher_id, group_id, subject_id, source_config_assignment_id, source_academic_year_id)
+    VALUES (?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [data.teacherId, data.groupId, data.subjectId]
+    [
+      data.teacherId,
+      data.groupId,
+      data.subjectId,
+      data.sourceConfigAssignmentId || null,
+      data.sourceAcademicYearId || null,
+    ]
   );
 
   return db.get(
     `
-    SELECT id, teacher_id, group_id, subject_id, created_at, updated_at
+    SELECT id, teacher_id, group_id, subject_id, source_config_assignment_id, source_academic_year_id, created_at, updated_at
     FROM teaching_assignments
     WHERE id = ?
     LIMIT 1
@@ -775,11 +975,69 @@ async function createTeachingAssignment(data) {
   );
 }
 
+async function updateTeachingAssignmentSyncSource(assignmentId, data) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE teaching_assignments
+    SET
+      teacher_id = ?,
+      group_id = ?,
+      subject_id = ?,
+      source_config_assignment_id = ?,
+      source_academic_year_id = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `,
+    [
+      data.teacherId,
+      data.groupId,
+      data.subjectId,
+      data.sourceConfigAssignmentId || null,
+      data.sourceAcademicYearId || null,
+      assignmentId,
+    ]
+  );
+
+  return db.get(
+    `
+    SELECT id, teacher_id, group_id, subject_id, source_config_assignment_id, source_academic_year_id, created_at, updated_at
+    FROM teaching_assignments
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [assignmentId]
+  );
+}
+
 async function ensureTeachingAssignment(data) {
+  const sourceConfigAssignmentId = Number(data.sourceConfigAssignmentId);
+  const hasSourceConfigAssignmentId = Number.isInteger(sourceConfigAssignmentId) && sourceConfigAssignmentId > 0;
+
+  if (hasSourceConfigAssignmentId) {
+    const existingBySource = await findTeachingAssignmentBySourceConfigAssignmentId(sourceConfigAssignmentId);
+    if (existingBySource) {
+      return updateTeachingAssignmentSyncSource(existingBySource.id, {
+        teacherId: data.teacherId,
+        groupId: data.groupId,
+        subjectId: data.subjectId,
+        sourceConfigAssignmentId,
+        sourceAcademicYearId: data.sourceAcademicYearId,
+      });
+    }
+  }
+
   const existing = await findTeachingAssignmentByTeacherGroupSubject(data.teacherId, data.groupId, data.subjectId);
 
   if (existing) {
-    return existing;
+    return updateTeachingAssignmentSyncSource(existing.id, {
+      teacherId: data.teacherId,
+      groupId: data.groupId,
+      subjectId: data.subjectId,
+      sourceConfigAssignmentId: hasSourceConfigAssignmentId ? sourceConfigAssignmentId : existing.source_config_assignment_id,
+      sourceAcademicYearId: data.sourceAcademicYearId || existing.source_academic_year_id || null,
+    });
   }
 
   try {
@@ -787,11 +1045,219 @@ async function ensureTeachingAssignment(data) {
   } catch (error) {
     const message = String(error && error.message ? error.message : '').toLowerCase();
     if (message.includes('teaching_assignments_teacher_id_group_id_subject_id_key')) {
-      return findTeachingAssignmentByTeacherGroupSubject(data.teacherId, data.groupId, data.subjectId);
+      const conflicted = await findTeachingAssignmentByTeacherGroupSubject(data.teacherId, data.groupId, data.subjectId);
+      if (!conflicted) {
+        throw error;
+      }
+
+      return updateTeachingAssignmentSyncSource(conflicted.id, {
+        teacherId: data.teacherId,
+        groupId: data.groupId,
+        subjectId: data.subjectId,
+        sourceConfigAssignmentId: hasSourceConfigAssignmentId ? sourceConfigAssignmentId : conflicted.source_config_assignment_id,
+        sourceAcademicYearId: data.sourceAcademicYearId || conflicted.source_academic_year_id || null,
+      });
     }
 
     throw error;
   }
+}
+
+async function deleteSourceLinkedTeachingAssignmentsExcept(teacherId, sourceConfigAssignmentIds = []) {
+  const db = await getDb();
+  const normalizedIds = [...new Set(
+    sourceConfigAssignmentIds
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  )];
+  const params = [teacherId];
+  const notInClause = normalizedIds.length
+    ? `AND (source_config_assignment_id IS NULL OR source_config_assignment_id NOT IN (${normalizedIds.map(() => '?').join(', ')}))`
+    : '';
+
+  if (normalizedIds.length) {
+    params.push(...normalizedIds);
+  }
+
+  return db.run(
+    `
+    DELETE FROM teaching_assignments
+    WHERE teacher_id = ?
+      AND (source_config_assignment_id IS NOT NULL OR source_academic_year_id IS NOT NULL)
+      ${notInClause}
+  `,
+    params
+  );
+}
+
+async function deleteSourceLinkedTeachingAssignmentsByAcademicYear(academicYearId) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM teaching_assignments
+    WHERE source_academic_year_id = ?
+  `,
+    [academicYearId]
+  );
+}
+
+async function deleteTeachingAssignmentByTeacherGroupAndSubjectLabels(teacherId, levelName, sectionName, subjectName) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM teaching_assignments
+    USING academic_groups, academic_subjects
+    WHERE teaching_assignments.group_id = academic_groups.id
+      AND teaching_assignments.subject_id = academic_subjects.id
+      AND teaching_assignments.teacher_id = ?
+      AND academic_groups.level_name = ?
+      AND academic_groups.section_name = ?
+      AND academic_subjects.name = ?
+  `,
+    [teacherId, levelName, sectionName, subjectName]
+  );
+}
+
+async function deleteSourceLinkedAcademicGroupsWithoutAssignments() {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_groups
+    WHERE source_config_group_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM teaching_assignments
+        WHERE teaching_assignments.group_id = academic_groups.id
+      )
+  `
+  );
+}
+
+async function deleteAcademicGroupByLabelsIfUnused(levelName, sectionName) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_groups
+    WHERE level_name = ?
+      AND section_name = ?
+      AND NOT EXISTS (
+        SELECT 1
+        FROM teaching_assignments
+        WHERE teaching_assignments.group_id = academic_groups.id
+      )
+  `,
+    [levelName, sectionName]
+  );
+}
+
+async function deleteSourceLinkedAcademicSubjectsWithoutAssignments() {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_subjects
+    WHERE source_catalog_subject_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM teaching_assignments
+        WHERE teaching_assignments.subject_id = academic_subjects.id
+      )
+  `
+  );
+}
+
+async function deleteAcademicSubjectByNameIfUnused(name) {
+  const db = await getDb();
+
+  return db.run(
+    `
+    DELETE FROM academic_subjects
+    WHERE name = ?
+      AND NOT EXISTS (
+        SELECT 1
+        FROM teaching_assignments
+        WHERE teaching_assignments.subject_id = academic_subjects.id
+      )
+  `,
+    [name]
+  );
+}
+
+async function relinkOrDeleteStaleSynchronizedTeachingAssignments(teacherId = null) {
+  const db = await getDb();
+  const teacherFilter = Number.isInteger(Number(teacherId)) && Number(teacherId) > 0;
+  const params = [];
+  const teacherClause = teacherFilter ? 'AND ta.teacher_id = ?' : '';
+
+  if (teacherFilter) {
+    params.push(Number(teacherId));
+  }
+
+  await db.run(
+    `
+    WITH candidate_matches AS (
+      SELECT
+        ta.id AS legacy_assignment_id,
+        ata.id AS config_assignment_id,
+        ata.academic_year_id,
+        COUNT(*) OVER (PARTITION BY ta.id) AS match_count,
+        ROW_NUMBER() OVER (
+          PARTITION BY ta.id
+          ORDER BY ata.academic_year_id DESC, ata.id DESC
+        ) AS match_rank
+      FROM teaching_assignments ta
+      INNER JOIN academic_groups ag ON ag.id = ta.group_id
+      INNER JOIN academic_subjects s ON s.id = ta.subject_id
+      INNER JOIN academic_group_subjects ags
+        ON ags.group_id = ag.source_config_group_id
+       AND ags.subject_id = s.source_catalog_subject_id
+      INNER JOIN academic_teacher_assignments ata
+        ON ata.group_subject_id = ags.id
+       AND ata.teacher_id = ta.teacher_id
+      WHERE ta.source_config_assignment_id IS NULL
+        AND ag.source_config_group_id IS NOT NULL
+        AND s.source_catalog_subject_id IS NOT NULL
+        ${teacherClause}
+    )
+    UPDATE teaching_assignments ta
+    SET
+      source_config_assignment_id = candidate_matches.config_assignment_id,
+      source_academic_year_id = candidate_matches.academic_year_id,
+      updated_at = CURRENT_TIMESTAMP
+    FROM candidate_matches
+    WHERE ta.id = candidate_matches.legacy_assignment_id
+      AND candidate_matches.match_count = 1
+      AND candidate_matches.match_rank = 1
+  `,
+    params
+  );
+
+  return db.run(
+    `
+    DELETE FROM teaching_assignments ta
+    USING academic_groups ag, academic_subjects s
+    WHERE ta.group_id = ag.id
+      AND ta.subject_id = s.id
+      AND ta.source_config_assignment_id IS NULL
+      AND ag.source_config_group_id IS NOT NULL
+      AND s.source_catalog_subject_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM academic_group_subjects ags
+        INNER JOIN academic_teacher_assignments ata
+          ON ata.group_subject_id = ags.id
+        WHERE ags.group_id = ag.source_config_group_id
+          AND ags.subject_id = s.source_catalog_subject_id
+          AND ata.teacher_id = ta.teacher_id
+      )
+      ${teacherClause}
+  `,
+    params
+  );
 }
 
 async function replaceGroupStudents(groupId, studentIds = []) {
@@ -852,14 +1318,28 @@ async function updateAttendanceSession(assignmentId, sessionId, data) {
 
 module.exports = {
   findAcademicGroupByLevelAndSection,
+  findAcademicGroupBySourceConfigGroupId,
   createAcademicGroup,
+  updateAcademicGroupSyncSource,
   ensureAcademicGroup,
   findAcademicSubjectByName,
+  findAcademicSubjectBySourceCatalogSubjectId,
   createAcademicSubject,
+  updateAcademicSubjectSyncSource,
   ensureAcademicSubject,
   findTeachingAssignmentByTeacherGroupSubject,
+  findTeachingAssignmentBySourceConfigAssignmentId,
   createTeachingAssignment,
+  updateTeachingAssignmentSyncSource,
   ensureTeachingAssignment,
+  deleteSourceLinkedTeachingAssignmentsExcept,
+  deleteSourceLinkedTeachingAssignmentsByAcademicYear,
+  deleteTeachingAssignmentByTeacherGroupAndSubjectLabels,
+  deleteSourceLinkedAcademicGroupsWithoutAssignments,
+  deleteAcademicGroupByLabelsIfUnused,
+  deleteSourceLinkedAcademicSubjectsWithoutAssignments,
+  deleteAcademicSubjectByNameIfUnused,
+  relinkOrDeleteStaleSynchronizedTeachingAssignments,
   replaceGroupStudents,
   listTeacherGroups,
   listTeacherAssignmentsOverview,

@@ -721,12 +721,64 @@ async function getTeacherCourses(teacherId) {
   return groupTeacherCourses(rows);
 }
 
+async function purgeAcademicConfigYearFromAcademicWorkspace(academicYearId, teacherAssignments = []) {
+  const numericAcademicYearId = Number(academicYearId);
+  const normalizedAssignments = Array.isArray(teacherAssignments) ? teacherAssignments : [];
+  const uniqueGroupKeys = new Set();
+  const uniqueSubjectNames = new Set();
+
+  await academicModel.deleteSourceLinkedTeachingAssignmentsByAcademicYear(numericAcademicYearId);
+
+  for (const row of normalizedAssignments) {
+    const teacherId = Number(row.teacher_id);
+    const levelName = String(row.level_name || '').trim();
+    const groupName = String(row.group_name || '').trim();
+    const subjectName = String(row.subject_name || '').trim();
+
+    if (Number.isInteger(teacherId) && teacherId > 0 && levelName && groupName && subjectName) {
+      await academicModel.deleteTeachingAssignmentByTeacherGroupAndSubjectLabels(
+        teacherId,
+        levelName,
+        groupName,
+        subjectName
+      );
+    }
+
+    if (levelName && groupName) {
+      uniqueGroupKeys.add(`${levelName}\u0000${groupName}`);
+    }
+
+    if (subjectName) {
+      uniqueSubjectNames.add(subjectName);
+    }
+  }
+
+  await academicModel.deleteSourceLinkedAcademicGroupsWithoutAssignments();
+  await academicModel.deleteSourceLinkedAcademicSubjectsWithoutAssignments();
+
+  for (const groupKey of uniqueGroupKeys) {
+    const [levelName, groupName] = groupKey.split('\u0000');
+    await academicModel.deleteAcademicGroupByLabelsIfUnused(levelName, groupName);
+  }
+
+  for (const subjectName of uniqueSubjectNames) {
+    await academicModel.deleteAcademicSubjectByNameIfUnused(subjectName);
+  }
+}
+
 async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
+  await academicModel.relinkOrDeleteStaleSynchronizedTeachingAssignments(teacherId);
+
   const configAssignments = await academicModel.listTeacherAcademicConfigAssignments(teacherId);
   const preferredAcademicYearId = Number(options.academicYearId);
   const hasPreferredAcademicYearId = Number.isInteger(preferredAcademicYearId) && preferredAcademicYearId > 0;
 
   if (!configAssignments.length) {
+    await academicModel.deleteSourceLinkedTeachingAssignmentsExcept(teacherId, []);
+    await academicModel.deleteSourceLinkedAcademicGroupsWithoutAssignments();
+    await academicModel.deleteSourceLinkedAcademicSubjectsWithoutAssignments();
+    await scheduleModel.deleteScheduleBlocksByUser(teacherId);
+
     return {
       academicYearId: hasPreferredAcademicYearId ? preferredAcademicYearId : null,
       synchronizedAssignments: 0,
@@ -746,6 +798,7 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
 
   const groupByConfigGroupId = new Map();
   const subjectByConfigSubjectId = new Map();
+  const desiredConfigAssignmentIds = [];
   let synchronizedAssignments = 0;
 
   for (const row of yearAssignments) {
@@ -758,6 +811,8 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
       legacyGroup = await academicModel.ensureAcademicGroup({
         levelName: row.level_name,
         sectionName: row.group_name,
+        sourceConfigGroupId: configGroupId,
+        sourceAcademicYearId: selectedAcademicYearId,
       });
       groupByConfigGroupId.set(configGroupId, legacyGroup);
     }
@@ -765,6 +820,7 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
     if (!legacySubject) {
       legacySubject = await academicModel.ensureAcademicSubject({
         name: row.subject_name,
+        sourceCatalogSubjectId: configSubjectId,
       });
       subjectByConfigSubjectId.set(configSubjectId, legacySubject);
     }
@@ -773,9 +829,16 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
       teacherId,
       groupId: Number(legacyGroup.id),
       subjectId: Number(legacySubject.id),
+      sourceConfigAssignmentId: Number(row.config_teacher_assignment_id),
+      sourceAcademicYearId: selectedAcademicYearId,
     });
+    desiredConfigAssignmentIds.push(Number(row.config_teacher_assignment_id));
     synchronizedAssignments += 1;
   }
+
+  await academicModel.deleteSourceLinkedTeachingAssignmentsExcept(teacherId, desiredConfigAssignmentIds);
+  await academicModel.deleteSourceLinkedAcademicGroupsWithoutAssignments();
+  await academicModel.deleteSourceLinkedAcademicSubjectsWithoutAssignments();
 
   const activeEnrollments = await academicModel.listActiveAcademicConfigEnrollmentsByYear(selectedAcademicYearId);
   const studentsByConfigGroupId = new Map();
@@ -1287,6 +1350,7 @@ module.exports = {
   buildStudentProfile,
   buildClassReport,
   getTeacherCourses,
+  purgeAcademicConfigYearFromAcademicWorkspace,
   syncAcademicConfigToAcademicWorkspace,
   getTeacherScheduleSummary,
   getTeacherAcademicDashboardData,

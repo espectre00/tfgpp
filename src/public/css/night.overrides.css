@@ -268,6 +268,47 @@
   color: #deebff;
 }
 
+[data-theme='night'] .users-account-summary-avatar {
+  background: linear-gradient(135deg, #2c4268, #36527f);
+  color: #eef4ff;
+}
+
+[data-theme='night'] .users-account-summary-avatar-image {
+  border-color: rgba(121, 168, 255, 0.22);
+  box-shadow: 0 14px 32px rgba(3, 6, 11, 0.34);
+}
+
+[data-theme='night'] .users-account-summary-copy strong,
+[data-theme='night'] .users-account-summary-details dd {
+  color: var(--night-text-1);
+}
+
+[data-theme='night'] .users-account-summary-copy span {
+  color: var(--night-text-3);
+}
+
+[data-theme='night'] .users-account-summary-details {
+  border-top-color: var(--night-line);
+}
+
+[data-theme='night'] .student-registry-page .form-group label {
+  color: var(--night-text-2);
+}
+
+[data-theme='night'] .student-registry-page .form-group input,
+[data-theme='night'] .student-registry-page .form-group select,
+[data-theme='night'] .student-registry-page .form-group textarea,
+[data-theme='night'] .student-registry-page .users-filter-select select {
+  background: rgba(24, 34, 53, 0.92);
+  border-color: rgba(80, 101, 132, 0.78);
+}
+
+[data-theme='night'] .student-registry-page .form-group input::placeholder,
+[data-theme='night'] .student-registry-page .form-group textarea::placeholder {
+  color: var(--night-text-3);
+  opacity: 1;
+}
+
 [data-theme='night'] .calendar-live-toolbar-button.is-active {
   background: #4d74ac;
   border-color: #6e96d0;
@@ -636,9 +677,16 @@
 [data-theme='night'] .calendar-active-filter-chip,
 [data-theme='night'] .calendar-view-pill,
 [data-theme='night'] .badge-calendar {
-  background: var(--night-bg-3);
+  background: transparent;
   border-color: var(--night-line-strong);
   color: var(--night-text-2);
+}
+
+[data-theme='night'] .users-status-chip {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
 [data-theme='night'] .calendar-tab-pill.is-active,
@@ -848,6 +896,52 @@
   --fc-button-active-bg-color: #4d74ac;
   --fc-button-active-border-color: #6e96d0;
   --fc-button-active-text-color: #f3f7ff;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-scrollgrid-section-header > *,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header table,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header-cell {
+  background: #202c42 !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-col-header-cell-cushion {
+  color: #c9d4e8 !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc.fc-theme-standard .fc-scrollgrid,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-view-harness,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-daygrid-body,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-body,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-scroller,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-scrollgrid-section-body table {
+  background: var(--night-bg-1) !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-daygrid-day-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-col-frame {
+  background: #182235 !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-axis-frame,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-timegrid-slot-label-frame {
+  background: #1b263b !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-cell-shaded,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-day-disabled {
+  background: #182235 !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-popover {
+  background: var(--night-bg-1) !important;
+  border-color: var(--night-line) !important;
+  box-shadow: var(--night-shadow) !important;
+}
+
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-popover-title,
+[data-theme='night'] .calendar-live-root-agenda .fc .fc-daygrid-more-link {
+  color: var(--night-text-2) !important;
 }
 
 [data-theme='night'] .calendar-live-root-agenda .fc td.fc-daygrid-day.fc-day-sat,

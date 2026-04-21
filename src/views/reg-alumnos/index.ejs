@@ -1,4 +1,4 @@
-<div class="users-page">
+<div class="users-page student-registry-page">
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Secretaria</span>
@@ -260,8 +260,57 @@
         <div>
           <span class="users-section-kicker">Resumen</span>
           <h3>Registros del curso <%= selectedCourse.name %></h3>
+          <p>Busca rapidamente por nombre, documento, email, grupo o estado antes de revisar o eliminar alumnos.</p>
         </div>
       </div>
+
+      <form method="get" action="/reg-alumnos" class="users-filter-bar student-registry-summary-filters">
+        <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" />
+
+        <div class="users-search-field">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            id="registrySearch"
+            name="search"
+            type="search"
+            value="<%= enrollmentFilters.search || '' %>"
+            placeholder="Buscar alumno, documento, email o grupo"
+          />
+        </div>
+
+        <div class="users-filter-select">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          <select id="registryStatus" name="status">
+            <option value="">Todos los estados</option>
+            <option value="active" <%= enrollmentFilters.status === 'active' ? 'selected' : '' %>>Activa</option>
+            <option value="withdrawn" <%= enrollmentFilters.status === 'withdrawn' ? 'selected' : '' %>>Baja</option>
+            <option value="moved" <%= enrollmentFilters.status === 'moved' ? 'selected' : '' %>>Traslado</option>
+          </select>
+        </div>
+
+        <div class="users-filter-select">
+          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+          <select id="registryGroupId" name="groupId">
+            <option value="">Todos los grupos</option>
+            <% groups.forEach((group) => { %>
+              <option value="<%= group.id %>" <%= Number(enrollmentFilters.groupId) === Number(group.id) ? 'selected' : '' %>>
+                <%= group.stage_name %> - <%= group.level_name %> <%= group.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="users-filter-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+            <span>Filtrar</span>
+          </button>
+          <a class="users-ghost-action" href="/reg-alumnos?courseId=<%= selectedCourse.id %>">
+            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+            <span>Limpiar</span>
+          </a>
+        </div>
+      </form>
 
       <div class="users-table-wrap">
         <table class="users-table">
@@ -272,6 +321,7 @@
               <th>Estado</th>
               <th>Inicio</th>
               <th>Fin</th>
+              <th class="users-table-actions-head">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -287,16 +337,75 @@
                   </td>
                   <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
                   <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
+                  <td>
+                    <div class="users-row-actions">
+                      <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/eliminar">
+                        <button
+                          type="button"
+                          class="users-icon-action users-icon-action-danger"
+                          aria-label="Eliminar alumno <%= row.first_name %> <%= row.last_name %>"
+                          title="Eliminar alumno"
+                          data-student-delete-trigger
+                          data-student-id="<%= row.student_id %>"
+                          data-student-name="<%= row.first_name %> <%= row.last_name %>"
+                          data-course-id="<%= selectedCourse.id %>"
+                          data-search="<%= enrollmentFilters.search || '' %>"
+                          data-status="<%= enrollmentFilters.status || '' %>"
+                          data-group-id="<%= enrollmentFilters.groupId || '' %>"
+                        >
+                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
                 </tr>
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="users-muted-cell">No hay registros de alumnos para este curso.</td>
+                <td colspan="6" class="users-muted-cell">
+                  <%= enrollmentFilters.search || enrollmentFilters.status || enrollmentFilters.groupId
+                    ? 'No hay alumnos que coincidan con los filtros seleccionados.'
+                    : 'No hay registros de alumnos para este curso.' %>
+                </td>
               </tr>
             <% } %>
           </tbody>
         </table>
       </div>
     </section>
+
+    <div class="acfg-confirm-modal is-hidden" data-student-delete-modal hidden>
+      <div class="acfg-confirm-modal-backdrop" data-student-delete-close></div>
+      <div class="acfg-confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="student-delete-title">
+        <button type="button" class="acfg-confirm-modal-close" aria-label="Cerrar" data-student-delete-close>
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+
+        <p class="users-section-kicker">Accion irreversible</p>
+        <h3 id="student-delete-title">Eliminar alumno</h3>
+        <p>
+          Vas a eliminar a <strong data-student-delete-student-name>-</strong>. Tambien se eliminaran sus matriculas y
+          registros dependientes. Esta accion no se puede deshacer.
+        </p>
+
+        <form method="post" action="" data-student-delete-form>
+          <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" data-student-delete-course-id />
+          <input type="hidden" name="search" value="<%= enrollmentFilters.search || '' %>" data-student-delete-search />
+          <input type="hidden" name="status" value="<%= enrollmentFilters.status || '' %>" data-student-delete-status />
+          <input type="hidden" name="groupId" value="<%= enrollmentFilters.groupId || '' %>" data-student-delete-group-id />
+
+          <div class="acfg-confirm-modal-actions">
+            <button type="button" class="users-ghost-action" data-student-delete-close>
+              <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+              <span>Cancelar</span>
+            </button>
+            <button type="submit" class="users-danger-action" data-student-delete-confirm disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+              <span data-student-delete-confirm-label>Confirmar en 5 s</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   <% } %>
 </div>

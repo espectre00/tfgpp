@@ -18,6 +18,14 @@ function renderUserNotFound(res) {
   });
 }
 
+function isUsersRoleConstraintError(error) {
+  const message = String(error && error.message ? error.message : '').toLowerCase();
+  return (
+    Boolean(error && error.code === '23514') &&
+    (String(error.constraint || '') === 'users_role_check' || message.includes('users_role_check'))
+  );
+}
+
 function renderUserCreate(res, values, fieldErrors) {
   return res.status(422).render('users/new', {
     pageTitle: 'Nuevo usuario',
@@ -182,12 +190,26 @@ async function updateUser(req, res, next) {
         fullName: data.fullName,
         username: data.username,
         email: data.email,
+        role: data.role,
       };
     }
 
     req.flash('success', 'El usuario se ha actualizado correctamente.');
     return res.redirect('/usuarios');
   } catch (error) {
+    if (isUsersRoleConstraintError(error)) {
+      const userId = parseUserId(req.params.id);
+      const user = userId ? await userService.getUserById(userId) : null;
+
+      if (user) {
+        return renderUserEdit(res, user, userService.getUserFormValues(req.body), {
+          role: {
+            msg: 'La base de datos no admite todavia el rol seleccionado. Aplica la migracion de roles y vuelve a intentarlo.',
+          },
+        });
+      }
+    }
+
     return next(error);
   }
 }

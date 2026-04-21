@@ -3059,7 +3059,7 @@ code {
 .alerts-stack {
   display: grid;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .alert {
