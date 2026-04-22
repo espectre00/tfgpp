@@ -5,6 +5,11 @@ const { requireAuth } = require('../middleware/auth.middleware');
 const {
   createPrivateConversationValidator,
   createGroupConversationValidator,
+  updateGroupConversationValidator,
+  addGroupParticipantsValidator,
+  removeGroupParticipantValidator,
+  updateGroupAdminValidator,
+  transferGroupOwnershipValidator,
   sendMessageValidator,
 } = require('../validators/chat.validators');
 
@@ -19,6 +24,32 @@ router.post('/mensajeria/privado', createPrivateConversationValidator, chatContr
 router.get('/mensajeria/grupos/nuevo', chatController.showNewGroup);
 router.post('/mensajeria/grupos', createGroupConversationValidator, chatController.createGroup);
 router.get('/mensajeria/:id', chatController.showConversation);
+router.post('/mensajeria/:id/archivar', chatController.archiveConversation);
+router.post('/mensajeria/:id/desarchivar', chatController.unarchiveConversation);
+router.post('/mensajeria/:id/grupo', updateGroupConversationValidator, chatController.updateGroup);
+router.post('/mensajeria/:id/participantes', addGroupParticipantsValidator, chatController.addGroupParticipants);
+router.post(
+  '/mensajeria/:id/participantes/:userId/eliminar',
+  removeGroupParticipantValidator,
+  chatController.removeGroupParticipant
+);
+router.post(
+  '/mensajeria/:id/participantes/:userId/admin',
+  updateGroupAdminValidator,
+  chatController.promoteGroupAdmin
+);
+router.post(
+  '/mensajeria/:id/participantes/:userId/admin/eliminar',
+  updateGroupAdminValidator,
+  chatController.revokeGroupAdmin
+);
+router.post(
+  '/mensajeria/:id/propiedad',
+  transferGroupOwnershipValidator,
+  chatController.transferGroupOwnership
+);
+router.post('/mensajeria/:id/cerrar', chatController.closeGroup);
+router.post('/mensajeria/:id/reabrir', chatController.reopenGroup);
 router.post('/mensajeria/:id/mensajes', sendMessageValidator, chatController.sendMessage);
 
 module.exports = router;

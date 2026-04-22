@@ -103,19 +103,147 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  window.setTimeout(() => {
-    document.querySelectorAll('.alert').forEach((element) => {
-      element.style.opacity = '0';
-      element.style.transform = 'translateY(-4px)';
-      element.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+  const dismissAlertElement = (element) => {
+    if (!(element instanceof HTMLElement) || element.dataset.closing === '1') {
+      return;
+    }
 
-      window.setTimeout(() => {
-        element.remove();
-      }, 200);
+    element.dataset.closing = '1';
+    element.style.opacity = '0';
+    element.style.transform = 'translateY(-4px)';
+    element.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+
+    window.setTimeout(() => {
+      element.remove();
+    }, 200);
+  };
+
+  document.querySelectorAll('[data-alert-dismiss]').forEach((button) => {
+    button.addEventListener('click', () => {
+      dismissAlertElement(button.closest('[data-alert]'));
     });
-  }, 4000);
+  });
+
+  window.setTimeout(() => {
+    document.querySelectorAll('[data-alert]').forEach((element) => {
+      if (element.dataset.alertPersistent === 'true') {
+        return;
+      }
+
+      dismissAlertElement(element);
+    });
+  }, 5000);
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const messagingFilterDisclosures = Array.from(document.querySelectorAll('[data-messaging-filters-disclosure]'));
+
+  const syncMessagingFiltersDisclosure = (disclosure) => {
+    if (!(disclosure instanceof HTMLDetailsElement)) {
+      return;
+    }
+
+    const summary = disclosure.querySelector('[data-messaging-filters-summary]');
+    const panel = disclosure.querySelector('[data-messaging-filters-panel]');
+    if (!(summary instanceof HTMLElement) || !(panel instanceof HTMLElement)) {
+      return;
+    }
+
+    summary.setAttribute('aria-expanded', disclosure.open ? 'true' : 'false');
+
+    if (prefersReducedMotion) {
+      panel.style.height = disclosure.open ? 'auto' : '0px';
+      panel.style.opacity = disclosure.open ? '1' : '0';
+      return;
+    }
+
+    if (disclosure.open) {
+      panel.style.height = 'auto';
+      panel.style.opacity = '1';
+      return;
+    }
+
+    panel.style.height = '0px';
+    panel.style.opacity = '0';
+  };
+
+  messagingFilterDisclosures.forEach((disclosure) => {
+    const summary = disclosure.querySelector('[data-messaging-filters-summary]');
+    const panel = disclosure.querySelector('[data-messaging-filters-panel]');
+    if (!(disclosure instanceof HTMLDetailsElement) || !(summary instanceof HTMLElement) || !(panel instanceof HTMLElement)) {
+      return;
+    }
+
+    syncMessagingFiltersDisclosure(disclosure);
+
+    disclosure.addEventListener('toggle', () => {
+      if (disclosure.dataset.animating === '1') {
+        return;
+      }
+
+      syncMessagingFiltersDisclosure(disclosure);
+    });
+
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+
+      if (disclosure.dataset.animating === '1') {
+        return;
+      }
+
+      const isOpening = !disclosure.open;
+      disclosure.dataset.animating = '1';
+      disclosure.classList.toggle('is-opening', isOpening);
+      disclosure.classList.toggle('is-closing', !isOpening);
+
+      if (isOpening) {
+        disclosure.open = true;
+        summary.setAttribute('aria-expanded', 'true');
+        panel.style.height = '0px';
+        panel.style.opacity = '0';
+
+        window.requestAnimationFrame(() => {
+          panel.style.height = `${panel.scrollHeight}px`;
+          panel.style.opacity = '1';
+        });
+      } else {
+        summary.setAttribute('aria-expanded', 'false');
+        panel.style.height = `${panel.offsetHeight}px`;
+        panel.style.opacity = '1';
+
+        window.requestAnimationFrame(() => {
+          panel.style.height = '0px';
+          panel.style.opacity = '0';
+        });
+      }
+
+      const finishAnimation = (transitionEvent) => {
+        if (transitionEvent.propertyName !== 'height') {
+          return;
+        }
+
+        panel.removeEventListener('transitionend', finishAnimation);
+        disclosure.dataset.animating = '0';
+        disclosure.classList.remove('is-opening', 'is-closing');
+
+        if (isOpening) {
+          panel.style.height = 'auto';
+          panel.style.opacity = '1';
+          return;
+        }
+
+        disclosure.open = false;
+        panel.style.height = '0px';
+        panel.style.opacity = '0';
+      };
+
+      panel.addEventListener('transitionend', finishAnimation);
+    });
+  });
 
   if (document.querySelector('.messaging-page')) {
     const updateMessagingViewportClass = () => {
@@ -743,6 +871,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebarMessagesLink = document.querySelector('[data-sidebar-messages-link]');
   let sidebarUnreadBadge = document.querySelector('[data-sidebar-unread-badge]');
   const conversationList = document.querySelector('[data-conversation-list]');
+  const currentConversationView = conversationList ? String(conversationList.dataset.conversationView || 'activas') : 'activas';
+  const currentConversationSearch = conversationList ? String(conversationList.dataset.conversationSearch || '').trim() : '';
+  const currentConversationTypeFilter = conversationList ? String(conversationList.dataset.conversationType || 'all') : 'all';
+  const currentConversationUnreadOnly = conversationList ? String(conversationList.dataset.conversationUnreadOnly || '0') === '1' : false;
+  const hasConversationListFilters = Boolean(currentConversationSearch) || currentConversationTypeFilter !== 'all' || currentConversationUnreadOnly;
   const conversationCount = document.querySelector('[data-conversation-count]');
   const conversationEmptyState = document.querySelector('[data-conversation-empty]');
   const messageThread = document.querySelector('[data-message-thread]');
@@ -861,13 +994,15 @@ document.addEventListener('DOMContentLoaded', () => {
       lastMessageCreatedAt: rawConversation.lastMessageCreatedAt || rawConversation.last_message_created_at || rawConversation.createdAt || rawConversation.created_at || null,
       createdAt: rawConversation.createdAt || rawConversation.created_at || null,
       unreadCount: Number.isInteger(unreadCount) ? unreadCount : 0,
+      isClosed: rawConversation.isClosed === true || rawConversation.is_closed === true,
+      archivedAt: rawConversation.archivedAt || rawConversation.archived_at || null,
     };
   };
 
   const getConversationMetaLabel = (conversation) => {
     if (conversation.type === 'group') {
       const count = Number.isInteger(conversation.participantCount) ? conversation.participantCount : 0;
-      return `Grupo · ${count} miembros`;
+      return `Grupo · ${count} miembros${conversation.isClosed ? ' · Cerrado' : ''}`;
     }
 
     return 'Chat privado';
@@ -1015,7 +1150,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const createConversationCardElement = (conversation) => {
     const card = document.createElement('a');
     card.className = 'messaging-conversation-card';
-    card.href = `/mensajeria/${conversation.id}`;
+    card.href = currentConversationView === 'archivadas' ? `/mensajeria/${conversation.id}?view=archivadas` : `/mensajeria/${conversation.id}`;
     card.dataset.conversationId = String(conversation.id);
 
     if (Number.isInteger(activeConversationId) && conversation.id === activeConversationId) {
@@ -1074,8 +1209,22 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (hasConversationListFilters) {
+      return;
+    }
+
     const conversation = normalizeRealtimeConversation(rawConversation);
     if (!conversation) {
+      return;
+    }
+
+    if (currentConversationView === 'activas' && conversation.archivedAt) {
+      removeConversationCard(conversation.id);
+      return;
+    }
+
+    if (currentConversationView === 'archivadas' && !conversation.archivedAt) {
+      removeConversationCard(conversation.id);
       return;
     }
 
@@ -1095,8 +1244,35 @@ document.addEventListener('DOMContentLoaded', () => {
     syncSidebarUnreadBadgeFromConversationList();
   };
 
+  const removeConversationCard = (conversationIdValue) => {
+    if (!conversationList) {
+      return;
+    }
+
+    if (hasConversationListFilters) {
+      return;
+    }
+
+    const conversationId = Number.parseInt(String(conversationIdValue || ''), 10);
+    if (!Number.isInteger(conversationId)) {
+      return;
+    }
+
+    const card = conversationList.querySelector(`[data-conversation-id="${conversationId}"]`);
+    if (card && card.parentElement) {
+      card.remove();
+    }
+
+    refreshConversationCount();
+    syncSidebarUnreadBadgeFromConversationList();
+  };
+
   const touchConversationCardWithMessage = (message) => {
     if (!conversationList || !message) {
+      return;
+    }
+
+    if (hasConversationListFilters) {
       return;
     }
 
@@ -1339,6 +1515,26 @@ document.addEventListener('DOMContentLoaded', () => {
       userChannel.bind('conversation:new', (payload) => {
         upsertConversationCard(payload && payload.conversation ? payload.conversation : null);
         refreshSidebarUnreadBadgeFromServer();
+      });
+      userChannel.bind('conversation:updated', (payload) => {
+        const conversation = payload && payload.conversation ? payload.conversation : null;
+        upsertConversationCard(conversation);
+        refreshSidebarUnreadBadgeFromServer();
+
+        const normalizedConversation = normalizeRealtimeConversation(conversation);
+        if (normalizedConversation && Number.isInteger(activeConversationId) && normalizedConversation.id === activeConversationId) {
+          window.location.reload();
+        }
+      });
+      userChannel.bind('conversation:removed', (payload) => {
+        const conversationId = payload && (payload.conversationId || payload.conversation_id);
+        removeConversationCard(conversationId);
+        refreshSidebarUnreadBadgeFromServer();
+
+        const numericConversationId = Number.parseInt(String(conversationId || ''), 10);
+        if (Number.isInteger(activeConversationId) && numericConversationId === activeConversationId) {
+          window.location.href = '/mensajeria';
+        }
       });
 
       window.addEventListener('beforeunload', () => {

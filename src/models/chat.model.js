@@ -17,9 +17,49 @@ function isUniqueViolation(error) {
   return error && (error.code === '23505' || String(error.message || '').includes('UNIQUE'));
 }
 
-async function listUserConversations(userId) {
+async function listUserConversations(userId, options = {}) {
   const db = await getDb();
   const unreadComparison = getUnreadComparisonCondition(db);
+  const archivedOnly = options.archivedOnly === true;
+  const clauses = ['conversation_participants.user_id = ?', `conversation_participants.archived_at IS ${archivedOnly ? 'NOT ' : ''}NULL`];
+  const params = [userId];
+
+  if (options.type === 'group' || options.type === 'private') {
+    clauses.push('conversations.type = ?');
+    params.push(options.type);
+  }
+
+  if (options.unreadOnly) {
+    clauses.push(`EXISTS (
+      SELECT 1
+      FROM messages AS unread_messages
+      WHERE unread_messages.conversation_id = conversations.id
+        AND unread_messages.sender_id != ?
+        AND ${unreadComparison.replace(/messages\./g, 'unread_messages.')}
+    )`);
+    params.push(userId);
+  }
+
+  if (options.search) {
+    const searchTerm = `%${String(options.search).trim()}%`;
+    clauses.push(`(
+      (conversations.type = 'group' AND LOWER(COALESCE(conversations.name, '')) LIKE LOWER(?))
+      OR
+      (conversations.type = 'private' AND EXISTS (
+        SELECT 1
+        FROM conversation_participants AS search_participants
+        INNER JOIN users AS search_users ON search_users.id = search_participants.user_id
+        WHERE search_participants.conversation_id = conversations.id
+          AND search_participants.user_id != ?
+          AND (
+            LOWER(search_users.full_name) LIKE LOWER(?)
+            OR LOWER(search_users.username) LIKE LOWER(?)
+            OR LOWER(search_users.email) LIKE LOWER(?)
+          )
+      ))
+    )`);
+    params.push(searchTerm, userId, searchTerm, searchTerm, searchTerm);
+  }
 
   return db.all(
     `
@@ -31,6 +71,9 @@ async function listUserConversations(userId) {
       conversations.created_at,
       conversations.updated_at,
       conversations.last_message_at,
+      conversations.is_closed,
+      conversation_participants.is_admin AS current_user_is_admin,
+      conversation_participants.archived_at,
       CASE
         WHEN conversations.type = 'group' THEN conversations.name
         ELSE (
@@ -88,10 +131,10 @@ async function listUserConversations(userId) {
     FROM conversations
     INNER JOIN conversation_participants
       ON conversation_participants.conversation_id = conversations.id
-    WHERE conversation_participants.user_id = ?
+    WHERE ${clauses.join('\n      AND ')}
     ORDER BY COALESCE(conversations.last_message_at, conversations.created_at) DESC, conversations.id DESC
   `,
-    [userId, userId, userId, userId]
+    [userId, userId, userId, ...params]
   );
 }
 
@@ -109,6 +152,9 @@ async function findConversationByIdForUser(conversationId, userId) {
       conversations.created_at,
       conversations.updated_at,
       conversations.last_message_at,
+      conversations.is_closed,
+      conversation_participants.is_admin AS current_user_is_admin,
+      conversation_participants.archived_at,
       CASE
         WHEN conversations.type = 'group' THEN conversations.name
         ELSE (
@@ -166,6 +212,8 @@ async function listConversationParticipants(conversationId) {
   return db.all(
     `
     SELECT users.id, users.full_name, users.username, users.email, users.role,
+      conversation_participants.is_admin,
+      conversation_participants.joined_at,
       CASE
         WHEN users.profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
@@ -187,6 +235,7 @@ async function listConversationMessages(conversationId) {
     SELECT
       messages.id,
       messages.content,
+      messages.message_type,
       messages.created_at,
       messages.sender_id,
       users.full_name AS sender_name,
@@ -213,6 +262,7 @@ async function countUserConversationsWithUnread(userId) {
     SELECT COUNT(*) AS unread_conversations_count
     FROM conversation_participants
     WHERE conversation_participants.user_id = ?
+      AND conversation_participants.archived_at IS NULL
       AND EXISTS (
         SELECT 1
         FROM messages
@@ -241,6 +291,8 @@ async function findConversationInboxItemForUser(conversationId, userId) {
       conversations.created_at,
       conversations.updated_at,
       conversations.last_message_at,
+      conversations.is_closed,
+      conversation_participants.is_admin AS current_user_is_admin,
       CASE
         WHEN conversations.type = 'group' THEN conversations.name
         ELSE (
@@ -322,6 +374,22 @@ async function listConversationRecipientIds(conversationId, excludeUserId) {
   return rows.map((row) => row.user_id);
 }
 
+async function listConversationParticipantIds(conversationId) {
+  const db = await getDb();
+
+  const rows = await db.all(
+    `
+    SELECT user_id
+    FROM conversation_participants
+    WHERE conversation_id = ?
+    ORDER BY user_id ASC
+  `,
+    [conversationId]
+  );
+
+  return rows.map((row) => row.user_id);
+}
+
 async function findMessageByIdForConversation(messageId, conversationId) {
   const db = await getDb();
 
@@ -331,6 +399,7 @@ async function findMessageByIdForConversation(messageId, conversationId) {
       messages.id,
       messages.conversation_id,
       messages.content,
+      messages.message_type,
       messages.created_at,
       messages.sender_id,
       users.full_name AS sender_name,
@@ -437,10 +506,10 @@ async function createGroupConversation(name, creatorId, memberIds) {
     for (const userId of uniqueMembers) {
       await transactionDb.run(
         `
-        INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
-        VALUES (?, ?, CURRENT_TIMESTAMP)
+        INSERT INTO conversation_participants (conversation_id, user_id, last_read_at, is_admin)
+        VALUES (?, ?, CURRENT_TIMESTAMP, ?)
       `,
-        [conversationId, userId]
+        [conversationId, userId, userId === creatorId]
       );
     }
 
@@ -448,16 +517,179 @@ async function createGroupConversation(name, creatorId, memberIds) {
   });
 }
 
-async function insertMessage(conversationId, senderId, content) {
+async function renameGroupConversation(conversationId, name) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversations
+    SET
+      name = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+      AND type = 'group'
+  `,
+    [name, conversationId]
+  );
+}
+
+async function addConversationParticipants(conversationId, userIds = []) {
+  const db = await getDb();
+  const uniqueUserIds = [...new Set((Array.isArray(userIds) ? userIds : []).map(Number).filter(Number.isInteger))];
+
+  if (!uniqueUserIds.length) {
+    return;
+  }
+
+  await db.transaction(async (transactionDb) => {
+    for (const userId of uniqueUserIds) {
+      await transactionDb.run(
+        `
+        INSERT INTO conversation_participants (conversation_id, user_id, last_read_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT (conversation_id, user_id) DO NOTHING
+      `,
+        [conversationId, userId]
+      );
+    }
+
+    await transactionDb.run(
+      `
+      UPDATE conversations
+      SET updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND type = 'group'
+    `,
+      [conversationId]
+    );
+  });
+}
+
+async function removeConversationParticipant(conversationId, userId) {
+  const db = await getDb();
+
+  await db.transaction(async (transactionDb) => {
+    await transactionDb.run(
+      `
+      DELETE FROM conversation_participants
+      WHERE conversation_id = ?
+        AND user_id = ?
+    `,
+      [conversationId, userId]
+    );
+
+    await transactionDb.run(
+      `
+      UPDATE conversations
+      SET updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND type = 'group'
+    `,
+      [conversationId]
+    );
+  });
+}
+
+async function setConversationParticipantAdminStatus(conversationId, userId, isAdmin) {
+  const db = await getDb();
+
+  await db.transaction(async (transactionDb) => {
+    await transactionDb.run(
+      `
+      UPDATE conversation_participants
+      SET is_admin = ?
+      WHERE conversation_id = ?
+        AND user_id = ?
+    `,
+      [Boolean(isAdmin), conversationId, userId]
+    );
+
+    await transactionDb.run(
+      `
+      UPDATE conversations
+      SET updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND type = 'group'
+    `,
+      [conversationId]
+    );
+  });
+}
+
+async function transferConversationOwnership(conversationId, nextOwnerId) {
+  const db = await getDb();
+
+  await db.transaction(async (transactionDb) => {
+    await transactionDb.run(
+      `
+      UPDATE conversation_participants
+      SET is_admin = true
+      WHERE conversation_id = ?
+        AND user_id = ?
+    `,
+      [conversationId, nextOwnerId]
+    );
+
+    await transactionDb.run(
+      `
+      UPDATE conversations
+      SET
+        created_by = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND type = 'group'
+    `,
+      [nextOwnerId, conversationId]
+    );
+  });
+}
+
+async function closeConversation(conversationId, closedByUserId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversations
+    SET
+      is_closed = true,
+      closed_at = CURRENT_TIMESTAMP,
+      closed_by = ?,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+      AND type = 'group'
+  `,
+    [closedByUserId, conversationId]
+  );
+}
+
+async function reopenConversation(conversationId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversations
+    SET
+      is_closed = false,
+      closed_at = NULL,
+      closed_by = NULL,
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+      AND type = 'group'
+  `,
+    [conversationId]
+  );
+}
+
+async function insertMessageRecord(conversationId, senderId, content, messageType = 'user') {
   const db = await getDb();
 
   return db.transaction(async (transactionDb) => {
     const messageResult = await transactionDb.run(
       `
-      INSERT INTO messages (conversation_id, sender_id, content)
-      VALUES (?, ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
+      INSERT INTO messages (conversation_id, sender_id, content, message_type)
+      VALUES (?, ?, ?, ?)${transactionDb.dialect === 'postgres' ? ' RETURNING id' : ''}
     `,
-      [conversationId, senderId, content]
+      [conversationId, senderId, content, messageType]
     );
 
     await transactionDb.run(
@@ -484,6 +716,14 @@ async function insertMessage(conversationId, senderId, content) {
   });
 }
 
+async function insertMessage(conversationId, senderId, content) {
+  return insertMessageRecord(conversationId, senderId, content, 'user');
+}
+
+async function insertSystemMessage(conversationId, senderId, content) {
+  return insertMessageRecord(conversationId, senderId, content, 'system');
+}
+
 async function markConversationAsRead(conversationId, userId) {
   const db = await getDb();
 
@@ -491,6 +731,32 @@ async function markConversationAsRead(conversationId, userId) {
     `
     UPDATE conversation_participants
     SET last_read_at = CURRENT_TIMESTAMP
+    WHERE conversation_id = ? AND user_id = ?
+  `,
+    [conversationId, userId]
+  );
+}
+
+async function archiveConversationForUser(conversationId, userId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversation_participants
+    SET archived_at = CURRENT_TIMESTAMP
+    WHERE conversation_id = ? AND user_id = ?
+  `,
+    [conversationId, userId]
+  );
+}
+
+async function unarchiveConversationForUser(conversationId, userId) {
+  const db = await getDb();
+
+  await db.run(
+    `
+    UPDATE conversation_participants
+    SET archived_at = NULL
     WHERE conversation_id = ? AND user_id = ?
   `,
     [conversationId, userId]
@@ -506,9 +772,20 @@ module.exports = {
   listConversationParticipants,
   listConversationMessages,
   listConversationRecipientIds,
+  listConversationParticipantIds,
   findMessageByIdForConversation,
   createPrivateConversation,
   createGroupConversation,
+  renameGroupConversation,
+  addConversationParticipants,
+  removeConversationParticipant,
+  setConversationParticipantAdminStatus,
+  transferConversationOwnership,
+  closeConversation,
+  reopenConversation,
   insertMessage,
+  insertSystemMessage,
   markConversationAsRead,
+  archiveConversationForUser,
+  unarchiveConversationForUser,
 };

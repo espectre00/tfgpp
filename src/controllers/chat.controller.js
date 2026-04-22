@@ -7,9 +7,32 @@ function getFieldErrors(req) {
   return validationResult(req).mapped();
 }
 
+function getSingleFieldError(error) {
+  if (!error || !error.field) {
+    return {};
+  }
+
+  return {
+    [error.field]: { msg: error.message },
+  };
+}
+
 function parseConversationId(value) {
   const id = Number.parseInt(value, 10);
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function parseUserId(value) {
+  const id = Number.parseInt(value, 10);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function isValidationError(error) {
+  return Boolean(error && error.isValidationError);
+}
+
+function isForbiddenError(error) {
+  return Boolean(error && error.statusCode === 403);
 }
 
 function renderChatNotFound(res) {
@@ -18,20 +41,77 @@ function renderChatNotFound(res) {
   });
 }
 
-function renderMessagingView(res, data) {
-  return res.render('messages/index', {
+function renderMessagingView(res, data, statusCode = 200) {
+  return res.status(statusCode).render('messages/index', {
     pageTitle: 'Mensajeria interna',
     conversations: data.conversations,
+    conversationFilters: data.conversationFilters || chatService.normalizeConversationFilters({}),
+    conversationListQuery: data.conversationListQuery || '',
     activeConversation: data.activeConversation || null,
     participants: data.participants || [],
     messages: data.messages || [],
     messageValues: data.messageValues || chatService.getMessageFormValues(),
     messageErrors: data.messageErrors || {},
+    currentConversationView: data.currentConversationView || 'activas',
+    canManageGroup: Boolean(data.canManageGroup),
+    addableUsers: data.addableUsers || [],
+    groupValues:
+      data.groupValues || chatService.getGroupConversationFormValues(data.activeConversation || {}),
+    groupErrors: data.groupErrors || {},
+    participantValues: data.participantValues || chatService.getGroupParticipantFormValues(),
+    participantErrors: data.participantErrors || {},
   });
 }
 
 function wantsJson(req) {
   return req.xhr || req.headers.accept === 'application/json' || String(req.headers.accept || '').includes('application/json');
+}
+
+function getConversationListView(req) {
+  return chatService.normalizeConversationListView(req.query.view);
+}
+
+function getConversationFilters(req) {
+  return chatService.normalizeConversationFilters(req.query);
+}
+
+function buildMessagingListQuery(view, filters = {}) {
+  const query = new URLSearchParams();
+
+  if (view === 'archivadas') {
+    query.set('view', 'archivadas');
+  }
+
+  if (filters.search) {
+    query.set('search', filters.search);
+  }
+
+  if (filters.type && filters.type !== 'all') {
+    query.set('type', filters.type);
+  }
+
+  if (filters.unreadOnly) {
+    query.set('unreadOnly', '1');
+  }
+
+  return query.toString();
+}
+
+function buildFlashAction(label, href, method = 'get', fields = {}) {
+  return {
+    label,
+    href,
+    method,
+    fields,
+  };
+}
+
+function buildFlashMessage(title, message, action = null) {
+  return {
+    title,
+    message,
+    action,
+  };
 }
 
 function mapConversationForRealtime(conversation) {
@@ -53,15 +133,152 @@ function mapConversationForRealtime(conversation) {
     lastMessageContent: conversation.last_message_content,
     lastMessageCreatedAt: conversation.last_message_created_at,
     unreadCount: conversation.unread_count,
+    isClosed: Boolean(conversation.is_closed),
+    archivedAt: conversation.archived_at || null,
   };
+}
+
+async function publishConversationEventToUsers(userIds, eventName, conversationId) {
+  if (!Array.isArray(userIds) || !userIds.length) {
+    return;
+  }
+
+  const recipientInboxItems = await Promise.all(
+    userIds.map((userId) => chatService.getConversationInboxItem(conversationId, userId))
+  );
+
+  await Promise.all(
+    recipientInboxItems.map(async (recipientInboxItem, index) => {
+      if (!recipientInboxItem) {
+        return;
+      }
+
+      try {
+        await realtimeService.publishToUsers([userIds[index]], eventName, {
+          conversation: mapConversationForRealtime(recipientInboxItem),
+        });
+      } catch (publishError) {
+        console.warn(`No se pudo publicar el evento realtime ${eventName}:`, publishError.message || publishError);
+      }
+    })
+  );
+}
+
+async function publishConversationRemoved(userIds, conversationId) {
+  if (!Array.isArray(userIds) || !userIds.length) {
+    return;
+  }
+
+  try {
+    await realtimeService.publishToUsers(userIds, 'conversation:removed', {
+      conversationId,
+    });
+  } catch (publishError) {
+    console.warn('No se pudo publicar el evento realtime de conversacion eliminada:', publishError.message || publishError);
+  }
+}
+
+async function getConversationRenderData(
+  conversationId,
+  currentUserId,
+  currentConversationView = 'activas',
+  currentConversationFilters = chatService.normalizeConversationFilters({})
+) {
+  const thread = await chatService.getConversationThread(conversationId, currentUserId);
+
+  if (!thread) {
+    return null;
+  }
+
+  const effectiveConversationView = thread.conversation.archived_at ? 'archivadas' : currentConversationView;
+  const effectiveConversationFilters = effectiveConversationView === 'archivadas'
+    ? { ...currentConversationFilters, unreadOnly: false }
+    : currentConversationFilters;
+  const conversations = await chatService.getConversationList(currentUserId, {
+    archivedOnly: effectiveConversationView === 'archivadas',
+    type: effectiveConversationFilters.type,
+    search: effectiveConversationFilters.search,
+    unreadOnly: effectiveConversationFilters.unreadOnly,
+  });
+  const canManageGroup = chatService.canManageGroupConversation(thread.conversation, currentUserId);
+  const addableUsers = canManageGroup ? await chatService.getAddableGroupUsers(conversationId, currentUserId) : [];
+
+  return {
+    conversations,
+    activeConversation: thread.conversation,
+    participants: thread.participants,
+    messages: thread.messages,
+    canManageGroup,
+    addableUsers,
+    currentConversationView: effectiveConversationView,
+    conversationFilters: effectiveConversationFilters,
+    conversationListQuery: buildMessagingListQuery(effectiveConversationView, effectiveConversationFilters),
+  };
+}
+
+async function renderConversationPage(
+  req,
+  res,
+  conversationId,
+  {
+    messageValues,
+    messageErrors,
+    groupValues,
+    groupErrors,
+    participantValues,
+    participantErrors,
+  } = {},
+  statusCode = 200
+) {
+  const data = await getConversationRenderData(
+    conversationId,
+    req.session.user.id,
+    getConversationListView(req),
+    getConversationFilters(req)
+  );
+
+  if (!data) {
+    return renderChatNotFound(res);
+  }
+
+  res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(req.session.user.id);
+
+  return renderMessagingView(
+    res,
+    {
+      ...data,
+      messageValues,
+      messageErrors,
+      groupValues,
+      groupErrors,
+      participantValues,
+      participantErrors,
+      currentConversationView: data.currentConversationView,
+      conversationFilters: data.conversationFilters,
+      conversationListQuery: data.conversationListQuery,
+    },
+    statusCode
+  );
 }
 
 async function listMessaging(req, res, next) {
   try {
-    const conversations = await chatService.getConversationList(req.session.user.id);
+    const currentConversationView = getConversationListView(req);
+    const conversationFilters = currentConversationView === 'archivadas'
+      ? { ...getConversationFilters(req), unreadOnly: false }
+      : getConversationFilters(req);
+    const conversations = await chatService.getConversationList(req.session.user.id, {
+      archivedOnly: currentConversationView === 'archivadas',
+      type: conversationFilters.type,
+      search: conversationFilters.search,
+      unreadOnly: conversationFilters.unreadOnly,
+    });
 
     return renderMessagingView(res, {
       conversations,
+      currentConversationView,
+      conversationFilters,
+      conversationListQuery: buildMessagingListQuery(currentConversationView, conversationFilters),
     });
   } catch (error) {
     return next(error);
@@ -76,22 +293,78 @@ async function showConversation(req, res, next) {
       return renderChatNotFound(res);
     }
 
-    const thread = await chatService.getConversationThread(conversationId, req.session.user.id);
+    return renderConversationPage(req, res, conversationId);
+  } catch (error) {
+    return next(error);
+  }
+}
 
-    if (!thread) {
+async function archiveConversation(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
       return renderChatNotFound(res);
     }
 
-    const conversations = await chatService.getConversationList(req.session.user.id);
-    res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(req.session.user.id);
+    const result = await chatService.archiveConversationForUser(conversationId, req.session.user.id);
 
-    return renderMessagingView(res, {
-      conversations,
-      activeConversation: thread.conversation,
-      participants: thread.participants,
-      messages: thread.messages,
-    });
+    if (!result) {
+      return renderChatNotFound(res);
+    }
+
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Conversacion archivada',
+        'Solo se ha ocultado para ti. El resto de participantes sigue viendola y puedes recuperarla cuando quieras.',
+        buildFlashAction('Deshacer', `/mensajeria/${conversationId}/desarchivar`, 'post')
+      )
+    );
+    return res.redirect('/mensajeria');
   } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (isValidationError(error) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function unarchiveConversation(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const result = await chatService.unarchiveConversationForUser(conversationId, req.session.user.id);
+
+    if (!result) {
+      return renderChatNotFound(res);
+    }
+
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Conversacion reactivada',
+        'El chat vuelve a tu bandeja activa y ya puedes escribir o gestionarlo con normalidad.',
+        buildFlashAction('Abrir chat', `/mensajeria/${conversationId}`)
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (isValidationError(error) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
     return next(error);
   }
 }
@@ -223,30 +496,402 @@ async function createGroup(req, res, next) {
     }
 
     if (Array.isArray(result.recipientIds) && result.recipientIds.length) {
-      const recipientInboxItems = await Promise.all(
-        result.recipientIds.map((recipientId) => chatService.getConversationInboxItem(result.conversation.id, recipientId))
-      );
+      await publishConversationEventToUsers(result.recipientIds, 'conversation:new', result.conversation.id);
+    }
 
-      await Promise.all(
-        recipientInboxItems.map(async (recipientInboxItem, index) => {
-          if (!recipientInboxItem) {
-            return;
-          }
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Grupo creado',
+        `El grupo ya esta listo con ${result.memberCount} participantes iniciales. Puedes empezar a escribir o ajustar su moderacion.`
+      )
+    );
+    return res.redirect(`/mensajeria/${result.conversation.id}`);
+  } catch (error) {
+    return next(error);
+  }
+}
 
-          try {
-            await realtimeService.publishToUsers([result.recipientIds[index]], 'conversation:new', {
-              conversation: mapConversationForRealtime(recipientInboxItem),
-            });
-          } catch (publishError) {
-            console.warn('No se pudo publicar el evento realtime de nueva conversacion de grupo:', publishError.message || publishError);
-          }
-        })
+async function updateGroup(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+    const values = chatService.getGroupConversationFormValues(req.body);
+
+    if (!errors.isEmpty()) {
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          groupValues: values,
+          groupErrors: getFieldErrors(req),
+        },
+        422
       );
     }
 
-    req.flash('success', 'El grupo se ha creado correctamente.');
-    return res.redirect(`/mensajeria/${result.conversation.id}`);
+    const data = matchedData(req, { locations: ['body'] });
+    const result = await chatService.renameGroupConversation(conversationId, data.name, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Grupo actualizado',
+        `El grupo ahora se muestra como "${result.conversation.name}".`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
   } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (isValidationError(error) && conversationId) {
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          groupValues: chatService.getGroupConversationFormValues(req.body),
+          groupErrors: getSingleFieldError(error),
+        },
+        422
+      );
+    }
+
+    if (isForbiddenError(error) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function addGroupParticipants(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+    const values = chatService.getGroupParticipantFormValues(req.body);
+
+    if (!errors.isEmpty()) {
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          participantValues: values,
+          participantErrors: getFieldErrors(req),
+        },
+        422
+      );
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const result = await chatService.addGroupParticipants(conversationId, values.memberIds.length ? values.memberIds : data.memberIds, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    if (result.addedUserIds.length) {
+      await publishConversationEventToUsers(result.addedUserIds, 'conversation:new', conversationId);
+    }
+
+    await publishConversationEventToUsers(
+      result.participantIds.filter((userId) => !result.addedUserIds.includes(userId)),
+      'conversation:updated',
+      conversationId
+    );
+    req.flash(
+      'success',
+      buildFlashMessage(
+        result.addedParticipants.length === 1 ? 'Participante anadido' : 'Participantes anadidos',
+        result.addedParticipants.length === 1
+          ? `${result.addedParticipants[0].full_name} ya forma parte del grupo.`
+          : `Se han anadido ${result.addedParticipants.length} participantes nuevos al grupo.`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (isValidationError(error) && conversationId) {
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          participantValues: chatService.getGroupParticipantFormValues(req.body),
+          participantErrors: getSingleFieldError(error),
+        },
+        422
+      );
+    }
+
+    if (isForbiddenError(error) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function removeGroupParticipant(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+    const participantId = parseUserId(req.params.userId);
+
+    if (!conversationId || !participantId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      req.flash('error', 'El participante seleccionado no es valido.');
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    const result = await chatService.removeGroupParticipant(conversationId, participantId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationRemoved([result.removedUserId], conversationId);
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Participante eliminado',
+        `${result.removedParticipant.full_name} ya no forma parte del grupo. Si hace falta, puedes volver a anadirlo desde la gestion de participantes.`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function promoteGroupAdmin(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+    const participantId = parseUserId(req.params.userId);
+
+    if (!conversationId || !participantId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      req.flash('error', 'El participante seleccionado no es valido.');
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    const result = await chatService.promoteGroupAdmin(conversationId, participantId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Permisos actualizados',
+        `${result.participant.full_name} ya puede administrar el grupo, gestionar participantes y reabrirlo o cerrarlo si hace falta.`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function revokeGroupAdmin(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+    const participantId = parseUserId(req.params.userId);
+
+    if (!conversationId || !participantId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      req.flash('error', 'El participante seleccionado no es valido.');
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    const result = await chatService.revokeGroupAdmin(conversationId, participantId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Permisos actualizados',
+        `${result.participant.full_name} ya no tiene permisos de administracion en este grupo.`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function transferGroupOwnership(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      req.flash('error', 'Debes seleccionar una persona valida para transferir la propiedad.');
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    const data = matchedData(req, { locations: ['body'] });
+    const result = await chatService.transferGroupOwnership(conversationId, data.ownerId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Propiedad transferida',
+        `${result.nextOwner.full_name} pasa a ser la persona propietaria del grupo. El resto de permisos de administracion se mantiene tal como estaba.`
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function closeGroup(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const result = await chatService.closeGroupConversation(conversationId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'warning',
+      buildFlashMessage(
+        'Grupo cerrado',
+        'El historial sigue visible, pero nadie puede enviar mensajes hasta que una persona administradora lo reabra.',
+        buildFlashAction('Reabrir ahora', `/mensajeria/${conversationId}/reabrir`, 'post')
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
+    return next(error);
+  }
+}
+
+async function reopenGroup(req, res, next) {
+  try {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (!conversationId) {
+      return renderChatNotFound(res);
+    }
+
+    const result = await chatService.reopenGroupConversation(conversationId, req.session.user.id);
+
+    if (!result || !result.conversation) {
+      return renderChatNotFound(res);
+    }
+
+    await publishConversationEventToUsers(result.participantIds, 'conversation:updated', conversationId);
+    req.flash(
+      'success',
+      buildFlashMessage(
+        'Grupo reabierto',
+        'El grupo vuelve a admitir mensajes nuevos para todas las personas participantes.'
+      )
+    );
+    return res.redirect(`/mensajeria/${conversationId}`);
+  } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if ((isValidationError(error) || isForbiddenError(error)) && conversationId) {
+      req.flash('error', error.message);
+      return res.redirect(`/mensajeria/${conversationId}`);
+    }
+
     return next(error);
   }
 }
@@ -270,23 +915,16 @@ async function sendMessage(req, res, next) {
         });
       }
 
-      const thread = await chatService.getConversationThread(conversationId, req.session.user.id);
-
-      if (!thread) {
-        return renderChatNotFound(res);
-      }
-
-      const conversations = await chatService.getConversationList(req.session.user.id);
-
-      return res.status(422).render('messages/index', {
-        pageTitle: 'Mensajeria interna',
-        conversations,
-        activeConversation: thread.conversation,
-        participants: thread.participants,
-        messages: thread.messages,
-        messageValues: chatService.getMessageFormValues(req.body),
-        messageErrors: getFieldErrors(req),
-      });
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          messageValues: chatService.getMessageFormValues(req.body),
+          messageErrors: getFieldErrors(req),
+        },
+        422
+      );
     }
 
     const data = matchedData(req, { locations: ['body'] });
@@ -334,6 +972,28 @@ async function sendMessage(req, res, next) {
 
     return res.redirect(`/mensajeria/${conversationId}`);
   } catch (error) {
+    const conversationId = parseConversationId(req.params.id);
+
+    if (isValidationError(error) && conversationId) {
+      if (wantsJson(req)) {
+        return res.status(422).json({
+          ok: false,
+          fieldErrors: getSingleFieldError(error),
+        });
+      }
+
+      return renderConversationPage(
+        req,
+        res,
+        conversationId,
+        {
+          messageValues: chatService.getMessageFormValues(req.body),
+          messageErrors: getSingleFieldError(error),
+        },
+        422
+      );
+    }
+
     return next(error);
   }
 }
@@ -342,9 +1002,19 @@ module.exports = {
   listMessaging,
   getUnreadConversationCount,
   showConversation,
+  archiveConversation,
+  unarchiveConversation,
   showNewPrivateChat,
   createPrivateChat,
   showNewGroup,
   createGroup,
+  updateGroup,
+  addGroupParticipants,
+  removeGroupParticipant,
+  promoteGroupAdmin,
+  revokeGroupAdmin,
+  transferGroupOwnership,
+  closeGroup,
+  reopenGroup,
   sendMessage,
 };
