@@ -17,6 +17,16 @@
   }
   const isEditingSubject = Number.isInteger(Number(editingSubjectId)) && Number(editingSubjectId) > 0;
   const isEditingOffering = Number.isInteger(Number(editingOfferingId)) && Number(editingOfferingId) > 0;
+  const offeringsCountBySubjectId = offerings.reduce((accumulator, offering) => {
+    const subjectId = Number(offering.subject_id);
+
+    if (!Number.isInteger(subjectId) || subjectId <= 0) {
+      return accumulator;
+    }
+
+    accumulator.set(subjectId, (accumulator.get(subjectId) || 0) + 1);
+    return accumulator;
+  }, new Map());
 %>
 
 <div class="users-page academic-config-page">
@@ -229,13 +239,19 @@
             </tr>
           </thead>
           <tbody>
-            <% if (subjects.length) { %>
-              <% subjects.forEach((subject) => { %>
-                <tr>
-                  <td><strong><%= subject.code %></strong></td>
-                  <td><%= subject.name %></td>
-                  <td class="users-muted-cell"><%= subject.kind %></td>
-                  <td class="users-muted-cell"><%= subject.weekly_hours_ref %></td>
+              <% if (subjects.length) { %>
+                <% subjects.forEach((subject) => { %>
+                  <% const currentOfferingsCount = offeringsCountBySubjectId.get(Number(subject.id)) || 0; %>
+                  <tr>
+                    <td><strong><%= subject.code %></strong></td>
+                    <td>
+                      <strong><%= subject.name %></strong>
+                      <% if (currentOfferingsCount) { %>
+                        <p class="users-muted-cell">En oferta en <%= currentOfferingsCount %> nivel(es) del curso visible</p>
+                      <% } %>
+                    </td>
+                    <td class="users-muted-cell"><%= subject.kind %></td>
+                    <td class="users-muted-cell"><%= subject.weekly_hours_ref %></td>
                   <td>
                     <span class="users-status-chip <%= subject.is_active ? 'is-active' : 'is-inactive' %>">
                       <span class="users-status-dot" aria-hidden="true"></span>
@@ -247,8 +263,8 @@
                       <a class="users-icon-action" href="<%= `${subjectEditBaseUrl}${subject.id}` %>" title="Editar asignatura">
                         <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                       </a>
-                      <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminara la asignatura del catalogo. Continuar?')">
-                        <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignatura">
+                      <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminara la asignatura <%= subject.code %> - <%= subject.name %><%= currentOfferingsCount ? `. En el curso visible esta ofertada en ${currentOfferingsCount} nivel(es)` : '' %>. Continuar?')">
+                        <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignatura<%= currentOfferingsCount ? ` · ofertada en ${currentOfferingsCount} nivel(es)` : '' %>">
                           <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                         </button>
                       </form>
@@ -412,7 +428,7 @@
                         <a class="users-icon-action" href="<%= `${offeringEditBaseUrl}${offering.id}` %>" title="Editar oferta">
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
-                        <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminara la oferta anual. Las combinaciones ya propagadas a grupos no se eliminaran. Continuar?')">
+                        <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminara la oferta anual de <%= offering.subject_code %> - <%= offering.subject_name %> para <%= offering.level_name %>. Las combinaciones ya propagadas a grupos no se eliminaran. Continuar?')">
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar oferta">
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>

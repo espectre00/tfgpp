@@ -1,6 +1,7 @@
 const generalEventModel = require('../models/general-event.model');
 const personalEventModel = require('../models/personal-event.model');
 const scheduleModel = require('../models/schedule.model');
+const userCalendarPreferenceModel = require('../models/user-calendar-preference.model');
 const userModel = require('../models/user.model');
 const academicService = require('./academic.service');
 
@@ -14,6 +15,7 @@ const GENERAL_EVENT_TYPES = [
   'reserva_espacio',
 ];
 
+const CALENDAR_DEFAULT_VIEW_OPTIONS = ['week', 'month'];
 const WEEK_DAYS = [1, 2, 3, 4, 5];
 const AGENDA_SOURCE_FILTERS = ['all', 'personal', 'global'];
 const SCHEDULE_VIEW_CONFIG = {
@@ -176,6 +178,85 @@ function normalizeGlobalTypeFilter(value) {
   }
 
   return GENERAL_EVENT_TYPES.includes(value) ? value : '';
+}
+
+function normalizeCalendarDefaultView(value) {
+  return value === 'week' ? 'week' : 'month';
+}
+
+function getDefaultCalendarPreferences() {
+  return {
+    showGlobalEvents: true,
+    defaultView: 'month',
+  };
+}
+
+function readBooleanCalendarPreference(value) {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  if (typeof value === 'number') {
+    return value !== 0;
+  }
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase();
+
+    if (['1', 'true', 'on'].includes(normalizedValue)) {
+      return true;
+    }
+
+    if (['0', 'false', 'off'].includes(normalizedValue)) {
+      return false;
+    }
+  }
+
+  return undefined;
+}
+
+function buildCalendarPreferenceUpdate(input = {}) {
+  const updates = {};
+  const showGlobalEvents =
+    readBooleanCalendarPreference(input.showGlobalEvents) ?? readBooleanCalendarPreference(input.show_global_events);
+  const rawDefaultView =
+    typeof input.defaultView === 'string'
+      ? input.defaultView
+      : typeof input.default_view === 'string'
+        ? input.default_view
+        : undefined;
+
+  if (typeof showGlobalEvents === 'boolean') {
+    updates.showGlobalEvents = showGlobalEvents;
+  }
+
+  if (typeof rawDefaultView === 'string') {
+    updates.defaultView = normalizeCalendarDefaultView(rawDefaultView);
+  }
+
+  return updates;
+}
+
+function mergeCalendarPreferences(...sources) {
+  const preferences = { ...getDefaultCalendarPreferences() };
+
+  for (const source of sources) {
+    const updates = buildCalendarPreferenceUpdate(source);
+
+    if (typeof updates.showGlobalEvents === 'boolean') {
+      preferences.showGlobalEvents = updates.showGlobalEvents;
+    }
+
+    if (typeof updates.defaultView === 'string') {
+      preferences.defaultView = updates.defaultView;
+    }
+  }
+
+  return preferences;
+}
+
+function isMissingCalendarPreferencesTableError(error) {
+  return error && error.code === '42P01' && /user_calendar_preferences/i.test(String(error.message || ''));
 }
 
 function groupScheduleBlocksByDay(blocks) {
@@ -449,6 +530,35 @@ async function getScheduleSelectableUsers() {
   return userModel.listActiveUsers();
 }
 
+async function getUserCalendarPreferences(userId, fallbackPreferences = {}) {
+  try {
+    const storedPreferences = await userCalendarPreferenceModel.findByUserId(userId);
+    return mergeCalendarPreferences(fallbackPreferences, storedPreferences);
+  } catch (error) {
+    if (isMissingCalendarPreferencesTableError(error)) {
+      return mergeCalendarPreferences(fallbackPreferences);
+    }
+
+    throw error;
+  }
+}
+
+async function saveUserCalendarPreferences(userId, input, fallbackPreferences = {}) {
+  const currentPreferences = await getUserCalendarPreferences(userId, fallbackPreferences);
+  const nextPreferences = mergeCalendarPreferences(currentPreferences, input);
+
+  try {
+    const storedPreferences = await userCalendarPreferenceModel.upsertByUserId(userId, nextPreferences);
+    return mergeCalendarPreferences(storedPreferences);
+  } catch (error) {
+    if (isMissingCalendarPreferencesTableError(error)) {
+      return nextPreferences;
+    }
+
+    throw error;
+  }
+}
+
 function getAgendaDefaultStartDate() {
   return new Date();
 }
@@ -548,6 +658,7 @@ async function getCalendarOverviewData(userId, options = {}) {
 
 module.exports = {
   GENERAL_EVENT_TYPES,
+  CALENDAR_DEFAULT_VIEW_OPTIONS,
   WEEK_DAYS,
   getGeneralEventFormValues,
   getPersonalEventFormValues,
@@ -567,6 +678,8 @@ module.exports = {
   updateScheduleBlock,
   deleteScheduleBlock,
   getScheduleSelectableUsers,
+  getUserCalendarPreferences,
+  saveUserCalendarPreferences,
   getAgendaDefaultStartDate,
   getUnifiedAgendaData,
   getCalendarOverviewData,

@@ -60,7 +60,7 @@
       <span class="calendar-overview-chip"><%= weekEvents.length %></span>
     </div>
 
-    <%- include('./partials/global-toggle', { includeGlobalEvents, returnTo: '/calendario' }) %>
+    <%- include('./partials/global-toggle', { includeGlobalEvents, returnTo: '/calendario', defaultView: agendaDefaultView }) %>
 
     <% if (weekEvents.length) { %>
       <div class="calendar-overview-list compact">

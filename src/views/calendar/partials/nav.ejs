@@ -1,6 +1,7 @@
 <%
   const agendaReturnToPath = typeof returnToPath === 'string' && returnToPath ? returnToPath : '/calendario/agenda';
   const agendaIncludeGlobalEvents = typeof includeGlobalEvents === 'boolean' ? includeGlobalEvents : false;
+  const agendaDefaultView = typeof defaultView === 'string' && defaultView === 'week' ? 'week' : 'month';
 %>
 
 <section class="calendar-tabbar-shell">
@@ -23,6 +24,7 @@
     <% if (section === 'agenda') { %>
       <form method="post" action="/calendario/preferencias" class="calendar-toggle-inline-form calendar-tabbar-toggle">
         <input type="hidden" name="returnTo" value="<%= agendaReturnToPath %>" />
+        <input type="hidden" name="defaultView" value="<%= agendaDefaultView %>" data-calendar-preference-view />
         <input type="hidden" name="showGlobalEvents" value="0" />
         <label class="calendar-toggle-inline">
           <input type="checkbox" name="showGlobalEvents" value="1" <%= agendaIncludeGlobalEvents ? 'checked' : '' %> onchange="this.form.submit()" />

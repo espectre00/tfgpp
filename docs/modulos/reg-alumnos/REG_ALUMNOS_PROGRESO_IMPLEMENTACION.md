@@ -52,8 +52,10 @@ La tabla `students` se amplio con:
 Estado actual:
 
 - ya existe alta de alumno nuevo con asignacion inicial
+- el alta inicial queda forzada como `activa`
+- las bajas y los traslados se registran despues desde la ficha individual
 - se valida documento duplicado
-- se puede asignar directamente curso, grupo, estado y fechas
+- se puede asignar directamente curso, grupo y fecha de inicio
 
 ### 5. Ficha individual, edicion e historico
 
@@ -62,6 +64,7 @@ Estado actual:
 - existe ficha individual del alumno
 - existe edicion de ficha
 - existe historico academico visible
+- el historico de la ficha se presenta en formato mas legible por movimientos
 - existe registro de alta, baja y traslado desde la propia ficha
 
 ### 6. Archivado logico de ficha
@@ -97,6 +100,7 @@ El modulo ya permite:
 - archivar la ficha
 - reactivar la ficha
 - filtrar entre fichas `operativas`, `archivadas` o `todas`
+- distinguir mejor en listado las fichas operativas, archivadas y con movimientos recientes
 
 ## Decisiones tecnicas ya tomadas
 
@@ -105,6 +109,7 @@ El modulo ya permite:
 3. `Reg. Alumnos` reutiliza la logica existente de matriculacion para no romper sincronizacion con `Academico`.
 4. `Secretaria` trabaja sobre grupos ya creados; no crea estructura academica.
 5. El archivado sustituye al borrado visible en `Reg. Alumnos`.
+6. El alta inicial de ficha y los movimientos posteriores se separan en la UI y en validacion de servidor.
 
 ## Riesgos o puntos abiertos
 

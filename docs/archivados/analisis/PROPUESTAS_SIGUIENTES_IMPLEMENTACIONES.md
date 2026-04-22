@@ -32,32 +32,20 @@ Documento breve con las 10 lineas de trabajo mas naturales tras cerrar la gestio
 - Valorar acciones reversibles o mensajes mas claros tras cambios sensibles.
 - Redondea la UX del modulo.
 
-## 6. Persistir preferencias del calendario en base de datos
+## 6. Persistir preferencias del calendario en base de datos - Hecho
 
 - Guardar preferencias por usuario en BD en lugar de depender solo de sesion.
 - Evita perder configuracion entre dispositivos o sesiones nuevas.
 - Es el siguiente paso natural del calendario.
 
-## 7. Filtros avanzados del calendario
-
-- Filtrar por tipo de evento, categoria y ventanas rapidas como hoy, esta semana o proxima semana.
-- Mejora la consulta operativa del calendario.
-- Tiene valor funcional y tambien visual para demo.
-
-## 8. Exportables academicos
-
-- Exportacion a CSV y PDF.
-- Posible boletin simple por alumno o por clase.
-- Aporta mucho valor de presentacion para el TFG.
-
-## 9. Trazabilidad y reglas mas finas en incidencias
+## 7. Trazabilidad y reglas mas finas en incidencias - Hecho
 
 - Historico de cambios.
 - Responsable asignado.
 - Permisos de negocio mas precisos para editar y cambiar estado.
 - Refuerza coherencia operativa y control funcional.
 
-## 10. Ampliar la cobertura de tests automatizados
+## 8. Ampliar la cobertura de tests automatizados
 
 - Extender pruebas a calendario, incidencias, academico y mas casos de mensajeria.
 - Reducir riesgo de regresiones entre modulos ya maduros.

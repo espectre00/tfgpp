@@ -22,8 +22,8 @@ const FIXED_TIMETABLE_SLOTS = [
   { startTime: '12:15', endTime: '13:05', isBreak: false },
   { startTime: '13:05', endTime: '14:00', isBreak: false },
   { startTime: '14:00', endTime: '15:05', isBreak: true, breakLabel: 'Comedor' },
-  { startTime: '15:05', endTime: '16:55', isBreak: false },
-  { startTime: '16:55', endTime: '17:00', isBreak: false },
+  { startTime: '15:05', endTime: '16:05', isBreak: false },
+  { startTime: '16:05', endTime: '17:00', isBreak: false },
 ];
 const SCHOOL_DAY_LABELS = {
   1: 'Lunes',
@@ -740,6 +740,58 @@ function getNextAvailableTimeSlotOrder(occupiedOrders, preferredOrder) {
   throw new Error('No quedan posiciones disponibles para generar las franjas fijas del horario.');
 }
 
+function getFixedTimeSlotLabel(slot) {
+  return `${slot.startTime}-${slot.endTime}`;
+}
+
+async function synchronizeFixedTimetableSlotsForYear(academicYearId, existingSlots = []) {
+  const existingByOrder = new Map(
+    existingSlots
+      .map((slot) => [Number(slot.slot_order), slot])
+      .filter(([slotOrder]) => Number.isInteger(slotOrder) && slotOrder > 0)
+  );
+  let hasChanges = false;
+
+  for (let index = 0; index < FIXED_TIMETABLE_SLOTS.length; index += 1) {
+    const fixedSlot = FIXED_TIMETABLE_SLOTS[index];
+    const slot = existingByOrder.get(index + 1);
+
+    if (!slot) {
+      continue;
+    }
+
+    const currentStartTime = String(slot.start_time || '').slice(0, 5);
+    const currentEndTime = String(slot.end_time || '').slice(0, 5);
+    const currentLabel = String(slot.label || '').trim();
+    const nextLabel = currentLabel === `${currentStartTime}-${currentEndTime}` ? getFixedTimeSlotLabel(fixedSlot) : currentLabel;
+    const nextIsBreak = Boolean(fixedSlot.isBreak);
+
+    if (
+      currentStartTime === fixedSlot.startTime &&
+      currentEndTime === fixedSlot.endTime &&
+      Boolean(slot.is_break) === nextIsBreak &&
+      nextLabel === currentLabel
+    ) {
+      continue;
+    }
+
+    await academicConfigModel.updateAcademicTimeSlot(slot.id, {
+      label: nextLabel,
+      slotOrder: index + 1,
+      startTime: fixedSlot.startTime,
+      endTime: fixedSlot.endTime,
+      isBreak: nextIsBreak,
+    });
+    hasChanges = true;
+  }
+
+  if (!hasChanges) {
+    return existingSlots;
+  }
+
+  return academicConfigModel.listAcademicTimeSlotsByYear(academicYearId);
+}
+
 function getFixedTimetableSlots(timeSlots = []) {
   const byRange = buildTimeSlotRangeMap(timeSlots);
 
@@ -1050,6 +1102,9 @@ async function getStructurePageData(courseId) {
       stages: [],
       levels: [],
       groups: [],
+      groupSubjects: [],
+      tutorships: [],
+      enrollments: [],
       stats: {
         stagesCount: 0,
         levelsCount: 0,
@@ -1058,10 +1113,13 @@ async function getStructurePageData(courseId) {
     };
   }
 
-  const [stages, levels, groups] = await Promise.all([
+  const [stages, levels, groups, groupSubjects, tutorships, enrollments] = await Promise.all([
     academicConfigModel.listAcademicStagesByYear(selectedCourse.id),
     academicConfigModel.listAcademicLevelsByYear(selectedCourse.id),
     academicConfigModel.listAcademicConfigGroupsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicGroupSubjectsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicTutorshipsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicStudentEnrollmentsByYear(selectedCourse.id, { archiveVisibility: 'todas' }),
   ]);
 
   return {
@@ -1070,6 +1128,9 @@ async function getStructurePageData(courseId) {
     stages,
     levels,
     groups,
+    groupSubjects,
+    tutorships,
+    enrollments,
     stats: {
       stagesCount: stages.length,
       levelsCount: levels.length,
@@ -1116,14 +1177,24 @@ async function deleteStage(stageId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericStageId = Number(stageId);
 
-  const [academicYear, stage] = await Promise.all([
+  const [academicYear, stage, levels] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicStageById(numericStageId),
+    academicConfigModel.listAcademicLevelsByYear(numericAcademicYearId),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!stage || Number(stage.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('stageId', 'La etapa seleccionada no pertenece al curso indicado.');
+  }
+
+  const dependentLevelsCount = levels.filter((level) => Number(level.stage_id) === numericStageId).length;
+
+  if (dependentLevelsCount) {
+    throw createValidationError(
+      'stageId',
+      `No puedes eliminar la etapa porque todavia contiene ${dependentLevelsCount} nivel(es).`
+    );
   }
 
   await academicConfigModel.deleteAcademicStage(numericStageId);
@@ -1185,14 +1256,24 @@ async function deleteLevel(levelId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericLevelId = Number(levelId);
 
-  const [academicYear, level] = await Promise.all([
+  const [academicYear, level, groups] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicLevelById(numericLevelId),
+    academicConfigModel.listAcademicConfigGroupsByYear(numericAcademicYearId),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!level || Number(level.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('levelId', 'El nivel seleccionado no pertenece al curso indicado.');
+  }
+
+  const dependentGroupsCount = groups.filter((group) => Number(group.level_id) === numericLevelId).length;
+
+  if (dependentGroupsCount) {
+    throw createValidationError(
+      'levelId',
+      `No puedes eliminar el nivel porque todavia contiene ${dependentGroupsCount} grupo(s).`
+    );
   }
 
   await academicConfigModel.deleteAcademicLevel(numericLevelId);
@@ -1267,14 +1348,34 @@ async function deleteGroup(groupId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericGroupId = Number(groupId);
 
-  const [academicYear, group] = await Promise.all([
+  const [academicYear, group, groupSubjects, tutorships, enrollments] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicGroupById(numericGroupId),
+    academicConfigModel.listAcademicGroupSubjectsByYear(numericAcademicYearId),
+    academicConfigModel.listAcademicTutorshipsByYear(numericAcademicYearId),
+    academicConfigModel.listAcademicStudentEnrollmentsByYear(numericAcademicYearId, { archiveVisibility: 'todas' }),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!group || Number(group.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('groupId', 'El grupo seleccionado no pertenece al curso indicado.');
+  }
+
+  const dependentGroupSubjectsCount = groupSubjects.filter((row) => Number(row.group_id) === numericGroupId).length;
+  const dependentTutorshipsCount = tutorships.filter((row) => Number(row.group_id) === numericGroupId).length;
+  const dependentEnrollmentsCount = enrollments.filter((row) => Number(row.group_id) === numericGroupId).length;
+
+  if (dependentGroupSubjectsCount || dependentTutorshipsCount || dependentEnrollmentsCount) {
+    const dependencyCopy = [
+      dependentGroupSubjectsCount ? `${dependentGroupSubjectsCount} combinacion(es) grupo-asignatura` : '',
+      dependentTutorshipsCount ? `${dependentTutorshipsCount} tutoria(s)` : '',
+      dependentEnrollmentsCount ? `${dependentEnrollmentsCount} matricula(s)` : '',
+    ].filter(Boolean).join(' y ');
+
+    throw createValidationError(
+      'groupId',
+      `No puedes eliminar el grupo porque sigue en uso por ${dependencyCopy}.`
+    );
   }
 
   await academicConfigModel.deleteAcademicConfigGroup(numericGroupId);
@@ -1543,6 +1644,7 @@ async function getTeachingPageData(courseId) {
       groupSubjects: [],
       teacherAssignments: [],
       tutorships: [],
+      sessions: [],
       stats: {
         groupSubjectsCount: 0,
         teacherAssignmentsCount: 0,
@@ -1551,13 +1653,14 @@ async function getTeachingPageData(courseId) {
     };
   }
 
-  const [groups, subjects, teachers, groupSubjects, teacherAssignments, tutorships] = await Promise.all([
+  const [groups, subjects, teachers, groupSubjects, teacherAssignments, tutorships, sessions] = await Promise.all([
     academicConfigModel.listAcademicConfigGroupsByYear(selectedCourse.id),
     academicConfigModel.listAcademicCatalogSubjects({ search: '', active: true }),
     academicConfigModel.listTeachers(),
     academicConfigModel.listAcademicGroupSubjectsByYear(selectedCourse.id),
     academicConfigModel.listAcademicTeacherAssignmentsByYear(selectedCourse.id),
     academicConfigModel.listAcademicTutorshipsByYear(selectedCourse.id),
+    academicConfigModel.listAcademicTimetableSessionsByYear(selectedCourse.id),
   ]);
 
   return {
@@ -1569,6 +1672,7 @@ async function getTeachingPageData(courseId) {
     groupSubjects,
     teacherAssignments,
     tutorships,
+    sessions,
     stats: {
       groupSubjectsCount: groupSubjects.length,
       teacherAssignmentsCount: teacherAssignments.length,
@@ -1683,14 +1787,35 @@ async function deleteGroupSubject(groupSubjectId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericGroupSubjectId = Number(groupSubjectId);
 
-  const [academicYear, groupSubject] = await Promise.all([
+  const [academicYear, groupSubject, teacherAssignments, sessions] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicGroupSubjectById(numericGroupSubjectId),
+    academicConfigModel.listAcademicTeacherAssignmentsByYear(numericAcademicYearId),
+    academicConfigModel.listAcademicTimetableSessionsByYear(numericAcademicYearId),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+  }
+
+  const dependentAssignmentsCount = teacherAssignments.filter(
+    (row) => Number(row.group_subject_id) === numericGroupSubjectId
+  ).length;
+  const dependentSessionsCount = sessions.filter(
+    (row) => Number(row.group_subject_id) === numericGroupSubjectId
+  ).length;
+
+  if (dependentAssignmentsCount || dependentSessionsCount) {
+    const dependencyCopy = [
+      dependentAssignmentsCount ? `${dependentAssignmentsCount} asignacion(es) docente(s)` : '',
+      dependentSessionsCount ? `${dependentSessionsCount} sesion(es) de horario` : '',
+    ].filter(Boolean).join(' y ');
+
+    throw createValidationError(
+      'groupSubjectId',
+      `No puedes eliminar la combinacion grupo-asignatura porque sigue en uso por ${dependencyCopy}.`
+    );
   }
 
   await academicConfigModel.deleteAcademicGroupSubject(numericGroupSubjectId);
@@ -1800,14 +1925,26 @@ async function deleteTeacherAssignment(teacherAssignmentId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericTeacherAssignmentId = Number(teacherAssignmentId);
 
-  const [academicYear, teacherAssignment] = await Promise.all([
+  const [academicYear, teacherAssignment, sessions] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicTeacherAssignmentById(numericTeacherAssignmentId),
+    academicConfigModel.listAcademicTimetableSessionsByYear(numericAcademicYearId),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!teacherAssignment || Number(teacherAssignment.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('teacherAssignmentId', 'La asignacion docente no pertenece al curso indicado.');
+  }
+
+  const dependentSessionsCount = sessions.filter(
+    (row) => Number(row.teacher_assignment_id) === numericTeacherAssignmentId
+  ).length;
+
+  if (dependentSessionsCount) {
+    throw createValidationError(
+      'teacherAssignmentId',
+      `No puedes eliminar la asignacion docente porque sigue usada en ${dependentSessionsCount} sesion(es) de horario.`
+    );
   }
 
   await academicConfigModel.deleteAcademicTeacherAssignment(numericTeacherAssignmentId);
@@ -2031,6 +2168,8 @@ async function createEnrollment(data) {
     );
   }
 
+  const activeEnrollmentStartDate = duplicateEnrollment.start_date ? new Date(duplicateEnrollment.start_date) : null;
+
   if (enrollmentStatus === 'withdrawn' && Number(duplicateEnrollment.group_id) !== groupId) {
     throw createValidationError(
       'groupId',
@@ -2038,9 +2177,23 @@ async function createEnrollment(data) {
     );
   }
 
+  if (enrollmentStatus === 'withdrawn') {
+    const effectiveEndDate = data.endDate || data.startDate;
+    if (activeEnrollmentStartDate && effectiveEndDate && new Date(effectiveEndDate) < activeEnrollmentStartDate) {
+      throw createValidationError(
+        data.endDate ? 'endDate' : 'startDate',
+        'La fecha de baja no puede ser anterior al inicio de la matricula activa.'
+      );
+    }
+  }
+
   if (enrollmentStatus === 'moved') {
     if (Number(duplicateEnrollment.group_id) === groupId) {
       throw createValidationError('groupId', 'Para registrar un traslado debes seleccionar un grupo distinto al actual.');
+    }
+
+    if (activeEnrollmentStartDate && new Date(data.startDate) < activeEnrollmentStartDate) {
+      throw createValidationError('startDate', 'La fecha de traslado no puede ser anterior al inicio de la matricula activa.');
     }
 
     return academicConfigModel.transferAcademicStudentEnrollment({
@@ -2167,9 +2320,10 @@ async function ensureFixedTimetableSlotsForYear(academicYearId) {
   }
 
   const existingSlots = await academicConfigModel.listAcademicTimeSlotsByYear(normalizedAcademicYearId);
-  const existingByRange = buildTimeSlotRangeMap(existingSlots);
+  const synchronizedSlots = await synchronizeFixedTimetableSlotsForYear(normalizedAcademicYearId, existingSlots);
+  const existingByRange = buildTimeSlotRangeMap(synchronizedSlots);
   const occupiedOrders = new Set(
-    existingSlots
+    synchronizedSlots
       .map((slot) => Number(slot.slot_order))
       .filter((slotOrder) => Number.isInteger(slotOrder) && slotOrder >= 1 && slotOrder <= 30)
   );
@@ -2250,14 +2404,26 @@ async function deleteTimeSlot(timeSlotId, academicYearId) {
   const numericAcademicYearId = Number(academicYearId);
   const numericTimeSlotId = Number(timeSlotId);
 
-  const [academicYear, timeSlot] = await Promise.all([
+  const [academicYear, timeSlot, sessions] = await Promise.all([
     assertAcademicYearExists(numericAcademicYearId),
     academicConfigModel.findAcademicTimeSlotById(numericTimeSlotId),
+    academicConfigModel.listAcademicTimetableSessionsByYear(numericAcademicYearId),
   ]);
   ensureAcademicYearEditable(academicYear);
 
   if (!timeSlot || Number(timeSlot.academic_year_id) !== numericAcademicYearId) {
     throw createValidationError('timeSlotId', 'La franja horaria seleccionada no pertenece al curso indicado.');
+  }
+
+  const dependentSessionsCount = sessions.filter(
+    (row) => Number(row.time_slot_id) === numericTimeSlotId
+  ).length;
+
+  if (dependentSessionsCount) {
+    throw createValidationError(
+      'timeSlotId',
+      `No puedes eliminar una franja que ya esta usada en ${dependentSessionsCount} sesion(es) de horario.`
+    );
   }
 
   await academicConfigModel.deleteAcademicTimeSlot(numericTimeSlotId);
@@ -2298,12 +2464,35 @@ async function updateClassroom(data) {
   });
 }
 
-async function deleteClassroom(classroomId) {
+async function deleteClassroom(classroomId, academicYearId = null) {
   const numericClassroomId = Number(classroomId);
   const classroom = await academicConfigModel.findAcademicClassroomById(numericClassroomId);
 
   if (!classroom) {
     throw createValidationError('classroomId', 'El aula seleccionada no existe.');
+  }
+
+  let sessions = [];
+
+  if (academicYearId) {
+    sessions = await academicConfigModel.listAcademicTimetableSessionsByYear(Number(academicYearId));
+  } else {
+    const academicYears = await academicConfigModel.listAcademicYears({});
+    const sessionGroups = await Promise.all(
+      academicYears.map((year) => academicConfigModel.listAcademicTimetableSessionsByYear(Number(year.id)))
+    );
+    sessions = sessionGroups.flat();
+  }
+
+  const dependentSessionsCount = sessions.filter(
+    (row) => Number(row.classroom_id) === numericClassroomId
+  ).length;
+
+  if (dependentSessionsCount) {
+    throw createValidationError(
+      'classroomId',
+      `No puedes eliminar un aula que ya esta usada en ${dependentSessionsCount} sesion(es) de horario.`
+    );
   }
 
   await academicConfigModel.deleteAcademicClassroom(numericClassroomId);

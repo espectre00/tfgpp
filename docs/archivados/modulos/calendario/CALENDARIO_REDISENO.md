@@ -226,7 +226,7 @@ Tabla `user_calendar_preferences`:
 
 ### Estado
 
-- Pendiente.
+- Implementado.
 
 ---
 
@@ -307,9 +307,9 @@ Cerrar la iniciativa con calidad funcional, visual y tecnica.
 
 1. Landing `/calendario`: implementado.
 2. Agenda semanal unificada: implementado (mejorable en filtros).
-3. Switch global: implementado en sesion.
+3. Switch global: implementado con persistencia en BD y fallback de sesion.
 4. Calendario literal mensual: no implementado.
-5. Persistencia BD preferencias: no implementado.
+5. Persistencia BD preferencias: implementado.
 6. Filtros avanzados y panel de detalle completo: parcial/no implementado.
 
 ---

@@ -9,6 +9,34 @@
     return status || '-';
   };
   const statusClass = (status) => (status === 'active' ? 'is-admin' : 'is-profesor');
+  const historyStats = enrollmentHistory.reduce(
+    (accumulator, row) => {
+      if (row.enrollment_status === 'active') {
+        accumulator.activeCount += 1;
+      } else {
+        accumulator.closedCount += 1;
+      }
+
+      accumulator.courseIds.add(Number(row.academic_year_id));
+      return accumulator;
+    },
+    {
+      activeCount: 0,
+      closedCount: 0,
+      courseIds: new Set(),
+    }
+  );
+  const getMovementTitle = (row, isFocusedMovement) => {
+    if (isFocusedMovement && row.enrollment_status === 'active') return 'Matricula activa';
+    if (row.enrollment_status === 'withdrawn') return 'Baja registrada';
+    if (row.enrollment_status === 'moved') return 'Traslado registrado';
+    return 'Alta registrada';
+  };
+  const getMovementWindow = (row) => {
+    const startLabel = helpers.formatDate(row.start_date);
+    const endLabel = row.end_date ? helpers.formatDate(row.end_date) : 'Abierta';
+    return `${startLabel} - ${endLabel}`;
+  };
 %>
 
 <div class="users-form-page student-registry-detail-page">
@@ -282,40 +310,92 @@
       <div>
         <span class="users-section-kicker">Historico</span>
         <h3>Historico academico y movimientos</h3>
+        <p>Lee cada movimiento como una historia breve: alta, baja o traslado, con su curso, grupo y ventana de vigencia.</p>
       </div>
     </div>
 
-    <div class="users-table-wrap">
-      <table class="users-table">
-        <thead>
-          <tr>
-            <th>Curso</th>
-            <th>Clase / Grupo</th>
-            <th>Estado</th>
-            <th>Inicio</th>
-            <th>Fin</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (enrollmentHistory.length) { %>
-            <% enrollmentHistory.forEach((row) => { %>
-              <tr>
-                <td><strong><%= row.academic_year_name %></strong></td>
-                <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
-                <td>
-                  <span class="users-role-badge <%= statusClass(row.enrollment_status) %>"><%= statusLabel(row.enrollment_status) %></span>
-                </td>
-                <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>
-                <td class="users-muted-cell"><%= row.end_date ? helpers.formatDate(row.end_date) : '-' %></td>
-              </tr>
-            <% }) %>
-          <% } else { %>
-            <tr>
-              <td colspan="5" class="users-muted-cell">No hay historial academico para este alumno.</td>
-            </tr>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
+    <% if (enrollmentHistory.length) { %>
+      <section class="users-stats-grid users-stats-grid-three student-registry-history-stats">
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">history</span></span>
+            <div>
+              <p class="users-stat-label">Movimientos</p>
+              <h3><%= enrollmentHistory.length %></h3>
+            </div>
+          </div>
+        </article>
+
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">school</span></span>
+            <div>
+              <p class="users-stat-label">Cursos implicados</p>
+              <h3><%= historyStats.courseIds.size %></h3>
+            </div>
+          </div>
+        </article>
+
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">compare_arrows</span></span>
+            <div>
+              <p class="users-stat-label">Cierres</p>
+              <h3><%= historyStats.closedCount %></h3>
+              <p class="users-stat-copy"><%= historyStats.activeCount %> movimiento(s) activo(s)</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="student-registry-history-list">
+        <% enrollmentHistory.forEach((row, index) => { %>
+          <% const isFocusedMovement = enrollmentFocus && Number(enrollmentFocus.id) === Number(row.id); %>
+          <article class="student-registry-history-card <%= isFocusedMovement ? 'is-focused' : '' %>">
+            <div class="student-registry-history-topline">
+              <div class="student-registry-history-copy">
+                <span class="users-section-kicker">Movimiento <%= index + 1 %></span>
+                <h4><%= getMovementTitle(row, isFocusedMovement) %></h4>
+                <p><%= row.academic_year_name %> · <%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></p>
+              </div>
+
+              <div class="student-registry-status-cell">
+                <span class="users-role-badge <%= statusClass(row.enrollment_status) %>"><%= statusLabel(row.enrollment_status) %></span>
+                <% if (isFocusedMovement) { %>
+                  <span class="users-role-badge is-secretaria">Contexto visible</span>
+                <% } %>
+              </div>
+            </div>
+
+            <dl class="student-registry-history-grid">
+              <div>
+                <dt>Curso</dt>
+                <dd><%= row.academic_year_name %></dd>
+              </div>
+              <div>
+                <dt>Clase / Grupo</dt>
+                <dd><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></dd>
+              </div>
+              <div>
+                <dt>Ventana</dt>
+                <dd><%= getMovementWindow(row) %></dd>
+              </div>
+              <div>
+                <dt>Estado</dt>
+                <dd><%= statusLabel(row.enrollment_status) %></dd>
+              </div>
+            </dl>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        </div>
+        <h3>No hay historial academico para este alumno</h3>
+        <p>Cuando se registren altas, bajas o traslados, apareceran aqui ordenados para su lectura rapida.</p>
+      </div>
+    <% } %>
   </section>
 </div>

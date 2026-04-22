@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stateViewElement = document.querySelector('[data-calendar-state-view]');
   const stateDayElement = document.querySelector('[data-calendar-state-day]');
   const toggleReturnElement = document.querySelector('.calendar-tabbar-toggle input[name="returnTo"]');
+  const preferenceViewElement = document.querySelector('[data-calendar-preference-view]');
   const calendarTitleElement = agendaStage.querySelector('[data-calendar-title]');
   const calendarPrevButton = agendaStage.querySelector('[data-calendar-prev]');
   const calendarNextButton = agendaStage.querySelector('[data-calendar-next]');
@@ -70,6 +71,43 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+
+  let persistedDefaultView = config.defaultView === 'week' ? 'week' : 'month';
+
+  const persistAgendaPreferences = async (updates = {}) => {
+    if (!config.preferencesUrl) {
+      return;
+    }
+
+    const payload = {};
+
+    if (updates.defaultView === 'week' || updates.defaultView === 'month') {
+      payload.defaultView = updates.defaultView;
+    }
+
+    if (typeof updates.showGlobalEvents === 'boolean') {
+      payload.showGlobalEvents = updates.showGlobalEvents;
+    }
+
+    if (!Object.keys(payload).length) {
+      return;
+    }
+
+    try {
+      await window.fetch(config.preferencesUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        credentials: 'same-origin',
+        keepalive: true,
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      // La agenda sigue funcionando aunque falle la persistencia asíncrona.
+    }
+  };
 
   const toDateKey = (value) => {
     const parsedDate = value instanceof Date ? value : new Date(value);
@@ -498,6 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (toggleReturnElement) {
       toggleReturnElement.value = nextPath;
+    }
+
+    if (preferenceViewElement) {
+      preferenceViewElement.value = currentView;
     }
 
     window.history.replaceState(null, '', nextPath);
@@ -940,6 +982,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (targetView && targetView !== calendar.view.type) {
         calendar.changeView(targetView);
+
+        const nextDefaultView = targetView === 'timeGridWeek' ? 'week' : 'month';
+
+        if (nextDefaultView !== persistedDefaultView) {
+          persistedDefaultView = nextDefaultView;
+          void persistAgendaPreferences({ defaultView: nextDefaultView });
+        }
       }
     });
   });

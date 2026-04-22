@@ -3,13 +3,19 @@ const { spawnSync } = require('node:child_process');
 const testFiles = [
   'tests/integration/auth-permissions.test.js',
   'tests/integration/form-validations.test.js',
+  'tests/integration/incidents-permissions-history.test.js',
   'tests/integration/announcements.test.js',
   'tests/integration/chat-groups-management.test.js',
   'tests/integration/chat-archive-per-user.test.js',
   'tests/integration/chat-search-filters.test.js',
+  'tests/integration/calendar-preferences-persistence.test.js',
+  'tests/integration/calendar-quick-create-permissions.test.js',
+  'tests/integration/academic-workspace-flows.test.js',
   'tests/integration/student-registry-happy-path.test.js',
   'tests/integration/academic-config-permissions.test.js',
   'tests/integration/academic-config-courses-crud.test.js',
+  'tests/integration/academic-config-deletion-guards.test.js',
+  'tests/integration/academic-config-structure-deletion-guards.test.js',
 ];
 
 for (const testFile of testFiles) {

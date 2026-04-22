@@ -1,0 +1,44 @@
+﻿:root {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --panel-soft: #eef3fb;
+  --text: #172033;
+  --muted: #64748b;
+  --line: #d8e0ee;
+  --primary: #2356d8;
+  --primary-dark: #1b44aa;
+  --success-bg: #e8f7ef;
+  --success-text: #196a3a;
+  --error-bg: #fdebec;
+  --error-text: #a2353a;
+  --warning-bg: #fff3df;
+  --warning-text: #985f0d;
+  --sidebar: #0f172a;
+  --sidebar-soft: #1e293b;
+  --shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+

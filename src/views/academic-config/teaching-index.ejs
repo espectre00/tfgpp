@@ -14,6 +14,36 @@
   const isEditingGroupSubject = Number.isInteger(Number(editingGroupSubjectId)) && Number(editingGroupSubjectId) > 0;
   const isEditingTeacherAssignment = Number.isInteger(Number(editingTeacherAssignmentId)) && Number(editingTeacherAssignmentId) > 0;
   const isEditingTutorship = Number.isInteger(Number(editingTutorshipId)) && Number(editingTutorshipId) > 0;
+  const teacherAssignmentsCountByGroupSubjectId = teacherAssignments.reduce((accumulator, row) => {
+    const groupSubjectId = Number(row.group_subject_id);
+
+    if (!Number.isInteger(groupSubjectId) || groupSubjectId <= 0) {
+      return accumulator;
+    }
+
+    accumulator.set(groupSubjectId, (accumulator.get(groupSubjectId) || 0) + 1);
+    return accumulator;
+  }, new Map());
+  const sessionsCountByGroupSubjectId = sessions.reduce((accumulator, row) => {
+    const groupSubjectId = Number(row.group_subject_id);
+
+    if (!Number.isInteger(groupSubjectId) || groupSubjectId <= 0) {
+      return accumulator;
+    }
+
+    accumulator.set(groupSubjectId, (accumulator.get(groupSubjectId) || 0) + 1);
+    return accumulator;
+  }, new Map());
+  const sessionsCountByTeacherAssignmentId = sessions.reduce((accumulator, row) => {
+    const teacherAssignmentId = Number(row.teacher_assignment_id);
+
+    if (!Number.isInteger(teacherAssignmentId) || teacherAssignmentId <= 0) {
+      return accumulator;
+    }
+
+    accumulator.set(teacherAssignmentId, (accumulator.get(teacherAssignmentId) || 0) + 1);
+    return accumulator;
+  }, new Map());
 %>
 
 <div class="users-page academic-config-page academic-config-page-teaching">
@@ -248,11 +278,25 @@
             <tbody>
               <% if (groupSubjects.length) { %>
                 <% groupSubjects.forEach((row) => { %>
+                  <% const dependentAssignmentsCount = teacherAssignmentsCountByGroupSubjectId.get(Number(row.id)) || 0; %>
+                  <% const dependentSessionsCount = sessionsCountByGroupSubjectId.get(Number(row.id)) || 0; %>
+                  <% const isGroupSubjectLocked = Boolean(dependentAssignmentsCount || dependentSessionsCount); %>
+                  <% const groupSubjectDependencySummary = [
+                    dependentAssignmentsCount ? `${dependentAssignmentsCount} asignacion(es)` : '',
+                    dependentSessionsCount ? `${dependentSessionsCount} sesion(es)` : '',
+                  ].filter(Boolean).join(' · '); %>
                   <tr>
                     <td><%= row.stage_name %></td>
                     <td><%= row.level_name %></td>
                     <td><strong><%= row.group_name %></strong></td>
-                    <td><%= row.subject_name %> <span class="users-muted-cell">(<%= row.subject_code %>)</span></td>
+                    <td>
+                      <%= row.subject_name %> <span class="users-muted-cell">(<%= row.subject_code %>)</span>
+                      <% if (dependentAssignmentsCount || dependentSessionsCount) { %>
+                        <p class="users-muted-cell">
+                          <%= dependentAssignmentsCount ? `${dependentAssignmentsCount} asignacion(es)` : '' %><%= dependentAssignmentsCount && dependentSessionsCount ? ' · ' : '' %><%= dependentSessionsCount ? `${dependentSessionsCount} sesion(es)` : '' %>
+                        </p>
+                      <% } %>
+                    </td>
                     <td class="users-muted-cell"><%= row.weekly_hours_target %></td>
                     <td>
                       <span class="users-role-badge <%= row.is_optative ? 'is-profesor' : 'is-admin' %>">
@@ -264,9 +308,9 @@
                         <a class="users-icon-action" href="<%= `${groupSubjectEditBaseUrl}${row.id}` %>" title="Editar combinacion">
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
-                        <form method="post" action="/admin/config-academica/docencia/grupo-asignaturas/<%= row.id %>/eliminar?section=group-subjects" onsubmit="return confirm('Se eliminara la combinacion grupo-asignatura y sus relaciones dependientes. Continuar?')">
+                        <form method="post" action="/admin/config-academica/docencia/grupo-asignaturas/<%= row.id %>/eliminar?section=group-subjects" onsubmit="return confirm('Se eliminara la combinacion <%= row.group_name %> · <%= row.subject_code %> - <%= row.subject_name %>. Continuar?')">
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                          <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar combinacion">
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupSubjectLocked ? `En uso por ${groupSubjectDependencySummary}` : 'Eliminar combinacion' %>" <%= isGroupSubjectLocked ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                           </button>
                         </form>
@@ -400,10 +444,17 @@
               <tbody>
                 <% if (teacherAssignments.length) { %>
                   <% teacherAssignments.forEach((row) => { %>
+                    <% const dependentSessionsCount = sessionsCountByTeacherAssignmentId.get(Number(row.id)) || 0; %>
+                    <% const isTeacherAssignmentLocked = dependentSessionsCount > 0; %>
                     <tr>
                       <td><%= row.stage_name %> - <%= row.level_name %> <strong><%= row.group_name %></strong></td>
                       <td><%= row.subject_name %> <span class="users-muted-cell">(<%= row.subject_code %>)</span></td>
-                      <td><%= row.teacher_name %> <span class="users-muted-cell">(@<%= row.teacher_username %>)</span></td>
+                      <td>
+                        <%= row.teacher_name %> <span class="users-muted-cell">(@<%= row.teacher_username %>)</span>
+                        <% if (dependentSessionsCount) { %>
+                          <p class="users-muted-cell"><%= dependentSessionsCount %> sesion(es) de horario vinculadas</p>
+                        <% } %>
+                      </td>
                       <td>
                         <span class="users-role-badge <%= row.assignment_role === 'main' ? 'is-admin' : 'is-profesor' %>">
                           <%= row.assignment_role === 'main' ? 'Principal' : 'Apoyo' %>
@@ -414,9 +465,9 @@
                           <a class="users-icon-action" href="<%= `${teacherAssignmentEditBaseUrl}${row.id}` %>" title="Editar asignacion docente">
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
-                          <form method="post" action="/admin/config-academica/docencia/asignaciones/<%= row.id %>/eliminar?section=assignments" onsubmit="return confirm('Se eliminara la asignacion docente. Continuar?')">
+                          <form method="post" action="/admin/config-academica/docencia/asignaciones/<%= row.id %>/eliminar?section=assignments" onsubmit="return confirm('Se eliminara la asignacion docente de <%= row.teacher_name %> para <%= row.group_name %> · <%= row.subject_code %>. Continuar?')">
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                            <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignacion docente">
+                            <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isTeacherAssignmentLocked ? `En uso por ${dependentSessionsCount} sesion(es) de horario` : 'Eliminar asignacion docente' %>" <%= isTeacherAssignmentLocked ? 'disabled' : '' %>>
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                             </button>
                           </form>
@@ -580,7 +631,7 @@
                           <a class="users-icon-action" href="<%= `${tutorshipEditBaseUrl}${row.id}` %>" title="Editar tutoria">
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
-                          <form method="post" action="/admin/config-academica/docencia/tutorias/<%= row.id %>/eliminar?section=tutorships" onsubmit="return confirm('Se eliminara la tutoria de grupo. Continuar?')">
+                          <form method="post" action="/admin/config-academica/docencia/tutorias/<%= row.id %>/eliminar?section=tutorships" onsubmit="return confirm('Se eliminara la tutoria de <%= row.teacher_name %> sobre <%= row.group_name %>. Continuar?')">
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                             <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar tutoria">
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>

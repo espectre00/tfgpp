@@ -383,6 +383,7 @@
         <% if (stages.length) { %>
           <% stages.forEach((stage) => { %>
             <% const stageLevels = levels.filter((level) => Number(level.stage_id) === Number(stage.id)); %>
+            <% const isStageLocked = stageLevels.length > 0; %>
             <article class="academic-config-structure-stage">
               <header class="academic-config-structure-stage-head">
                 <div>
@@ -394,9 +395,9 @@
                   <a class="users-icon-action" href="<%= `${stageEditBaseUrl}${stage.id}` %>" title="Editar etapa">
                     <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                   </a>
-                  <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminara la etapa y toda su estructura dependiente. Continuar?')">
+                  <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminara la etapa <%= stage.code %> - <%= stage.name %>. Continuar?')">
                     <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                    <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar etapa">
+                    <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isStageLocked ? `No se puede eliminar mientras tenga ${stageLevels.length} nivel(es)` : 'Eliminar etapa' %>" <%= isStageLocked ? 'disabled' : '' %>>
                       <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                     </button>
                   </form>
@@ -407,6 +408,7 @@
                 <div class="academic-config-structure-levels">
                   <% stageLevels.forEach((level) => { %>
                     <% const levelGroups = groups.filter((group) => Number(group.level_id) === Number(level.id)); %>
+                    <% const isLevelLocked = levelGroups.length > 0; %>
                     <section class="academic-config-structure-level">
                       <div class="academic-config-structure-level-head">
                         <div>
@@ -418,9 +420,9 @@
                           <a class="users-icon-action" href="<%= `${levelEditBaseUrl}${level.id}` %>" title="Editar nivel">
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
-                          <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminara el nivel y todos sus grupos dependientes. Continuar?')">
+                          <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminara el nivel <%= level.code %> - <%= level.name %>. Continuar?')">
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                            <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar nivel">
+                            <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isLevelLocked ? `No se puede eliminar mientras tenga ${levelGroups.length} grupo(s)` : 'Eliminar nivel' %>" <%= isLevelLocked ? 'disabled' : '' %>>
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                             </button>
                           </form>
@@ -430,19 +432,36 @@
                       <% if (levelGroups.length) { %>
                         <div class="academic-config-structure-groups">
                           <% levelGroups.forEach((group) => { %>
+                            <% const dependentGroupSubjectsCount = groupSubjects.filter((row) => Number(row.group_id) === Number(group.id)).length; %>
+                            <% const dependentTutorshipsCount = tutorships.filter((row) => Number(row.group_id) === Number(group.id)).length; %>
+                            <% const dependentEnrollmentsCount = enrollments.filter((row) => Number(row.group_id) === Number(group.id)).length; %>
+                            <% const isGroupLocked = Boolean(dependentGroupSubjectsCount || dependentTutorshipsCount || dependentEnrollmentsCount); %>
                             <div class="academic-config-structure-group">
                               <div class="users-row-actions">
-                                <strong><%= group.name %></strong>
+                                <strong><%= level.name %> - <%= group.name %></strong>
                                 <a class="users-icon-action" href="<%= `${groupEditBaseUrl}${group.id}` %>" title="Editar grupo">
                                   <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                                 </a>
-                                <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminara el grupo y sus relaciones dependientes. Continuar?')">
+                                <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminara el grupo <%= level.name %> - <%= group.name %>. Continuar?')">
                                   <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                                  <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar grupo">
+                                  <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupLocked ? `En uso por ${dependentGroupSubjectsCount} combinacion(es), ${dependentTutorshipsCount} tutoria(s) y ${dependentEnrollmentsCount} matricula(s)` : 'Eliminar grupo' %>" <%= isGroupLocked ? 'disabled' : '' %>>
                                     <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                                   </button>
                                 </form>
                               </div>
+                              <% if (isGroupLocked) { %>
+                                <div class="student-registry-row-badges">
+                                  <% if (dependentGroupSubjectsCount) { %>
+                                    <span class="users-role-badge is-admin"><%= dependentGroupSubjectsCount %> combinacion(es)</span>
+                                  <% } %>
+                                  <% if (dependentTutorshipsCount) { %>
+                                    <span class="users-role-badge is-profesor"><%= dependentTutorshipsCount %> tutoria(s)</span>
+                                  <% } %>
+                                  <% if (dependentEnrollmentsCount) { %>
+                                    <span class="users-role-badge is-secretaria"><%= dependentEnrollmentsCount %> matricula(s)</span>
+                                  <% } %>
+                                </div>
+                              <% } %>
                               <span>Cap. <%= group.capacity %></span>
                               <span><%= group.shift %></span>
                               <span class="users-status-chip <%= group.is_active ? 'is-active' : 'is-inactive' %>">

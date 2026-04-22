@@ -67,6 +67,22 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
   let currentLastName = `Prueba ${marker}`;
   createdStudentLastNames.add(currentLastName);
 
+  const invalidInitialStatusResponse = await secretary.form('/reg-alumnos/alumnos', {
+    firstName: 'Lucia',
+    lastName: currentLastName,
+    birthDate: '2010-05-14',
+    documentId: `DOC-${marker}`.toUpperCase(),
+    contactPhone: '600123123',
+    contactEmail: `${marker}@familias.local`,
+    notes: `Alta automatizada ${marker}`,
+    academicYearId: enrollmentContext.courseId,
+    groupId: enrollmentContext.groupId,
+    enrollmentStatus: 'withdrawn',
+    startDate: '2026-09-10',
+  });
+  assert.equal(invalidInitialStatusResponse.status, 422);
+  assert.match(await invalidInitialStatusResponse.text(), /alta inicial del alumno solo puede registrarse como activa/i);
+
   const createResponse = await secretary.form('/reg-alumnos/alumnos', {
     firstName: 'Lucia',
     lastName: currentLastName,
@@ -148,6 +164,19 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
   currentLastName = updatedResult.rows[0].last_name;
   createdStudentLastNames.add(currentLastName);
 
+  const invalidWithdrawResponse = await secretary.form('/reg-alumnos/matriculas', {
+    academicYearId: enrollmentContext.courseId,
+    studentId: createdStudentId,
+    groupId: enrollmentContext.groupId,
+    enrollmentStatus: 'withdrawn',
+    startDate: '2026-09-01',
+    endDate: '2026-09-01',
+    returnToStudent: '1',
+    registryGroupId: '',
+  });
+  assert.equal(invalidWithdrawResponse.status, 422);
+  assert.match(await invalidWithdrawResponse.text(), /no puede ser anterior al inicio de la matricula activa/i);
+
   const withdrawResponse = await secretary.form('/reg-alumnos/matriculas', {
     academicYearId: enrollmentContext.courseId,
     studentId: createdStudentId,
@@ -225,6 +254,7 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
   const archivedListHtml = await archivedListResponse.text();
   assert.match(archivedListHtml, new RegExp(currentLastName));
   assert.match(archivedListHtml, /Ficha archivada/);
+  assert.match(archivedListHtml, /Movimiento reciente/);
 
   const reactivationResponse = await secretary.form(`/reg-alumnos/alumnos/${createdStudentId}/reactivar`, {
     courseId: enrollmentContext.courseId,
@@ -241,5 +271,8 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
 
   const reactivatedListResponse = await secretary.request(`/reg-alumnos?courseId=${enrollmentContext.courseId}`);
   assert.equal(reactivatedListResponse.status, 200);
-  assert.match(await reactivatedListResponse.text(), new RegExp(currentLastName));
+  const reactivatedListHtml = await reactivatedListResponse.text();
+  assert.match(reactivatedListHtml, new RegExp(currentLastName));
+  assert.match(reactivatedListHtml, /Ficha operativa/);
+  assert.match(reactivatedListHtml, /Movimiento reciente/);
 });

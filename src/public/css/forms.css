@@ -1,0 +1,124 @@
+﻿.filter-grid,
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.filter-grid {
+  margin-top: 18px;
+  align-items: end;
+}
+
+.filter-grid-two {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.form-group select,
+.form-group textarea {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 14px 16px;
+  color: var(--text);
+  resize: vertical;
+}
+
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: 2px solid rgba(35, 86, 216, 0.18);
+  border-color: var(--primary);
+}
+
+.filter-actions,
+.inline-actions,
+.table-actions,
+.wrap-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-actions {
+  justify-content: flex-end;
+}
+
+.form-actions-end {
+  justify-content: flex-end;
+}
+
+.table-actions-wrap {
+  flex-wrap: wrap;
+}
+
+.form-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.form-group {
+  display: grid;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 600;
+}
+
+.form-group input {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 14px 16px;
+  color: var(--text);
+}
+
+.form-group input:focus {
+  outline: 2px solid rgba(35, 86, 216, 0.18);
+  border-color: var(--primary);
+}
+
+.form-group .login-input-wrap input,
+.form-group .login-input-wrap input:focus {
+  border: 0;
+  outline: 0;
+  padding: 0.88rem 0;
+  background: transparent;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--error-text);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .filter-grid,
+  .form-grid,
+  .compact-stats-grid,
+  .compact-stats-grid-three,
+  .filter-grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-actions,
+  .inline-actions,
+  .table-actions,
+  .wrap-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-actions > *,
+  .inline-actions > *,
+  .table-actions > *,
+  .wrap-actions > * {
+    width: 100%;
+    text-align: center;
+  }
+}
+

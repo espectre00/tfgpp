@@ -123,7 +123,7 @@ async function createStudentWithEnrollment(data) {
     academicYearId: data.academicYearId,
     studentId: student.id,
     groupId: data.groupId,
-    enrollmentStatus: data.enrollmentStatus,
+    enrollmentStatus: 'active',
     startDate: data.startDate,
     endDate: data.endDate || null,
   });

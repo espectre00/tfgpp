@@ -1,0 +1,259 @@
+﻿.student-registry-page .users-hero p,
+.student-registry-page .users-directory-header p {
+  max-width: 74ch;
+}
+
+.student-registry-page > .users-directory-card,
+.student-registry-page > .users-stats-grid {
+  margin-top: 24px;
+}
+
+.student-registry-page > .users-hero + .users-directory-card,
+.student-registry-page > .users-hero + .users-stats-grid {
+  margin-top: 0;
+}
+
+.student-registry-page .student-registry-summary-filters {
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(190px, 0.7fr)) auto;
+}
+
+.student-registry-page .student-registry-summary-filters .users-filter-actions {
+  align-items: stretch;
+}
+
+.student-registry-page .student-registry-summary-filters .users-ghost-action {
+  min-height: 48px;
+}
+
+.student-registry-status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.student-registry-student-cell {
+  align-items: flex-start;
+}
+
+.student-registry-student-avatar {
+  margin-top: 2px;
+}
+
+.student-registry-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.student-registry-page .users-directory-card > .form-stack {
+  padding: 0 28px 28px;
+}
+
+.student-registry-page .users-directory-card > .form-stack .users-filter-bar {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.student-registry-page .form-grid {
+  gap: 20px 18px;
+}
+
+.student-registry-page .form-group {
+  gap: 10px;
+}
+
+.student-registry-page .form-group label {
+  padding-left: 2px;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.student-registry-page .form-group input,
+.student-registry-page .form-group select,
+.student-registry-page .form-group textarea {
+  min-height: 52px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f8fafc;
+  line-height: 1.35;
+}
+
+.student-registry-page .form-group textarea {
+  min-height: 124px;
+  padding-top: 15px;
+}
+
+.student-registry-page .form-group input::placeholder,
+.student-registry-page .form-group textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.student-registry-page .form-group input[type='date'],
+.student-registry-page .form-group select {
+  padding-right: 16px;
+}
+
+.student-registry-page .users-filter-bar .form-group {
+  align-content: start;
+}
+
+.student-registry-page .users-filter-select select {
+  min-height: 52px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  padding-left: 46px;
+}
+
+.student-registry-page .users-filter-actions {
+  align-items: flex-end;
+}
+
+.student-registry-readonly-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: #fff8e8;
+  border: 1px solid #f1deae;
+}
+
+.student-registry-readonly-banner h3 {
+  margin: 0.15rem 0 0.45rem;
+}
+
+.student-registry-readonly-banner p {
+  margin: 0;
+  color: #7c5b17;
+}
+
+.student-registry-inline-form {
+  margin: 0;
+}
+
+.student-registry-history-stats {
+  margin: 0 28px 20px;
+}
+
+.student-registry-history-list {
+  display: grid;
+  gap: 14px;
+  padding: 0 28px 28px;
+}
+
+.student-registry-history-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgba(169, 180, 185, 0.2);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(42, 52, 57, 0.05);
+}
+
+.student-registry-history-card.is-focused {
+  border-color: rgba(0, 96, 172, 0.24);
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+}
+
+.student-registry-history-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.student-registry-history-copy h4,
+.student-registry-history-copy p {
+  margin: 0;
+}
+
+.student-registry-history-copy h4 {
+  margin-top: 6px;
+  color: #172033;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.student-registry-history-copy p {
+  margin-top: 8px;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+.student-registry-history-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.student-registry-history-grid div {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.student-registry-history-grid dt,
+.student-registry-history-grid dd {
+  margin: 0;
+}
+
+.student-registry-history-grid dt {
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.student-registry-history-grid dd {
+  color: #172033;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+
+.student-registry-page .field-error {
+  margin-top: -2px;
+  padding-left: 2px;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 900px) {
+  .student-registry-readonly-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-registry-history-topline {
+    flex-direction: column;
+  }
+
+  .student-registry-history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .student-registry-history-stats,
+  .student-registry-history-list {
+    margin-left: 20px;
+    margin-right: 20px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .student-registry-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

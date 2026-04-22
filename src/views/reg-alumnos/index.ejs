@@ -1,10 +1,42 @@
 <%
-  const archiveVisibilityLabel =
-    enrollmentFilters.archiveVisibility === 'archivadas'
-      ? 'archivadas'
-      : enrollmentFilters.archiveVisibility === 'todas'
-        ? 'totales'
-        : 'operativas';
+  const recentMovementThreshold = new Date();
+  recentMovementThreshold.setDate(recentMovementThreshold.getDate() - 30);
+  const isRecentMovement = (row) => {
+    const movementDate = row.updated_at || row.created_at || row.end_date || row.start_date;
+
+    if (!movementDate) {
+      return false;
+    }
+
+    const parsedDate = new Date(movementDate);
+    return !Number.isNaN(parsedDate.getTime()) && parsedDate >= recentMovementThreshold;
+  };
+  const getInitials = (firstName, lastName) => `${firstName || ''} ${lastName || ''}`
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((chunk) => chunk[0].toUpperCase())
+    .join('');
+  const visibleStudentIds = new Set(enrollments.map((row) => Number(row.student_id)).filter((value) => Number.isInteger(value) && value > 0));
+  const visibleOperationalStudentIds = new Set(
+    enrollments
+      .filter((row) => !row.is_archived)
+      .map((row) => Number(row.student_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  );
+  const visibleArchivedStudentIds = new Set(
+    enrollments
+      .filter((row) => row.is_archived)
+      .map((row) => Number(row.student_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  );
+  const recentMovementStudentIds = new Set(
+    enrollments
+      .filter((row) => isRecentMovement(row))
+      .map((row) => Number(row.student_id))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  );
 %>
 
 <div class="users-page student-registry-page">
@@ -62,8 +94,9 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">badge</span></span>
           <div>
-            <p class="users-stat-label">Fichas <%= archiveVisibilityLabel %></p>
-            <h3><%= stats.studentCount %></h3>
+            <p class="users-stat-label">Fichas visibles</p>
+            <h3><%= visibleStudentIds.size %></h3>
+            <p class="users-stat-copy"><%= visibleOperationalStudentIds.size %> operativas · <%= visibleArchivedStudentIds.size %> archivadas</p>
           </div>
         </div>
       </article>
@@ -82,8 +115,9 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">dataset</span></span>
           <div>
-            <p class="users-stat-label">Movimientos visibles</p>
-            <h3><%= stats.enrollmentsCount %></h3>
+            <p class="users-stat-label">Movimientos recientes</p>
+            <h3><%= recentMovementStudentIds.size %></h3>
+            <p class="users-stat-copy">Ultimos 30 dias</p>
           </div>
         </div>
       </article>
@@ -98,10 +132,11 @@
         </div>
       </div>
 
-      <form method="post" action="/reg-alumnos/alumnos" class="form-stack">
-        <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+        <form method="post" action="/reg-alumnos/alumnos" class="form-stack">
+          <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
+          <input type="hidden" name="enrollmentStatus" value="active" />
 
-        <div class="form-grid">
+          <div class="form-grid">
           <div class="form-group">
             <label for="studentFirstName">Nombre</label>
             <input id="studentFirstName" name="firstName" type="text" value="<%= studentFormValues.firstName %>" />
@@ -152,12 +187,9 @@
           </div>
 
           <div class="form-group">
-            <label for="studentEnrollmentStatus">Estado</label>
-            <select id="studentEnrollmentStatus" name="enrollmentStatus">
-              <option value="active" <%= studentFormValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Activa</option>
-              <option value="withdrawn" <%= studentFormValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
-              <option value="moved" <%= studentFormValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
-            </select>
+            <label for="studentEnrollmentStatus">Movimiento inicial</label>
+            <input id="studentEnrollmentStatus" type="text" value="Alta inicial activa" disabled />
+            <small>Las bajas y traslados se registran despues desde la ficha individual.</small>
             <% if (studentFormErrors.enrollmentStatus) { %><p class="field-error"><%= studentFormErrors.enrollmentStatus.msg %></p><% } %>
           </div>
 
@@ -274,17 +306,32 @@
           <tbody>
             <% if (enrollments.length) { %>
               <% enrollments.forEach((row) => { %>
+                <% const rowIsRecent = isRecentMovement(row); %>
+                <% const rowMeta = [row.document_id, row.contact_email, `Ult. mov. ${helpers.formatDate(row.updated_at || row.created_at)}`].filter(Boolean).join(' · '); %>
                 <tr>
-                  <td><strong><%= row.last_name %>, <%= row.first_name %></strong></td>
+                  <td>
+                    <div class="users-user-cell student-registry-student-cell">
+                      <span class="users-avatar student-registry-student-avatar" aria-hidden="true"><%= getInitials(row.first_name, row.last_name) %></span>
+                      <div>
+                        <p class="users-user-name"><%= row.last_name %>, <%= row.first_name %></p>
+                        <p class="users-user-meta"><%= rowMeta %></p>
+                        <div class="student-registry-row-badges">
+                          <span class="users-role-badge <%= row.is_archived ? 'is-secretaria' : 'is-profesor' %>">
+                            <%= row.is_archived ? 'Ficha archivada' : 'Ficha operativa' %>
+                          </span>
+                          <% if (rowIsRecent) { %>
+                            <span class="users-role-badge is-admin">Movimiento reciente</span>
+                          <% } %>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
                   <td><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></td>
                   <td>
                     <div class="student-registry-status-cell">
                       <span class="users-role-badge <%= row.enrollment_status === 'active' ? 'is-admin' : 'is-profesor' %>">
                         <%= row.enrollment_status === 'active' ? 'Activa' : row.enrollment_status === 'withdrawn' ? 'Baja' : 'Traslado' %>
                       </span>
-                      <% if (row.is_archived) { %>
-                        <span class="users-role-badge is-secretaria">Ficha archivada</span>
-                      <% } %>
                     </div>
                   </td>
                   <td class="users-muted-cell"><%= helpers.formatDate(row.start_date) %></td>

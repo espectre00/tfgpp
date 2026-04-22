@@ -3,19 +3,29 @@ const { viewHelpers } = require('../config/view-helpers');
 
 const AGENDA_PREFERENCES_KEY = 'calendarAgendaPreferences';
 
-function getAgendaPreferences(req) {
+function getSessionAgendaPreferences(req) {
   const rawPreferences = req.session[AGENDA_PREFERENCES_KEY] || {};
 
   return {
     showGlobalEvents: rawPreferences.showGlobalEvents !== false,
+    defaultView: rawPreferences.defaultView === 'week' ? 'week' : 'month',
   };
 }
 
-function setAgendaPreferences(req, preferences) {
-  req.session[AGENDA_PREFERENCES_KEY] = {
-    ...getAgendaPreferences(req),
-    ...preferences,
-  };
+async function getAgendaPreferences(req) {
+  const preferences = await calendarService.getUserCalendarPreferences(req.session.user.id, getSessionAgendaPreferences(req));
+  req.session[AGENDA_PREFERENCES_KEY] = preferences;
+  return preferences;
+}
+
+async function setAgendaPreferences(req, preferences) {
+  const nextPreferences = await calendarService.saveUserCalendarPreferences(
+    req.session.user.id,
+    preferences,
+    getSessionAgendaPreferences(req)
+  );
+  req.session[AGENDA_PREFERENCES_KEY] = nextPreferences;
+  return nextPreferences;
 }
 
 function parseDateKey(value) {
@@ -53,6 +63,35 @@ function normalizeGlobalTypeFilter(value) {
 
 function normalizeAgendaView(value) {
   return value === 'week' ? 'week' : 'month';
+}
+
+function resolveAgendaView(value, defaultView) {
+  if (value === 'week' || value === 'month') {
+    return value;
+  }
+
+  return normalizeAgendaView(defaultView);
+}
+
+function getAgendaPreferenceUpdates(body = {}) {
+  const updates = {};
+
+  if (Object.prototype.hasOwnProperty.call(body, 'showGlobalEvents')) {
+    const rawToggleValue = Array.isArray(body.showGlobalEvents)
+      ? body.showGlobalEvents[body.showGlobalEvents.length - 1]
+      : body.showGlobalEvents;
+    updates.showGlobalEvents = ['1', 'true', 'on'].includes(String(rawToggleValue || '').toLowerCase());
+  }
+
+  if (Object.prototype.hasOwnProperty.call(body, 'defaultView')) {
+    updates.defaultView = normalizeAgendaView(body.defaultView);
+  }
+
+  return updates;
+}
+
+function requestExpectsJson(req) {
+  return req.is('application/json') || (req.get('accept') || '').includes('application/json');
 }
 
 function capitalize(value) {
@@ -194,7 +233,7 @@ function formatEventTimeLabel(event) {
 }
 
 function normalizeQuickEventScope(value, isAdmin) {
-  if (isAdmin && value === 'global') {
+  if (value === 'global') {
     return 'global';
   }
 
@@ -389,7 +428,7 @@ function buildFullCalendarEvent(event, currentUserRole) {
 
 async function showCalendarOverview(req, res, next) {
   try {
-    const preferences = getAgendaPreferences(req);
+    const preferences = await getAgendaPreferences(req);
     const data = await calendarService.getCalendarOverviewData(req.session.user.id, {
       includeGlobal: preferences.showGlobalEvents,
     });
@@ -398,6 +437,7 @@ async function showCalendarOverview(req, res, next) {
       pageTitle: 'Calendario',
       section: 'overview',
       includeGlobalEvents: preferences.showGlobalEvents,
+      agendaDefaultView: preferences.defaultView,
       todayKey: data.todayKey,
       todayEvents: data.todayEvents,
       weekEvents: data.weekEvents,
@@ -411,8 +451,8 @@ async function showCalendarOverview(req, res, next) {
 
 async function showCalendarAgenda(req, res, next) {
   try {
-    const preferences = getAgendaPreferences(req);
-    const agendaView = normalizeAgendaView(req.query.view);
+    const preferences = await getAgendaPreferences(req);
+    const agendaView = resolveAgendaView(req.query.view, preferences.defaultView);
     const anchorDate = parseDateValue(req.query.start) || calendarService.getAgendaDefaultStartDate();
     const requestedDayDate = parseDateKey(req.query.day);
     const sourceFilter = 'all';
@@ -454,6 +494,7 @@ async function showCalendarAgenda(req, res, next) {
       pageTitle: 'Agenda',
       section: 'agenda',
       includeGlobalEvents: preferences.showGlobalEvents,
+      agendaCurrentView: agendaView,
       currentStartKey,
       currentQuery,
       returnToPath: `/calendario/agenda${currentQuery ? `?${currentQuery}` : ''}`,
@@ -463,6 +504,8 @@ async function showCalendarAgenda(req, res, next) {
         initialDate: selectedDayKey,
         initialStartKey: currentStartKey,
         includeGlobalEvents: preferences.showGlobalEvents,
+        defaultView: preferences.defaultView,
+        preferencesUrl: '/calendario/preferencias',
         isAdmin: req.session.user.role === 'admin',
         quickCreateUrl: '/calendario/agenda/quick-create',
         generalEventTypeOptions: calendarService.GENERAL_EVENT_TYPES.map((option) => ({
@@ -480,7 +523,7 @@ async function showCalendarAgenda(req, res, next) {
 
 async function getAgendaEventsFeed(req, res, next) {
   try {
-    const preferences = getAgendaPreferences(req);
+    const preferences = await getAgendaPreferences(req);
     const sourceFilter = 'all';
     const globalTypeFilter = '';
     const startDate = parseDateValue(req.query.start) || getMonthGridStart(getStartOfMonth(calendarService.getAgendaDefaultStartDate()));
@@ -541,17 +584,24 @@ async function createQuickAgendaEvent(req, res, next) {
   }
 }
 
-function updateAgendaPreferences(req, res) {
-  const rawToggleValue = Array.isArray(req.body.showGlobalEvents)
-    ? req.body.showGlobalEvents[req.body.showGlobalEvents.length - 1]
-    : req.body.showGlobalEvents;
-  const showGlobalEvents = ['1', 'true', 'on'].includes(String(rawToggleValue || '').toLowerCase());
-  setAgendaPreferences(req, { showGlobalEvents });
+async function updateAgendaPreferences(req, res, next) {
+  try {
+    const preferences = await setAgendaPreferences(req, getAgendaPreferenceUpdates(req.body));
 
-  const returnTo = typeof req.body.returnTo === 'string' ? req.body.returnTo : '/calendario/agenda';
-  const redirectPath = returnTo.startsWith('/calendario') ? returnTo : '/calendario/agenda';
+    if (requestExpectsJson(req)) {
+      return res.json({
+        ok: true,
+        preferences,
+      });
+    }
 
-  return res.redirect(redirectPath);
+    const returnTo = typeof req.body.returnTo === 'string' ? req.body.returnTo : '/calendario/agenda';
+    const redirectPath = returnTo.startsWith('/calendario') ? returnTo : '/calendario/agenda';
+
+    return res.redirect(redirectPath);
+  } catch (error) {
+    return next(error);
+  }
 }
 
 module.exports = {

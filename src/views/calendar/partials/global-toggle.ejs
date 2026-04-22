@@ -1,5 +1,6 @@
 <form method="post" action="/calendario/preferencias" class="calendar-toggle-form">
   <input type="hidden" name="returnTo" value="<%= returnTo %>" />
+  <input type="hidden" name="defaultView" value="<%= defaultView === 'week' ? 'week' : 'month' %>" />
   <input type="hidden" name="showGlobalEvents" value="0" />
   <label class="calendar-toggle-switch">
     <input

@@ -1,7 +1,5 @@
 const { body, param } = require('express-validator');
 
-const { ENROLLMENT_STATUSES } = require('../services/academic-config.service');
-
 const positiveId = (field, label) =>
   body(field)
     .trim()
@@ -57,8 +55,8 @@ const createStudentRegistrationValidator = [
   positiveId('groupId', 'una clase o grupo'),
   body('enrollmentStatus')
     .trim()
-    .isIn(ENROLLMENT_STATUSES)
-    .withMessage('El estado de matricula no es valido.'),
+    .equals('active')
+    .withMessage('El alta inicial del alumno solo puede registrarse como activa.'),
   body('startDate')
     .trim()
     .notEmpty()

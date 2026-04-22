@@ -2512,7 +2512,7 @@ async function deleteClassroom(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['params'] });
-    await academicConfigService.deleteClassroom(data.classroomId);
+    await academicConfigService.deleteClassroom(data.classroomId, selectedCourseId);
     req.flash('success', 'Aula eliminada correctamente.');
     return res.redirect(buildTimetableSectionUrl(selectedCourseId, activeTimetableSection));
   } catch (error) {
