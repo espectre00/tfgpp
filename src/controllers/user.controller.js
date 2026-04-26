@@ -192,6 +192,7 @@ async function updateUser(req, res, next) {
         email: data.email,
         role: data.role,
       };
+      req.session.userVerifiedAt = Date.now();
     }
 
     req.flash('success', 'El usuario se ha actualizado correctamente.');
@@ -323,6 +324,7 @@ async function updateOwnProfilePhoto(req, res, next) {
       ...req.session.user,
       profilePhotoUrl: nextProfilePhotoUrl,
     };
+    req.session.userVerifiedAt = Date.now();
 
     req.flash('success', 'La foto de perfil se ha actualizado correctamente.');
     return res.redirect(backPath);

@@ -17,193 +17,141 @@ function isUniqueViolation(error) {
   return error && (error.code === '23505' || String(error.message || '').includes('UNIQUE'));
 }
 
-async function listUserConversations(userId, options = {}) {
-  const db = await getDb();
-  const unreadComparison = getUnreadComparisonCondition(db);
+function getProfilePhotoUrlExpression(tableAlias = 'users') {
+  return `CASE
+    WHEN ${tableAlias}.profile_photo_data IS NULL THEN NULL
+    ELSE CONCAT('/perfil/foto/', ${tableAlias}.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(${tableAlias}.updated_at, ${tableAlias}.created_at)) * 1000 AS BIGINT))
+  END`;
+}
+
+function buildConversationQuery(db, userId, options = {}) {
+  const unreadComparison = getUnreadComparisonCondition(db).replace(/conversation_participants\./g, 'cp.');
+  const clauses = ['cp.user_id = ?'];
+  const params = [userId, userId, userId];
+  const applyArchiveFilter = options.applyArchiveFilter !== false;
   const archivedOnly = options.archivedOnly === true;
-  const clauses = ['conversation_participants.user_id = ?', `conversation_participants.archived_at IS ${archivedOnly ? 'NOT ' : ''}NULL`];
-  const params = [userId];
+
+  if (applyArchiveFilter) {
+    clauses.push(`cp.archived_at IS ${archivedOnly ? 'NOT ' : ''}NULL`);
+  }
+
+  if (options.conversationId) {
+    clauses.push('c.id = ?');
+    params.push(options.conversationId);
+  }
 
   if (options.type === 'group' || options.type === 'private') {
-    clauses.push('conversations.type = ?');
+    clauses.push('c.type = ?');
     params.push(options.type);
   }
 
   if (options.unreadOnly) {
-    clauses.push(`EXISTS (
-      SELECT 1
-      FROM messages AS unread_messages
-      WHERE unread_messages.conversation_id = conversations.id
-        AND unread_messages.sender_id != ?
-        AND ${unreadComparison.replace(/messages\./g, 'unread_messages.')}
-    )`);
-    params.push(userId);
+    clauses.push('COALESCE(unread_stats.unread_count, 0) > 0');
   }
 
   if (options.search) {
     const searchTerm = `%${String(options.search).trim()}%`;
     clauses.push(`(
-      (conversations.type = 'group' AND LOWER(COALESCE(conversations.name, '')) LIKE LOWER(?))
+      (c.type = 'group' AND LOWER(COALESCE(c.name, '')) LIKE LOWER(?))
       OR
-      (conversations.type = 'private' AND EXISTS (
-        SELECT 1
-        FROM conversation_participants AS search_participants
-        INNER JOIN users AS search_users ON search_users.id = search_participants.user_id
-        WHERE search_participants.conversation_id = conversations.id
-          AND search_participants.user_id != ?
-          AND (
-            LOWER(search_users.full_name) LIKE LOWER(?)
-            OR LOWER(search_users.username) LIKE LOWER(?)
-            OR LOWER(search_users.email) LIKE LOWER(?)
-          )
+      (c.type = 'private' AND (
+        LOWER(COALESCE(other_user.full_name, '')) LIKE LOWER(?)
+        OR LOWER(COALESCE(other_user.username, '')) LIKE LOWER(?)
+        OR LOWER(COALESCE(other_user.email, '')) LIKE LOWER(?)
       ))
     )`);
-    params.push(searchTerm, userId, searchTerm, searchTerm, searchTerm);
+    params.push(searchTerm, searchTerm, searchTerm, searchTerm);
   }
 
-  return db.all(
-    `
-    SELECT
-      conversations.id,
-      conversations.type,
-      conversations.name,
-      conversations.created_by,
-      conversations.created_at,
-      conversations.updated_at,
-      conversations.last_message_at,
-      conversations.is_closed,
-      conversation_participants.is_admin AS current_user_is_admin,
-      conversation_participants.archived_at,
-      CASE
-        WHEN conversations.type = 'group' THEN conversations.name
-        ELSE (
-          SELECT users.full_name
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_name,
-      CASE
-        WHEN conversations.type = 'group' THEN NULL
-        ELSE (
-          SELECT CASE
-            WHEN users.profile_photo_data IS NULL THEN NULL
-            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
-          END
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_avatar_url,
-      CASE
-        WHEN conversations.type = 'group' THEN (
-          SELECT COUNT(*)
-          FROM conversation_participants AS counted_participants
-          WHERE counted_participants.conversation_id = conversations.id
-        )
-        ELSE 2
-      END AS participant_count,
-      (
-        SELECT content
+  return {
+    params,
+    sql: `
+      SELECT
+        c.id,
+        c.type,
+        c.name,
+        c.created_by,
+        c.created_at,
+        c.updated_at,
+        c.last_message_at,
+        c.is_closed,
+        cp.is_admin AS current_user_is_admin,
+        cp.archived_at,
+        CASE
+          WHEN c.type = 'group' THEN c.name
+          ELSE other_user.full_name
+        END AS display_name,
+        CASE
+          WHEN c.type = 'group' THEN NULL
+          ELSE other_user.profile_photo_url
+        END AS display_avatar_url,
+        CASE
+          WHEN c.type = 'group' THEN participant_stats.participant_count
+          ELSE 2
+        END AS participant_count,
+        latest_message.content AS last_message_content,
+        latest_message.created_at AS last_message_created_at,
+        latest_message.sender_id AS last_sender_id,
+        COALESCE(unread_stats.unread_count, 0) AS unread_count
+      FROM conversations AS c
+      INNER JOIN conversation_participants AS cp
+        ON cp.conversation_id = c.id
+      LEFT JOIN LATERAL (
+        SELECT
+          users.full_name,
+          users.username,
+          users.email,
+          ${getProfilePhotoUrlExpression('users')} AS profile_photo_url
+        FROM conversation_participants AS other_participants
+        INNER JOIN users ON users.id = other_participants.user_id
+        WHERE other_participants.conversation_id = c.id
+          AND other_participants.user_id != ?
+        ORDER BY other_participants.joined_at ASC
+        LIMIT 1
+      ) AS other_user ON c.type = 'private'
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*)::int AS participant_count
+        FROM conversation_participants AS counted_participants
+        WHERE counted_participants.conversation_id = c.id
+      ) AS participant_stats ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT messages.content, messages.created_at, messages.sender_id
         FROM messages
-        WHERE messages.conversation_id = conversations.id
+        WHERE messages.conversation_id = c.id
         ORDER BY messages.created_at DESC, messages.id DESC
         LIMIT 1
-      ) AS last_message_content,
-      (
-        SELECT created_at
+      ) AS latest_message ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*)::int AS unread_count
         FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_message_created_at,
-      (
-        SELECT COUNT(*)
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
+        WHERE messages.conversation_id = c.id
           AND messages.sender_id != ?
           AND ${unreadComparison}
-      ) AS unread_count
-    FROM conversations
-    INNER JOIN conversation_participants
-      ON conversation_participants.conversation_id = conversations.id
-    WHERE ${clauses.join('\n      AND ')}
-    ORDER BY COALESCE(conversations.last_message_at, conversations.created_at) DESC, conversations.id DESC
+      ) AS unread_stats ON TRUE
+      WHERE ${clauses.join('\n        AND ')}
+    `,
+  };
+}
+
+async function listUserConversations(userId, options = {}) {
+  const db = await getDb();
+  const query = buildConversationQuery(db, userId, options);
+  return db.all(
+    `
+    ${query.sql}
+    ORDER BY COALESCE(c.last_message_at, c.created_at) DESC, c.id DESC
   `,
-    [userId, userId, userId, ...params]
+    query.params
   );
 }
 
 async function findConversationByIdForUser(conversationId, userId) {
   const db = await getDb();
-  const unreadComparison = getUnreadComparisonCondition(db);
-
-  return db.get(
-    `
-    SELECT
-      conversations.id,
-      conversations.type,
-      conversations.name,
-      conversations.created_by,
-      conversations.created_at,
-      conversations.updated_at,
-      conversations.last_message_at,
-      conversations.is_closed,
-      conversation_participants.is_admin AS current_user_is_admin,
-      conversation_participants.archived_at,
-      CASE
-        WHEN conversations.type = 'group' THEN conversations.name
-        ELSE (
-          SELECT users.full_name
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_name,
-      CASE
-        WHEN conversations.type = 'group' THEN NULL
-        ELSE (
-          SELECT CASE
-            WHEN users.profile_photo_data IS NULL THEN NULL
-            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
-          END
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_avatar_url,
-      CASE
-        WHEN conversations.type = 'group' THEN (
-          SELECT COUNT(*)
-          FROM conversation_participants AS counted_participants
-          WHERE counted_participants.conversation_id = conversations.id
-        )
-        ELSE 2
-      END AS participant_count,
-      (
-        SELECT COUNT(*)
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-          AND messages.sender_id != ?
-          AND ${unreadComparison}
-      ) AS unread_count
-    FROM conversations
-    INNER JOIN conversation_participants
-      ON conversation_participants.conversation_id = conversations.id
-    WHERE conversations.id = ?
-      AND conversation_participants.user_id = ?
-    LIMIT 1
-  `,
-    [userId, userId, userId, conversationId, userId]
-  );
+  const query = buildConversationQuery(db, userId, {
+    applyArchiveFilter: false,
+    conversationId,
+  });
+  return db.get(`${query.sql}\n    LIMIT 1`, query.params);
 }
 
 async function listConversationParticipants(conversationId) {
@@ -279,83 +227,11 @@ async function countUserConversationsWithUnread(userId) {
 
 async function findConversationInboxItemForUser(conversationId, userId) {
   const db = await getDb();
-  const unreadComparison = getUnreadComparisonCondition(db);
-
-  return db.get(
-    `
-    SELECT
-      conversations.id,
-      conversations.type,
-      conversations.name,
-      conversations.created_by,
-      conversations.created_at,
-      conversations.updated_at,
-      conversations.last_message_at,
-      conversations.is_closed,
-      conversation_participants.is_admin AS current_user_is_admin,
-      CASE
-        WHEN conversations.type = 'group' THEN conversations.name
-        ELSE (
-          SELECT users.full_name
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_name,
-      CASE
-        WHEN conversations.type = 'group' THEN NULL
-        ELSE (
-          SELECT CASE
-            WHEN users.profile_photo_data IS NULL THEN NULL
-            ELSE CONCAT('/perfil/foto/', users.id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(users.updated_at, users.created_at)) * 1000 AS BIGINT))
-          END
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          LIMIT 1
-        )
-      END AS display_avatar_url,
-      CASE
-        WHEN conversations.type = 'group' THEN (
-          SELECT COUNT(*)
-          FROM conversation_participants AS counted_participants
-          WHERE counted_participants.conversation_id = conversations.id
-        )
-        ELSE 2
-      END AS participant_count,
-      (
-        SELECT content
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_message_content,
-      (
-        SELECT created_at
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_message_created_at,
-      (
-        SELECT COUNT(*)
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-          AND messages.sender_id != ?
-          AND ${unreadComparison}
-      ) AS unread_count
-    FROM conversations
-    INNER JOIN conversation_participants
-      ON conversation_participants.conversation_id = conversations.id
-    WHERE conversations.id = ?
-      AND conversation_participants.user_id = ?
-    LIMIT 1
-  `,
-    [userId, userId, userId, conversationId, userId]
-  );
+  const query = buildConversationQuery(db, userId, {
+    applyArchiveFilter: false,
+    conversationId,
+  });
+  return db.get(`${query.sql}\n    LIMIT 1`, query.params);
 }
 
 async function listConversationRecipientIds(conversationId, excludeUserId) {

@@ -19,14 +19,9 @@ function errorMiddleware(error, req, res, next) {
     sidebarUnreadConversationsCount: 0,
     sidebarUnreadAnnouncementsCount: 0,
     sidebarActiveIncidentsCount: 0,
-    topbarNotifications: {
-      attentionBaseCount: 0,
-      unreadConversationsCount: 0,
-      recentAnnouncements: [],
-      relevantIncidents: [],
-      agendaItems: [],
-      pendingConversations: [],
-    },
+    topbarAttentionBaseCount: 0,
+    topbarUnreadConversationsCount: 0,
+    topbarNotificationsEndpoint: '/dashboard/notificaciones',
     errorMessage:
       process.env.NODE_ENV === 'development'
         ? error.message

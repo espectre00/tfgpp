@@ -5,6 +5,7 @@ const testFiles = [
   'tests/integration/form-validations.test.js',
   'tests/integration/incidents-permissions-history.test.js',
   'tests/integration/announcements.test.js',
+  'tests/integration/dashboard-notifications-endpoint.test.js',
   'tests/integration/chat-groups-management.test.js',
   'tests/integration/chat-archive-per-user.test.js',
   'tests/integration/chat-search-filters.test.js',

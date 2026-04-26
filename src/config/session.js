@@ -46,7 +46,7 @@ const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'desarrollo-no-seguro',
   resave: false,
   saveUninitialized: false,
-  rolling: true,
+  rolling: String(process.env.SESSION_ROLLING || '').trim().toLowerCase() === 'true',
   cookie: {
     httpOnly: true,
     sameSite: 'lax',

@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="nord">
+  <%
+    const currentPathValue = typeof currentPath === 'string' ? currentPath : '';
+    const isAcademicConfigPage = currentPathValue.startsWith('/admin/config-academica');
+  %>
   <head>
     <%- include('../partials/head', { pageTitle: pageTitle }) %>
   </head>
@@ -27,9 +31,11 @@
         <script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
       <% } %>
     <% } %>
-    <script src="/js/app.js"></script>
-    <script src="/js/academic-config-live.js"></script>
-    <script src="/js/academic-config-onboarding.js"></script>
-    <script src="/js/academic-config-timetable-grid.js"></script>
+    <script src="/js/app.js" defer></script>
+    <% if (isAcademicConfigPage) { %>
+      <script src="/js/academic-config-live.js" defer></script>
+      <script src="/js/academic-config-onboarding.js" defer></script>
+      <script src="/js/academic-config-timetable-grid.js" defer></script>
+    <% } %>
   </body>
 </html>

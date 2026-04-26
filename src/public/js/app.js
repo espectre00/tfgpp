@@ -73,7 +73,91 @@ document.addEventListener('DOMContentLoaded', () => {
   const topbarNotificationsRoot = document.querySelector('[data-topbar-notifications]');
   const topbarNotificationsToggle = document.querySelector('[data-topbar-notifications-toggle]');
   const topbarNotificationsPanel = document.querySelector('[data-topbar-notifications-panel]');
+  const topbarNotificationsContent = document.querySelector('[data-topbar-notifications-content]');
+  const topbarNotificationsLoading = document.querySelector('[data-topbar-notifications-loading]');
+  const topbarNotificationsTotal = document.querySelector('[data-topbar-notifications-total]');
   let topbarNotificationsBadge = document.querySelector('[data-topbar-notifications-badge]');
+  let topbarNotificationsLoaded = false;
+  let topbarNotificationsLoadingPromise = null;
+
+  const notificationPriorityLabels = {
+    alta: 'Alta',
+    media: 'Media',
+    baja: 'Baja',
+  };
+  const notificationStatusLabels = {
+    abierta: 'Abierta',
+    en_proceso: 'En proceso',
+    resuelta: 'Resuelta',
+  };
+  const notificationCalendarLabels = {
+    reunion: 'Reunion',
+    guardia: 'Guardia',
+    evaluacion: 'Evaluacion',
+    evento_centro: 'Centro',
+    sustitucion: 'Sustitucion',
+    aviso_importante: 'Aviso importante',
+    reserva_espacio: 'Reserva de espacio',
+  };
+
+  const formatTopbarRelativeTime = (value) => {
+    if (!value) {
+      return 'Ahora mismo';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Ahora mismo';
+    }
+
+    const diffMinutes = Math.max(1, Math.round((Date.now() - date.getTime()) / 60000));
+
+    if (diffMinutes < 60) {
+      return diffMinutes === 1 ? 'Hace 1 min' : `Hace ${diffMinutes} min`;
+    }
+
+    const diffHours = Math.round(diffMinutes / 60);
+
+    if (diffHours < 24) {
+      return diffHours === 1 ? 'Hace 1 h' : `Hace ${diffHours} h`;
+    }
+
+    const diffDays = Math.round(diffHours / 24);
+    return diffDays === 1 ? 'Ayer' : `Hace ${diffDays} dias`;
+  };
+
+  const getTopbarCalendarLabel = (item = {}) => {
+    if (item.eventType && notificationCalendarLabels[item.eventType]) {
+      return notificationCalendarLabels[item.eventType];
+    }
+
+    if (item.category) {
+      return item.category;
+    }
+
+    return item.sourceLabel || 'Agenda';
+  };
+
+  const setTopbarNotificationsBodyState = (state) => {
+    if (topbarNotificationsLoading) {
+      topbarNotificationsLoading.hidden = state !== 'loading';
+    }
+
+    if (topbarNotificationsContent) {
+      topbarNotificationsContent.hidden = state === 'loading';
+    }
+  };
+
+  const updateTopbarNotificationsTotal = (totalCountValue) => {
+    if (!topbarNotificationsTotal) {
+      return;
+    }
+
+    const totalCount = Number.parseInt(String(totalCountValue || ''), 10) || 0;
+    topbarNotificationsTotal.hidden = totalCount <= 0;
+    topbarNotificationsTotal.textContent = `${totalCount > 99 ? '99+' : totalCount} avisos`;
+  };
 
   const createTopbarNotificationsBadge = () => {
     if (!topbarNotificationsToggle) {
@@ -114,6 +198,254 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     topbarNotificationsBadge.textContent = nextCount > 99 ? '99+' : String(nextCount);
+  };
+
+  const createTopbarNotificationItem = ({ href, icon, toneClass, title, copy, meta }) => {
+    const item = document.createElement('a');
+    item.className = 'dashboard-notification-item';
+    item.href = href;
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.className = `dashboard-notification-item-icon ${toneClass}`;
+
+    const iconElement = document.createElement('span');
+    iconElement.className = 'material-symbols-outlined';
+    iconElement.setAttribute('aria-hidden', 'true');
+    iconElement.textContent = icon;
+    iconWrapper.appendChild(iconElement);
+
+    const copyWrapper = document.createElement('div');
+    copyWrapper.className = 'dashboard-notification-item-copy';
+
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+
+    const paragraph = document.createElement('p');
+    paragraph.textContent = copy;
+
+    copyWrapper.appendChild(strong);
+    copyWrapper.appendChild(paragraph);
+
+    const metaElement = document.createElement('span');
+    metaElement.className = 'dashboard-notification-item-meta';
+    metaElement.textContent = meta;
+
+    item.appendChild(iconWrapper);
+    item.appendChild(copyWrapper);
+    item.appendChild(metaElement);
+    return item;
+  };
+
+  const createTopbarNotificationSection = ({ title, href, linkLabel, items = [] }) => {
+    const section = document.createElement('section');
+    section.className = 'dashboard-notifications-section';
+
+    const header = document.createElement('div');
+    header.className = 'dashboard-notifications-section-head';
+
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = linkLabel;
+
+    header.appendChild(heading);
+    header.appendChild(link);
+
+    const list = document.createElement('div');
+    list.className = 'dashboard-notifications-list';
+    items.forEach((item) => {
+      list.appendChild(item);
+    });
+
+    section.appendChild(header);
+    section.appendChild(list);
+    return section;
+  };
+
+  const renderTopbarNotifications = (notifications) => {
+    if (!topbarNotificationsContent || !notifications) {
+      return;
+    }
+
+    const {
+      recentAnnouncements = [],
+      relevantIncidents = [],
+      agendaItems = [],
+      pendingConversations = [],
+      attentionBaseCount = 0,
+      unreadConversationsCount = 0,
+      totalAttentionCount = 0,
+    } = notifications;
+
+    topbarNotificationsToggle.dataset.topbarNotificationsBaseCount = String(attentionBaseCount || 0);
+    updateTopbarNotificationsBadge(unreadConversationsCount);
+    updateTopbarNotificationsTotal(totalAttentionCount);
+
+    topbarNotificationsContent.replaceChildren();
+
+    const sections = [];
+
+    if (pendingConversations.length) {
+      sections.push(createTopbarNotificationSection({
+        title: 'Mensajes',
+        href: '/mensajeria',
+        linkLabel: 'Abrir',
+        items: pendingConversations.map((conversation) => createTopbarNotificationItem({
+          href: `/mensajeria/${conversation.id}`,
+          icon: 'mail',
+          toneClass: 'tone-mail',
+          title: conversation.display_name || 'Conversacion',
+          copy: conversation.unread_count > 0 ? `${conversation.unread_count} sin leer` : 'Respuesta pendiente',
+          meta: formatTopbarRelativeTime(conversation.last_message_created_at || conversation.last_message_at || conversation.created_at),
+        })),
+      }));
+    }
+
+    if (relevantIncidents.length) {
+      sections.push(createTopbarNotificationSection({
+        title: 'Incidencias',
+        href: '/incidencias',
+        linkLabel: 'Ver modulo',
+        items: relevantIncidents.map((incident) => createTopbarNotificationItem({
+          href: `/incidencias/${incident.id}`,
+          icon: 'report_problem',
+          toneClass: 'tone-incident',
+          title: incident.title,
+          copy: `${notificationPriorityLabels[incident.priority] || incident.priority} | ${notificationStatusLabels[incident.status] || incident.status}`,
+          meta: formatTopbarRelativeTime(incident.updated_at || incident.created_at),
+        })),
+      }));
+    }
+
+    if (agendaItems.length) {
+      sections.push(createTopbarNotificationSection({
+        title: 'Agenda',
+        href: '/calendario/agenda',
+        linkLabel: 'Abrir agenda',
+        items: agendaItems.map((item) => createTopbarNotificationItem({
+          href: item.url || '/calendario/agenda',
+          icon: 'calendar_month',
+          toneClass: 'tone-calendar',
+          title: item.title,
+          copy: `${item.startTime}${item.endTime ? ` - ${item.endTime}` : ''} | ${getTopbarCalendarLabel(item)}`,
+          meta: item.isOngoing ? 'Ahora' : item.isUpcomingWindow ? 'Pronto' : 'Hoy',
+        })),
+      }));
+    }
+
+    if (recentAnnouncements.length) {
+      sections.push(createTopbarNotificationSection({
+        title: 'Comunicados',
+        href: '/comunicados',
+        linkLabel: 'Ver todos',
+        items: recentAnnouncements.map((announcement) => createTopbarNotificationItem({
+          href: `/comunicados/${announcement.id}`,
+          icon: 'campaign',
+          toneClass: 'tone-announcement',
+          title: announcement.title,
+          copy: announcement.author_name || 'Centro',
+          meta: formatTopbarRelativeTime(announcement.created_at),
+        })),
+      }));
+    }
+
+    if (!sections.length) {
+      const empty = document.createElement('div');
+      empty.className = 'dashboard-notifications-empty';
+
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = 'notifications_off';
+
+      const paragraph = document.createElement('p');
+      paragraph.textContent = 'No hay novedades por ahora.';
+
+      empty.appendChild(icon);
+      empty.appendChild(paragraph);
+      topbarNotificationsContent.appendChild(empty);
+      return;
+    }
+
+    sections.forEach((section) => {
+      topbarNotificationsContent.appendChild(section);
+    });
+  };
+
+  const fetchTopbarNotifications = async () => {
+    if (!topbarNotificationsToggle || !topbarNotificationsContent) {
+      return null;
+    }
+
+    const endpoint = String(topbarNotificationsToggle.dataset.topbarNotificationsEndpoint || '').trim();
+
+    if (!endpoint) {
+      return null;
+    }
+
+    if (topbarNotificationsLoaded) {
+      return true;
+    }
+
+    if (topbarNotificationsLoadingPromise) {
+      return topbarNotificationsLoadingPromise;
+    }
+
+    setTopbarNotificationsBodyState('loading');
+
+    topbarNotificationsLoadingPromise = window.fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      credentials: 'same-origin',
+    })
+      .then(async (response) => {
+        const body = await response.json().catch(() => null);
+
+        if (!response.ok || !body || body.ok !== true || !body.notifications) {
+          throw new Error('topbar-fetch-failed');
+        }
+
+        renderTopbarNotifications(body.notifications);
+        topbarNotificationsLoaded = true;
+        setTopbarNotificationsBodyState('ready');
+        return true;
+      })
+      .catch(() => {
+        if (topbarNotificationsContent) {
+          topbarNotificationsContent.replaceChildren();
+          const empty = document.createElement('div');
+          empty.className = 'dashboard-notifications-empty';
+
+          const icon = document.createElement('span');
+          icon.className = 'material-symbols-outlined';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = 'wifi_off';
+
+          const paragraph = document.createElement('p');
+          paragraph.textContent = 'No se pudo cargar la actividad reciente.';
+
+          empty.appendChild(icon);
+          empty.appendChild(paragraph);
+          topbarNotificationsContent.appendChild(empty);
+        }
+
+        setTopbarNotificationsBodyState('ready');
+        return false;
+      })
+      .finally(() => {
+        topbarNotificationsLoadingPromise = null;
+      });
+
+    return topbarNotificationsLoadingPromise;
+  };
+
+  const invalidateTopbarNotifications = () => {
+    topbarNotificationsLoaded = false;
   };
 
   if (topbarNotificationsRoot && topbarNotificationsToggle && topbarNotificationsPanel) {
@@ -169,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     topbarNotificationsToggle.addEventListener('click', () => {
       if (topbarNotificationsPanel.hidden) {
+        void fetchTopbarNotifications();
         openTopbarNotifications();
         return;
       }
@@ -196,6 +529,18 @@ document.addEventListener('DOMContentLoaded', () => {
       closeTopbarNotifications();
       topbarNotificationsToggle.focus();
     });
+
+    const scheduleTopbarNotificationsPrefetch = () => {
+      window.setTimeout(() => {
+        void fetchTopbarNotifications();
+      }, 250);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(scheduleTopbarNotificationsPrefetch, { timeout: 1500 });
+    } else {
+      scheduleTopbarNotificationsPrefetch();
+    }
   }
 
   const passwordToggleButtons = Array.from(document.querySelectorAll('[data-password-toggle]'));
@@ -1641,13 +1986,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const userChannel = pusher.subscribe(`private-user-${realtimeUserId}`);
       userChannel.bind('message:new', (payload) => {
+        invalidateTopbarNotifications();
         handleRealtimeMessage(payload && payload.message ? payload.message : null);
       });
       userChannel.bind('conversation:new', (payload) => {
+        invalidateTopbarNotifications();
         upsertConversationCard(payload && payload.conversation ? payload.conversation : null);
         refreshSidebarUnreadBadgeFromServer();
       });
       userChannel.bind('conversation:updated', (payload) => {
+        invalidateTopbarNotifications();
         const conversation = payload && payload.conversation ? payload.conversation : null;
         upsertConversationCard(conversation);
         refreshSidebarUnreadBadgeFromServer();
@@ -1658,6 +2006,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       userChannel.bind('conversation:removed', (payload) => {
+        invalidateTopbarNotifications();
         const conversationId = payload && (payload.conversationId || payload.conversation_id);
         removeConversationCard(conversationId);
         refreshSidebarUnreadBadgeFromServer();

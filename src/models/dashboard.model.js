@@ -1,4 +1,5 @@
 const { getDb } = require('../database/connection');
+const chatModel = require('./chat.model');
 
 function getLocalTodayContext(referenceDate = new Date()) {
   const year = referenceDate.getFullYear();
@@ -185,84 +186,9 @@ async function getTodayAgenda(userId, hoursWindow = 4) {
 }
 
 async function getPendingConversations(userId, limit = 5) {
-  const db = await getDb();
-  const unreadComparison =
-    db.dialect === 'postgres'
-      ? "messages.created_at > COALESCE(conversation_participants.last_read_at, TIMESTAMPTZ '1970-01-01 00:00:00+00')"
-      : "datetime(messages.created_at) > datetime(COALESCE(conversation_participants.last_read_at, '1970-01-01'))";
+  const conversations = await chatModel.listUserConversations(userId);
 
-  const rows = await db.all(
-    `
-    SELECT
-      conversations.id,
-      conversations.type,
-      conversations.name,
-      conversations.created_at,
-      conversations.last_message_at,
-      CASE
-        WHEN conversations.type = 'group' THEN conversations.name
-        ELSE (
-          SELECT users.full_name
-          FROM conversation_participants AS other_participants
-          INNER JOIN users ON users.id = other_participants.user_id
-          WHERE other_participants.conversation_id = conversations.id
-            AND other_participants.user_id != ?
-          ORDER BY other_participants.joined_at ASC
-          LIMIT 1
-        )
-      END AS display_name,
-      CASE
-        WHEN conversations.type = 'group' THEN (
-          SELECT COUNT(*)
-          FROM conversation_participants AS counted_participants
-          WHERE counted_participants.conversation_id = conversations.id
-        )
-        ELSE 2
-      END AS participant_count,
-      (
-        SELECT content
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_message_content,
-      (
-        SELECT created_at
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_message_created_at,
-      (
-        SELECT sender_id
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-        ORDER BY messages.created_at DESC, messages.id DESC
-        LIMIT 1
-      ) AS last_sender_id,
-      (
-        SELECT COUNT(*)
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-          AND messages.sender_id != ?
-          AND ${unreadComparison}
-      ) AS unread_count
-    FROM conversations
-    INNER JOIN conversation_participants
-      ON conversation_participants.conversation_id = conversations.id
-    WHERE conversation_participants.user_id = ?
-      AND EXISTS (
-        SELECT 1
-        FROM messages
-        WHERE messages.conversation_id = conversations.id
-      )
-    ORDER BY COALESCE(conversations.last_message_at, conversations.created_at) DESC, conversations.id DESC
-    LIMIT ?
-  `,
-    [userId, userId, userId, limit * 3]
-  );
-
-  return rows
+  return conversations
     .map((conversation) => {
       const unreadCount = Number(conversation.unread_count) || 0;
       const lastSenderId = Number.parseInt(conversation.last_sender_id, 10);

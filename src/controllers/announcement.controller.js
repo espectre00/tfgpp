@@ -87,6 +87,8 @@ async function showAnnouncement(req, res, next) {
 
     await announcementService.markAnnouncementAsRead(announcementId, req.session.user);
     res.locals.sidebarUnreadAnnouncementsCount = await announcementService.getUnreadAnnouncementCount(req.session.user.id);
+    res.locals.topbarAttentionBaseCount =
+      (Number(res.locals.sidebarActiveIncidentsCount) || 0) + res.locals.sidebarUnreadAnnouncementsCount;
 
     return res.render('announcements/show', {
       pageTitle: 'Detalle de comunicado',

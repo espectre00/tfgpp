@@ -1,4 +1,5 @@
 const dashboardModel = require('../models/dashboard.model');
+const navigationService = require('../services/navigation.service');
 
 async function showDashboard(req, res, next) {
   try {
@@ -21,6 +22,26 @@ async function showDashboard(req, res, next) {
   }
 }
 
+async function getTopbarNotifications(req, res, next) {
+  try {
+    const navigationCounts = {
+      unreadConversationsCount: Number(res.locals.sidebarUnreadConversationsCount) || 0,
+      unreadAnnouncementsCount: Number(res.locals.sidebarUnreadAnnouncementsCount) || 0,
+      activeIncidentsCount: Number(res.locals.sidebarActiveIncidentsCount) || 0,
+      topbarAttentionBaseCount: Number(res.locals.topbarAttentionBaseCount) || 0,
+    };
+    const notifications = await navigationService.getTopbarNotifications(req.session.user.id, navigationCounts);
+
+    return res.json({
+      ok: true,
+      notifications,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   showDashboard,
+  getTopbarNotifications,
 };

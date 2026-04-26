@@ -242,6 +242,7 @@ async function renderConversationPage(
   }
 
   res.locals.sidebarUnreadConversationsCount = await chatService.getUnreadConversationCount(req.session.user.id);
+  res.locals.topbarUnreadConversationsCount = res.locals.sidebarUnreadConversationsCount;
 
   return renderMessagingView(
     res,
