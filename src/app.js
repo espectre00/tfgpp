@@ -21,7 +21,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.set('layout', 'layouts/main');
 app.locals.helpers = viewHelpers;
-app.locals.appName = process.env.APP_NAME || 'Panel Interno del Centro';
+app.locals.appName = process.env.APP_NAME || 'Colegio Santa Gema Galgani';
 
 app.use(
   helmet({

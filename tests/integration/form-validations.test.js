@@ -100,3 +100,35 @@ test('rechaza un alta invalida de reg. alumnos con estado 422 y no inserta estud
   const afterCountResult = await pool.query('SELECT COUNT(*)::int AS total FROM students');
   assert.equal(afterCountResult.rows[0].total, beforeCountResult.rows[0].total);
 });
+
+test('rechaza un parte invalido con estado 422 y no inserta datos', async () => {
+  const admin = new SessionClient(baseUrl);
+  const beforeCountResult = await pool.query('SELECT COUNT(*)::int AS total FROM parts');
+
+  const loginResponse = await loginAs(admin, tempAdmin.username, 'Admin1234!');
+  assert.equal(loginResponse.status, 302);
+  await wait(100);
+
+  const response = await admin.form('/partes', {
+    studentId: '',
+    assignmentId: 'abc',
+    incidentDate: 'fecha-invalida',
+    partType: 'inventado',
+    title: 'abc',
+    description: 'corta',
+    measuresTaken: '',
+  });
+  assert.equal(response.status, 422);
+
+  const html = await response.text();
+  assert.match(html, /Debes seleccionar un alumno\./);
+  assert.match(html, /Debes seleccionar un contexto academico valido\./);
+  assert.match(html, /La fecha del parte no es valida\./);
+  assert.match(html, /El tipo de parte seleccionado no es valido\./);
+  assert.match(html, /El titulo debe tener entre 5 y 140 caracteres\./);
+  assert.match(html, /La descripcion debe tener entre 10 y 2500 caracteres\./);
+  assert.match(html, /Debes indicar las medidas adoptadas\./);
+
+  const afterCountResult = await pool.query('SELECT COUNT(*)::int AS total FROM parts');
+  assert.equal(afterCountResult.rows[0].total, beforeCountResult.rows[0].total);
+});

@@ -190,7 +190,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 28px 28px;
+  padding: 28px 28px 0px;
 }
 
 .users-directory-header h3 {
@@ -398,11 +398,14 @@
 .users-role-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 7px 12px;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -599,6 +602,7 @@
 .users-form-actions,
 .users-info-pills {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
 }

@@ -110,6 +110,9 @@ test('profesor queda bloqueado fuera de usuarios y reg. alumnos', async () => {
   const registryResponse = await teacher.request('/reg-alumnos');
   assert.equal(registryResponse.status, 302);
   assert.equal(registryResponse.headers.get('location'), '/dashboard');
+
+  const partsResponse = await teacher.request('/partes');
+  assert.equal(partsResponse.status, 200);
 });
 
 test('secretaria temporal accede a reg. alumnos pero no a usuarios ni academico', async () => {
@@ -122,6 +125,9 @@ test('secretaria temporal accede a reg. alumnos pero no a usuarios ni academico'
 
   const registryResponse = await secretary.request('/reg-alumnos');
   assert.equal(registryResponse.status, 200);
+
+  const partsResponse = await secretary.request('/partes');
+  assert.equal(partsResponse.status, 200);
 
   const usersResponse = await secretary.request('/usuarios');
   assert.equal(usersResponse.status, 302);

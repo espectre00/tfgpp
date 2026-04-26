@@ -57,10 +57,16 @@
         <span class="academic-section-kicker">Resumen por categorias</span>
         <h3>Progreso por ponderacion</h3>
       </div>
-      <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/alumnos">
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-        <span>Volver al listado</span>
-      </a>
+      <div class="incidents-hero-actions incidents-hero-actions-wrap">
+        <a class="incidents-secondary-action incidents-secondary-action-primary" href="/partes/nuevo?studentId=<%= studentProfile.id %>&classId=<%= assignment.id %>">
+          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+          <span>Crear parte</span>
+        </a>
+        <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/alumnos">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Volver al listado</span>
+        </a>
+      </div>
     </div>
 
     <% if (studentProfile.categoryRows.length) { %>

@@ -1,0 +1,191 @@
+<div class="parts-page">
+  <section class="parts-hero">
+    <div>
+      <span class="dashboard-kicker">Modulo disciplinario</span>
+      <h2>Gestion de partes</h2>
+      <p>Centraliza los partes disciplinarios por alumno, contexto academico y estado de tramitacion.</p>
+    </div>
+
+    <% if (canCreatePart) { %>
+      <div class="parts-hero-actions">
+        <a class="parts-primary-action" href="/partes/nuevo">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Nuevo parte</span>
+        </a>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="parts-stats-grid">
+    <article class="parts-stat-card">
+      <div class="parts-stat-top">
+        <span class="parts-stat-icon parts-stat-icon-primary" aria-hidden="true">
+          <span class="material-symbols-outlined">folder</span>
+        </span>
+        <div>
+          <p class="parts-stat-label">Total</p>
+          <h3><%= stats.total %></h3>
+        </div>
+      </div>
+      <p class="parts-stat-copy">Partes visibles segun tus permisos actuales.</p>
+    </article>
+
+    <article class="parts-stat-card">
+      <div class="parts-stat-top">
+        <span class="parts-stat-icon parts-stat-icon-danger" aria-hidden="true">
+          <span class="material-symbols-outlined">pending_actions</span>
+        </span>
+        <div>
+          <p class="parts-stat-label">Pendientes</p>
+          <h3><%= stats.pendingCount %></h3>
+        </div>
+      </div>
+      <p class="parts-stat-copy">Pendientes de revision por secretaria o administracion.</p>
+    </article>
+
+    <article class="parts-stat-card">
+      <div class="parts-stat-top">
+        <span class="parts-stat-icon parts-stat-icon-warning" aria-hidden="true">
+          <span class="material-symbols-outlined">fact_check</span>
+        </span>
+        <div>
+          <p class="parts-stat-label">Revisados</p>
+          <h3><%= stats.reviewedCount %></h3>
+        </div>
+      </div>
+      <p class="parts-stat-copy">Ya revisados, pendientes solo de cierre si procede.</p>
+    </article>
+
+    <article class="parts-stat-card">
+      <div class="parts-stat-top">
+        <span class="parts-stat-icon parts-stat-icon-success" aria-hidden="true">
+          <span class="material-symbols-outlined">task_alt</span>
+        </span>
+        <div>
+          <p class="parts-stat-label">Cerrados</p>
+          <h3><%= stats.closedCount %></h3>
+        </div>
+      </div>
+      <p class="parts-stat-copy">Tramitacion completada dentro de la aplicacion.</p>
+    </article>
+  </section>
+
+  <section class="parts-directory-card">
+    <div class="parts-directory-header">
+      <div>
+        <span class="parts-section-kicker">Listado maestro</span>
+        <h3>Partes registrados</h3>
+        <p>Busca por alumno, creador, titulo o contexto academico y filtra por estado o tipo.</p>
+      </div>
+
+      <div class="parts-directory-summary">
+        <span><%= parts.length %> resultado<%= parts.length === 1 ? '' : 's' %></span>
+      </div>
+    </div>
+
+    <form method="get" action="/partes" class="parts-filter-bar">
+      <div class="parts-search-field">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input id="search" name="search" type="text" value="<%= filters.search %>" placeholder="Buscar por alumno, creador, titulo o clase" />
+      </div>
+
+      <div class="parts-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">category</span>
+        <select id="partType" name="partType">
+          <option value="">Todos los tipos</option>
+          <% typeOptions.forEach((option) => { %>
+            <option value="<%= option %>" <%= filters.partType === option ? 'selected' : '' %>><%= helpers.getPartTypeLabel(option) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="parts-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">rule</span>
+        <select id="status" name="status">
+          <option value="">Todos los estados</option>
+          <% statusOptions.forEach((option) => { %>
+            <option value="<%= option %>" <%= filters.status === option ? 'selected' : '' %>><%= helpers.getPartStatusLabel(option) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="parts-filter-actions">
+        <button type="submit" class="parts-secondary-action">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+        <a class="parts-ghost-action" href="/partes">
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+          <span>Limpiar</span>
+        </a>
+      </div>
+    </form>
+
+    <% if (parts.length) { %>
+      <div class="parts-table-wrap">
+        <table class="parts-table">
+          <thead>
+            <tr>
+              <th>Parte</th>
+              <th>Alumno</th>
+              <th>Contexto</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Creador</th>
+              <th>Fecha</th>
+              <th class="parts-table-actions-head">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% parts.forEach((part) => { %>
+              <tr>
+                <td>
+                  <div class="parts-title-cell">
+                    <span class="parts-severity-bar parts-severity-<%= part.status %>" aria-hidden="true"></span>
+                    <div>
+                      <p class="parts-title"><%= part.title %></p>
+                      <p class="parts-description"><%= part.description.length > 110 ? `${part.description.slice(0, 110)}...` : part.description %></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="parts-muted-cell"><%= part.studentFullName %></td>
+                <td class="parts-muted-cell"><%= part.assignmentLabel %></td>
+                <td>
+                  <span class="parts-type-badge"><%= helpers.getPartTypeLabel(part.part_type) %></span>
+                </td>
+                <td>
+                  <span class="parts-status-badge parts-status-<%= part.status %>"><%= helpers.getPartStatusLabel(part.status) %></span>
+                </td>
+                <td class="parts-muted-cell"><%= part.created_by_name %></td>
+                <td class="parts-muted-cell"><%= helpers.formatDateOnly(part.incident_date) %></td>
+                <td>
+                  <div class="parts-row-actions">
+                    <a class="parts-icon-action" href="/partes/<%= part.id %>" aria-label="Ver parte <%= part.title %>" title="Ver detalle">
+                      <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="parts-empty-state">
+        <div class="parts-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+        </div>
+        <h3>No hay partes que coincidan con los filtros</h3>
+        <p>Prueba otra busqueda o registra un nuevo parte para empezar a dejar trazabilidad disciplinaria.</p>
+        <% if (canCreatePart) { %>
+          <div class="parts-empty-actions">
+            <a class="parts-secondary-action parts-secondary-action-primary" href="/partes/nuevo">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              <span>Registrar parte</span>
+            </a>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+</div>

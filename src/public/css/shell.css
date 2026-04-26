@@ -258,6 +258,28 @@ body.app-body .app-content {
   gap: 4px;
 }
 
+.dashboard-nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-nav-section-admin {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.dashboard-nav-section-title {
+  margin: 0;
+  padding: 0 14px 4px;
+  color: #7b899c;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .dashboard-nav-link.nav-link {
   padding: 12px 14px;
   border-radius: 14px;

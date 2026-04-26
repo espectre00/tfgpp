@@ -11,19 +11,23 @@
   const unreadConversationsCount = Number.parseInt(String(sidebarUnreadConversationsCount || 0), 10) || 0;
   const unreadAnnouncementsCount = Number.parseInt(String(sidebarUnreadAnnouncementsCount || 0), 10) || 0;
   const activeIncidentsCount = Number.parseInt(String(sidebarActiveIncidentsCount || 0), 10) || 0;
+  const pendingPartsCount = Number.parseInt(String(sidebarPendingPartsCount || 0), 10) || 0;
   const canAccessAcademic = currentUser && ['admin', 'profesor'].includes(currentUser.role);
   const canAccessStudentRegistry = currentUser && ['admin', 'secretaria'].includes(currentUser.role);
+  const canAccessParts = currentUser && ['admin', 'profesor', 'secretaria'].includes(currentUser.role);
+  const currentCenterName = centerSettings && centerSettings.centerName ? centerSettings.centerName : appName;
+  const currentSidebarSubtitle = centerSettings && centerSettings.sidebarSubtitle ? centerSettings.sidebarSubtitle : 'Backoffice Interno';
 %>
 
 <aside class="sidebar dashboard-sidebar">
   <div>
     <a class="brand dashboard-brand" href="/dashboard">
       <span class="dashboard-brand-mark" aria-hidden="true">
-        <img class="dashboard-brand-logo" src="/img/navbar-logo.png" alt="" />
+        <img class="dashboard-brand-logo" src="<%= brandLogoUrl %>" alt="" />
       </span>
       <div class="dashboard-brand-copy">
-        <strong>Colegio Santa Gema Galgani</strong>
-        <span class="dashboard-brand-subtitle">Backoffice Interno</span>
+        <strong><%= currentCenterName %></strong>
+        <span class="dashboard-brand-subtitle"><%= currentSidebarSubtitle %></span>
       </div>
     </a>
 
@@ -34,70 +38,205 @@
           <span class="nav-link-label">Inicio</span>
         </span>
       </a>
-      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
-        <span class="nav-link-main">
-          <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
-          <span class="nav-link-label">Incidencias</span>
-        </span>
-        <% if (activeIncidentsCount > 0) { %>
-          <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= activeIncidentsCount > 99 ? '99+' : activeIncidentsCount %></span>
-        <% } %>
-      </a>
-      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
-        <span class="nav-link-main">
-          <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
-          <span class="nav-link-label">Comunicados</span>
-        </span>
-        <% if (unreadAnnouncementsCount > 0) { %>
-          <span class="dashboard-nav-unread-badge" data-sidebar-announcements-badge><%= unreadAnnouncementsCount > 99 ? '99+' : unreadAnnouncementsCount %></span>
-        <% } %>
-      </a>
-      <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
-        <span class="nav-link-main">
-          <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
-          <span class="nav-link-label">Calendario</span>
-        </span>
-      </a>
-      <% if (canAccessAcademic) { %>
-        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/academico') ? 'is-active' : '' %>" href="/academico">
-          <span class="nav-link-main">
-            <span class="material-symbols-outlined" aria-hidden="true">school</span>
-            <span class="nav-link-label">Academico</span>
-          </span>
-        </a>
-      <% } %>
-      <% if (canAccessStudentRegistry) { %>
-        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/reg-alumnos') ? 'is-active' : '' %>" href="/reg-alumnos">
-          <span class="nav-link-main">
-            <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
-            <span class="nav-link-label">Reg. Alumnos</span>
-          </span>
-        </a>
-      <% } %>
-      <a
-        class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>"
-        href="/mensajeria"
-        data-sidebar-messages-link
-      >
-        <span class="nav-link-main">
-          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-          <span class="nav-link-label">Mensajes</span>
-        </span>
-        <% if (unreadConversationsCount > 0) { %>
-          <span class="dashboard-nav-unread-badge" data-sidebar-unread-badge><%= unreadConversationsCount > 99 ? '99+' : unreadConversationsCount %></span>
-        <% } %>
-      </a>
+
       <% if (currentUser && currentUser.role === 'admin') { %>
-        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica') ? 'is-active' : '' %>" href="/admin/config-academica">
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
           <span class="nav-link-main">
-            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
-            <span class="nav-link-label">Config. academica</span>
+            <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
+            <span class="nav-link-label">Comunicados</span>
+          </span>
+          <% if (unreadAnnouncementsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-announcements-badge><%= unreadAnnouncementsCount > 99 ? '99+' : unreadAnnouncementsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+            <span class="nav-link-label">Incidencias</span>
+          </span>
+          <% if (activeIncidentsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= activeIncidentsCount > 99 ? '99+' : activeIncidentsCount %></span>
+          <% } %>
+        </a>
+        <% if (canAccessAcademic) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/academico') ? 'is-active' : '' %>" href="/academico">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">school</span>
+              <span class="nav-link-label">Academico</span>
+            </span>
+          </a>
+        <% } %>
+        <% if (canAccessStudentRegistry) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/reg-alumnos') ? 'is-active' : '' %>" href="/reg-alumnos">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
+              <span class="nav-link-label">Reg. Alumnos</span>
+            </span>
+          </a>
+        <% } %>
+        <% if (canAccessParts) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/partes') ? 'is-active' : '' %>" href="/partes">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+              <span class="nav-link-label">Partes</span>
+            </span>
+            <% if (pendingPartsCount > 0) { %>
+              <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= pendingPartsCount > 99 ? '99+' : pendingPartsCount %></span>
+            <% } %>
+          </a>
+        <% } %>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>"
+          href="/mensajeria"
+          data-sidebar-messages-link
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+            <span class="nav-link-label">Mensajes</span>
+          </span>
+          <% if (unreadConversationsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-unread-badge><%= unreadConversationsCount > 99 ? '99+' : unreadConversationsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+            <span class="nav-link-label">Calendario</span>
           </span>
         </a>
-        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
+        <div class="dashboard-nav-section dashboard-nav-section-admin" aria-label="Administracion">
+          <p class="dashboard-nav-section-title">Administracion</p>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/usuarios') ? 'is-active' : '' %>" href="/usuarios">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">group</span>
+              <span class="nav-link-label">Usuarios</span>
+            </span>
+          </a>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/config-academica') ? 'is-active' : '' %>" href="/admin/config-academica">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+              <span class="nav-link-label">Config. academica</span>
+            </span>
+          </a>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/admin/centro') ? 'is-active' : '' %>" href="/admin/centro">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+              <span class="nav-link-label">Centro y apariencia</span>
+            </span>
+          </a>
+        </div>
+      <% } else if (currentUser && currentUser.role === 'secretaria') { %>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
           <span class="nav-link-main">
-            <span class="material-symbols-outlined" aria-hidden="true">group</span>
-            <span class="nav-link-label">Usuarios</span>
+            <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
+            <span class="nav-link-label">Comunicados</span>
+          </span>
+          <% if (unreadAnnouncementsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-announcements-badge><%= unreadAnnouncementsCount > 99 ? '99+' : unreadAnnouncementsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+            <span class="nav-link-label">Incidencias</span>
+          </span>
+          <% if (activeIncidentsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= activeIncidentsCount > 99 ? '99+' : activeIncidentsCount %></span>
+          <% } %>
+        </a>
+        <% if (canAccessStudentRegistry) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/reg-alumnos') ? 'is-active' : '' %>" href="/reg-alumnos">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
+              <span class="nav-link-label">Reg. Alumnos</span>
+            </span>
+          </a>
+        <% } %>
+        <% if (canAccessParts) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/partes') ? 'is-active' : '' %>" href="/partes">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+              <span class="nav-link-label">Partes</span>
+            </span>
+            <% if (pendingPartsCount > 0) { %>
+              <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= pendingPartsCount > 99 ? '99+' : pendingPartsCount %></span>
+            <% } %>
+          </a>
+        <% } %>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>"
+          href="/mensajeria"
+          data-sidebar-messages-link
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+            <span class="nav-link-label">Mensajes</span>
+          </span>
+          <% if (unreadConversationsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-unread-badge><%= unreadConversationsCount > 99 ? '99+' : unreadConversationsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+            <span class="nav-link-label">Calendario</span>
+          </span>
+        </a>
+      <% } else { %>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
+            <span class="nav-link-label">Comunicados</span>
+          </span>
+          <% if (unreadAnnouncementsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-announcements-badge><%= unreadAnnouncementsCount > 99 ? '99+' : unreadAnnouncementsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/incidencias') ? 'is-active' : '' %>" href="/incidencias">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+            <span class="nav-link-label">Incidencias</span>
+          </span>
+          <% if (activeIncidentsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= activeIncidentsCount > 99 ? '99+' : activeIncidentsCount %></span>
+          <% } %>
+        </a>
+        <% if (canAccessAcademic) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/academico') ? 'is-active' : '' %>" href="/academico">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">school</span>
+              <span class="nav-link-label">Academico</span>
+            </span>
+          </a>
+        <% } %>
+        <% if (canAccessParts) { %>
+          <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/partes') ? 'is-active' : '' %>" href="/partes">
+            <span class="nav-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+              <span class="nav-link-label">Partes</span>
+            </span>
+            <% if (pendingPartsCount > 0) { %>
+              <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= pendingPartsCount > 99 ? '99+' : pendingPartsCount %></span>
+            <% } %>
+          </a>
+        <% } %>
+        <a
+          class="nav-link dashboard-nav-link <%= currentPath.startsWith('/mensajeria') ? 'is-active' : '' %>"
+          href="/mensajeria"
+          data-sidebar-messages-link
+        >
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+            <span class="nav-link-label">Mensajes</span>
+          </span>
+          <% if (unreadConversationsCount > 0) { %>
+            <span class="dashboard-nav-unread-badge" data-sidebar-unread-badge><%= unreadConversationsCount > 99 ? '99+' : unreadConversationsCount %></span>
+          <% } %>
+        </a>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+            <span class="nav-link-label">Calendario</span>
           </span>
         </a>
       <% } %>

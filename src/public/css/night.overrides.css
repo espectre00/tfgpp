@@ -218,6 +218,14 @@
   color: #f8fafc;
 }
 
+[data-theme='night'] .dashboard-nav-section-admin {
+  border-top-color: rgba(80, 101, 132, 0.72);
+}
+
+[data-theme='night'] .dashboard-nav-section-title {
+  color: var(--night-text-3);
+}
+
 [data-theme='night'] .dashboard-topbar.topbar {
   background: rgba(19, 26, 42, 0.84);
 }
@@ -881,6 +889,166 @@
 [data-theme='night'] .academic-gradebook-table th,
 [data-theme='night'] .academic-gradebook-table td {
   border-color: var(--night-line);
+}
+
+[data-theme='night'] .parts-hero h2,
+[data-theme='night'] .parts-form-hero h2,
+[data-theme='night'] .parts-detail-hero h2,
+[data-theme='night'] .parts-directory-header h3,
+[data-theme='night'] .parts-card-header h3,
+[data-theme='night'] .parts-empty-state h3,
+[data-theme='night'] .parts-stat-card h3,
+[data-theme='night'] .parts-summary-card h3,
+[data-theme='night'] .parts-title,
+[data-theme='night'] .parts-detail-summary-value,
+[data-theme='night'] .parts-info-card strong,
+[data-theme='night'] .parts-detail-hero strong {
+  color: var(--night-text-1);
+}
+
+[data-theme='night'] .parts-hero p,
+[data-theme='night'] .parts-form-hero p,
+[data-theme='night'] .parts-detail-hero p,
+[data-theme='night'] .parts-directory-header p,
+[data-theme='night'] .parts-stat-copy,
+[data-theme='night'] .parts-empty-state p,
+[data-theme='night'] .parts-info-card p,
+[data-theme='night'] .parts-description,
+[data-theme='night'] .parts-description-copy,
+[data-theme='night'] .parts-muted-cell,
+[data-theme='night'] .parts-detail-list dd,
+[data-theme='night'] .parts-detail-list dt,
+[data-theme='night'] .parts-stat-label,
+[data-theme='night'] .parts-section-kicker,
+[data-theme='night'] .parts-table thead th,
+[data-theme='night'] .parts-hint-list {
+  color: var(--night-text-3);
+}
+
+[data-theme='night'] .parts-stat-card,
+[data-theme='night'] .parts-directory-card,
+[data-theme='night'] .parts-form-card,
+[data-theme='night'] .parts-info-card,
+[data-theme='night'] .parts-summary-card,
+[data-theme='night'] .parts-detail-card {
+  border-color: var(--night-line);
+  background: var(--night-bg-1);
+  box-shadow: var(--night-shadow);
+}
+
+[data-theme='night'] .parts-table thead,
+[data-theme='night'] .parts-directory-summary,
+[data-theme='night'] .parts-search-field input,
+[data-theme='night'] .parts-filter-select select,
+[data-theme='night'] .parts-icon-action,
+[data-theme='night'] .parts-ghost-action,
+[data-theme='night'] .parts-secondary-action,
+[data-theme='night'] .parts-status-action,
+[data-theme='night'] .parts-type-badge,
+[data-theme='night'] .parts-empty-icon {
+  background: var(--night-bg-2);
+  border-color: var(--night-line);
+  color: var(--night-text-2);
+  box-shadow: none;
+}
+
+[data-theme='night'] .parts-table tbody tr:hover,
+[data-theme='night'] .parts-icon-action:hover,
+[data-theme='night'] .parts-ghost-action:hover,
+[data-theme='night'] .parts-secondary-action:hover,
+[data-theme='night'] .parts-status-action:hover:not(:disabled),
+[data-theme='night'] .parts-search-field input:hover,
+[data-theme='night'] .parts-filter-select select:hover {
+  background: var(--night-bg-3);
+  border-color: var(--night-primary-strong);
+  color: #deebff;
+}
+
+[data-theme='night'] .parts-filter-bar,
+[data-theme='night'] .parts-table tbody td,
+[data-theme='night'] .parts-table thead th,
+[data-theme='night'] .parts-table tbody td,
+[data-theme='night'] .parts-detail-list,
+[data-theme='night'] .parts-detail-summary-bar {
+  border-color: var(--night-line);
+}
+
+[data-theme='night'] .parts-search-field .material-symbols-outlined,
+[data-theme='night'] .parts-filter-select .material-symbols-outlined {
+  color: var(--night-text-3);
+}
+
+[data-theme='night'] .parts-form-stack .form-group label {
+  color: var(--night-text-2);
+}
+
+[data-theme='night'] .parts-form-stack .form-group input,
+[data-theme='night'] .parts-form-stack .form-group select,
+[data-theme='night'] .parts-form-stack .form-group textarea,
+[data-theme='night'] .parts-search-field input,
+[data-theme='night'] .parts-filter-select select {
+  background: rgba(24, 34, 53, 0.92);
+  border: 1px solid rgba(80, 101, 132, 0.78);
+  color: var(--night-text-1);
+}
+
+[data-theme='night'] .parts-form-stack .form-group input::placeholder,
+[data-theme='night'] .parts-form-stack .form-group textarea::placeholder,
+[data-theme='night'] .parts-search-field input::placeholder {
+  color: var(--night-text-3);
+  opacity: 1;
+}
+
+[data-theme='night'] .parts-form-stack .form-group input:focus,
+[data-theme='night'] .parts-form-stack .form-group select:focus,
+[data-theme='night'] .parts-form-stack .form-group textarea:focus,
+[data-theme='night'] .parts-search-field input:focus,
+[data-theme='night'] .parts-filter-select select:focus {
+  border-color: rgba(121, 168, 255, 0.58);
+  outline-color: rgba(121, 168, 255, 0.34);
+  box-shadow: 0 0 0 3px rgba(121, 168, 255, 0.24);
+}
+
+[data-theme='night'] .parts-primary-action,
+[data-theme='night'] .parts-secondary-action-primary,
+[data-theme='night'] .parts-status-action.is-active {
+  border-color: rgba(121, 168, 255, 0.46);
+  background: #36567f;
+  color: #f3f7ff;
+  box-shadow: none;
+}
+
+[data-theme='night'] .parts-primary-action:hover,
+[data-theme='night'] .parts-secondary-action-primary:hover,
+[data-theme='night'] .parts-status-action.is-active:hover:not(:disabled) {
+  background: #446b9d;
+  border-color: rgba(173, 202, 248, 0.7);
+  color: #ffffff;
+}
+
+[data-theme='night'] .parts-stat-icon-primary,
+[data-theme='night'] .parts-stat-icon-danger,
+[data-theme='night'] .parts-stat-icon-warning,
+[data-theme='night'] .parts-stat-icon-success,
+[data-theme='night'] .parts-empty-icon {
+  background: var(--night-bg-3) !important;
+  color: #d2def2 !important;
+}
+
+[data-theme='night'] .parts-status-pendiente,
+[data-theme='night'] .parts-status-revisado,
+[data-theme='night'] .parts-status-cerrado {
+  background: rgba(121, 168, 255, 0.24);
+  border-color: rgba(121, 168, 255, 0.48);
+  color: #dce9ff;
+}
+
+[data-theme='night'] .parts-severity-bar {
+  box-shadow: 0 0 0 1px rgba(7, 10, 16, 0.35);
+}
+
+[data-theme='night'] .parts-empty-state {
+  background: transparent;
 }
 
 [data-theme='night'] .academic-gradebook-student-head,

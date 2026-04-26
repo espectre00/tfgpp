@@ -312,6 +312,7 @@
 }
 
 .announcements-row-card {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -322,12 +323,27 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
+.announcements-row-card:focus-within {
+  background: #eef4fb;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
 .announcements-row-card:hover {
   background: #eef4fb;
   transform: translateY(-1px);
 }
 
+.announcements-row-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 20px;
+}
+
 .announcements-row-main {
+  position: relative;
+  z-index: 0;
   min-width: 0;
 }
 
@@ -414,6 +430,8 @@
 }
 
 .announcements-row-actions {
+  position: relative;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -572,6 +590,10 @@
   padding: 24px 28px 0;
 }
 
+.announcements-info-card > .announcements-secondary-action {
+  margin: 15px 28px 0;
+}
+
 .announcements-hint-list {
   color: #64748b;
   display: grid;
@@ -645,6 +667,11 @@
   .announcements-content-copy {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  .announcements-info-card > .announcements-secondary-action {
+    margin-left: 20px;
+    margin-right: 20px;
   }
 
   .announcements-row-actions,

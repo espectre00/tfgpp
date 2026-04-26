@@ -1,0 +1,80 @@
+<div class="form-grid">
+  <div class="form-group">
+    <label for="studentId">Alumno</label>
+    <select id="studentId" name="studentId">
+      <option value="">Selecciona alumno</option>
+      <% students.forEach((student) => { %>
+        <option value="<%= student.id %>" <%= String(values.studentId) === String(student.id) ? 'selected' : '' %>>
+          <%= `${student.first_name} ${student.last_name}`.trim() %>
+        </option>
+      <% }) %>
+    </select>
+    <% if (fieldErrors.studentId) { %>
+      <p class="field-error"><%= fieldErrors.studentId.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="assignmentId">Contexto academico</label>
+    <select id="assignmentId" name="assignmentId">
+      <option value="">Sin contexto academico</option>
+      <% assignmentOptions.forEach((option) => { %>
+        <option value="<%= option.id %>" <%= String(values.assignmentId) === String(option.id) ? 'selected' : '' %>>
+          <%= `${option.level_name} ${option.section_name} - ${option.subject_name}` %>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <%= ` - ${option.teacher_name}` %>
+          <% } %>
+        </option>
+      <% }) %>
+    </select>
+    <% if (fieldErrors.assignmentId) { %>
+      <p class="field-error"><%= fieldErrors.assignmentId.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="incidentDate">Fecha del parte</label>
+    <input id="incidentDate" name="incidentDate" type="date" value="<%= values.incidentDate %>" />
+    <% if (fieldErrors.incidentDate) { %>
+      <p class="field-error"><%= fieldErrors.incidentDate.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="partType">Tipo</label>
+    <select id="partType" name="partType">
+      <option value="conducta" <%= values.partType === 'conducta' ? 'selected' : '' %>>Conducta</option>
+      <option value="convivencia" <%= values.partType === 'convivencia' ? 'selected' : '' %>>Convivencia</option>
+      <option value="retraso" <%= values.partType === 'retraso' ? 'selected' : '' %>>Retraso</option>
+      <option value="tareas" <%= values.partType === 'tareas' ? 'selected' : '' %>>Tareas</option>
+      <option value="otro" <%= values.partType === 'otro' ? 'selected' : '' %>>Otro</option>
+    </select>
+    <% if (fieldErrors.partType) { %>
+      <p class="field-error"><%= fieldErrors.partType.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group form-group-full">
+    <label for="title">Titulo</label>
+    <input id="title" name="title" type="text" value="<%= values.title %>" placeholder="Ej. Falta reiterada de respeto en clase" />
+    <% if (fieldErrors.title) { %>
+      <p class="field-error"><%= fieldErrors.title.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group form-group-full">
+    <label for="description">Descripcion</label>
+    <textarea id="description" name="description" rows="7" placeholder="Describe lo ocurrido con claridad, contexto y hechos observables."><%= values.description %></textarea>
+    <% if (fieldErrors.description) { %>
+      <p class="field-error"><%= fieldErrors.description.msg %></p>
+    <% } %>
+  </div>
+
+  <div class="form-group form-group-full">
+    <label for="measuresTaken">Medidas adoptadas</label>
+    <textarea id="measuresTaken" name="measuresTaken" rows="6" placeholder="Indica las actuaciones realizadas en el momento: aviso, cambio de sitio, llamada de atencion, retirada de tarea, etc."><%= values.measuresTaken %></textarea>
+    <% if (fieldErrors.measuresTaken) { %>
+      <p class="field-error"><%= fieldErrors.measuresTaken.msg %></p>
+    <% } %>
+  </div>
+</div>

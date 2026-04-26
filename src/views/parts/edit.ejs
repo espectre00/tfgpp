@@ -1,0 +1,53 @@
+<div class="parts-form-page">
+  <section class="parts-form-hero">
+    <div>
+      <span class="dashboard-kicker">Edicion</span>
+      <h2>Editar parte</h2>
+      <p>Ajusta el contenido del parte mientras siga pendiente, manteniendo la trazabilidad del registro inicial.</p>
+    </div>
+
+    <div class="parts-hero-actions">
+      <a class="parts-ghost-action" href="/partes/<%= part.id %>">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al detalle</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="parts-form-layout">
+    <article class="parts-form-card">
+      <div class="parts-card-header">
+        <div>
+          <span class="parts-section-kicker">Contenido</span>
+          <h3>Editar parte</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/partes/<%= part.id %>" class="form-stack parts-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, students, assignmentOptions }) %>
+
+        <div class="parts-form-actions">
+          <a class="parts-ghost-action" href="/partes/<%= part.id %>">Cancelar</a>
+          <button type="submit" class="parts-secondary-action parts-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="parts-side-stack">
+      <article class="parts-info-card">
+        <div class="parts-card-header">
+          <div>
+            <span class="parts-section-kicker">Regla</span>
+            <h3>Bloqueo por tramitacion</h3>
+          </div>
+        </div>
+        <div class="parts-info-card-body">
+          <p>Cuando el parte pase a <strong>Revisado</strong> o <strong>Cerrado</strong>, el profesorado ya no podra modificar el contenido.</p>
+        </div>
+      </article>
+    </aside>
+  </section>
+</div>

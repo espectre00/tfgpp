@@ -28,9 +28,10 @@ async function getTopbarNotifications(req, res, next) {
       unreadConversationsCount: Number(res.locals.sidebarUnreadConversationsCount) || 0,
       unreadAnnouncementsCount: Number(res.locals.sidebarUnreadAnnouncementsCount) || 0,
       activeIncidentsCount: Number(res.locals.sidebarActiveIncidentsCount) || 0,
+      pendingPartsCount: Number(res.locals.sidebarPendingPartsCount) || 0,
       topbarAttentionBaseCount: Number(res.locals.topbarAttentionBaseCount) || 0,
     };
-    const notifications = await navigationService.getTopbarNotifications(req.session.user.id, navigationCounts);
+    const notifications = await navigationService.getTopbarNotifications(req.session.user, navigationCounts);
 
     return res.json({
       ok: true,

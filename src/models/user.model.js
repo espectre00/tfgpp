@@ -128,11 +128,11 @@ async function getUserStats() {
 
   return db.get(`
     SELECT
-      COUNT(*) AS total,
-      SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS adminCount,
-      SUM(CASE WHEN role = 'profesor' THEN 1 ELSE 0 END) AS teacherCount,
-      SUM(CASE WHEN role = 'secretaria' THEN 1 ELSE 0 END) AS secretaryCount,
-      SUM(CASE WHEN is_active THEN 1 ELSE 0 END) AS activeCount
+      COUNT(*) AS "total",
+      COALESCE(SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END), 0) AS "adminCount",
+      COALESCE(SUM(CASE WHEN role = 'profesor' THEN 1 ELSE 0 END), 0) AS "teacherCount",
+      COALESCE(SUM(CASE WHEN role = 'secretaria' THEN 1 ELSE 0 END), 0) AS "secretaryCount",
+      COALESCE(SUM(CASE WHEN is_active THEN 1 ELSE 0 END), 0) AS "activeCount"
     FROM users
   `);
 }

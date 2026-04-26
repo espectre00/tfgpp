@@ -1,3 +1,7 @@
+<%
+  const loginBrandLabel = centerSettings && centerSettings.loginBrandLabel ? centerSettings.loginBrandLabel : 'BackOffice Interno';
+  const loginCenterName = centerSettings && centerSettings.centerName ? centerSettings.centerName : appName;
+%>
 <section class="campus-login-shell">
   <article class="campus-login-card">
     <aside class="campus-login-hero" aria-hidden="true">
@@ -6,8 +10,13 @@
 
       <div class="campus-login-hero-content">
         <div class="campus-login-brand-row">
-          <span class="material-symbols-outlined">domain</span>
-          <strong>BackOffice Interno</strong>
+          <span class="campus-login-brand-mark" aria-hidden="true">
+            <img class="campus-login-brand-logo" src="<%= brandLogoUrl %>" alt="" />
+          </span>
+          <div class="campus-login-brand-copy">
+            <strong><%= loginBrandLabel %></strong>
+            <span><%= loginCenterName %></span>
+          </div>
         </div>
 
         <div class="campus-login-hero-copy">

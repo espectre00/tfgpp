@@ -1,22 +1,83 @@
-<%- include('../partials/nav', { section }) %>
+<div class="calendar-page calendar-form-page">
+  <%- include('../partials/nav', { section }) %>
 
-<section class="page-section page-header-card">
-  <div>
-    <span class="eyebrow">Nuevo evento</span>
-    <h2>Crear evento personal</h2>
-    <p>Registra un evento privado asociado exclusivamente a tu cuenta.</p>
-  </div>
-
-  <a class="button button-secondary" href="/calendario/agenda">Volver</a>
-</section>
-
-<section class="panel-card form-card">
-  <form method="post" action="/calendario/agenda/eventos" class="form-stack">
-    <%- include('./form-fields', { values, fieldErrors }) %>
-
-    <div class="inline-actions form-actions-end">
-      <a class="button button-secondary" href="/calendario/agenda">Cancelar</a>
-      <button type="submit" class="button button-primary">Guardar evento</button>
+  <section class="calendar-form-hero">
+    <div>
+      <span class="calendar-section-kicker">Evento personal</span>
+      <h2>Crear evento personal</h2>
+      <p>Reserva tiempo en tu agenda privada para reuniones, preparacion, recordatorios o cualquier bloque de trabajo que solo necesites ver tu.</p>
     </div>
-  </form>
-</section>
+
+    <div class="calendar-form-hero-actions">
+      <a class="calendar-ghost-action" href="/calendario/agenda">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver a la agenda</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="calendar-form-layout">
+    <article class="calendar-form-card">
+      <div class="calendar-card-header">
+        <div>
+          <span class="calendar-section-kicker">Planificacion</span>
+          <h3>Completa los datos del evento</h3>
+          <p class="calendar-card-copy">Define el titulo, la fecha y la franja horaria para que tu agenda quede clara y facil de revisar desde la vista mensual o semanal.</p>
+        </div>
+
+        <span class="calendar-form-badge">Privado</span>
+      </div>
+
+      <form method="post" action="/calendario/agenda/eventos" class="form-stack calendar-form-stack">
+        <%- include('./form-fields', { values, fieldErrors }) %>
+
+        <div class="calendar-form-actions">
+          <a class="calendar-ghost-action" href="/calendario/agenda">Cancelar</a>
+          <button type="submit" class="calendar-primary-action">
+            <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+            <span>Guardar evento</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="calendar-side-stack">
+      <article class="calendar-info-card">
+        <div class="calendar-card-header">
+          <div>
+            <span class="calendar-section-kicker">Visibilidad</span>
+            <h3>Solo aparece en tu agenda</h3>
+          </div>
+        </div>
+
+        <p class="calendar-info-copy">Este alta crea un evento privado asociado exclusivamente a tu cuenta. No se publica en el calendario comun del centro.</p>
+
+        <div class="calendar-form-summary">
+          <div>
+            <span>Destino</span>
+            <strong>Agenda personal</strong>
+          </div>
+          <div>
+            <span>Acceso</span>
+            <strong>Solo tu usuario</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="calendar-info-card">
+        <div class="calendar-card-header">
+          <div>
+            <span class="calendar-section-kicker">Buenas practicas</span>
+            <h3>Evita bloques ambiguos</h3>
+          </div>
+        </div>
+
+        <ul class="calendar-info-list">
+          <li>Usa un titulo corto y reconocible para localizarlo rapido en agenda.</li>
+          <li>Anade categoria cuando quieras agrupar reuniones, preparacion o recordatorios.</li>
+          <li>Indica hora de inicio y fin para que la vista semanal refleje bien la carga del dia.</li>
+        </ul>
+      </article>
+    </aside>
+  </section>
+</div>

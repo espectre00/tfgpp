@@ -102,6 +102,13 @@
       <div class="announcements-list">
         <% announcements.forEach((announcement) => { %>
           <article class="announcements-row-card">
+            <a
+              class="announcements-row-link"
+              href="/comunicados/<%= announcement.id %>"
+              aria-label="Ver comunicado <%= announcement.title %>"
+              title="Ver detalle"
+            ></a>
+
             <div class="announcements-row-main">
               <div class="announcements-row-topline">
                 <div class="announcements-row-heading">
@@ -119,9 +126,6 @@
             </div>
 
             <div class="announcements-row-actions">
-              <a class="announcements-icon-action" href="/comunicados/<%= announcement.id %>" aria-label="Ver comunicado <%= announcement.title %>" title="Ver detalle">
-                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-              </a>
               <% if (currentUser.id === announcement.author_id) { %>
                 <a class="announcements-icon-action" href="/comunicados/<%= announcement.id %>/editar" aria-label="Editar comunicado <%= announcement.title %>" title="Editar comunicado">
                   <span class="material-symbols-outlined" aria-hidden="true">edit</span>

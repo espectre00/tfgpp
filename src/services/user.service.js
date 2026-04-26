@@ -3,6 +3,11 @@ const bcrypt = require('bcrypt');
 const { USER_ROLES, isValidRole } = require('../config/roles');
 const userModel = require('../models/user.model');
 
+function toCount(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function normalizeUserFilters(query = {}) {
   const role = isValidRole(query.role) ? query.role : '';
   const status = query.status === '1' || query.status === '0' ? query.status : '';
@@ -43,11 +48,11 @@ async function getUserListData(query) {
   return {
     filters,
     stats: {
-      total: stats.total || 0,
-      adminCount: stats.adminCount || 0,
-      teacherCount: stats.teacherCount || 0,
-      secretaryCount: stats.secretaryCount || 0,
-      activeCount: stats.activeCount || 0,
+      total: toCount(stats && (stats.total ?? stats.TOTAL)),
+      adminCount: toCount(stats && (stats.adminCount ?? stats.admincount)),
+      teacherCount: toCount(stats && (stats.teacherCount ?? stats.teachercount)),
+      secretaryCount: toCount(stats && (stats.secretaryCount ?? stats.secretarycount)),
+      activeCount: toCount(stats && (stats.activeCount ?? stats.activecount)),
     },
     users,
   };

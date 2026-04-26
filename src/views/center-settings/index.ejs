@@ -1,0 +1,243 @@
+<%
+  const themeSections = [
+    { key: 'light', title: 'Tema claro', themeName: 'nord' },
+    { key: 'dark', title: 'Tema oscuro', themeName: 'night' },
+  ];
+
+  const brandLogoPreviewUrl = currentSettings && currentSettings.brandLogoUrl ? currentSettings.brandLogoUrl : fallbackBrandAssetUrl;
+  const faviconPreviewUrl = currentSettings && currentSettings.faviconUrl ? currentSettings.faviconUrl : fallbackBrandAssetUrl;
+%>
+
+<div class="users-page center-settings-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Administracion global</span>
+      <h2>Centro y apariencia</h2>
+      <p>Gestiona el nombre del centro, la marca visible en login y sidebar, los assets globales y la paleta semantica de ambos temas.</p>
+    </div>
+  </section>
+
+  <div class="center-settings-layout">
+    <section class="users-directory-card center-settings-form-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Configuracion</span>
+          <h3>Branding global</h3>
+          <p>Los cambios de esta pantalla se aplican a toda la app y al login en cuanto guardes.</p>
+        </div>
+      </div>
+
+      <form
+        method="post"
+        action="/admin/centro"
+        enctype="multipart/form-data"
+        class="center-settings-form"
+        data-center-settings-form
+        data-current-brand-logo-url="<%= brandLogoPreviewUrl %>"
+        data-current-favicon-url="<%= faviconPreviewUrl %>"
+        data-fallback-brand-asset-url="<%= fallbackBrandAssetUrl %>"
+      >
+        <section class="center-settings-section">
+          <div class="center-settings-section-head">
+            <div>
+              <span class="users-section-kicker">Identidad</span>
+              <h4>Textos y assets</h4>
+            </div>
+          </div>
+
+          <div class="center-settings-grid center-settings-grid-two">
+            <div class="form-group">
+              <label for="centerName">Nombre del centro</label>
+              <input id="centerName" name="centerName" type="text" value="<%= values.centerName %>" maxlength="120" data-preview-center-name-input />
+              <% if (fieldErrors.centerName) { %>
+                <p class="field-error"><%= fieldErrors.centerName.msg %></p>
+              <% } %>
+            </div>
+
+            <div class="form-group">
+              <label for="sidebarSubtitle">Subtitulo del sidebar</label>
+              <input id="sidebarSubtitle" name="sidebarSubtitle" type="text" value="<%= values.sidebarSubtitle %>" maxlength="80" data-preview-sidebar-subtitle-input />
+              <% if (fieldErrors.sidebarSubtitle) { %>
+                <p class="field-error"><%= fieldErrors.sidebarSubtitle.msg %></p>
+              <% } %>
+            </div>
+
+            <div class="form-group">
+              <label for="loginBrandLabel">Etiqueta de marca del login</label>
+              <input id="loginBrandLabel" name="loginBrandLabel" type="text" value="<%= values.loginBrandLabel %>" maxlength="80" data-preview-login-brand-label-input />
+              <% if (fieldErrors.loginBrandLabel) { %>
+                <p class="field-error"><%= fieldErrors.loginBrandLabel.msg %></p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="center-settings-grid center-settings-grid-two">
+            <div class="center-settings-upload-card">
+              <div class="center-settings-upload-preview">
+                <img src="<%= brandLogoPreviewUrl %>" alt="" data-preview-brand-logo />
+              </div>
+              <div class="center-settings-upload-copy">
+                <strong>Logo principal</strong>
+                <p>JPG, PNG o WEBP. Se usa en sidebar y login.</p>
+              </div>
+              <div class="form-group">
+                <label for="brandLogo">Subir logo</label>
+                <input id="brandLogo" name="brandLogo" type="file" accept="image/jpeg,image/png,image/webp" data-brand-logo-input />
+                <% if (fieldErrors.brandLogo) { %>
+                  <p class="field-error"><%= fieldErrors.brandLogo.msg %></p>
+                <% } %>
+              </div>
+              <label class="center-settings-inline-check">
+                <input type="checkbox" name="removeBrandLogo" value="1" <%= values.removeBrandLogo === '1' ? 'checked' : '' %> data-remove-brand-logo-input />
+                <span>Eliminar logo y volver al fallback</span>
+              </label>
+            </div>
+
+            <div class="center-settings-upload-card">
+              <div class="center-settings-upload-preview center-settings-upload-preview-favicon">
+                <img src="<%= faviconPreviewUrl %>" alt="" data-preview-favicon />
+              </div>
+              <div class="center-settings-upload-copy">
+                <strong>Favicon</strong>
+                <p>PNG o WEBP, cuadrado y minimo 64x64.</p>
+              </div>
+              <div class="form-group">
+                <label for="favicon">Subir favicon</label>
+                <input id="favicon" name="favicon" type="file" accept="image/png,image/webp" data-favicon-input />
+                <% if (fieldErrors.favicon) { %>
+                  <p class="field-error"><%= fieldErrors.favicon.msg %></p>
+                <% } %>
+              </div>
+              <label class="center-settings-inline-check">
+                <input type="checkbox" name="removeFavicon" value="1" <%= values.removeFavicon === '1' ? 'checked' : '' %> data-remove-favicon-input />
+                <span>Eliminar favicon y volver al fallback</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <% themeSections.forEach((themeSection) => { %>
+          <section class="center-settings-section">
+            <div class="center-settings-section-head">
+              <div>
+                <span class="users-section-kicker">Apariencia</span>
+                <h4><%= themeSection.title %></h4>
+              </div>
+            </div>
+
+            <div class="center-settings-color-grid">
+              <% paletteGroups.forEach((group) => { %>
+                <div class="center-settings-color-card">
+                  <label for="<%= themeSection.key %>-<%= group.key %>"><%= group.label %></label>
+                  <div class="center-settings-color-inputs">
+                    <input
+                      id="<%= themeSection.key %>-<%= group.key %>-picker"
+                      class="center-settings-color-picker"
+                      type="color"
+                      value="<%= values[`${themeSection.key}${group.field}`] %>"
+                      data-color-picker
+                      data-sync-target="<%= themeSection.key %><%= group.field %>"
+                    />
+                    <input
+                      id="<%= themeSection.key %>-<%= group.key %>"
+                      name="<%= themeSection.key %><%= group.field %>"
+                      type="text"
+                      value="<%= values[`${themeSection.key}${group.field}`] %>"
+                      maxlength="7"
+                      pattern="#[A-Fa-f0-9]{6}"
+                      data-color-text
+                      data-color-field="<%= themeSection.key %><%= group.field %>"
+                    />
+                  </div>
+                  <% if (fieldErrors[`${themeSection.key}${group.field}`]) { %>
+                    <p class="field-error"><%= fieldErrors[`${themeSection.key}${group.field}`].msg %></p>
+                  <% } %>
+                </div>
+              <% }) %>
+            </div>
+          </section>
+        <% }) %>
+
+        <div class="center-settings-actions">
+          <button type="submit" class="users-secondary-action users-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar cambios</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="users-directory-card center-settings-preview-card">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Vista previa</span>
+          <h3>Solo para admin</h3>
+          <p>Se actualiza localmente al editar el formulario. No persiste nada hasta guardar.</p>
+        </div>
+      </div>
+
+      <div class="center-settings-preview-stack">
+        <% themeSections.forEach((themeSection) => { %>
+          <section class="center-settings-preview-theme">
+            <div class="center-settings-preview-theme-head">
+              <strong><%= themeSection.title %></strong>
+              <span><%= themeSection.themeName %></span>
+            </div>
+
+            <div class="center-settings-preview-shell" data-center-preview-shell data-preview-theme="<%= themeSection.key %>" data-theme="<%= themeSection.themeName %>">
+              <aside class="center-settings-mini-sidebar">
+                <div class="center-settings-mini-brand">
+                  <img src="<%= brandLogoPreviewUrl %>" alt="" data-preview-brand-logo />
+                  <div>
+                    <strong data-preview-center-name><%= values.centerName %></strong>
+                    <span data-preview-sidebar-subtitle><%= values.sidebarSubtitle %></span>
+                  </div>
+                </div>
+                <div class="center-settings-mini-nav">
+                  <span class="is-active">Inicio</span>
+                  <span>Usuarios</span>
+                  <span>Centro y apariencia</span>
+                </div>
+              </aside>
+              <div class="center-settings-mini-main">
+                <header class="center-settings-mini-topbar">
+                  <strong>Dashboard</strong>
+                  <span>
+                    <img src="<%= faviconPreviewUrl %>" alt="" data-preview-favicon />
+                  </span>
+                </header>
+                <div class="center-settings-mini-surface">
+                  <strong>Tokens globales</strong>
+                  <p>Paneles, botones, feedback y shell usan la paleta semantica configurada.</p>
+                  <div class="center-settings-mini-feedback-row">
+                    <span class="is-success">Exito</span>
+                    <span class="is-warning">Warning</span>
+                    <span class="is-error">Error</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="center-settings-preview-login" data-center-preview-login data-preview-theme="<%= themeSection.key %>" data-theme="<%= themeSection.themeName %>">
+              <div class="center-settings-mini-login-hero">
+                <div class="center-settings-mini-login-brand">
+                  <img src="<%= brandLogoPreviewUrl %>" alt="" data-preview-brand-logo />
+                  <div>
+                    <strong data-preview-login-brand-label><%= values.loginBrandLabel %></strong>
+                    <span data-preview-center-name><%= values.centerName %></span>
+                  </div>
+                </div>
+                <h5>Acceso interno</h5>
+              </div>
+              <div class="center-settings-mini-login-panel">
+                <strong>Iniciar sesion</strong>
+                <span>Campos y CTA heredan la misma paleta global.</span>
+                <button type="button">Entrar</button>
+              </div>
+            </div>
+          </section>
+        <% }) %>
+      </div>
+    </aside>
+  </div>
+</div>

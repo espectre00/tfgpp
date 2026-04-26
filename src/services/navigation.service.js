@@ -3,6 +3,7 @@ const dashboardModel = require('../models/dashboard.model');
 const realtimeService = require('./realtime.service');
 const chatService = require('./chat.service');
 const incidentService = require('./incident.service');
+const partService = require('./part.service');
 const announcementService = require('./announcement.service');
 
 const SESSION_USER_REFRESH_MS = Math.max(Number(process.env.SESSION_USER_REFRESH_MS) || 60000, 0);
@@ -70,11 +71,13 @@ async function hydrateSessionUser(req) {
   return null;
 }
 
-async function getNavigationCounts(userId) {
-  const [unreadConversationsCount, unreadAnnouncementsCount, incidentStats] = await Promise.all([
+async function getNavigationCounts(currentUser) {
+  const userId = currentUser && currentUser.id;
+  const [unreadConversationsCount, unreadAnnouncementsCount, incidentStats, pendingPartsCount] = await Promise.all([
     chatService.getUnreadConversationCount(userId),
     announcementService.getUnreadAnnouncementCount(userId),
     incidentService.getIncidentStatsSummary(),
+    partService.getPendingPartsCount(currentUser),
   ]);
 
   const activeIncidentsCount = incidentStats.activeCount;
@@ -83,18 +86,20 @@ async function getNavigationCounts(userId) {
     unreadConversationsCount,
     unreadAnnouncementsCount,
     activeIncidentsCount,
-    topbarAttentionBaseCount: unreadAnnouncementsCount + activeIncidentsCount,
+    pendingPartsCount,
+    topbarAttentionBaseCount: unreadAnnouncementsCount + activeIncidentsCount + pendingPartsCount,
     realtimeClientConfig: realtimeService.getClientConfig(),
   };
 }
 
-async function getTopbarNotifications(userId, navigationCounts = null) {
-  const counts = navigationCounts || await getNavigationCounts(userId);
-  const [recentAnnouncements, relevantIncidents, todayAgenda, pendingConversations] = await Promise.all([
+async function getTopbarNotifications(currentUser, navigationCounts = null) {
+  const counts = navigationCounts || await getNavigationCounts(currentUser);
+  const [recentAnnouncements, relevantIncidents, todayAgenda, pendingConversations, pendingParts] = await Promise.all([
     dashboardModel.getRecentAnnouncements(3),
-    dashboardModel.getRelevantIncidents(userId, 3),
-    dashboardModel.getTodayAgenda(userId, 4),
-    dashboardModel.getPendingConversations(userId, 3),
+    dashboardModel.getRelevantIncidents(currentUser.id, 3),
+    dashboardModel.getTodayAgenda(currentUser.id, 4),
+    dashboardModel.getPendingConversations(currentUser.id, 3),
+    partService.getPendingPartsForNotifications(currentUser, 3),
   ]);
 
   const agendaItems = Array.isArray(todayAgenda && todayAgenda.items) ? todayAgenda.items.slice(0, 3) : [];
@@ -105,8 +110,10 @@ async function getTopbarNotifications(userId, navigationCounts = null) {
     unreadConversationsCount: counts.unreadConversationsCount,
     unreadAnnouncementsCount: counts.unreadAnnouncementsCount,
     activeIncidentsCount: counts.activeIncidentsCount,
+    pendingPartsCount: counts.pendingPartsCount,
     recentAnnouncements,
     relevantIncidents,
+    pendingParts,
     agendaItems,
     pendingConversations,
   };

@@ -12,6 +12,20 @@ const PRIORITY_LABELS = {
   alta: 'Alta',
 };
 
+const PART_STATUS_LABELS = {
+  pendiente: 'Pendiente',
+  revisado: 'Revisado',
+  cerrado: 'Cerrado',
+};
+
+const PART_TYPE_LABELS = {
+  conducta: 'Conducta',
+  convivencia: 'Convivencia',
+  retraso: 'Retraso',
+  tareas: 'Tareas',
+  otro: 'Otro',
+};
+
 const CALENDAR_EVENT_TYPE_LABELS = {
   reunion: 'Reunion',
   guardia: 'Guardia',
@@ -45,12 +59,32 @@ function formatDate(value) {
   }).format(date);
 }
 
+function formatDateOnly(value) {
+  if (!value) {
+    return '-';
+  }
+
+  const date = new Date(value);
+
+  return new Intl.DateTimeFormat('es-ES', {
+    dateStyle: 'medium',
+  }).format(date);
+}
+
 function getStatusLabel(status) {
   return STATUS_LABELS[status] || status;
 }
 
 function getPriorityLabel(priority) {
   return PRIORITY_LABELS[priority] || priority;
+}
+
+function getPartStatusLabel(status) {
+  return PART_STATUS_LABELS[status] || status;
+}
+
+function getPartTypeLabel(partType) {
+  return PART_TYPE_LABELS[partType] || partType;
 }
 
 function getCalendarEventTypeLabel(type) {
@@ -64,8 +98,11 @@ function getWeekdayLabel(day) {
 module.exports = {
   viewHelpers: {
     formatDate,
+    formatDateOnly,
     getStatusLabel,
     getPriorityLabel,
+    getPartStatusLabel,
+    getPartTypeLabel,
     getCalendarEventTypeLabel,
     getWeekdayLabel,
     getRoleLabel,

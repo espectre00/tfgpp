@@ -1,0 +1,70 @@
+<div class="parts-form-page">
+  <section class="parts-form-hero">
+    <div>
+      <span class="dashboard-kicker">Nuevo registro</span>
+      <h2>Registrar parte</h2>
+      <p>Deja constancia disciplinaria con el alumno, el contexto academico y las medidas adoptadas en el momento.</p>
+    </div>
+
+    <div class="parts-hero-actions">
+      <a class="parts-ghost-action" href="/partes">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Volver al listado</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="parts-form-layout">
+    <article class="parts-form-card">
+      <div class="parts-card-header">
+        <div>
+          <span class="parts-section-kicker">Datos principales</span>
+          <h3>Nuevo parte</h3>
+        </div>
+      </div>
+
+      <form method="post" action="/partes" class="form-stack parts-form-stack">
+        <%- include('./form-fields', { values, fieldErrors, students, assignmentOptions }) %>
+
+        <div class="parts-form-actions">
+          <a class="parts-ghost-action" href="/partes">Cancelar</a>
+          <button type="submit" class="parts-secondary-action parts-secondary-action-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span>
+            <span>Guardar parte</span>
+          </button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="parts-side-stack">
+      <article class="parts-info-card">
+        <div class="parts-card-header">
+          <div>
+            <span class="parts-section-kicker">Estado inicial</span>
+            <h3>Tramitacion</h3>
+          </div>
+        </div>
+        <div class="parts-info-card-body">
+          <p>Los partes nuevos se registran como <strong>Pendientes</strong>.</p>
+          <p>Secretaria y administracion podran marcar despues el parte como revisado o cerrado sin tocar tu texto original.</p>
+        </div>
+      </article>
+
+      <article class="parts-info-card">
+        <div class="parts-card-header">
+          <div>
+            <span class="parts-section-kicker">Que incluir</span>
+            <h3>Buenas practicas</h3>
+          </div>
+        </div>
+        <div class="parts-info-card-body">
+          <ul class="parts-hint-list">
+            <li>Hechos concretos y observables.</li>
+            <li>Fecha y contexto academico correctos.</li>
+            <li>Medidas aplicadas antes de escalar el caso.</li>
+          </ul>
+        </div>
+      </article>
+    </aside>
+  </section>
+</div>

@@ -3,6 +3,7 @@
   <%
     const currentPathValue = typeof currentPath === 'string' ? currentPath : '';
     const isAcademicConfigPage = currentPathValue.startsWith('/admin/config-academica');
+    const isCenterSettingsPage = currentPathValue.startsWith('/admin/centro');
   %>
   <head>
     <%- include('../partials/head', { pageTitle: pageTitle }) %>
@@ -36,6 +37,9 @@
       <script src="/js/academic-config-live.js" defer></script>
       <script src="/js/academic-config-onboarding.js" defer></script>
       <script src="/js/academic-config-timetable-grid.js" defer></script>
+    <% } %>
+    <% if (isCenterSettingsPage) { %>
+      <script src="/js/center-settings-preview.js" defer></script>
     <% } %>
   </body>
 </html>

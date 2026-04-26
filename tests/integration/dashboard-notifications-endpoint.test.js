@@ -77,8 +77,10 @@ test('expone el centro de notificaciones por JSON solo para usuarios autenticado
   assert.equal(typeof body.notifications.totalAttentionCount, 'number');
   assert.equal(typeof body.notifications.attentionBaseCount, 'number');
   assert.equal(typeof body.notifications.unreadConversationsCount, 'number');
+  assert.equal(typeof body.notifications.pendingPartsCount, 'number');
   assert.ok(Array.isArray(body.notifications.recentAnnouncements));
   assert.ok(Array.isArray(body.notifications.relevantIncidents));
+  assert.ok(Array.isArray(body.notifications.pendingParts));
   assert.ok(Array.isArray(body.notifications.agendaItems));
   assert.ok(Array.isArray(body.notifications.pendingConversations));
 });

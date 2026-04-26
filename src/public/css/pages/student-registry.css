@@ -50,6 +50,35 @@
   padding: 0 28px 28px;
 }
 
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-form-card > .form-group.form-group-full {
+  padding: 24px 28px 0;
+}
+
+.student-registry-detail-page .users-account-summary-card {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+}
+
+.student-registry-detail-page .users-account-summary-card .users-card-header {
+  grid-column: 1;
+  grid-row: 1;
+  padding-right: 0;
+}
+
+.student-registry-detail-page .users-account-summary-card .users-account-summary-pills {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  justify-self: start;
+  justify-content: flex-start;
+  padding: 58px 28px 0 12px;
+}
+
+.student-registry-detail-page .users-account-summary-card .users-account-summary-details {
+  grid-column: 1 / -1;
+}
+
 :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-directory-card > .form-stack .users-filter-bar {
   padding: 0;
   border-bottom: 0;
@@ -232,6 +261,31 @@
   .student-registry-readonly-banner {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .student-registry-detail-page .users-account-summary-card {
+    grid-template-columns: 1fr;
+  }
+
+  .student-registry-detail-page .users-account-summary-card .users-card-header,
+  .student-registry-detail-page .users-account-summary-card .users-account-summary-pills,
+  .student-registry-detail-page .users-account-summary-card .users-account-summary-details {
+    grid-column: 1;
+  }
+
+  .student-registry-detail-page .users-account-summary-card .users-card-header {
+    padding-right: 20px;
+  }
+
+  .student-registry-detail-page .users-account-summary-card .users-account-summary-pills {
+    grid-row: auto;
+    align-self: start;
+    padding: 0 20px;
+  }
+
+  :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-form-card > .form-group.form-group-full {
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .student-registry-history-topline {

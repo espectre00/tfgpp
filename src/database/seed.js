@@ -19,7 +19,9 @@ async function resetSeedData(db) {
       user_sessions,
       academic_audit_log,
       academic_year_status_history,
+      part_history,
       incident_history,
+      parts,
       academic_configuration_checkpoints,
       academic_planning_conflicts,
       academic_timetable_sessions,
@@ -1368,6 +1370,95 @@ async function seed() {
         'INSERT INTO attendance_records (session_id, student_id, status, note) VALUES (?, ?, ?, ?)',
         row
       );
+    }
+
+    const partRows = [
+      {
+        studentId: studentOneId,
+        assignmentId: assignmentOneId,
+        createdBy: teacherOneId,
+        incidentDate: '2026-04-18',
+        partType: 'conducta',
+        title: 'Interrupciones reiteradas durante la explicacion',
+        description: 'El alumno interrumpe de forma repetida la explicacion y desatiende las indicaciones dadas en clase.',
+        measuresTaken: 'Se realiza aviso verbal y cambio de asiento para reconducir la situacion.',
+        status: 'pendiente',
+      },
+      {
+        studentId: studentTwoId,
+        assignmentId: assignmentOneId,
+        createdBy: teacherOneId,
+        incidentDate: '2026-04-17',
+        partType: 'retraso',
+        title: 'Retrasos acumulados en primera hora',
+        description: 'Se registran varios retrasos consecutivos en la entrada a primera hora durante la semana.',
+        measuresTaken: 'Se informa al tutor y se recuerda la norma de puntualidad al alumno.',
+        status: 'revisado',
+      },
+      {
+        studentId: studentThreeId,
+        assignmentId: assignmentTwoId,
+        createdBy: adminId,
+        incidentDate: '2026-04-15',
+        partType: 'convivencia',
+        title: 'Conflicto puntual con companero en taller',
+        description: 'Se detecta un conflicto verbal entre dos alumnos durante una practica en el taller.',
+        measuresTaken: 'Se separa a los alumnos implicados y se deja constancia para seguimiento posterior.',
+        status: 'cerrado',
+      },
+    ];
+
+    for (const row of partRows) {
+      const partId = await insertAndGetId(
+        transactionDb,
+        `
+        INSERT INTO parts (
+          student_id,
+          assignment_id,
+          created_by,
+          incident_date,
+          part_type,
+          title,
+          description,
+          measures_taken,
+          status,
+          status_changed_at,
+          status_changed_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+        [
+          row.studentId,
+          row.assignmentId,
+          row.createdBy,
+          row.incidentDate,
+          row.partType,
+          row.title,
+          row.description,
+          row.measuresTaken,
+          row.status,
+          row.status === 'pendiente' ? null : '2026-04-20T10:00:00Z',
+          row.status === 'pendiente' ? null : adminId,
+        ]
+      );
+
+      await transactionDb.run(
+        `
+        INSERT INTO part_history (part_id, action_key, actor_user_id, to_status, payload_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `,
+        [partId, 'created', row.createdBy, 'pendiente', JSON.stringify({ source: 'seed' }), '2026-04-20T08:00:00Z']
+      );
+
+      if (row.status !== 'pendiente') {
+        await transactionDb.run(
+          `
+          INSERT INTO part_history (part_id, action_key, actor_user_id, from_status, to_status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `,
+          [partId, 'status_changed', adminId, 'pendiente', row.status, '2026-04-20T10:00:00Z']
+        );
+      }
     }
   });
 

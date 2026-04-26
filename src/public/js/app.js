@@ -85,6 +85,18 @@ document.addEventListener('DOMContentLoaded', () => {
     media: 'Media',
     baja: 'Baja',
   };
+  const notificationPartStatusLabels = {
+    pendiente: 'Pendiente',
+    revisado: 'Revisado',
+    cerrado: 'Cerrado',
+  };
+  const notificationPartTypeLabels = {
+    conducta: 'Conducta',
+    convivencia: 'Convivencia',
+    retraso: 'Retraso',
+    tareas: 'Tareas',
+    otro: 'Otro',
+  };
   const notificationStatusLabels = {
     abierta: 'Abierta',
     en_proceso: 'En proceso',
@@ -272,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const {
       recentAnnouncements = [],
       relevantIncidents = [],
+      pendingParts = [],
       agendaItems = [],
       pendingConversations = [],
       attentionBaseCount = 0,
@@ -315,6 +328,22 @@ document.addEventListener('DOMContentLoaded', () => {
           title: incident.title,
           copy: `${notificationPriorityLabels[incident.priority] || incident.priority} | ${notificationStatusLabels[incident.status] || incident.status}`,
           meta: formatTopbarRelativeTime(incident.updated_at || incident.created_at),
+        })),
+      }));
+    }
+
+    if (pendingParts.length) {
+      sections.push(createTopbarNotificationSection({
+        title: 'Partes',
+        href: '/partes',
+        linkLabel: 'Ver modulo',
+        items: pendingParts.map((part) => createTopbarNotificationItem({
+          href: `/partes/${part.id}`,
+          icon: 'gavel',
+          toneClass: 'tone-incident',
+          title: part.title,
+          copy: `${part.studentFullName} | ${notificationPartTypeLabels[part.part_type] || part.part_type} | ${notificationPartStatusLabels[part.status] || part.status}`,
+          meta: formatTopbarRelativeTime(part.created_at),
         })),
       }));
     }
@@ -395,26 +424,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTopbarNotificationsBodyState('loading');
 
-    topbarNotificationsLoadingPromise = window.fetch(endpoint, {
+    const topbarNotificationsTimeoutMs = 10000;
+    const topbarNotificationsController = typeof window.AbortController === 'function'
+      ? new AbortController()
+      : null;
+    const topbarNotificationsTimeoutId = topbarNotificationsController
+      ? window.setTimeout(() => topbarNotificationsController.abort(), topbarNotificationsTimeoutMs)
+      : null;
+
+    const topbarNotificationsRequest = window.fetch(endpoint, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
       },
       credentials: 'same-origin',
-    })
-      .then(async (response) => {
-        const body = await response.json().catch(() => null);
+      signal: topbarNotificationsController ? topbarNotificationsController.signal : undefined,
+    }).then(async (response) => {
+      const body = await response.json().catch(() => null);
 
-        if (!response.ok || !body || body.ok !== true || !body.notifications) {
-          throw new Error('topbar-fetch-failed');
-        }
+      if (!response.ok || !body || body.ok !== true || !body.notifications) {
+        throw new Error('topbar-fetch-failed');
+      }
 
-        renderTopbarNotifications(body.notifications);
-        topbarNotificationsLoaded = true;
-        setTopbarNotificationsBodyState('ready');
-        return true;
-      })
+      renderTopbarNotifications(body.notifications);
+      topbarNotificationsLoaded = true;
+      setTopbarNotificationsBodyState('ready');
+      return true;
+    });
+
+    let topbarNotificationsRaceTimeoutId = null;
+    const topbarNotificationsTimeoutPromise = new Promise((_, reject) => {
+      topbarNotificationsRaceTimeoutId = window.setTimeout(() => reject(new Error('topbar-fetch-timeout')), topbarNotificationsTimeoutMs);
+    });
+
+    topbarNotificationsLoadingPromise = Promise.race([
+      topbarNotificationsRequest,
+      topbarNotificationsTimeoutPromise,
+    ])
       .catch(() => {
         if (topbarNotificationsContent) {
           topbarNotificationsContent.replaceChildren();
@@ -438,6 +485,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
       })
       .finally(() => {
+        if (topbarNotificationsTimeoutId) {
+          window.clearTimeout(topbarNotificationsTimeoutId);
+        }
+        if (topbarNotificationsRaceTimeoutId) {
+          window.clearTimeout(topbarNotificationsRaceTimeoutId);
+        }
         topbarNotificationsLoadingPromise = null;
       });
 
