@@ -5,7 +5,7 @@ const loginValidator = [
     .trim()
     .notEmpty()
     .withMessage('Debes indicar tu usuario o email.'),
-  body('password').notEmpty().withMessage('Debes indicar tu contrasena.'),
+  body('password').notEmpty().withMessage('Debes indicar tu contraseña.'),
   (req, res, next) => {
     const result = validationResult(req);
 
@@ -17,7 +17,7 @@ const loginValidator = [
 
     return res.status(422).render('auth/login', {
       layout: 'layouts/auth',
-      pageTitle: 'Iniciar sesion',
+      pageTitle: 'Iniciar sesión',
       values: {
         identity: req.body.identity || '',
       },

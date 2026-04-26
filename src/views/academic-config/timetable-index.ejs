@@ -2,10 +2,10 @@
   const dayLabels = {
     1: 'Lunes',
     2: 'Martes',
-    3: 'Miercoles',
+    3: 'Miércoles',
     4: 'Jueves',
     5: 'Viernes',
-    6: 'Sabado',
+    6: 'Sábado',
     7: 'Domingo',
   };
 
@@ -90,8 +90,8 @@
 <div class="users-page academic-config-page academic-config-page-timetable">
   <section class="users-hero">
     <div>
-      <span class="dashboard-kicker">Configuracion academica</span>
-      <h2>Horarios y planificacion semanal</h2>
+      <span class="dashboard-kicker">Configuración académica</span>
+      <h2>Horarios y planificación semanal</h2>
       <p>Organiza franjas, grupos y sesiones lectivas del curso en una rejilla editable por celda.</p>
     </div>
   </section>
@@ -142,7 +142,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">school</span>
         </div>
         <h3>Selecciona un curso para continuar</h3>
-        <p>Primero elige un curso escolar para administrar su planificacion horaria en este panel unico.</p>
+        <p>Primero elige un curso escolar para administrar su planificación horaria en este panel único.</p>
       </div>
     </section>
   <% } else { %>
@@ -196,7 +196,7 @@
             <% if (isEditingTimeSlot) { %>
               <a class="users-ghost-action" href="/admin/config-academica/horarios?courseId=<%= selectedCourse.id %>&section=slots">
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                <span>Cancelar edicion</span>
+                <span>Cancelar edición</span>
               </a>
             <% } %>
           </div>
@@ -223,7 +223,7 @@
                     <td class="users-muted-cell">
                       <%= slot.slot_order %>
                       <% if (slotSessionsCount) { %>
-                        <p class="users-muted-cell"><%= slotSessionsCount %> sesion(es) en uso</p>
+                        <p class="users-muted-cell"><%= slotSessionsCount %> sesión(es) en uso</p>
                       <% } %>
                     </td>
                     <td><span class="users-role-badge <%= slot.is_break ? 'is-profesor' : 'is-admin' %>"><%= slot.is_break ? 'Pausa' : 'Lectiva' %></span></td>
@@ -232,9 +232,9 @@
                         <a class="users-icon-action" href="<%= `${timeSlotEditBaseUrl}${slot.id}` %>" title="Editar franja">
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
-                        <form method="post" action="/admin/config-academica/horarios/franjas/<%= slot.id %>/eliminar?section=slots" onsubmit="return confirm('Se eliminara la franja <%= slot.label %>. Continuar?')">
+                        <form method="post" action="/admin/config-academica/horarios/franjas/<%= slot.id %>/eliminar?section=slots" onsubmit="return confirm('Se eliminará la franja <%= slot.label %>. ¿Continuar?')">
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                          <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= slotSessionsCount ? `En uso por ${slotSessionsCount} sesion(es)` : 'Eliminar franja' %>" <%= slotSessionsCount ? 'disabled' : '' %>>
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= slotSessionsCount ? `En uso por ${slotSessionsCount} sesión(es)` : 'Eliminar franja' %>" <%= slotSessionsCount ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                           </button>
                         </form>
@@ -262,7 +262,7 @@
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
-              <label for="classroomCode">Codigo</label>
+                <label for="classroomCode">Código</label>
               <input id="classroomCode" name="code" type="text" value="<%= classroomValues.code %>" />
               <% if (classroomErrors.code) { %><p class="field-error"><%= classroomErrors.code.msg %></p><% } %>
             </div>
@@ -276,7 +276,7 @@
               <select id="classroomKind" name="kind">
                 <option value="general" <%= classroomValues.kind === 'general' ? 'selected' : '' %>>General</option>
                 <option value="lab" <%= classroomValues.kind === 'lab' ? 'selected' : '' %>>Lab</option>
-                <option value="informatica" <%= classroomValues.kind === 'informatica' ? 'selected' : '' %>>Informatica</option>
+                <option value="informatica" <%= classroomValues.kind === 'informatica' ? 'selected' : '' %>>Informática</option>
                 <option value="taller" <%= classroomValues.kind === 'taller' ? 'selected' : '' %>>Taller</option>
                 <option value="biblioteca" <%= classroomValues.kind === 'biblioteca' ? 'selected' : '' %>>Biblioteca</option>
                 <option value="gimnasio" <%= classroomValues.kind === 'gimnasio' ? 'selected' : '' %>>Gimnasio</option>
@@ -307,7 +307,7 @@
             <% if (isEditingClassroom) { %>
               <a class="users-ghost-action" href="/admin/config-academica/horarios?courseId=<%= selectedCourse.id %>&section=classrooms">
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                <span>Cancelar edicion</span>
+                <span>Cancelar edición</span>
               </a>
             <% } %>
           </div>
@@ -317,7 +317,7 @@
           <table class="users-table">
             <thead>
               <tr>
-                <th>Codigo</th>
+                <th>Código</th>
                 <th>Nombre</th>
                 <th>Tipo</th>
                 <th>Capacidad</th>
@@ -336,7 +336,7 @@
                     <td class="users-muted-cell">
                       <%= classroom.capacity %>
                       <% if (classroomSessionsCount) { %>
-                        <p class="users-muted-cell"><%= classroomSessionsCount %> sesion(es) en uso</p>
+                        <p class="users-muted-cell"><%= classroomSessionsCount %> sesión(es) en uso</p>
                       <% } %>
                     </td>
                     <td><span class="users-status-chip <%= classroom.is_active ? 'is-active' : 'is-inactive' %>"><span class="users-status-dot" aria-hidden="true"></span><span><%= classroom.is_active ? 'Activa' : 'Inactiva' %></span></span></td>
@@ -345,9 +345,9 @@
                         <a class="users-icon-action" href="<%= `${classroomEditBaseUrl}${classroom.id}` %>" title="Editar aula">
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
-                        <form method="post" action="/admin/config-academica/horarios/aulas/<%= classroom.id %>/eliminar?section=classrooms" onsubmit="return confirm('Se eliminara el aula <%= classroom.code %> - <%= classroom.name %>. Continuar?')">
+                        <form method="post" action="/admin/config-academica/horarios/aulas/<%= classroom.id %>/eliminar?section=classrooms" onsubmit="return confirm('Se eliminará el aula <%= classroom.code %> - <%= classroom.name %>. ¿Continuar?')">
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                          <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= classroomSessionsCount ? `En uso por ${classroomSessionsCount} sesion(es)` : 'Eliminar aula' %>" <%= classroomSessionsCount ? 'disabled' : '' %>>
+                          <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= classroomSessionsCount ? `En uso por ${classroomSessionsCount} sesión(es)` : 'Eliminar aula' %>" <%= classroomSessionsCount ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                           </button>
                         </form>
@@ -400,7 +400,7 @@
           <div class="users-empty-icon">
             <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
           </div>
-          <h3>Completa primero la configuracion base</h3>
+          <h3>Completa primero la configuración base</h3>
           <p>Necesitas grupo, franjas disponibles y combinaciones grupo-asignatura para editar la rejilla.</p>
           <div class="users-filter-actions academic-config-empty-actions">
             <a class="users-secondary-action users-secondary-action-primary" href="<%= sessionBlockerHref %>">
@@ -452,7 +452,7 @@
                           data-acfg-grid-cell
                           data-cell-enabled="<%= row.isEditable ? '1' : '0' %>"
                           data-day-of-week="<%= cell.dayOfWeek %>"
-                          data-day-label="<%= dayLabels[cell.dayOfWeek] || `Dia ${cell.dayOfWeek}` %>"
+                          data-day-label="<%= dayLabels[cell.dayOfWeek] || `Día ${cell.dayOfWeek}` %>"
                           data-time-slot-id="<%= cell.timeSlotId || '' %>"
                           data-time-label="<%= row.label %>"
                           data-session-id="<%= session ? session.id : '' %>"
@@ -474,7 +474,7 @@
                             <span><%= session.teacherName || 'Sin docente' %></span>
                             <small><%= session.sessionType %></small>
                           <% } else { %>
-                            <span class="academic-config-grid-cell-add">Asignar sesion</span>
+                            <span class="academic-config-grid-cell-add">Asignar sesión</span>
                           <% } %>
                         </button>
                       </td>
@@ -486,20 +486,20 @@
           </div>
 
           <p class="users-muted-cell academic-config-timetable-grid-help">
-            Haz clic en una celda para crear, editar o eliminar la sesion del grupo seleccionado.
+            Haz clic en una celda para crear, editar o eliminar la sesión del grupo seleccionado.
           </p>
         </div>
 
         <div class="academic-config-grid-modal is-hidden" data-acfg-grid-modal hidden>
           <div class="academic-config-grid-modal-backdrop" data-acfg-grid-close></div>
 
-          <section class="academic-config-grid-modal-card" role="dialog" aria-modal="true" aria-label="Editar sesion de horario">
+          <section class="academic-config-grid-modal-card" role="dialog" aria-modal="true" aria-label="Editar sesión de horario">
             <button type="button" class="academic-config-grid-modal-close" aria-label="Cerrar" data-acfg-grid-close>
               <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
 
             <p class="users-section-kicker">Editar celda</p>
-            <h3 data-acfg-grid-title>Sesion de horario</h3>
+            <h3 data-acfg-grid-title>Sesión de horario</h3>
             <p class="users-muted-cell" data-acfg-grid-subtitle></p>
 
             <form class="form-stack" data-acfg-grid-form>
@@ -512,7 +512,7 @@
                 <div class="form-group">
                   <label for="gridGroupSubjectId">Grupo-asignatura</label>
                   <select id="gridGroupSubjectId" name="groupSubjectId" required>
-                    <option value="">Selecciona combinacion</option>
+                    <option value="">Selecciona combinación</option>
                     <% selectedGroupSubjects.forEach((row) => { %>
                       <option value="<%= row.id %>"><%= row.subject_code %> - <%= row.subject_name %></option>
                     <% }) %>
@@ -520,9 +520,9 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="gridTeacherAssignmentId">Asignacion docente</label>
+                  <label for="gridTeacherAssignmentId">Asignación docente</label>
                   <select id="gridTeacherAssignmentId" name="teacherAssignmentId">
-                    <option value="">Sin asignacion</option>
+                    <option value="">Sin asignación</option>
                     <% selectedGroupTeacherAssignments.forEach((row) => { %>
                       <option value="<%= row.id %>" data-group-subject-id="<%= row.group_subject_id %>">
                         <%= row.teacher_name %> (<%= row.assignment_role %>)
@@ -538,14 +538,14 @@
                     <option value="desdoble">Desdoble</option>
                     <option value="guardia">Guardia</option>
                     <option value="apoyo">Apoyo</option>
-                    <option value="tutoria">Tutoria</option>
+                    <option value="tutoria">Tutoría</option>
                   </select>
                 </div>
               </div>
 
               <div class="form-group">
                 <label for="gridNotes">Notas (opcional)</label>
-                <textarea id="gridNotes" name="notes" rows="2" placeholder="Detalle operativo de la sesion"></textarea>
+                <textarea id="gridNotes" name="notes" rows="2" placeholder="Detalle operativo de la sesión"></textarea>
               </div>
 
               <p class="field-error" data-acfg-grid-error hidden></p>
@@ -553,11 +553,11 @@
               <div class="users-filter-actions academic-config-inline-actions">
                 <button type="submit" class="users-secondary-action users-secondary-action-primary" data-acfg-grid-save>
                   <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                  <span>Guardar sesion</span>
+                  <span>Guardar sesión</span>
                 </button>
                 <button type="button" class="users-danger-action" data-acfg-grid-delete hidden>
                   <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                  <span>Eliminar sesion</span>
+                  <span>Eliminar sesión</span>
                 </button>
                 <button type="button" class="users-ghost-action" data-acfg-grid-close>
                   <span class="material-symbols-outlined" aria-hidden="true">close</span>

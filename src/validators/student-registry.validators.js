@@ -6,7 +6,7 @@ const positiveId = (field, label) =>
     .notEmpty()
     .withMessage(`Debes seleccionar ${label}.`)
     .isInt({ min: 1 })
-    .withMessage(`El valor de ${label} no es valido.`);
+    .withMessage(`El valor de ${label} no es válido.`);
 
 const studentProfileFieldsValidator = [
   body('firstName')
@@ -25,7 +25,7 @@ const studentProfileFieldsValidator = [
     .optional({ checkFalsy: true })
     .trim()
     .isISO8601()
-    .withMessage('La fecha de nacimiento no es valida.'),
+    .withMessage('La fecha de nacimiento no es válida.'),
   body('documentId')
     .optional({ checkFalsy: true })
     .trim()
@@ -35,12 +35,12 @@ const studentProfileFieldsValidator = [
     .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 30 })
-    .withMessage('El telefono no puede superar 30 caracteres.'),
+    .withMessage('El teléfono no puede superar 30 caracteres.'),
   body('contactEmail')
     .optional({ checkFalsy: true })
     .trim()
     .isEmail()
-    .withMessage('El email de contacto no es valido.')
+    .withMessage('El email de contacto no es válido.')
     .normalizeEmail(),
   body('notes')
     .optional({ checkFalsy: true })
@@ -60,23 +60,23 @@ const createStudentRegistrationValidator = [
   body('startDate')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar la fecha de inicio de matricula.')
+    .withMessage('Debes indicar la fecha de inicio de matrícula.')
     .isISO8601()
-    .withMessage('La fecha de inicio de matricula no es valida.'),
+    .withMessage('La fecha de inicio de matrícula no es válida.'),
   body('endDate')
     .optional({ checkFalsy: true })
     .trim()
     .isISO8601()
-    .withMessage('La fecha de fin de matricula no es valida.'),
+    .withMessage('La fecha de fin de matrícula no es válida.'),
 ];
 
 const updateStudentValidator = [
   param('studentId')
     .trim()
     .notEmpty()
-    .withMessage('Debes seleccionar un alumno valido.')
+    .withMessage('Debes seleccionar un alumno válido.')
     .isInt({ min: 1 })
-    .withMessage('El alumno seleccionado no es valido.'),
+    .withMessage('El alumno seleccionado no es válido.'),
   ...studentProfileFieldsValidator,
 ];
 
@@ -84,29 +84,29 @@ const archiveStudentValidator = [
   param('studentId')
     .trim()
     .notEmpty()
-    .withMessage('Debes seleccionar un alumno valido.')
+    .withMessage('Debes seleccionar un alumno válido.')
     .isInt({ min: 1 })
-    .withMessage('El alumno seleccionado no es valido.'),
+    .withMessage('El alumno seleccionado no es válido.'),
   body('courseId')
     .trim()
     .notEmpty()
-    .withMessage('Debes seleccionar un curso valido.')
+    .withMessage('Debes seleccionar un curso válido.')
     .isInt({ min: 1 })
-    .withMessage('El curso seleccionado no es valido.'),
+    .withMessage('El curso seleccionado no es válido.'),
 ];
 
 const reactivateStudentValidator = [
   param('studentId')
     .trim()
     .notEmpty()
-    .withMessage('Debes seleccionar un alumno valido.')
+    .withMessage('Debes seleccionar un alumno válido.')
     .isInt({ min: 1 })
-    .withMessage('El alumno seleccionado no es valido.'),
+    .withMessage('El alumno seleccionado no es válido.'),
   body('courseId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('El curso seleccionado no es valido.'),
+    .withMessage('El curso seleccionado no es válido.'),
 ];
 
 module.exports = {

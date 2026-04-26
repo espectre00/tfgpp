@@ -229,7 +229,7 @@ function formatEventTimeLabel(event) {
     return event.startTime;
   }
 
-  return 'Todo el dia';
+  return 'Todo el día';
 }
 
 function normalizeQuickEventScope(value, isAdmin) {
@@ -323,39 +323,39 @@ function validateQuickEventPayload(body, currentUserRole) {
   const fieldErrors = {};
 
   if (!title) {
-    fieldErrors.title = 'Debes indicar un titulo.';
+    fieldErrors.title = 'Debes indicar un título.';
   } else if (title.length < 4 || title.length > 140) {
-    fieldErrors.title = 'El titulo debe tener entre 4 y 140 caracteres.';
+    fieldErrors.title = 'El título debe tener entre 4 y 140 caracteres.';
   }
 
   if (!parseDateKey(eventDate)) {
-    fieldErrors.eventDate = 'Debes indicar una fecha valida.';
+    fieldErrors.eventDate = 'Debes indicar una fecha válida.';
   }
 
   if (!/^\d{2}:\d{2}$/.test(startTime)) {
-    fieldErrors.startTime = 'Debes indicar una hora de inicio valida.';
+    fieldErrors.startTime = 'Debes indicar una hora de inicio válida.';
   }
 
   if (!/^\d{2}:\d{2}$/.test(endTime)) {
-    fieldErrors.endTime = 'Debes indicar una hora de fin valida.';
+    fieldErrors.endTime = 'Debes indicar una hora de fin válida.';
   } else if (/^\d{2}:\d{2}$/.test(startTime) && endTime <= startTime) {
     fieldErrors.endTime = 'La hora de fin debe ser posterior a la hora de inicio.';
   }
 
   if (description.length > 3000) {
-    fieldErrors.description = 'La descripcion no puede superar los 3000 caracteres.';
+    fieldErrors.description = 'La descripción no puede superar los 3000 caracteres.';
   }
 
   if (scope === 'global') {
     if (!calendarService.GENERAL_EVENT_TYPES.includes(eventType)) {
-      fieldErrors.eventType = 'Debes seleccionar un tipo de evento valido.';
+        fieldErrors.eventType = 'Debes seleccionar un tipo de evento válido.';
     }
 
     if (location.length > 160) {
-      fieldErrors.location = 'La ubicacion no puede superar los 160 caracteres.';
+      fieldErrors.location = 'La ubicación no puede superar los 160 caracteres.';
     }
   } else if (category.length > 120) {
-    fieldErrors.category = 'La categoria no puede superar los 120 caracteres.';
+      fieldErrors.category = 'La categoría no puede superar los 120 caracteres.';
   }
 
   return {

@@ -1,27 +1,27 @@
-﻿.student-registry-page .users-hero p,
-.student-registry-page .users-directory-header p {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-hero p,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-directory-header p {
   max-width: 74ch;
 }
 
-.student-registry-page > .users-directory-card,
-.student-registry-page > .users-stats-grid {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) > .users-directory-card,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) > .users-stats-grid {
   margin-top: 24px;
 }
 
-.student-registry-page > .users-hero + .users-directory-card,
-.student-registry-page > .users-hero + .users-stats-grid {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) > .users-hero + .users-directory-card,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) > .users-hero + .users-stats-grid {
   margin-top: 0;
 }
 
-.student-registry-page .student-registry-summary-filters {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .student-registry-summary-filters {
   grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(190px, 0.7fr)) auto;
 }
 
-.student-registry-page .student-registry-summary-filters .users-filter-actions {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .student-registry-summary-filters .users-filter-actions {
   align-items: stretch;
 }
 
-.student-registry-page .student-registry-summary-filters .users-ghost-action {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .student-registry-summary-filters .users-ghost-action {
   min-height: 48px;
 }
 
@@ -46,24 +46,24 @@
   margin-top: 0.55rem;
 }
 
-.student-registry-page .users-directory-card > .form-stack {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-directory-card > .form-stack {
   padding: 0 28px 28px;
 }
 
-.student-registry-page .users-directory-card > .form-stack .users-filter-bar {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-directory-card > .form-stack .users-filter-bar {
   padding: 0;
   border-bottom: 0;
 }
 
-.student-registry-page .form-grid {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-grid {
   gap: 20px 18px;
 }
 
-.student-registry-page .form-group {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group {
   gap: 10px;
 }
 
-.student-registry-page .form-group label {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group label {
   padding-left: 2px;
   color: #334155;
   font-size: 0.82rem;
@@ -71,9 +71,9 @@
   letter-spacing: 0.02em;
 }
 
-.student-registry-page .form-group input,
-.student-registry-page .form-group select,
-.student-registry-page .form-group textarea {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group input,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group select,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group textarea {
   min-height: 52px;
   padding: 14px 18px;
   border-radius: 16px;
@@ -81,34 +81,34 @@
   line-height: 1.35;
 }
 
-.student-registry-page .form-group textarea {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group textarea {
   min-height: 124px;
   padding-top: 15px;
 }
 
-.student-registry-page .form-group input::placeholder,
-.student-registry-page .form-group textarea::placeholder {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group input::placeholder,
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group textarea::placeholder {
   color: #94a3b8;
   opacity: 1;
 }
 
-.student-registry-page .form-group input[type='date'],
-.student-registry-page .form-group select {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group input[type='date'],
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group select {
   padding-right: 16px;
 }
 
-.student-registry-page .users-filter-bar .form-group {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-filter-bar .form-group {
   align-content: start;
 }
 
-.student-registry-page .users-filter-select select {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-filter-select select {
   min-height: 52px;
   padding-top: 13px;
   padding-bottom: 13px;
   padding-left: 46px;
 }
 
-.student-registry-page .users-filter-actions {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-filter-actions {
   align-items: flex-end;
 }
 
@@ -221,7 +221,7 @@
 }
 
 
-.student-registry-page .field-error {
+:is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .field-error {
   margin-top: -2px;
   padding-left: 2px;
   font-size: 0.84rem;

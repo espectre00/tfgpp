@@ -3,12 +3,12 @@ function requireRoles(roles) {
 
   return function roleGuard(req, res, next) {
     if (!req.session.user) {
-      req.flash('error', 'Debes iniciar sesion para continuar.');
+      req.flash('error', 'Debes iniciar sesión para continuar.');
       return res.redirect('/login');
     }
 
     if (!allowedRoles.includes(req.session.user.role)) {
-      req.flash('error', 'No tienes permisos para realizar esta accion.');
+      req.flash('error', 'No tienes permisos para realizar esta acción.');
       return res.redirect('/dashboard');
     }
 

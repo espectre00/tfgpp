@@ -1,9 +1,9 @@
 <div class="users-page academic-config-page">
   <section class="users-hero">
     <div>
-      <span class="dashboard-kicker">Configuracion academica</span>
-      <h2>Matriculas por curso</h2>
-      <p>Registra matriculas de alumnado en grupos para el curso escolar seleccionado.</p>
+      <span class="dashboard-kicker">Configuración académica</span>
+      <h2>Matrículas por curso</h2>
+      <p>Registra matrículas de alumnado en grupos para el curso escolar seleccionado.</p>
     </div>
   </section>
 
@@ -13,7 +13,7 @@
     <div class="users-directory-header">
       <div>
         <span class="users-section-kicker">Curso de trabajo</span>
-        <h3>Seleccion de curso</h3>
+        <h3>Selección de curso</h3>
       </div>
     </div>
 
@@ -46,7 +46,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">school</span>
         </div>
         <h3>Selecciona un curso para continuar</h3>
-        <p>Primero elige un curso escolar para registrar matriculas.</p>
+        <p>Primero elige un curso escolar para registrar matrículas.</p>
       </div>
     </section>
   <% } else { %>
@@ -65,7 +65,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">how_to_reg</span></span>
           <div>
-            <p class="users-stat-label">Matriculas activas</p>
+            <p class="users-stat-label">Matrículas activas</p>
             <h3><%= stats.activeEnrollmentsCount %></h3>
           </div>
         </div>
@@ -75,7 +75,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">dataset</span></span>
           <div>
-            <p class="users-stat-label">Matriculas totales</p>
+            <p class="users-stat-label">Matrículas totales</p>
             <h3><%= stats.enrollmentsCount %></h3>
           </div>
         </div>
@@ -85,8 +85,8 @@
     <section class="users-directory-card">
       <div class="users-directory-header">
         <div>
-          <span class="users-section-kicker">Alta rapida</span>
-          <h3>Registrar matricula</h3>
+          <span class="users-section-kicker">Alta rápida</span>
+          <h3>Registrar matrícula</h3>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
         <div class="users-filter-actions">
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
             <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
-            <span>Registrar matricula</span>
+            <span>Registrar matrícula</span>
           </button>
         </div>
       </form>
@@ -158,7 +158,7 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Resumen</span>
-          <h3>Matriculas del curso <%= selectedCourse.name %></h3>
+          <h3>Matrículas del curso <%= selectedCourse.name %></h3>
         </div>
       </div>
 
@@ -190,7 +190,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="users-muted-cell">No hay matriculas registradas para este curso.</td>
+                <td colspan="5" class="users-muted-cell">No hay matrículas registradas para este curso.</td>
               </tr>
             <% } %>
           </tbody>

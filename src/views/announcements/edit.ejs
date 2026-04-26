@@ -24,7 +24,7 @@
       </div>
 
       <form method="post" action="/comunicados/<%= announcement.id %>" class="form-stack announcements-form-stack">
-        <%- include('./form-fields', { values, fieldErrors }) %>
+        <%- include('./form-fields', { values, fieldErrors, showNotifyEditToggle: true }) %>
 
         <div class="announcements-form-actions">
           <a class="announcements-ghost-action" href="/comunicados/<%= announcement.id %>">Cancelar</a>

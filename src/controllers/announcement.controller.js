@@ -85,6 +85,9 @@ async function showAnnouncement(req, res, next) {
       return renderAnnouncementNotFound(res);
     }
 
+    await announcementService.markAnnouncementAsRead(announcementId, req.session.user);
+    res.locals.sidebarUnreadAnnouncementsCount = await announcementService.getUnreadAnnouncementCount(req.session.user.id);
+
     return res.render('announcements/show', {
       pageTitle: 'Detalle de comunicado',
       announcement,
@@ -145,6 +148,7 @@ async function updateAnnouncement(req, res, next) {
 
     const errors = validationResult(req);
     const values = announcementService.getAnnouncementFormValues(req.body);
+    const notifyEdit = announcementService.parseNotifyEditInput(req.body.notifyEdit);
 
     if (!errors.isEmpty()) {
       return res.status(422).render('announcements/edit', {
@@ -156,7 +160,7 @@ async function updateAnnouncement(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    await announcementService.updateAnnouncement(announcementId, data);
+    await announcementService.updateAnnouncement(announcementId, data, { notifyEdit });
 
     req.flash('success', 'El comunicado se ha actualizado correctamente.');
     return res.redirect(`/comunicados/${announcementId}`);

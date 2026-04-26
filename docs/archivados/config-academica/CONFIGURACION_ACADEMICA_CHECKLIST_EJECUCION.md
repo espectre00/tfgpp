@@ -1,19 +1,19 @@
-# Configuracion Academica - Checklist de Ejecucion Tecnica
+# Configuración Académica - Checklist de Ejecución Técnica
 
-Documento operativo para implementar el modulo sprint a sprint con tareas verificables.
+Documento operativo para implementar el módulo sprint a sprint con tareas verificables.
 
 ## Estado de avance verificado (2026-04-18)
 
 - Sprint 1: completado y operativo en panel admin.
 - Sprint 2: completado y operativo en panel admin.
-- Evidencias tecnicas y validaciones: ver `CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md`.
-- Nota: este checklist se mantiene como guia base de alcance; los endpoints reales implementados usan la ruta unificada `/admin/config-academica/*`.
+- Evidencias técnicas y validaciones: ver `CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md`.
+- Nota: este checklist se mantiene como guía base de alcance; los endpoints reales implementados usan la ruta unificada `/admin/config-academica/*`.
 
 ## Convenciones de seguimiento
 
 - Estado de tarea: `[ ]` pendiente, `[-]` en progreso, `[x]` completada.
 - Cada sprint termina con demo funcional.
-- No avanzar al siguiente sprint sin cerrar dependencias criticas.
+- No avanzar al siguiente sprint sin cerrar dependencias críticas.
 
 ---
 
@@ -21,18 +21,18 @@ Documento operativo para implementar el modulo sprint a sprint con tareas verifi
 
 ### Objetivo
 
-Crear el nucleo estructural del curso academico para habilitar el resto de modulos.
+Crear el núcleo estructural del curso académico para habilitar el resto de módulos.
 
 ### Checklist de base de datos
 
-- [ ] Migracion `academic_years`
-- [ ] Migracion `education_stages`
-- [ ] Migracion `grade_levels`
-- [ ] Migracion `academic_groups`
-- [ ] Migracion `subjects`
-- [ ] Migracion `year_subject_offerings`
-- [ ] Indices por `academic_year_id`, `stage_id`, `grade_level_id`
-- [ ] Constraints de unicidad (curso, codigos, ofertas)
+- [ ] Migración `academic_years`
+- [ ] Migración `education_stages`
+- [ ] Migración `grade_levels`
+- [ ] Migración `academic_groups`
+- [ ] Migración `subjects`
+- [ ] Migración `year_subject_offerings`
+- [ ] Índices por `academic_year_id`, `stage_id`, `grade_level_id`
+- [ ] Constraints de unicidad (curso, códigos, ofertas)
 
 ### Checklist backend (Express)
 
@@ -55,9 +55,9 @@ Crear el nucleo estructural del curso academico para habilitar el resto de modul
 - [ ] Pantalla `Estructura`
 - [ ] Pantalla `Asignaturas`
 - [ ] Filtros por curso/etapa/nivel
-- [ ] Mensajes de exito/error reutilizables
+- [ ] Mensajes de éxito/error reutilizables
 
-### Endpoints minimos
+### Endpoints mínimos
 
 - [ ] `GET /admin/config-academica/cursos`
 - [ ] `POST /admin/config-academica/cursos`
@@ -87,29 +87,29 @@ Crear el nucleo estructural del curso academico para habilitar el resto de modul
 
 ---
 
-## Sprint 2 - Asignaciones academicas
+## Sprint 2 - Asignaciones académicas
 
 ### Objetivo
 
-Unir estructura con personas para dejar cobertura docente y matricula base.
+Unir estructura con personas para dejar cobertura docente y matrícula base.
 
 ### Checklist de base de datos
 
-- [ ] Migracion `group_subjects`
-- [ ] Migracion `teaching_assignments`
-- [ ] Migracion `group_tutorships`
-- [ ] Migracion `student_enrollments`
+- [ ] Migración `group_subjects`
+- [ ] Migración `teaching_assignments`
+- [ ] Migración `group_tutorships`
+- [ ] Migración `student_enrollments`
 - [ ] (Opcional) `student_optative_enrollments`
 - [ ] Unicidad `group + subject + course`
 - [ ] Unicidad tutor activo por grupo
-- [ ] Unicidad matricula activa por alumno/curso
+- [ ] Unicidad matrícula activa por alumno/curso
 
 ### Checklist backend
 
 - [ ] Rutas de grupo-asignaturas
 - [ ] Rutas de asignaciones docentes
-- [ ] Rutas de tutorias
-- [ ] Rutas de matriculas
+- [ ] Rutas de tutorías
+- [ ] Rutas de matrículas
 - [ ] Controladores:
   - [ ] `GroupSubjectAdminController`
   - [ ] `TeachingAssignmentAdminController`
@@ -122,17 +122,17 @@ Unir estructura con personas para dejar cobertura docente y matricula base.
   - [ ] `enrollmentService`
 - [ ] Reglas de negocio en servidor:
   - [ ] sin duplicado grupo-asignatura
-  - [ ] docente obligatorio para asignacion
-  - [ ] una matricula activa por alumno/curso
+- [ ] docente obligatorio para asignación
+- [ ] una matrícula activa por alumno/curso
 
 ### Checklist frontend
 
 - [ ] Pantalla `Grupo-Asignaturas`
 - [ ] Pantalla `Asignaciones docentes`
-- [ ] Pantalla `Tutorias`
-- [ ] Pantalla `Matriculas` con listado de no asignados
+- [ ] Pantalla `Tutorías`
+- [ ] Pantalla `Matrículas` con listado de no asignados
 
-### Endpoints minimos
+### Endpoints mínimos
 
 - [ ] `GET /admin/config-academica/grupo-asignaturas?courseId=&groupId=`
 - [ ] `POST /admin/config-academica/grupo-asignaturas`
@@ -169,19 +169,19 @@ Construir horario operativo y validador de conflictos criticos.
 
 ### Checklist de base de datos
 
-- [ ] Migracion `time_slots`
-- [ ] Migracion `school_days`
-- [ ] Migracion `classrooms`
-- [ ] Migracion `timetable_sessions`
-- [ ] Migracion `planning_conflicts`
-- [ ] Indices de rendimiento por curso/dia/franja
+- [ ] Migración `time_slots`
+- [ ] Migración `school_days`
+- [ ] Migración `classrooms`
+- [ ] Migración `timetable_sessions`
+- [ ] Migración `planning_conflicts`
+- [ ] Índices de rendimiento por curso/día/franja
 
 ### Checklist backend
 
-- [ ] Rutas de franjas y dias lectivos
+- [ ] Rutas de franjas y días lectivos
 - [ ] Rutas de aulas
 - [ ] Rutas CRUD de sesiones
-- [ ] Ruta de validacion global de horario
+- [ ] Ruta de validación global de horario
 - [ ] Rutas de listado de conflictos
 - [ ] Controladores:
   - [ ] `TimeSlotAdminController`
@@ -199,18 +199,18 @@ Construir horario operativo y validador de conflictos criticos.
 - [ ] Profesor solapado
 - [ ] Grupo solapado
 - [ ] Aula solapada
-- [ ] Sesion sin aula
-- [ ] Sesion sin asignacion docente
+- [ ] Sesión sin aula
+- [ ] Sesión sin asignación docente
 
 ### Checklist frontend
 
-- [ ] Pantalla `Franjas y dias lectivos`
+- [ ] Pantalla `Franjas y días lectivos`
 - [ ] Pantalla `Aulas`
 - [ ] Pantalla `Planificador horario`
 - [ ] Vistas de horario por grupo/profesor/aula
 - [ ] Pantalla `Conflictos` con filtros por gravedad
 
-### Endpoints minimos
+### Endpoints mínimos
 
 - [ ] `GET /admin/config-academica/franjas?courseId=`
 - [ ] `POST /admin/config-academica/franjas`
@@ -227,16 +227,16 @@ Construir horario operativo y validador de conflictos criticos.
 
 ### Seeds y pruebas
 
-- [ ] Seed: 5 dias, 6-7 franjas, 15 aulas
+- [ ] Seed: 5 días, 6-7 franjas, 15 aulas
 - [ ] Seed: 150 sesiones
 - [ ] Crear 10 conflictos intencionados
 - [ ] Revalidar tras corregir conflictos
 
 ### Demo sprint 3
 
-- [ ] Alta de sesion en horario
-- [ ] Deteccion de solape en conflicto
-- [ ] Correccion y revalidacion
+- [ ] Alta de sesión en horario
+- [ ] Detección de solape en conflicto
+- [ ] Corrección y revalidación
 
 ### Dependencias bloqueantes
 
@@ -244,16 +244,16 @@ Construir horario operativo y validador de conflictos criticos.
 
 ---
 
-## Sprint 4 - Checklist, publicacion y cierre
+## Sprint 4 - Checklist, publicación y cierre
 
 ### Objetivo
 
-Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones criticas.
+Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones críticas.
 
 ### Checklist de base de datos
 
-- [ ] Migracion `configuration_checkpoints`
-- [ ] Migracion `audit_log`
+- [ ] Migración `configuration_checkpoints`
+- [ ] Migración `audit_log`
 - [ ] (Recomendable) `academic_year_status_history`
 
 ### Checklist backend
@@ -261,7 +261,7 @@ Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones cr
 - [ ] Ruta de checklist y recalculo
 - [ ] Ruta de publicar curso
 - [ ] Ruta de cerrar curso
-- [ ] Ruta de auditoria
+- [ ] Ruta de auditoría
 - [ ] Controladores:
   - [ ] `CoursePublicationAdminController`
   - [ ] `ChecklistAdminController`
@@ -271,7 +271,7 @@ Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones cr
   - [ ] `publishService`
   - [ ] `auditService`
 
-### Validaciones de publicacion
+### Validaciones de publicación
 
 - [ ] No publicar si hay conflictos bloqueantes abiertos
 - [ ] Estado de curso debe ser `draft` o `in_review`
@@ -281,11 +281,11 @@ Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones cr
 ### Checklist frontend
 
 - [ ] Pantalla `Checklist final`
-- [ ] Pantalla `Publicacion`
-- [ ] Pantalla `Auditoria`
-- [ ] Mensajeria clara de bloqueo por conflictos
+- [ ] Pantalla `Publicación`
+- [ ] Pantalla `Auditoría`
+- [ ] Mensajería clara de bloqueo por conflictos
 
-### Endpoints minimos
+### Endpoints mínimos
 
 - [ ] `GET /admin/config-academica/checklist?courseId=`
 - [ ] `POST /admin/config-academica/checklist/recalcular`
@@ -307,46 +307,46 @@ Completar el flujo de negocio: revisar, publicar, cerrar y registrar acciones cr
 
 ### Dependencias bloqueantes
 
-- Requiere Sprint 3 estable (conflictos y validacion global).
+- Requiere Sprint 3 estable (conflictos y validación global).
 
 ---
 
-## Priorizacion final del TFG
+## Priorización final del TFG
 
 ### Imprescindible
 
-- Sprints 1 a 4 completos en version base
+- Sprints 1 a 4 completos en versión base
 - Conflictos bloqueantes reales
-- Flujo de publicacion controlado
+- Flujo de publicación controlado
 
 ### Recomendable
 
-- Clonacion simple de curso
-- Auditoria con filtros
-- Vistas de horario mas pulidas
+- Clonación simple de curso
+- Auditoría con filtros
+- Vistas de horario más pulidas
 
 ### Opcional si da tiempo
 
-- Importacion CSV
+- Importación CSV
 - Optativas avanzadas
-- Reglas pedagogicas de optimizacion
+- Reglas pedagógicas de optimización
 
 ---
 
-## Riesgos tecnicos y mitigacion rapida
+## Riesgos técnicos y mitigación rápida
 
 - Integridad de datos cruzados
   - Mitigar con FK + constraints + transacciones.
-- Rendimiento de validacion de horarios
-  - Mitigar con indices y validacion incremental.
+- Rendimiento de validación de horarios
+  - Mitigar con índices y validación incremental.
 - Complejidad de UX en panel admin
   - Mitigar con navegacion por fases y bandejas de pendientes.
-- Desviacion de alcance del TFG
+- Desviación de alcance del TFG
   - Mitigar congelando MVP y moviendo extras a backlog futuro.
 
 ---
 
-## Decision de simplificacion (recomendada)
+## Decisión de simplificación (recomendada)
 
-Mantener horario manual asistido con deteccion de conflictos.
-Es mas realista para TFG y defendible tecnicamente que intentar un generador automatico completo.
+Mantener horario manual asistido con detección de conflictos.
+Es más realista para TFG y defendible técnicamente que intentar un generador automático completo.

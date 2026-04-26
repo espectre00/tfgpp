@@ -111,7 +111,7 @@ test('bloquea borrar etapa, nivel y grupo cuando la estructura sigue teniendo de
 
   const stagePage = await admin.request(`/admin/config-academica/estructura?courseId=${courseId}&section=stages`);
   assert.equal(stagePage.status, 200);
-  assert.match(await stagePage.text(), /no puedes eliminar la etapa porque todavia contiene/i);
+  assert.match(await stagePage.text(), /no puedes eliminar la etapa porque todavía contiene/i);
 
   const levelDeleteResponse = await admin.form(
     `/admin/config-academica/estructura/niveles/${levelId}/eliminar`,
@@ -125,7 +125,7 @@ test('bloquea borrar etapa, nivel y grupo cuando la estructura sigue teniendo de
 
   const levelPage = await admin.request(`/admin/config-academica/estructura?courseId=${courseId}&section=levels`);
   assert.equal(levelPage.status, 200);
-  assert.match(await levelPage.text(), /no puedes eliminar el nivel porque todavia contiene/i);
+  assert.match(await levelPage.text(), /no puedes eliminar el nivel porque todavía contiene/i);
 
   const groupDeleteResponse = await admin.form(
     `/admin/config-academica/estructura/grupos/${groupId}/eliminar`,

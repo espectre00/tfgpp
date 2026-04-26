@@ -19,6 +19,7 @@ let baseUrl;
 let pool;
 let tempAdmin;
 let tempTeacher;
+let tempObserver;
 let createdAnnouncementId = null;
 
 test.before(async () => {
@@ -44,6 +45,29 @@ test.before(async () => {
     password: 'Profesor1234!',
     role: 'profesor',
   });
+
+  const observerUsername = createTempIdentity('observador');
+  tempObserver = await createTempUser(pool, {
+    fullName: 'Observador Comunicados Tests',
+    username: observerUsername,
+    email: `${observerUsername}@centro.local`,
+    password: 'Observador1234!',
+    role: 'profesor',
+  });
+
+  await pool.query(
+    `
+    INSERT INTO announcement_reads (announcement_id, user_id, last_seen_version, last_read_at)
+    SELECT announcements.id, $1, announcements.notification_version, CURRENT_TIMESTAMP
+    FROM announcements
+    ON CONFLICT (announcement_id, user_id)
+    DO UPDATE
+    SET
+      last_seen_version = EXCLUDED.last_seen_version,
+      last_read_at = EXCLUDED.last_read_at
+  `,
+    [tempObserver.id]
+  );
 });
 
 test.after(async () => {
@@ -57,6 +81,10 @@ test.after(async () => {
 
   if (tempTeacher) {
     await deleteUser(pool, tempTeacher.id);
+  }
+
+  if (tempObserver) {
+    await deleteUser(pool, tempObserver.id);
   }
 
   await shutdownTestEnvironment(server);
@@ -114,4 +142,76 @@ test('permite crear, consultar, editar y borrar un comunicado con los permisos e
   ]);
   assert.equal(deletedResult.rows[0].total, 0);
   createdAnnouncementId = null;
+});
+
+test('marca comunicados como nuevos por usuario y permite re-notificar una edicion', async () => {
+  const teacher = new SessionClient(baseUrl);
+  const teacherLoginResponse = await loginAs(teacher, tempTeacher.username, 'Profesor1234!');
+  assert.equal(teacherLoginResponse.status, 302);
+  assert.equal(teacherLoginResponse.headers.get('location'), '/dashboard');
+  await wait(100);
+
+  const observer = new SessionClient(baseUrl);
+  const observerLoginResponse = await loginAs(observer, tempObserver.username, 'Observador1234!');
+  assert.equal(observerLoginResponse.status, 302);
+  assert.equal(observerLoginResponse.headers.get('location'), '/dashboard');
+  await wait(100);
+
+  const marker = createTempIdentity('comunicado_nuevo');
+  const createResponse = await teacher.form('/comunicados', {
+    title: `Comunicado ${marker}`,
+    content: `Contenido suficiente para el comunicado ${marker}.`,
+  });
+  assert.equal(createResponse.status, 302);
+
+  createdAnnouncementId = Number(createResponse.headers.get('location').split('/').pop());
+
+  const teacherListResponse = await teacher.request(`/comunicados?search=${marker}`);
+  assert.equal(teacherListResponse.status, 200);
+  const teacherListHtml = await teacherListResponse.text();
+  assert.doesNotMatch(teacherListHtml, /announcements-unread-chip/);
+
+  const observerUnreadListResponse = await observer.request(`/comunicados?search=${marker}`);
+  assert.equal(observerUnreadListResponse.status, 200);
+  const observerUnreadListHtml = await observerUnreadListResponse.text();
+  assert.match(observerUnreadListHtml, /data-sidebar-announcements-badge[^>]*>1</);
+  assert.match(observerUnreadListHtml, /announcements-unread-chip-new">\s*Nuevo\s*</);
+
+  const observerDetailResponse = await observer.request(`/comunicados/${createdAnnouncementId}`);
+  assert.equal(observerDetailResponse.status, 200);
+
+  const observerReadListResponse = await observer.request(`/comunicados?search=${marker}`);
+  assert.equal(observerReadListResponse.status, 200);
+  const observerReadListHtml = await observerReadListResponse.text();
+  assert.doesNotMatch(observerReadListHtml, /data-sidebar-announcements-badge/);
+  assert.doesNotMatch(observerReadListHtml, /announcements-unread-chip-new/);
+  assert.doesNotMatch(observerReadListHtml, /announcements-unread-chip-updated/);
+
+  const silentEditResponse = await teacher.form(`/comunicados/${createdAnnouncementId}`, {
+    title: `Comunicado ${marker} actualizado`,
+    content: `Contenido actualizado para ${marker} sin notificar la edicion.`,
+  });
+  assert.equal(silentEditResponse.status, 302);
+
+  const observerSilentEditListResponse = await observer.request(`/comunicados?search=${marker}`);
+  assert.equal(observerSilentEditListResponse.status, 200);
+  const observerSilentEditListHtml = await observerSilentEditListResponse.text();
+  assert.doesNotMatch(observerSilentEditListHtml, /announcements-unread-chip-updated/);
+  assert.doesNotMatch(observerSilentEditListHtml, /data-sidebar-announcements-badge/);
+
+  const notifiedEditResponse = await teacher.form(`/comunicados/${createdAnnouncementId}`, {
+    title: `Comunicado ${marker} actualizado de nuevo`,
+    content: `Contenido actualizado para ${marker} notificando la edicion.`,
+    notifyEdit: '1',
+  });
+  assert.equal(notifiedEditResponse.status, 302);
+
+  const versionResult = await pool.query('SELECT notification_version FROM announcements WHERE id = $1', [createdAnnouncementId]);
+  assert.equal(versionResult.rows[0].notification_version, 2);
+
+  const observerUpdatedListResponse = await observer.request(`/comunicados?search=${marker}`);
+  assert.equal(observerUpdatedListResponse.status, 200);
+  const observerUpdatedListHtml = await observerUpdatedListResponse.text();
+  assert.match(observerUpdatedListHtml, /data-sidebar-announcements-badge[^>]*>1</);
+  assert.match(observerUpdatedListHtml, /announcements-unread-chip-updated">\s*Actualizado\s*</);
 });

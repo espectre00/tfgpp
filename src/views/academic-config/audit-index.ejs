@@ -1,9 +1,9 @@
 <div class="users-page academic-config-page">
   <section class="users-hero">
     <div>
-      <span class="dashboard-kicker">Configuracion academica</span>
-      <h2>Auditoria de acciones criticas</h2>
-      <p>Trazabilidad basica de recalculos, publicaciones y cierres realizados sobre el curso.</p>
+      <span class="dashboard-kicker">Configuración académica</span>
+      <h2>Auditoría de acciones críticas</h2>
+      <p>Trazabilidad básica de recálculos, publicaciones y cierres realizados sobre el curso.</p>
     </div>
   </section>
 
@@ -13,7 +13,7 @@
     <div class="users-directory-header">
       <div>
         <span class="users-section-kicker">Curso de trabajo</span>
-        <h3>Seleccion de curso</h3>
+        <h3>Selección de curso</h3>
       </div>
       <div class="users-directory-summary">
         <a class="users-ghost-action" href="/admin/config-academica/checklist<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
@@ -52,7 +52,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">history</span>
         </div>
         <h3>Selecciona un curso para continuar</h3>
-        <p>Primero elige un curso escolar para revisar su auditoria.</p>
+        <p>Primero elige un curso escolar para revisar su auditoría.</p>
       </div>
     </section>
   <% } else { %>
@@ -81,7 +81,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">autorenew</span></span>
           <div>
-            <p class="users-stat-label">Recalculos checklist</p>
+            <p class="users-stat-label">Recálculos checklist</p>
             <h3><%= stats.checklistActions %></h3>
           </div>
         </div>
@@ -92,7 +92,7 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Listado</span>
-          <h3>Eventos de auditoria del curso <%= selectedCourse.name %></h3>
+          <h3>Eventos de auditoría del curso <%= selectedCourse.name %></h3>
         </div>
       </div>
 
@@ -101,7 +101,7 @@
           <thead>
             <tr>
               <th>Fecha</th>
-              <th>Accion</th>
+                <th>Acción</th>
               <th>Entidad</th>
               <th>Usuario</th>
               <th>Payload</th>
@@ -120,7 +120,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="users-muted-cell">No hay eventos de auditoria registrados para este curso.</td>
+                <td colspan="5" class="users-muted-cell">No hay eventos de auditoría registrados para este curso.</td>
               </tr>
             <% } %>
           </tbody>

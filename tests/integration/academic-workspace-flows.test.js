@@ -253,7 +253,7 @@ test('permite un flujo docente completo de tareas, nota rapida y asistencia', as
   assert.equal(attendancePageResponse.status, 200);
   const attendanceHtml = await attendancePageResponse.text();
   assert.match(attendanceHtml, /Historial de sesiones/);
-  assert.match(attendanceHtml, /1 sesion/);
+  assert.match(attendanceHtml, /1 sesión/);
   assert.match(attendanceHtml, /Retrasos/);
 });
 

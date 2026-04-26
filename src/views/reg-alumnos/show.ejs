@@ -27,7 +27,7 @@
     }
   );
   const getMovementTitle = (row, isFocusedMovement) => {
-    if (isFocusedMovement && row.enrollment_status === 'active') return 'Matricula activa';
+    if (isFocusedMovement && row.enrollment_status === 'active') return 'Matrícula activa';
     if (row.enrollment_status === 'withdrawn') return 'Baja registrada';
     if (row.enrollment_status === 'moved') return 'Traslado registrado';
     return 'Alta registrada';
@@ -44,7 +44,7 @@
     <div>
       <span class="dashboard-kicker">Ficha de alumno</span>
       <h2><%= fullName %></h2>
-      <p>Consulta los datos basicos del alumno y revisa el historico academico y los movimientos registrados.</p>
+      <p>Consulta los datos básicos del alumno y revisa el histórico académico y los movimientos registrados.</p>
     </div>
 
     <div class="users-hero-actions">
@@ -67,7 +67,7 @@
         <div>
           <span class="users-section-kicker">Ficha archivada</span>
           <h3>Ficha archivada en modo solo lectura</h3>
-          <p>La consulta y el historico siguen disponibles, pero la edicion y los movimientos academicos estan bloqueados hasta reactivacion.</p>
+          <p>La consulta y el histórico siguen disponibles, pero la edición y los movimientos académicos están bloqueados hasta la reactivación.</p>
         </div>
 
         <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>/reactivar" class="student-registry-inline-form">
@@ -91,7 +91,7 @@
       <div class="users-card-header">
         <div>
           <span class="users-section-kicker">Datos personales</span>
-          <h3>Informacion registrada</h3>
+          <h3>Información registrada</h3>
         </div>
       </div>
 
@@ -113,7 +113,7 @@
           <dd><%= student.document_id || '-' %></dd>
         </div>
         <div>
-          <dt>Telefono</dt>
+          <dt>Teléfono</dt>
           <dd><%= student.contact_phone || '-' %></dd>
         </div>
         <div>
@@ -125,7 +125,7 @@
           <dd><%= helpers.formatDate(student.created_at) %></dd>
         </div>
         <div>
-          <dt>Ultima actualizacion</dt>
+          <dt>Última actualización</dt>
           <dd><%= helpers.formatDate(student.updated_at) %></dd>
         </div>
       </dl>
@@ -142,8 +142,8 @@
       <article class="users-info-card users-account-summary-card">
         <div class="users-card-header">
           <div>
-            <span class="users-section-kicker">Situacion actual</span>
-            <h3><%= selectedCourse ? `Curso ${selectedCourse.name}` : 'Ultimo movimiento' %></h3>
+            <span class="users-section-kicker">Situación actual</span>
+            <h3><%= selectedCourse ? `Curso ${selectedCourse.name}` : 'Último movimiento' %></h3>
           </div>
         </div>
 
@@ -180,7 +180,7 @@
             <% } %>
           </dl>
         <% } else { %>
-          <p>No hay movimientos academicos registrados para este alumno.</p>
+          <p>No hay movimientos académicos registrados para este alumno.</p>
         <% } %>
       </article>
     </aside>
@@ -189,9 +189,9 @@
   <section class="users-directory-card">
       <div class="users-directory-header">
         <div>
-          <span class="users-section-kicker">Movimiento academico</span>
+          <span class="users-section-kicker">Movimiento académico</span>
           <h3>Registrar alta, baja o traslado</h3>
-          <p>Opera directamente sobre este alumno dentro del curso visible. Los traslados cierran la matricula activa y abren la nueva en el grupo destino.</p>
+          <p>Opera directamente sobre este alumno dentro del curso visible. Los traslados cierran la matrícula activa y abren la nueva en el grupo destino.</p>
         </div>
       </div>
 
@@ -201,7 +201,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">lock</span>
         </div>
         <h3>Movimientos bloqueados</h3>
-        <p>Ficha archivada en modo solo lectura. Reactivala antes de registrar movimientos de alta, baja o traslado.</p>
+        <p>Ficha archivada en modo solo lectura. Reactívala antes de registrar movimientos de alta, baja o traslado.</p>
       </div>
     <% } else if (selectedCourse) { %>
       <form method="post" action="/reg-alumnos/matriculas" class="form-stack">
@@ -234,9 +234,9 @@
           </div>
 
           <div class="form-group">
-            <label for="enrollmentStatus">Operacion</label>
+            <label for="enrollmentStatus">Operación</label>
             <select id="enrollmentStatus" name="enrollmentStatus">
-              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Alta / activacion</option>
+              <option value="active" <%= enrollmentValues.enrollmentStatus === 'active' ? 'selected' : '' %>>Alta / activación</option>
               <option value="withdrawn" <%= enrollmentValues.enrollmentStatus === 'withdrawn' ? 'selected' : '' %>>Baja</option>
               <option value="moved" <%= enrollmentValues.enrollmentStatus === 'moved' ? 'selected' : '' %>>Traslado</option>
             </select>
@@ -271,7 +271,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">school</span>
         </div>
         <h3>No hay curso visible para operar</h3>
-        <p>Accede a la ficha desde un curso concreto o registra primero una matricula para poder mover al alumno.</p>
+        <p>Accede a la ficha desde un curso concreto o registra primero una matrícula para poder mover al alumno.</p>
       </div>
     <% } %>
   </section>
@@ -282,7 +282,7 @@
         <div>
           <span class="users-section-kicker">Cierre de ficha</span>
           <h3>Archivar ficha</h3>
-          <p>Archiva la ficha cuando el alumno ya tenga registrada la baja o el traslado y no mantenga matricula activa en este curso.</p>
+          <p>Archiva la ficha cuando el alumno ya tenga registrada la baja o el traslado y no mantenga matrícula activa en este curso.</p>
         </div>
 
         <% if (selectedCourse) { %>
@@ -308,8 +308,8 @@
   <section class="users-directory-card">
     <div class="users-directory-header">
       <div>
-        <span class="users-section-kicker">Historico</span>
-        <h3>Historico academico y movimientos</h3>
+        <span class="users-section-kicker">Histórico</span>
+        <h3>Histórico académico y movimientos</h3>
         <p>Lee cada movimiento como una historia breve: alta, baja o traslado, con su curso, grupo y ventana de vigencia.</p>
       </div>
     </div>
@@ -393,8 +393,8 @@
         <div class="users-empty-icon">
           <span class="material-symbols-outlined" aria-hidden="true">history</span>
         </div>
-        <h3>No hay historial academico para este alumno</h3>
-        <p>Cuando se registren altas, bajas o traslados, apareceran aqui ordenados para su lectura rapida.</p>
+        <h3>No hay historial académico para este alumno</h3>
+        <p>Cuando se registren altas, bajas o traslados, aparecerán aquí ordenados para su lectura rápida.</p>
       </div>
     <% } %>
   </section>

@@ -1,42 +1,42 @@
-# Indice de documentacion
+# Índice de documentación
 
-Este directorio ya esta separado entre documentacion viva y documentacion historica.
+Este directorio ya está separado entre documentación viva y documentación histórica.
 
-## Como leer `docs/`
+## Cómo leer `docs/`
 
-- `README.md`: indice curado de referencia.
-- `archivados/`: documentos historicos, planes ya ejecutados, roadmaps cerrados, materiales de presentacion y referencias amortizadas.
+- `README.md`: índice curado de referencia.
+- `archivados/`: documentos históricos, planes ya ejecutados, roadmaps cerrados, materiales de presentación y referencias amortizadas.
 
-## Documentacion Viva
+## Documentación Viva
 
-### Vision y siguientes pasos
+### Visión y siguientes pasos
 
 - [Mejoras recomendadas del sistema](MEJORAS_RECOMENDADAS_SISTEMA.md)
 
-### Diseno y frontend
+### Diseño y frontend
 
 - [System design](diseno/system_design.md)
-- [Plan maestro de migracion de styles.css](diseno/PLAN_MIGRACION_STYLES_CSS.md)
+- [Plan maestro de migración de styles.css](diseno/PLAN_MIGRACION_STYLES_CSS.md)
 
 ### Infraestructura
 
 - [Plan de VPS](infraestructura/vps-plan.md)
 
-### Modulos activos con documentacion util
+### Módulos activos con documentación útil
 
 #### Reg. Alumnos
 
 - [Plan de Reg. Alumnos y roles](modulos/reg-alumnos/REG_ALUMNOS_Y_ROLES.md)
-- [Progreso de implementacion de Reg. Alumnos](modulos/reg-alumnos/REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md)
+- [Progreso de implementación de Reg. Alumnos](modulos/reg-alumnos/REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md)
 
-#### Mensajeria
+#### Mensajería
 
-- [Mensajeria realtime con Vercel y Pusher](modulos/mensajeria/mensajeria-realtime-vercel-pusher.md)
+- [Mensajería realtime con Vercel y Pusher](modulos/mensajeria/mensajeria-realtime-vercel-pusher.md)
 
-## Documentacion Historica
+## Documentación Histórica
 
-- [Indice de archivados](archivados/README.md)
+- [Índice de archivados](archivados/README.md)
 
-## Nota Practica
+## Nota práctica
 
-Si falta documentacion viva de un modulo importante, no significa que el modulo no exista: significa que la referencia anterior se ha quedado historica y conviene rehacerla antes que seguir usandola como fuente principal.
+Si falta documentación viva de un módulo importante, no significa que el módulo no exista: significa que la referencia anterior se ha quedado histórica y conviene rehacerla antes que seguir usándola como fuente principal.

@@ -17,7 +17,7 @@ const positiveId = (field, label) =>
     .notEmpty()
     .withMessage(`Debes seleccionar ${label}.`)
     .isInt({ min: 1 })
-    .withMessage(`El valor de ${label} no es valido.`);
+    .withMessage(`El valor de ${label} no es válido.`);
 
 const createAcademicYearValidator = [
   body('name')
@@ -31,30 +31,30 @@ const createAcademicYearValidator = [
     .notEmpty()
     .withMessage('Debes indicar la fecha de inicio del curso.')
     .isISO8601()
-    .withMessage('La fecha de inicio no es valida.'),
+    .withMessage('La fecha de inicio no es válida.'),
   body('endDate')
     .trim()
     .notEmpty()
     .withMessage('Debes indicar la fecha de fin del curso.')
     .isISO8601()
-    .withMessage('La fecha de fin no es valida.'),
+    .withMessage('La fecha de fin no es válida.'),
   body('status')
     .trim()
     .isIn(COURSE_STATUSES)
-    .withMessage('El estado del curso no es valido.'),
+    .withMessage('El estado del curso no es válido.'),
   body('basedOnYearId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('El curso base seleccionado no es valido.'),
+    .withMessage('El curso base seleccionado no es válido.'),
 ];
 
 const courseIdParamValidator = param('courseId')
   .trim()
   .notEmpty()
-  .withMessage('Debes indicar un curso escolar valido.')
+  .withMessage('Debes indicar un curso escolar válido.')
   .isInt({ min: 1 })
-  .withMessage('El curso escolar seleccionado no es valido.');
+  .withMessage('El curso escolar seleccionado no es válido.');
 
 const updateAcademicYearValidator = [
   courseIdParamValidator,
@@ -69,18 +69,18 @@ const updateAcademicYearValidator = [
     .notEmpty()
     .withMessage('Debes indicar la fecha de inicio del curso.')
     .isISO8601()
-    .withMessage('La fecha de inicio no es valida.'),
+    .withMessage('La fecha de inicio no es válida.'),
   body('endDate')
     .trim()
     .notEmpty()
     .withMessage('Debes indicar la fecha de fin del curso.')
     .isISO8601()
-    .withMessage('La fecha de fin no es valida.'),
+    .withMessage('La fecha de fin no es válida.'),
   body('basedOnYearId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('El curso base seleccionado no es valido.'),
+    .withMessage('El curso base seleccionado no es válido.'),
 ];
 
 const createAcademicStageValidator = [
@@ -88,9 +88,9 @@ const createAcademicStageValidator = [
   body('code')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el codigo de la etapa.')
+    .withMessage('Debes indicar el código de la etapa.')
     .isLength({ min: 2, max: 20 })
-    .withMessage('El codigo de la etapa debe tener entre 2 y 20 caracteres.'),
+    .withMessage('El código de la etapa debe tener entre 2 y 20 caracteres.'),
   body('name')
     .trim()
     .notEmpty()
@@ -102,29 +102,29 @@ const createAcademicStageValidator = [
     .notEmpty()
     .withMessage('Debes indicar el orden de la etapa.')
     .isInt({ min: 1, max: 50 })
-    .withMessage('El orden de la etapa no es valido.'),
+    .withMessage('El orden de la etapa no es válido.'),
 ];
 
 const stageIdParamValidator = param('stageId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una etapa valida.')
+  .withMessage('Debes seleccionar una etapa válida.')
   .isInt({ min: 1 })
-  .withMessage('La etapa seleccionada no es valida.');
+  .withMessage('La etapa seleccionada no es válida.');
 
 const levelIdParamValidator = param('levelId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar un nivel valido.')
+  .withMessage('Debes seleccionar un nivel válido.')
   .isInt({ min: 1 })
-  .withMessage('El nivel seleccionado no es valido.');
+  .withMessage('El nivel seleccionado no es válido.');
 
 const groupIdParamValidator = param('groupId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar un grupo valido.')
+  .withMessage('Debes seleccionar un grupo válido.')
   .isInt({ min: 1 })
-  .withMessage('El grupo seleccionado no es valido.');
+  .withMessage('El grupo seleccionado no es válido.');
 
 const updateAcademicStageValidator = [stageIdParamValidator, ...createAcademicStageValidator];
 
@@ -136,9 +136,9 @@ const createAcademicLevelValidator = [
   body('code')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el codigo del nivel.')
+    .withMessage('Debes indicar el código del nivel.')
     .isLength({ min: 2, max: 20 })
-    .withMessage('El codigo del nivel debe tener entre 2 y 20 caracteres.'),
+    .withMessage('El código del nivel debe tener entre 2 y 20 caracteres.'),
   body('name')
     .trim()
     .notEmpty()
@@ -150,7 +150,7 @@ const createAcademicLevelValidator = [
     .notEmpty()
     .withMessage('Debes indicar el orden del nivel.')
     .isInt({ min: 1, max: 50 })
-    .withMessage('El orden del nivel no es valido.'),
+    .withMessage('El orden del nivel no es válido.'),
 ];
 
 const updateAcademicLevelValidator = [levelIdParamValidator, ...createAcademicLevelValidator];
@@ -175,11 +175,11 @@ const createAcademicGroupValidator = [
   body('shift')
     .trim()
     .isIn(GROUP_SHIFTS)
-    .withMessage('El turno seleccionado no es valido.'),
+    .withMessage('El turno seleccionado no es válido.'),
   body('isActive')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El estado del grupo no es valido.'),
+    .withMessage('El estado del grupo no es válido.'),
 ];
 
 const updateAcademicGroupValidator = [groupIdParamValidator, ...createAcademicGroupValidator];
@@ -190,9 +190,9 @@ const createAcademicSubjectValidator = [
   body('code')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el codigo de la asignatura.')
+    .withMessage('Debes indicar el código de la asignatura.')
     .isLength({ min: 2, max: 30 })
-    .withMessage('El codigo de la asignatura debe tener entre 2 y 30 caracteres.'),
+    .withMessage('El código de la asignatura debe tener entre 2 y 30 caracteres.'),
   body('name')
     .trim()
     .notEmpty()
@@ -202,7 +202,7 @@ const createAcademicSubjectValidator = [
   body('kind')
     .trim()
     .isIn(SUBJECT_KINDS)
-    .withMessage('El tipo de asignatura no es valido.'),
+    .withMessage('El tipo de asignatura no es válido.'),
   body('weeklyHoursRef')
     .trim()
     .notEmpty()
@@ -212,22 +212,22 @@ const createAcademicSubjectValidator = [
   body('isActive')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El estado de la asignatura no es valido.'),
+    .withMessage('El estado de la asignatura no es válido.'),
 ];
 
 const subjectIdParamValidator = param('subjectId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una asignatura valida.')
+  .withMessage('Debes seleccionar una asignatura válida.')
   .isInt({ min: 1 })
-  .withMessage('La asignatura seleccionada no es valida.');
+  .withMessage('La asignatura seleccionada no es válida.');
 
 const offeringIdParamValidator = param('offeringId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una oferta valida.')
+  .withMessage('Debes seleccionar una oferta válida.')
   .isInt({ min: 1 })
-  .withMessage('La oferta seleccionada no es valida.');
+  .withMessage('La oferta seleccionada no es válida.');
 
 const updateAcademicSubjectValidator = [subjectIdParamValidator, ...createAcademicSubjectValidator];
 
@@ -246,7 +246,7 @@ const createAcademicSubjectOfferingValidator = [
   body('isOptative')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El indicador de optativa no es valido.'),
+    .withMessage('El indicador de optativa no es válido.'),
 ];
 
 const updateAcademicSubjectOfferingValidator = [offeringIdParamValidator, ...createAcademicSubjectOfferingValidator];
@@ -266,15 +266,15 @@ const createAcademicGroupSubjectValidator = [
   body('isOptative')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El indicador de optativa no es valido.'),
+    .withMessage('El indicador de optativa no es válido.'),
 ];
 
 const groupSubjectIdParamValidator = param('groupSubjectId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una combinacion grupo-asignatura valida.')
+  .withMessage('Debes seleccionar una combinación grupo-asignatura válida.')
   .isInt({ min: 1 })
-  .withMessage('La combinacion grupo-asignatura seleccionada no es valida.');
+  .withMessage('La combinación grupo-asignatura seleccionada no es válida.');
 
 const updateAcademicGroupSubjectValidator = [groupSubjectIdParamValidator, ...createAcademicGroupSubjectValidator];
 
@@ -282,20 +282,20 @@ const deleteAcademicGroupSubjectValidator = [groupSubjectIdParamValidator, posit
 
 const createAcademicTeacherAssignmentValidator = [
   positiveId('academicYearId', 'un curso escolar'),
-  positiveId('groupSubjectId', 'una combinacion grupo-asignatura'),
+  positiveId('groupSubjectId', 'una combinación grupo-asignatura'),
   positiveId('teacherId', 'un docente'),
   body('assignmentRole')
     .trim()
     .isIn(ASSIGNMENT_ROLES)
-    .withMessage('El rol de asignacion no es valido.'),
+    .withMessage('El rol de asignación no es válido.'),
 ];
 
 const teacherAssignmentIdParamValidator = param('teacherAssignmentId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una asignacion docente valida.')
+  .withMessage('Debes seleccionar una asignación docente válida.')
   .isInt({ min: 1 })
-  .withMessage('La asignacion docente seleccionada no es valida.');
+  .withMessage('La asignación docente seleccionada no es válida.');
 
 const updateAcademicTeacherAssignmentValidator = [teacherAssignmentIdParamValidator, ...createAcademicTeacherAssignmentValidator];
 
@@ -311,26 +311,26 @@ const createAcademicTutorshipValidator = [
   body('fromDate')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar la fecha de inicio de tutoria.')
+    .withMessage('Debes indicar la fecha de inicio de tutoría.')
     .isISO8601()
-    .withMessage('La fecha de inicio de tutoria no es valida.'),
+    .withMessage('La fecha de inicio de tutoría no es válida.'),
   body('toDate')
     .optional({ checkFalsy: true })
     .trim()
     .isISO8601()
-    .withMessage('La fecha de fin de tutoria no es valida.'),
+    .withMessage('La fecha de fin de tutoría no es válida.'),
   body('isActive')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El estado de tutoria no es valido.'),
+    .withMessage('El estado de tutoría no es válido.'),
 ];
 
 const tutorshipIdParamValidator = param('tutorshipId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una tutoria valida.')
+  .withMessage('Debes seleccionar una tutoría válida.')
   .isInt({ min: 1 })
-  .withMessage('La tutoria seleccionada no es valida.');
+  .withMessage('La tutoría seleccionada no es válida.');
 
 const updateAcademicTutorshipValidator = [tutorshipIdParamValidator, ...createAcademicTutorshipValidator];
 
@@ -343,18 +343,18 @@ const createAcademicEnrollmentValidator = [
   body('enrollmentStatus')
     .trim()
     .isIn(ENROLLMENT_STATUSES)
-    .withMessage('El estado de matricula no es valido.'),
+    .withMessage('El estado de matrícula no es válido.'),
   body('startDate')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar la fecha de inicio de matricula.')
+    .withMessage('Debes indicar la fecha de inicio de matrícula.')
     .isISO8601()
-    .withMessage('La fecha de inicio de matricula no es valida.'),
+    .withMessage('La fecha de inicio de matrícula no es válida.'),
   body('endDate')
     .optional({ checkFalsy: true })
     .trim()
     .isISO8601()
-    .withMessage('La fecha de fin de matricula no es valida.'),
+    .withMessage('La fecha de fin de matrícula no es válida.'),
 ];
 
 const createAcademicTimeSlotValidator = [
@@ -376,25 +376,25 @@ const createAcademicTimeSlotValidator = [
     .notEmpty()
     .withMessage('Debes indicar la hora de inicio.')
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .withMessage('La hora de inicio no es valida.'),
+    .withMessage('La hora de inicio no es válida.'),
   body('endTime')
     .trim()
     .notEmpty()
     .withMessage('Debes indicar la hora de fin.')
     .matches(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .withMessage('La hora de fin no es valida.'),
+    .withMessage('La hora de fin no es válida.'),
   body('isBreak')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El indicador de recreo no es valido.'),
+    .withMessage('El indicador de recreo no es válido.'),
 ];
 
 const timeSlotIdParamValidator = param('timeSlotId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar una franja valida.')
+  .withMessage('Debes seleccionar una franja válida.')
   .isInt({ min: 1 })
-  .withMessage('La franja seleccionada no es valida.');
+  .withMessage('La franja seleccionada no es válida.');
 
 const updateAcademicTimeSlotValidator = [timeSlotIdParamValidator, ...createAcademicTimeSlotValidator];
 
@@ -405,9 +405,9 @@ const createAcademicClassroomValidator = [
   body('code')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el codigo del aula.')
+    .withMessage('Debes indicar el código del aula.')
     .isLength({ min: 2, max: 24 })
-    .withMessage('El codigo del aula debe tener entre 2 y 24 caracteres.'),
+    .withMessage('El código del aula debe tener entre 2 y 24 caracteres.'),
   body('name')
     .trim()
     .notEmpty()
@@ -417,7 +417,7 @@ const createAcademicClassroomValidator = [
   body('kind')
     .trim()
     .isIn(CLASSROOM_KINDS)
-    .withMessage('El tipo de aula no es valido.'),
+    .withMessage('El tipo de aula no es válido.'),
   body('capacity')
     .trim()
     .notEmpty()
@@ -427,15 +427,15 @@ const createAcademicClassroomValidator = [
   body('isActive')
     .trim()
     .isIn(['0', '1'])
-    .withMessage('El estado del aula no es valido.'),
+    .withMessage('El estado del aula no es válido.'),
 ];
 
 const classroomIdParamValidator = param('classroomId')
   .trim()
   .notEmpty()
-  .withMessage('Debes seleccionar un aula valida.')
+  .withMessage('Debes seleccionar un aula válida.')
   .isInt({ min: 1 })
-  .withMessage('El aula seleccionada no es valida.');
+  .withMessage('El aula seleccionada no es válida.');
 
 const updateAcademicClassroomValidator = [classroomIdParamValidator, ...createAcademicClassroomValidator];
 
@@ -443,28 +443,28 @@ const deleteAcademicClassroomValidator = [classroomIdParamValidator];
 
 const createAcademicTimetableSessionValidator = [
   positiveId('academicYearId', 'un curso escolar'),
-  positiveId('groupSubjectId', 'una combinacion grupo-asignatura'),
+  positiveId('groupSubjectId', 'una combinación grupo-asignatura'),
   body('teacherAssignmentId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('La asignacion docente no es valida.'),
+    .withMessage('La asignación docente no es válida.'),
   body('dayOfWeek')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
+    .withMessage('Debes indicar el día de la semana.')
     .isInt({ min: 1, max: 5 })
-    .withMessage('El dia de la semana no es valido.'),
+    .withMessage('El día de la semana no es válido.'),
   positiveId('timeSlotId', 'una franja horaria'),
   body('classroomId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('El aula seleccionada no es valida.'),
+    .withMessage('El aula seleccionada no es válida.'),
   body('sessionType')
     .trim()
     .isIn(TIMETABLE_SESSION_TYPES)
-    .withMessage('El tipo de sesion no es valido.'),
+    .withMessage('El tipo de sesión no es válido.'),
   body('notes')
     .optional({ checkFalsy: true })
     .trim()
@@ -478,25 +478,25 @@ const upsertAcademicTimetableGridCellValidator = [
   body('dayOfWeek')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
+    .withMessage('Debes indicar el día de la semana.')
     .isInt({ min: 1, max: 5 })
-    .withMessage('El dia de la semana no es valido.'),
+    .withMessage('El día de la semana no es válido.'),
   positiveId('timeSlotId', 'una franja horaria'),
-  positiveId('groupSubjectId', 'una combinacion grupo-asignatura'),
+  positiveId('groupSubjectId', 'una combinación grupo-asignatura'),
   body('teacherAssignmentId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('La asignacion docente no es valida.'),
+    .withMessage('La asignación docente no es válida.'),
   body('classroomId')
     .optional({ checkFalsy: true })
     .trim()
     .isInt({ min: 1 })
-    .withMessage('El aula seleccionada no es valida.'),
+    .withMessage('El aula seleccionada no es válida.'),
   body('sessionType')
     .trim()
     .isIn(TIMETABLE_SESSION_TYPES)
-    .withMessage('El tipo de sesion no es valido.'),
+    .withMessage('El tipo de sesión no es válido.'),
   body('notes')
     .optional({ checkFalsy: true })
     .trim()
@@ -510,9 +510,9 @@ const deleteAcademicTimetableGridCellValidator = [
   body('dayOfWeek')
     .trim()
     .notEmpty()
-    .withMessage('Debes indicar el dia de la semana.')
+    .withMessage('Debes indicar el día de la semana.')
     .isInt({ min: 1, max: 5 })
-    .withMessage('El dia de la semana no es valido.'),
+    .withMessage('El día de la semana no es válido.'),
   positiveId('timeSlotId', 'una franja horaria'),
 ];
 
@@ -530,7 +530,7 @@ const updateAcademicConflictStatusValidator = [
   body('status')
     .trim()
     .isIn(CONFLICT_STATUSES)
-    .withMessage('El estado del conflicto no es valido.'),
+    .withMessage('El estado del conflicto no es válido.'),
 ];
 
 const recalculateAcademicChecklistValidator = [
@@ -543,7 +543,7 @@ const publishAcademicYearValidator = [
     .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 400 })
-    .withMessage('La observacion no puede superar los 400 caracteres.'),
+    .withMessage('La observación no puede superar los 400 caracteres.'),
 ];
 
 const draftAcademicYearValidator = [
@@ -552,7 +552,7 @@ const draftAcademicYearValidator = [
     .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 400 })
-    .withMessage('La observacion no puede superar los 400 caracteres.'),
+    .withMessage('La observación no puede superar los 400 caracteres.'),
 ];
 
 const closeAcademicYearValidator = [
@@ -561,7 +561,7 @@ const closeAcademicYearValidator = [
     .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 400 })
-    .withMessage('La observacion no puede superar los 400 caracteres.'),
+    .withMessage('La observación no puede superar los 400 caracteres.'),
 ];
 
 const deleteAcademicYearValidator = [courseIdParamValidator];

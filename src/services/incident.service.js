@@ -189,15 +189,36 @@ async function getIncidentListData(query) {
     incidentModel.listIncidents(filters),
   ]);
 
+  const openCount = Number(stats.openCount ?? stats.opencount) || 0;
+  const inProgressCount = Number(stats.inProgressCount ?? stats.inprogresscount) || 0;
+  const resolvedCount = Number(stats.resolvedCount ?? stats.resolvedcount) || 0;
+  const total = Number(stats.total) || 0;
+
   return {
     filters,
     stats: {
-      total: stats.total || 0,
-      openCount: stats.openCount || 0,
-      inProgressCount: stats.inProgressCount || 0,
-      resolvedCount: stats.resolvedCount || 0,
+      total,
+      openCount,
+      inProgressCount,
+      resolvedCount,
     },
     incidents,
+  };
+}
+
+async function getIncidentStatsSummary() {
+  const stats = await incidentModel.getIncidentStats();
+  const openCount = Number(stats.openCount ?? stats.opencount) || 0;
+  const inProgressCount = Number(stats.inProgressCount ?? stats.inprogresscount) || 0;
+  const resolvedCount = Number(stats.resolvedCount ?? stats.resolvedcount) || 0;
+  const total = Number(stats.total) || 0;
+
+  return {
+    total,
+    openCount,
+    inProgressCount,
+    resolvedCount,
+    activeCount: openCount + inProgressCount,
   };
 }
 
@@ -307,6 +328,7 @@ module.exports = {
   getIncidentHistory,
   getAssignableUsers,
   findAssignableUserById,
+  getIncidentStatsSummary,
   getIncidentListData,
   getIncidentById,
   createIncident,

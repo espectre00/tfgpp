@@ -9,6 +9,8 @@
   const roleLabel = currentUser ? helpers.getRoleShortLabel(currentUser.role) : 'USUARIO';
   const profilePhotoUrl = currentUser && currentUser.profilePhotoUrl ? currentUser.profilePhotoUrl : null;
   const unreadConversationsCount = Number.parseInt(String(sidebarUnreadConversationsCount || 0), 10) || 0;
+  const unreadAnnouncementsCount = Number.parseInt(String(sidebarUnreadAnnouncementsCount || 0), 10) || 0;
+  const activeIncidentsCount = Number.parseInt(String(sidebarActiveIncidentsCount || 0), 10) || 0;
   const canAccessAcademic = currentUser && ['admin', 'profesor'].includes(currentUser.role);
   const canAccessStudentRegistry = currentUser && ['admin', 'secretaria'].includes(currentUser.role);
 %>
@@ -37,12 +39,18 @@
           <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
           <span class="nav-link-label">Incidencias</span>
         </span>
+        <% if (activeIncidentsCount > 0) { %>
+          <span class="dashboard-nav-unread-badge dashboard-nav-unread-badge-muted"><%= activeIncidentsCount > 99 ? '99+' : activeIncidentsCount %></span>
+        <% } %>
       </a>
       <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">
         <span class="nav-link-main">
           <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
           <span class="nav-link-label">Comunicados</span>
         </span>
+        <% if (unreadAnnouncementsCount > 0) { %>
+          <span class="dashboard-nav-unread-badge" data-sidebar-announcements-badge><%= unreadAnnouncementsCount > 99 ? '99+' : unreadAnnouncementsCount %></span>
+        <% } %>
       </a>
       <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/calendario') ? 'is-active' : '' %>" href="/calendario">
         <span class="nav-link-main">

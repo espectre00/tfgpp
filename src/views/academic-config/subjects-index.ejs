@@ -32,9 +32,9 @@
 <div class="users-page academic-config-page">
   <section class="users-hero">
     <div>
-      <span class="dashboard-kicker">Configuracion academica</span>
-      <h2>Catalogo y oferta de asignaturas</h2>
-      <p>Separa la creacion del catalogo maestro de la oferta anual por nivel para que el proceso resulte mas claro y progresivo.</p>
+      <span class="dashboard-kicker">Configuración académica</span>
+      <h2>Catálogo y oferta de asignaturas</h2>
+      <p>Separa la creación del catálogo maestro de la oferta anual por nivel para que el proceso resulte más claro y progresivo.</p>
     </div>
   </section>
 
@@ -44,7 +44,7 @@
     <div class="users-directory-header">
       <div>
         <span class="users-section-kicker">Curso de trabajo</span>
-        <h3>Seleccion de curso</h3>
+        <h3>Selección de curso</h3>
       </div>
     </div>
 
@@ -64,7 +64,7 @@
 
       <div class="users-search-field">
         <span class="material-symbols-outlined" aria-hidden="true">search</span>
-        <input id="search" name="search" type="text" value="<%= subjectFilters.search %>" placeholder="Buscar asignatura por codigo o nombre" />
+        <input id="search" name="search" type="text" value="<%= subjectFilters.search %>" placeholder="Buscar asignatura por código o nombre" />
       </div>
 
       <div class="users-filter-actions">
@@ -118,13 +118,13 @@
 
     <div class="academic-config-substep-bar">
       <div class="academic-tabbar academic-config-substep-tabs" data-onboarding="subjects-tabs">
-        <a class="academic-tab-pill <%= subjectsSection === 'catalog' ? 'is-active' : '' %>" href="<%= subjectsSectionUrls.catalog %>">1. Catalogo</a>
+        <a class="academic-tab-pill <%= subjectsSection === 'catalog' ? 'is-active' : '' %>" href="<%= subjectsSectionUrls.catalog %>">1. Catálogo</a>
         <a class="academic-tab-pill <%= subjectsSection === 'offerings' ? 'is-active' : '' %>" href="<%= subjectsSectionUrls.offerings %>">2. Oferta por nivel</a>
       </div>
 
       <div class="academic-config-substep-summary">
         <% if (subjectsSection === 'catalog') { %>
-          <span class="academic-summary-chip <%= subjectStats.total ? 'is-success' : 'is-warning' %>">Catalogo: <%= subjectStats.total %></span>
+          <span class="academic-summary-chip <%= subjectStats.total ? 'is-success' : 'is-warning' %>">Catálogo: <%= subjectStats.total %></span>
           <span class="academic-summary-chip <%= subjectStats.activeCount ? 'is-success' : 'is-warning' %>">Activas: <%= subjectStats.activeCount %></span>
         <% } %>
 
@@ -142,11 +142,11 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Subpaso 1</span>
-          <h3><%= isEditingSubject ? 'Editar asignatura de catalogo' : 'Nueva asignatura de catalogo' %></h3>
+          <h3><%= isEditingSubject ? 'Editar asignatura de catálogo' : 'Nueva asignatura de catálogo' %></h3>
         </div>
         <div class="users-directory-summary">
           <span class="academic-summary-chip <%= subjectStats.total ? 'is-success' : 'is-warning' %>">
-            <%= subjectStats.total ? 'Ya tienes catalogo base creado' : 'Empieza registrando asignaturas maestras' %>
+            <%= subjectStats.total ? 'Ya tienes catálogo base creado' : 'Empieza registrando asignaturas maestras' %>
           </span>
         </div>
       </div>
@@ -159,14 +159,14 @@
       >
         <div class="users-filter-bar">
           <div class="form-group">
-            <label for="subjectCode">Codigo</label>
+            <label for="subjectCode">Código</label>
             <input id="subjectCode" name="code" type="text" value="<%= subjectValues.code %>" placeholder="MAT1ESO" />
             <% if (subjectErrors.code) { %><p class="field-error"><%= subjectErrors.code.msg %></p><% } %>
           </div>
 
           <div class="form-group">
             <label for="subjectName">Nombre</label>
-            <input id="subjectName" name="name" type="text" value="<%= subjectValues.name %>" placeholder="Matematicas" />
+            <input id="subjectName" name="name" type="text" value="<%= subjectValues.name %>" placeholder="Matemáticas" />
             <% if (subjectErrors.name) { %><p class="field-error"><%= subjectErrors.name.msg %></p><% } %>
           </div>
 
@@ -174,10 +174,10 @@
             <label for="subjectKind">Tipo</label>
             <select id="subjectKind" name="kind">
               <option value="troncal" <%= subjectValues.kind === 'troncal' ? 'selected' : '' %>>Troncal</option>
-              <option value="especifica" <%= subjectValues.kind === 'especifica' ? 'selected' : '' %>>Especifica</option>
+              <option value="especifica" <%= subjectValues.kind === 'especifica' ? 'selected' : '' %>>Específica</option>
               <option value="optativa" <%= subjectValues.kind === 'optativa' ? 'selected' : '' %>>Optativa</option>
-              <option value="ambito" <%= subjectValues.kind === 'ambito' ? 'selected' : '' %>>Ambito</option>
-              <option value="modulo" <%= subjectValues.kind === 'modulo' ? 'selected' : '' %>>Modulo</option>
+              <option value="ambito" <%= subjectValues.kind === 'ambito' ? 'selected' : '' %>>Ámbito</option>
+              <option value="modulo" <%= subjectValues.kind === 'modulo' ? 'selected' : '' %>>Módulo</option>
             </select>
             <% if (subjectErrors.kind) { %><p class="field-error"><%= subjectErrors.kind.msg %></p><% } %>
           </div>
@@ -201,12 +201,12 @@
         <div class="users-filter-actions academic-config-inline-actions">
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
             <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingSubject ? 'save' : 'add' %></span>
-            <span><%= isEditingSubject ? 'Guardar cambios' : 'Anadir asignatura' %></span>
+            <span><%= isEditingSubject ? 'Guardar cambios' : 'Añadir asignatura' %></span>
           </button>
           <% if (isEditingSubject) { %>
             <a class="users-ghost-action" href="<%= subjectsSectionUrls.catalog %>">
               <span class="material-symbols-outlined" aria-hidden="true">close</span>
-              <span>Cancelar edicion</span>
+              <span>Cancelar edición</span>
             </a>
           <% } else if (selectedCourse) { %>
             <a class="users-ghost-action" href="<%= subjectsSectionUrls.offerings %>">
@@ -222,7 +222,7 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Resumen</span>
-          <h3>Catalogo de asignaturas</h3>
+          <h3>Catálogo de asignaturas</h3>
         </div>
       </div>
 
@@ -230,7 +230,7 @@
         <table class="users-table">
           <thead>
             <tr>
-              <th>Codigo</th>
+                <th>Código</th>
               <th>Nombre</th>
               <th>Tipo</th>
               <th>Horas ref.</th>
@@ -263,7 +263,7 @@
                       <a class="users-icon-action" href="<%= `${subjectEditBaseUrl}${subject.id}` %>" title="Editar asignatura">
                         <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                       </a>
-                      <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminara la asignatura <%= subject.code %> - <%= subject.name %><%= currentOfferingsCount ? `. En el curso visible esta ofertada en ${currentOfferingsCount} nivel(es)` : '' %>. Continuar?')">
+                      <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminará la asignatura <%= subject.code %> - <%= subject.name %><%= currentOfferingsCount ? `. En el curso visible está ofertada en ${currentOfferingsCount} nivel(es)` : '' %>. ¿Continuar?')">
                         <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignatura<%= currentOfferingsCount ? ` · ofertada en ${currentOfferingsCount} nivel(es)` : '' %>">
                           <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                         </button>
@@ -274,7 +274,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="6" class="users-muted-cell">No hay asignaturas en el catalogo con los filtros aplicados.</td>
+                <td colspan="6" class="users-muted-cell">No hay asignaturas en el catálogo con los filtros aplicados.</td>
               </tr>
             <% } %>
           </tbody>
@@ -291,7 +291,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
           </div>
           <h3>Antes necesitas preparar la base del curso</h3>
-          <p>Para registrar ofertas anuales necesitas un curso activo, niveles creados en estructura y al menos una asignatura en catalogo.</p>
+          <p>Para registrar ofertas anuales necesitas un curso activo, niveles creados en estructura y al menos una asignatura en catálogo.</p>
           <div class="users-filter-actions academic-config-empty-actions">
             <a class="users-secondary-action users-secondary-action-primary" href="<%= offeringsBlockerHref %>">
               <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -308,9 +308,9 @@
             <h3><%= isEditingOffering ? `Editar oferta de ${selectedCourse.name}` : `Asignar asignaturas al curso ${selectedCourse.name}` %></h3>
           </div>
           <div class="users-directory-summary">
-            <span class="academic-summary-chip <%= offerings.length ? 'is-success' : 'is-warning' %>">
-              <%= offerings.length ? 'Ya hay oferta anual registrada' : 'Todavia no hay oferta anual registrada' %>
-            </span>
+              <span class="academic-summary-chip <%= offerings.length ? 'is-success' : 'is-warning' %>">
+                <%= offerings.length ? 'Ya hay oferta anual registrada' : 'Todavía no hay oferta anual registrada' %>
+              </span>
           </div>
         </div>
 
@@ -319,8 +319,8 @@
 
           <p class="users-muted-cell">
             <%= isEditingOffering
-              ? 'Editar la oferta no modifica automaticamente las combinaciones grupo-asignatura ya propagadas.'
-              : 'Al guardar una oferta, el sistema la propaga automaticamente a todos los grupos del nivel que aun no tengan esa combinacion.' %>
+              ? 'Editar la oferta no modifica automáticamente las combinaciones grupo-asignatura ya propagadas.'
+              : 'Al guardar una oferta, el sistema la propaga automáticamente a todos los grupos del nivel que aún no tengan esa combinación.' %>
           </p>
 
           <div class="users-filter-bar" data-onboarding="subjects-offering-panel">
@@ -376,7 +376,7 @@
             <% if (isEditingOffering) { %>
               <a class="users-ghost-action" href="<%= subjectsSectionUrls.offerings %>">
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                <span>Cancelar edicion</span>
+                <span>Cancelar edición</span>
               </a>
             <% } else { %>
               <a class="users-ghost-action" href="<%= teachingHref %>">
@@ -428,7 +428,7 @@
                         <a class="users-icon-action" href="<%= `${offeringEditBaseUrl}${offering.id}` %>" title="Editar oferta">
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
-                        <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminara la oferta anual de <%= offering.subject_code %> - <%= offering.subject_name %> para <%= offering.level_name %>. Las combinaciones ya propagadas a grupos no se eliminaran. Continuar?')">
+                        <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminará la oferta anual de <%= offering.subject_code %> - <%= offering.subject_name %> para <%= offering.level_name %>. Las combinaciones ya propagadas a grupos no se eliminarán. ¿Continuar?')">
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar oferta">
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>

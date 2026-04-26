@@ -1,6 +1,6 @@
 function requireAuth(req, res, next) {
   if (!req.session.user) {
-    req.flash('error', 'Debes iniciar sesion para continuar.');
+    req.flash('error', 'Debes iniciar sesión para continuar.');
     return res.redirect('/login');
   }
 
@@ -11,7 +11,7 @@ function requireAuthApi(req, res, next) {
   if (!req.session.user) {
     return res.status(401).json({
       ok: false,
-      error: 'Debes iniciar sesion para continuar.',
+      error: 'Debes iniciar sesión para continuar.',
     });
   }
 

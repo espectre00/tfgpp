@@ -1,21 +1,21 @@
-# Indice de archivados
+# Índice de archivados
 
-Esta carpeta agrupa documentacion historica o amortizada.
+Esta carpeta agrupa documentación histórica o amortizada.
 
 Incluye:
 
 - roadmaps de sprints ya cerrados
 - planes MVP ya ejecutados
-- redisenos antiguos superados por la implementacion actual
-- documentos de presentacion o evidencias de entrega
-- referencias tecnicas que hoy tienen valor principalmente historico
+- rediseños antiguos superados por la implementación actual
+- documentos de presentación o evidencias de entrega
+- referencias técnicas que hoy tienen valor principalmente histórico
 
-## Analisis
+## Análisis
 
 - `analisis/BACKLOG_PRIORIZADO_PROYECTO.md`
 - `analisis/PROPUESTAS_SIGUIENTES_IMPLEMENTACIONES.md`
 
-## Configuracion academica
+## Configuración académica
 
 - `config-academica/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
 - `config-academica/CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md`
@@ -24,7 +24,7 @@ Incluye:
 - `config-academica/CONFIGURACION_ACADEMICA_UX_IMPLEMENTACION_EJECUTABLE.md`
 - `config-academica/CONFIGURACION_ACADEMICA_UX_REDISENO_FLUJO.md`
 
-## Diseno
+## Diseño
 
 - `diseno/colors.md`
 
@@ -32,9 +32,9 @@ Incluye:
 
 - `infraestructura/migration-supabase.md`
 
-## Modulos
+## Módulos
 
-### Academico
+### Académico
 
 - `modulos/academico/ACADEMICO_REDISENO.md`
 

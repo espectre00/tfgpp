@@ -175,7 +175,7 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
     registryGroupId: '',
   });
   assert.equal(invalidWithdrawResponse.status, 422);
-  assert.match(await invalidWithdrawResponse.text(), /no puede ser anterior al inicio de la matricula activa/i);
+  assert.match(await invalidWithdrawResponse.text(), /no puede ser anterior al inicio de la matrícula activa/i);
 
   const withdrawResponse = await secretary.form('/reg-alumnos/matriculas', {
     academicYearId: enrollmentContext.courseId,

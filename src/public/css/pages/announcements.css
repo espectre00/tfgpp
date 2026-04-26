@@ -338,6 +338,14 @@
   gap: 12px;
 }
 
+.announcements-row-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
 .announcements-row-topline h4,
 .announcements-row-copy,
 .announcements-row-meta,
@@ -365,6 +373,28 @@
   color: #64748b;
   font-size: 0.72rem;
   font-weight: 700;
+}
+
+.announcements-unread-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.announcements-unread-chip-new {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.announcements-unread-chip-updated {
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .announcements-row-copy,
@@ -457,6 +487,75 @@
 .announcements-form-stack,
 .announcements-content-copy {
   padding: 24px 28px 0;
+}
+
+.announcements-toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid rgba(169, 180, 185, 0.22);
+  border-radius: 16px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.announcements-toggle-switch:hover {
+  border-color: rgba(0, 96, 172, 0.12);
+  background: #eef4fb;
+}
+
+.announcements-toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.announcements-toggle-track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: #d6e0eb;
+  transition: background-color 0.2s ease;
+}
+
+.announcements-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.announcements-toggle-switch input:checked + .announcements-toggle-track {
+  background: #0f6fbd;
+}
+
+.announcements-toggle-switch input:checked + .announcements-toggle-track .announcements-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.announcements-toggle-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.announcements-toggle-copy strong {
+  color: #1f2937;
+  font-size: 0.86rem;
+}
+
+.announcements-toggle-copy small {
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .announcements-side-stack {

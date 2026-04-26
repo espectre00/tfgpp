@@ -19,9 +19,9 @@
 <div class="users-page academic-config-page">
   <section class="users-hero">
     <div>
-      <span class="dashboard-kicker">Configuracion academica</span>
-      <h2>Estructura academica</h2>
-      <p>Construye el arbol del curso en tres subpasos: primero etapas, despues niveles y por ultimo grupos.</p>
+      <span class="dashboard-kicker">Configuración académica</span>
+      <h2>Estructura académica</h2>
+      <p>Construye el árbol del curso en tres subpasos: primero etapas, después niveles y por último grupos.</p>
     </div>
   </section>
 
@@ -31,7 +31,7 @@
     <div class="users-directory-header">
       <div>
         <span class="users-section-kicker">Contexto de trabajo</span>
-        <h3>Curso activo para configuracion</h3>
+        <h3>Curso activo para configuración</h3>
       </div>
     </div>
 
@@ -151,13 +151,13 @@
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
-              <label for="stageCode">Codigo</label>
+              <label for="stageCode">Código</label>
               <input id="stageCode" name="code" type="text" value="<%= stageValues.code %>" placeholder="ESO" />
               <% if (stageErrors.code) { %><p class="field-error"><%= stageErrors.code.msg %></p><% } %>
             </div>
             <div class="form-group">
               <label for="stageName">Nombre</label>
-              <input id="stageName" name="name" type="text" value="<%= stageValues.name %>" placeholder="Educacion Secundaria" />
+              <input id="stageName" name="name" type="text" value="<%= stageValues.name %>" placeholder="Educación Secundaria" />
               <% if (stageErrors.name) { %><p class="field-error"><%= stageErrors.name.msg %></p><% } %>
             </div>
             <div class="form-group">
@@ -170,12 +170,12 @@
           <div class="users-filter-actions academic-config-inline-actions">
             <button type="submit" class="users-secondary-action users-secondary-action-primary">
               <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingStage ? 'save' : 'add' %></span>
-              <span><%= isEditingStage ? 'Guardar cambios' : 'Anadir etapa' %></span>
+              <span><%= isEditingStage ? 'Guardar cambios' : 'Añadir etapa' %></span>
             </button>
             <% if (isEditingStage) { %>
               <a class="users-ghost-action" href="<%= structureSectionUrls.stages %>">
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                <span>Cancelar edicion</span>
+                <span>Cancelar edición</span>
               </a>
             <% } else if (stages.length) { %>
               <a class="users-ghost-action" href="<%= structureSectionUrls.levels %>">
@@ -233,7 +233,7 @@
                 <% if (levelErrors.stageId) { %><p class="field-error"><%= levelErrors.stageId.msg %></p><% } %>
               </div>
               <div class="form-group">
-                <label for="levelCode">Codigo</label>
+                <label for="levelCode">Código</label>
                 <input id="levelCode" name="code" type="text" value="<%= levelValues.code %>" placeholder="1ESO" />
                 <% if (levelErrors.code) { %><p class="field-error"><%= levelErrors.code.msg %></p><% } %>
               </div>
@@ -252,12 +252,12 @@
             <div class="users-filter-actions academic-config-inline-actions">
               <button type="submit" class="users-secondary-action users-secondary-action-primary">
                 <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingLevel ? 'save' : 'add' %></span>
-                <span><%= isEditingLevel ? 'Guardar cambios' : 'Anadir nivel' %></span>
+                <span><%= isEditingLevel ? 'Guardar cambios' : 'Añadir nivel' %></span>
               </button>
               <% if (isEditingLevel) { %>
                 <a class="users-ghost-action" href="<%= structureSectionUrls.levels %>">
                   <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                  <span>Cancelar edicion</span>
+                  <span>Cancelar edición</span>
                 </a>
               <% } else if (levels.length) { %>
                 <a class="users-ghost-action" href="<%= structureSectionUrls.groups %>">
@@ -279,7 +279,7 @@
               <span class="material-symbols-outlined" aria-hidden="true">stacked_bar_chart</span>
             </div>
             <h3>Antes necesitas crear al menos un nivel</h3>
-            <p>Los grupos dependen de un nivel ya creado dentro de la estructura academica del curso.</p>
+            <p>Los grupos dependen de un nivel ya creado dentro de la estructura académica del curso.</p>
             <div class="users-filter-actions academic-config-empty-actions">
               <a class="users-secondary-action users-secondary-action-primary" href="<%= structureSectionUrls.levels %>">
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -333,7 +333,7 @@
               <div class="form-group">
                 <label for="groupShift">Turno</label>
                 <select id="groupShift" name="shift">
-                  <option value="manana" <%= groupValues.shift === 'manana' ? 'selected' : '' %>>Manana</option>
+                  <option value="manana" <%= groupValues.shift === 'manana' ? 'selected' : '' %>>Mañana</option>
                   <option value="tarde" <%= groupValues.shift === 'tarde' ? 'selected' : '' %>>Tarde</option>
                   <option value="mixto" <%= groupValues.shift === 'mixto' ? 'selected' : '' %>>Mixto</option>
                 </select>
@@ -352,12 +352,12 @@
             <div class="users-filter-actions academic-config-inline-actions">
               <button type="submit" class="users-secondary-action users-secondary-action-primary">
                 <span class="material-symbols-outlined" aria-hidden="true"><%= isEditingGroup ? 'save' : 'add' %></span>
-                <span><%= isEditingGroup ? 'Guardar cambios' : 'Anadir grupo' %></span>
+                <span><%= isEditingGroup ? 'Guardar cambios' : 'Añadir grupo' %></span>
               </button>
               <% if (isEditingGroup) { %>
                 <a class="users-ghost-action" href="<%= structureSectionUrls.groups %>">
                   <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                  <span>Cancelar edicion</span>
+                  <span>Cancelar edición</span>
                 </a>
               <% } else { %>
                 <a class="users-ghost-action" href="<%= subjectsHref %>">
@@ -395,7 +395,7 @@
                   <a class="users-icon-action" href="<%= `${stageEditBaseUrl}${stage.id}` %>" title="Editar etapa">
                     <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                   </a>
-                  <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminara la etapa <%= stage.code %> - <%= stage.name %>. Continuar?')">
+                  <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminará la etapa <%= stage.code %> - <%= stage.name %>. ¿Continuar?')">
                     <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                     <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isStageLocked ? `No se puede eliminar mientras tenga ${stageLevels.length} nivel(es)` : 'Eliminar etapa' %>" <%= isStageLocked ? 'disabled' : '' %>>
                       <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -420,7 +420,7 @@
                           <a class="users-icon-action" href="<%= `${levelEditBaseUrl}${level.id}` %>" title="Editar nivel">
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
-                          <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminara el nivel <%= level.code %> - <%= level.name %>. Continuar?')">
+                          <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminará el nivel <%= level.code %> - <%= level.name %>. ¿Continuar?')">
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                             <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isLevelLocked ? `No se puede eliminar mientras tenga ${levelGroups.length} grupo(s)` : 'Eliminar nivel' %>" <%= isLevelLocked ? 'disabled' : '' %>>
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -442,9 +442,9 @@
                                 <a class="users-icon-action" href="<%= `${groupEditBaseUrl}${group.id}` %>" title="Editar grupo">
                                   <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                                 </a>
-                                <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminara el grupo <%= level.name %> - <%= group.name %>. Continuar?')">
+                                <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminará el grupo <%= level.name %> - <%= group.name %>. ¿Continuar?')">
                                   <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
-                                  <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupLocked ? `En uso por ${dependentGroupSubjectsCount} combinacion(es), ${dependentTutorshipsCount} tutoria(s) y ${dependentEnrollmentsCount} matricula(s)` : 'Eliminar grupo' %>" <%= isGroupLocked ? 'disabled' : '' %>>
+                                  <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupLocked ? `En uso por ${dependentGroupSubjectsCount} combinación(es), ${dependentTutorshipsCount} tutoría(s) y ${dependentEnrollmentsCount} matrícula(s)` : 'Eliminar grupo' %>" <%= isGroupLocked ? 'disabled' : '' %>>
                                     <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                                   </button>
                                 </form>
@@ -452,13 +452,13 @@
                               <% if (isGroupLocked) { %>
                                 <div class="student-registry-row-badges">
                                   <% if (dependentGroupSubjectsCount) { %>
-                                    <span class="users-role-badge is-admin"><%= dependentGroupSubjectsCount %> combinacion(es)</span>
+                                    <span class="users-role-badge is-admin"><%= dependentGroupSubjectsCount %> combinación(es)</span>
                                   <% } %>
                                   <% if (dependentTutorshipsCount) { %>
-                                    <span class="users-role-badge is-profesor"><%= dependentTutorshipsCount %> tutoria(s)</span>
+                                    <span class="users-role-badge is-profesor"><%= dependentTutorshipsCount %> tutoría(s)</span>
                                   <% } %>
                                   <% if (dependentEnrollmentsCount) { %>
-                                    <span class="users-role-badge is-secretaria"><%= dependentEnrollmentsCount %> matricula(s)</span>
+                                    <span class="users-role-badge is-secretaria"><%= dependentEnrollmentsCount %> matrícula(s)</span>
                                   <% } %>
                                 </div>
                               <% } %>
@@ -487,8 +487,8 @@
             <div class="users-empty-icon">
               <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
             </div>
-            <h3>La estructura del curso aun esta vacia</h3>
-            <p>Crea primero una etapa y el arbol academico aparecera aqui organizado por etapa, nivel y grupo.</p>
+            <h3>La estructura del curso aún está vacía</h3>
+            <p>Crea primero una etapa y el árbol académico aparecerá aquí organizado por etapa, nivel y grupo.</p>
           </div>
         <% } %>
       </div>

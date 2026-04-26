@@ -135,7 +135,7 @@ async function assertAcademicYearExists(academicYearId) {
 
 function ensureAcademicYearEditable(academicYear) {
   if (academicYear.status === 'closed') {
-    throw createValidationError('academicYearId', 'El curso esta cerrado y no admite cambios de configuracion.');
+    throw createValidationError('academicYearId', 'El curso está cerrado y no admite cambios de configuración.');
   }
 }
 
@@ -506,7 +506,7 @@ function formatCourseStatusLabel(status) {
   }
 
   if (status === 'in_review') {
-    return 'En revision';
+    return 'En revisión';
   }
 
   return 'Borrador';
@@ -529,7 +529,7 @@ async function getAcademicConfigFlow(currentStepKey, selectedCourse) {
     return {
       currentStepKey: normalizedCurrentStepKey,
       selectedCourse: null,
-      selectedCourseLabel: 'Ningun curso seleccionado',
+      selectedCourseLabel: 'Ningún curso seleccionado',
       selectedCourseStatusLabel: 'Pendiente',
       completedStepsCount: 0,
       totalSteps: ACADEMIC_CONFIG_FLOW_STEPS.length,
@@ -1193,7 +1193,7 @@ async function deleteStage(stageId, academicYearId) {
   if (dependentLevelsCount) {
     throw createValidationError(
       'stageId',
-      `No puedes eliminar la etapa porque todavia contiene ${dependentLevelsCount} nivel(es).`
+      `No puedes eliminar la etapa porque todavía contiene ${dependentLevelsCount} nivel(es).`
     );
   }
 
@@ -1272,7 +1272,7 @@ async function deleteLevel(levelId, academicYearId) {
   if (dependentGroupsCount) {
     throw createValidationError(
       'levelId',
-      `No puedes eliminar el nivel porque todavia contiene ${dependentGroupsCount} grupo(s).`
+      `No puedes eliminar el nivel porque todavía contiene ${dependentGroupsCount} grupo(s).`
     );
   }
 
@@ -1367,9 +1367,9 @@ async function deleteGroup(groupId, academicYearId) {
 
   if (dependentGroupSubjectsCount || dependentTutorshipsCount || dependentEnrollmentsCount) {
     const dependencyCopy = [
-      dependentGroupSubjectsCount ? `${dependentGroupSubjectsCount} combinacion(es) grupo-asignatura` : '',
-      dependentTutorshipsCount ? `${dependentTutorshipsCount} tutoria(s)` : '',
-      dependentEnrollmentsCount ? `${dependentEnrollmentsCount} matricula(s)` : '',
+      dependentGroupSubjectsCount ? `${dependentGroupSubjectsCount} combinación(es) grupo-asignatura` : '',
+      dependentTutorshipsCount ? `${dependentTutorshipsCount} tutoría(s)` : '',
+      dependentEnrollmentsCount ? `${dependentEnrollmentsCount} matrícula(s)` : '',
     ].filter(Boolean).join(' y ');
 
     throw createValidationError(
@@ -1710,7 +1710,7 @@ async function createGroupSubject(data) {
   if (!offering) {
     throw createValidationError(
       'subjectId',
-      'La asignatura no esta ofertada para el nivel del grupo en el curso seleccionado.'
+      'La asignatura no está ofertada para el nivel del grupo en el curso seleccionado.'
     );
   }
 
@@ -1721,7 +1721,7 @@ async function createGroupSubject(data) {
   );
 
   if (existingGroupSubject) {
-    throw createValidationError('subjectId', 'Esa asignatura ya esta registrada para el grupo en este curso.');
+    throw createValidationError('subjectId', 'Esa asignatura ya está registrada para el grupo en este curso.');
   }
 
   return academicConfigModel.createAcademicGroupSubject({
@@ -1748,7 +1748,7 @@ async function updateGroupSubject(data) {
   ensureAcademicYearEditable(academicYear);
 
   if (!currentGroupSubject || Number(currentGroupSubject.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+    throw createValidationError('groupSubjectId', 'La combinación grupo-asignatura no pertenece al curso indicado.');
   }
 
   if (!group || Number(group.academic_year_id) !== academicYearId) {
@@ -1766,13 +1766,13 @@ async function updateGroupSubject(data) {
   );
 
   if (!offering) {
-    throw createValidationError('subjectId', 'La asignatura no esta ofertada para el nivel del grupo en el curso seleccionado.');
+    throw createValidationError('subjectId', 'La asignatura no está ofertada para el nivel del grupo en el curso seleccionado.');
   }
 
   const existingGroupSubject = await academicConfigModel.findAcademicGroupSubjectByYearGroupSubject(academicYearId, groupId, subjectId);
 
   if (existingGroupSubject && Number(existingGroupSubject.id) !== groupSubjectId) {
-    throw createValidationError('subjectId', 'Esa asignatura ya esta registrada para el grupo en este curso.');
+    throw createValidationError('subjectId', 'Esa asignatura ya está registrada para el grupo en este curso.');
   }
 
   return academicConfigModel.updateAcademicGroupSubject(groupSubjectId, {
@@ -1796,7 +1796,7 @@ async function deleteGroupSubject(groupSubjectId, academicYearId) {
   ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== numericAcademicYearId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+    throw createValidationError('groupSubjectId', 'La combinación grupo-asignatura no pertenece al curso indicado.');
   }
 
   const dependentAssignmentsCount = teacherAssignments.filter(
@@ -1808,13 +1808,13 @@ async function deleteGroupSubject(groupSubjectId, academicYearId) {
 
   if (dependentAssignmentsCount || dependentSessionsCount) {
     const dependencyCopy = [
-      dependentAssignmentsCount ? `${dependentAssignmentsCount} asignacion(es) docente(s)` : '',
-      dependentSessionsCount ? `${dependentSessionsCount} sesion(es) de horario` : '',
+      dependentAssignmentsCount ? `${dependentAssignmentsCount} asignación(es) docente(s)` : '',
+      dependentSessionsCount ? `${dependentSessionsCount} sesión(es) de horario` : '',
     ].filter(Boolean).join(' y ');
 
     throw createValidationError(
       'groupSubjectId',
-      `No puedes eliminar la combinacion grupo-asignatura porque sigue en uso por ${dependencyCopy}.`
+      `No puedes eliminar la combinación grupo-asignatura porque sigue en uso por ${dependencyCopy}.`
     );
   }
 
@@ -1838,17 +1838,17 @@ async function createTeacherAssignment(data) {
   ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+    throw createValidationError('groupSubjectId', 'La combinación grupo-asignatura no pertenece al curso indicado.');
   }
 
   if (!teacher || !teacher.is_active) {
-    throw createValidationError('teacherId', 'El docente seleccionado no existe o esta inactivo.');
+    throw createValidationError('teacherId', 'El docente seleccionado no existe o está inactivo.');
   }
 
   if (assignmentRole === 'main') {
     const currentMain = await academicConfigModel.findMainTeacherAssignmentByGroupSubject(groupSubjectId);
     if (currentMain) {
-      throw createValidationError('assignmentRole', 'Esa combinacion grupo-asignatura ya tiene docente principal.');
+      throw createValidationError('assignmentRole', 'Esa combinación grupo-asignatura ya tiene docente principal.');
     }
   }
 
@@ -1858,7 +1858,7 @@ async function createTeacherAssignment(data) {
     teacherId
   );
   if (duplicateAssignment) {
-    throw createValidationError('teacherId', 'Ese docente ya esta asignado a la combinacion grupo-asignatura.');
+    throw createValidationError('teacherId', 'Ese docente ya está asignado a la combinación grupo-asignatura.');
   }
 
   return academicConfigModel.createAcademicTeacherAssignment({
@@ -1887,21 +1887,21 @@ async function updateTeacherAssignment(data) {
   ensureAcademicYearEditable(academicYear);
 
   if (!teacherAssignment || Number(teacherAssignment.academic_year_id) !== academicYearId) {
-    throw createValidationError('teacherAssignmentId', 'La asignacion docente no pertenece al curso indicado.');
+    throw createValidationError('teacherAssignmentId', 'La asignación docente no pertenece al curso indicado.');
   }
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+    throw createValidationError('groupSubjectId', 'La combinación grupo-asignatura no pertenece al curso indicado.');
   }
 
   if (!teacher || !teacher.is_active) {
-    throw createValidationError('teacherId', 'El docente seleccionado no existe o esta inactivo.');
+    throw createValidationError('teacherId', 'El docente seleccionado no existe o está inactivo.');
   }
 
   if (assignmentRole === 'main') {
     const currentMain = await academicConfigModel.findMainTeacherAssignmentByGroupSubject(groupSubjectId);
     if (currentMain && Number(currentMain.id) !== teacherAssignmentId) {
-      throw createValidationError('assignmentRole', 'Esa combinacion grupo-asignatura ya tiene docente principal.');
+      throw createValidationError('assignmentRole', 'Esa combinación grupo-asignatura ya tiene docente principal.');
     }
   }
 
@@ -1911,7 +1911,7 @@ async function updateTeacherAssignment(data) {
     teacherId
   );
   if (duplicateAssignment && Number(duplicateAssignment.id) !== teacherAssignmentId) {
-    throw createValidationError('teacherId', 'Ese docente ya esta asignado a la combinacion grupo-asignatura.');
+    throw createValidationError('teacherId', 'Ese docente ya está asignado a la combinación grupo-asignatura.');
   }
 
   return academicConfigModel.updateAcademicTeacherAssignment(teacherAssignmentId, {
@@ -1933,7 +1933,7 @@ async function deleteTeacherAssignment(teacherAssignmentId, academicYearId) {
   ensureAcademicYearEditable(academicYear);
 
   if (!teacherAssignment || Number(teacherAssignment.academic_year_id) !== numericAcademicYearId) {
-    throw createValidationError('teacherAssignmentId', 'La asignacion docente no pertenece al curso indicado.');
+    throw createValidationError('teacherAssignmentId', 'La asignación docente no pertenece al curso indicado.');
   }
 
   const dependentSessionsCount = sessions.filter(
@@ -1943,7 +1943,7 @@ async function deleteTeacherAssignment(teacherAssignmentId, academicYearId) {
   if (dependentSessionsCount) {
     throw createValidationError(
       'teacherAssignmentId',
-      `No puedes eliminar la asignacion docente porque sigue usada en ${dependentSessionsCount} sesion(es) de horario.`
+      `No puedes eliminar la asignación docente porque sigue usada en ${dependentSessionsCount} sesión(es) de horario.`
     );
   }
 
@@ -1969,7 +1969,7 @@ async function createTutorship(data) {
   }
 
   if (!teacher || !teacher.is_active) {
-    throw createValidationError('teacherId', 'El docente seleccionado no existe o esta inactivo.');
+    throw createValidationError('teacherId', 'El docente seleccionado no existe o está inactivo.');
   }
 
   if (data.toDate && new Date(data.toDate) < new Date(data.fromDate)) {
@@ -1979,7 +1979,7 @@ async function createTutorship(data) {
   if (isActive) {
     const activeTutorship = await academicConfigModel.findActiveTutorshipByYearGroup(academicYearId, groupId);
     if (activeTutorship) {
-      throw createValidationError('groupId', 'Ese grupo ya tiene una tutoria activa en este curso.');
+      throw createValidationError('groupId', 'Ese grupo ya tiene una tutoría activa en este curso.');
     }
   }
 
@@ -2009,7 +2009,7 @@ async function updateTutorship(data) {
   ensureAcademicYearEditable(academicYear);
 
   if (!tutorship || Number(tutorship.academic_year_id) !== academicYearId) {
-    throw createValidationError('tutorshipId', 'La tutoria seleccionada no pertenece al curso indicado.');
+    throw createValidationError('tutorshipId', 'La tutoría seleccionada no pertenece al curso indicado.');
   }
 
   if (!group || Number(group.academic_year_id) !== academicYearId) {
@@ -2017,7 +2017,7 @@ async function updateTutorship(data) {
   }
 
   if (!teacher || !teacher.is_active) {
-    throw createValidationError('teacherId', 'El docente seleccionado no existe o esta inactivo.');
+    throw createValidationError('teacherId', 'El docente seleccionado no existe o está inactivo.');
   }
 
   if (data.toDate && new Date(data.toDate) < new Date(data.fromDate)) {
@@ -2027,7 +2027,7 @@ async function updateTutorship(data) {
   if (isActive) {
     const activeTutorship = await academicConfigModel.findActiveTutorshipByYearGroup(academicYearId, groupId);
     if (activeTutorship && Number(activeTutorship.id) !== tutorshipId) {
-      throw createValidationError('groupId', 'Ese grupo ya tiene una tutoria activa en este curso.');
+      throw createValidationError('groupId', 'Ese grupo ya tiene una tutoría activa en este curso.');
     }
   }
 
@@ -2051,7 +2051,7 @@ async function deleteTutorship(tutorshipId, academicYearId) {
   ensureAcademicYearEditable(academicYear);
 
   if (!tutorship || Number(tutorship.academic_year_id) !== numericAcademicYearId) {
-    throw createValidationError('tutorshipId', 'La tutoria seleccionada no pertenece al curso indicado.');
+    throw createValidationError('tutorshipId', 'La tutoría seleccionada no pertenece al curso indicado.');
   }
 
   await academicConfigModel.deleteAcademicTutorship(numericTutorshipId);
@@ -2133,7 +2133,7 @@ async function createEnrollment(data) {
   }
 
   if (student.is_archived) {
-    throw createValidationError('studentId', 'Ficha archivada en modo solo lectura. Reactivala antes de registrar movimientos.');
+    throw createValidationError('studentId', 'Ficha archivada en modo solo lectura. Reactívala antes de registrar movimientos.');
   }
 
   if (!group || Number(group.academic_year_id) !== academicYearId) {
@@ -2148,7 +2148,7 @@ async function createEnrollment(data) {
 
   if (enrollmentStatus === 'active') {
     if (duplicateEnrollment) {
-      throw createValidationError('studentId', 'El alumno ya tiene una matricula activa en este curso.');
+      throw createValidationError('studentId', 'El alumno ya tiene una matrícula activa en este curso.');
     }
 
     return academicConfigModel.createAcademicStudentEnrollment({
@@ -2164,7 +2164,7 @@ async function createEnrollment(data) {
   if (!duplicateEnrollment) {
     throw createValidationError(
       'enrollmentStatus',
-      'No se puede registrar baja o traslado si no existe una matricula activa previa para ese alumno en el curso.'
+      'No se puede registrar baja o traslado si no existe una matrícula activa previa para ese alumno en el curso.'
     );
   }
 
@@ -2173,7 +2173,7 @@ async function createEnrollment(data) {
   if (enrollmentStatus === 'withdrawn' && Number(duplicateEnrollment.group_id) !== groupId) {
     throw createValidationError(
       'groupId',
-      'Para registrar baja o traslado debes seleccionar el mismo grupo de la matricula activa del alumno.'
+      'Para registrar baja o traslado debes seleccionar el mismo grupo de la matrícula activa del alumno.'
     );
   }
 
@@ -2182,7 +2182,7 @@ async function createEnrollment(data) {
     if (activeEnrollmentStartDate && effectiveEndDate && new Date(effectiveEndDate) < activeEnrollmentStartDate) {
       throw createValidationError(
         data.endDate ? 'endDate' : 'startDate',
-        'La fecha de baja no puede ser anterior al inicio de la matricula activa.'
+        'La fecha de baja no puede ser anterior al inicio de la matrícula activa.'
       );
     }
   }
@@ -2193,7 +2193,7 @@ async function createEnrollment(data) {
     }
 
     if (activeEnrollmentStartDate && new Date(data.startDate) < activeEnrollmentStartDate) {
-      throw createValidationError('startDate', 'La fecha de traslado no puede ser anterior al inicio de la matricula activa.');
+      throw createValidationError('startDate', 'La fecha de traslado no puede ser anterior al inicio de la matrícula activa.');
     }
 
     return academicConfigModel.transferAcademicStudentEnrollment({
@@ -2422,7 +2422,7 @@ async function deleteTimeSlot(timeSlotId, academicYearId) {
   if (dependentSessionsCount) {
     throw createValidationError(
       'timeSlotId',
-      `No puedes eliminar una franja que ya esta usada en ${dependentSessionsCount} sesion(es) de horario.`
+      `No puedes eliminar una franja que ya está usada en ${dependentSessionsCount} sesión(es) de horario.`
     );
   }
 
@@ -2491,7 +2491,7 @@ async function deleteClassroom(classroomId, academicYearId = null) {
   if (dependentSessionsCount) {
     throw createValidationError(
       'classroomId',
-      `No puedes eliminar un aula que ya esta usada en ${dependentSessionsCount} sesion(es) de horario.`
+      `No puedes eliminar un aula que ya está usada en ${dependentSessionsCount} sesión(es) de horario.`
     );
   }
 
@@ -2520,7 +2520,7 @@ async function createTimetableSession(data, currentUserId) {
   ensureAcademicYearEditable(academicYear);
 
   if (!groupSubject || Number(groupSubject.academic_year_id) !== academicYearId) {
-    throw createValidationError('groupSubjectId', 'La combinacion grupo-asignatura no pertenece al curso indicado.');
+    throw createValidationError('groupSubjectId', 'La combinación grupo-asignatura no pertenece al curso indicado.');
   }
 
   if (!timeSlot || Number(timeSlot.academic_year_id) !== academicYearId) {
@@ -2534,17 +2534,17 @@ async function createTimetableSession(data, currentUserId) {
     ) {
       throw createValidationError(
         'teacherAssignmentId',
-        'La asignacion docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
+        'La asignación docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
       );
     }
   }
 
   if (!teacherAssignment && sessionType === 'lectiva') {
-    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignacion docente.');
+    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignación docente.');
   }
 
   if (classroomId && (!classroom || !classroom.is_active)) {
-    throw createValidationError('classroomId', 'El aula seleccionada no existe o esta inactiva.');
+    throw createValidationError('classroomId', 'El aula seleccionada no existe o está inactiva.');
   }
 
   const createdSession = await academicConfigModel.createAcademicTimetableSession({
@@ -2949,17 +2949,17 @@ async function upsertTimetableGridCell(data, currentUserId) {
     ) {
       throw createValidationError(
         'teacherAssignmentId',
-        'La asignacion docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
+        'La asignación docente seleccionada no corresponde con el grupo-asignatura y curso indicados.'
       );
     }
   }
 
   if (!teacherAssignment && sessionType === 'lectiva') {
-    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignacion docente.');
+    throw createValidationError('teacherAssignmentId', 'Las sesiones lectivas requieren asignación docente.');
   }
 
   if (classroomId && (!classroom || !classroom.is_active)) {
-    throw createValidationError('classroomId', 'El aula seleccionada no existe o esta inactiva.');
+    throw createValidationError('classroomId', 'El aula seleccionada no existe o está inactiva.');
   }
 
   const payload = {
@@ -3112,7 +3112,7 @@ async function detectPlanningConflictsForYear(academicYearId, currentUserId) {
         groupId: session.group_id || null,
         classroomId: session.classroom_id || null,
         sessionId: session.id,
-        details: `Sesion ${session.id} sin asignacion docente.`,
+        details: `Sesión ${session.id} sin asignación docente.`,
       });
     }
   }
@@ -3243,10 +3243,10 @@ function buildCheckpointSummaries(raw) {
 
   return CHECKPOINT_KEYS.map((key) => {
     const fallbackLabels = {
-      structure: 'Estructura academica',
+      structure: 'Estructura académica',
       teaching: 'Docencia y alumnado',
       timetable: 'Horarios operativos',
-      conflicts: 'Conflictos de planificacion',
+      conflicts: 'Conflictos de planificación',
     };
 
     return (
@@ -3254,7 +3254,7 @@ function buildCheckpointSummaries(raw) {
         checkpoint_key: key,
         label: fallbackLabels[key],
         status: 'warning',
-        details: 'Pendiente de calculo',
+        details: 'Pendiente de cálculo',
       }
     );
   });
@@ -3294,7 +3294,7 @@ async function recalculateChecklistForYear(academicYearId, currentUserId) {
 
   const structureCheckpoint = {
     checkpointKey: 'structure',
-    label: 'Estructura academica',
+    label: 'Estructura académica',
     status: stages.length && levels.length && groups.length && offerings.length ? 'ok' : 'error',
     details: `Etapas: ${stages.length}, Niveles: ${levels.length}, Grupos: ${groups.length}, Ofertas: ${offerings.length}`,
   };
@@ -3303,7 +3303,7 @@ async function recalculateChecklistForYear(academicYearId, currentUserId) {
     checkpointKey: 'teaching',
     label: 'Docencia y alumnado',
     status: groupSubjects.length && teacherAssignments.length && activeEnrollments ? 'ok' : 'warning',
-    details: `Grupo-asignaturas: ${groupSubjects.length}, Asignaciones: ${teacherAssignments.length}, Matriculas activas: ${activeEnrollments}`,
+    details: `Grupo-asignaturas: ${groupSubjects.length}, Asignaciones: ${teacherAssignments.length}, Matrículas activas: ${activeEnrollments}`,
   };
 
   const timetableCheckpoint = {
@@ -3315,7 +3315,7 @@ async function recalculateChecklistForYear(academicYearId, currentUserId) {
 
   const conflictsCheckpoint = {
     checkpointKey: 'conflicts',
-    label: 'Conflictos de planificacion',
+    label: 'Conflictos de planificación',
     status: openBlockingConflicts === 0 ? 'ok' : 'error',
     details: `Conflictos bloqueantes abiertos: ${openBlockingConflicts} (Total conflictos: ${conflicts.length})`,
   };
@@ -3404,7 +3404,7 @@ async function changeAcademicYearStatus(academicYearId, targetStatus, currentUse
     : null;
 
   if (!toStatus) {
-    throw createValidationError('targetStatus', 'El estado destino no es valido.');
+    throw createValidationError('targetStatus', 'El estado destino no es válido.');
   }
 
   const academicYear = await assertAcademicYearExists(academicYearId);
@@ -3417,7 +3417,7 @@ async function changeAcademicYearStatus(academicYearId, targetStatus, currentUse
 
   if (toStatus === 'published') {
     if (!['draft', 'in_review'].includes(academicYear.status)) {
-      throw createValidationError('academicYearId', 'Solo se puede publicar un curso en borrador o en revision.');
+      throw createValidationError('academicYearId', 'Solo se puede publicar un curso en borrador o en revisión.');
     }
 
     const checklist = await getChecklistPageData(academicYearId);

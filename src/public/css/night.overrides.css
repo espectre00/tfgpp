@@ -213,6 +213,11 @@
   color: #dce9ff;
 }
 
+[data-theme='night'] .dashboard-nav-unread-badge-muted {
+  background: #7b899c8a;
+  color: #f8fafc;
+}
+
 [data-theme='night'] .dashboard-topbar.topbar {
   background: rgba(19, 26, 42, 0.84);
 }
@@ -223,6 +228,42 @@
 
 [data-theme='night'] .dashboard-topbar-divider {
   background: var(--night-line);
+}
+
+[data-theme='night'] .dashboard-notifications-panel {
+  border-color: rgba(80, 101, 132, 0.88);
+  background: rgba(24, 34, 53, 0.98);
+  box-shadow: 0 28px 60px rgba(3, 6, 11, 0.52);
+}
+
+[data-theme='night'] .dashboard-notifications-header {
+  border-bottom-color: rgba(80, 101, 132, 0.78);
+}
+
+[data-theme='night'] .dashboard-notifications-kicker,
+[data-theme='night'] .dashboard-notification-item-copy p,
+[data-theme='night'] .dashboard-notification-item-meta,
+[data-theme='night'] .dashboard-notifications-empty p {
+  color: var(--night-text-3);
+}
+
+[data-theme='night'] .dashboard-notifications-header h2,
+[data-theme='night'] .dashboard-notifications-section-head h3,
+[data-theme='night'] .dashboard-notification-item-copy strong {
+  color: var(--night-text-1);
+}
+
+[data-theme='night'] .dashboard-notifications-total {
+  background: rgba(121, 168, 255, 0.16);
+  color: #deebff;
+}
+
+[data-theme='night'] .dashboard-notification-item {
+  background: rgba(34, 49, 74, 0.78);
+}
+
+[data-theme='night'] .dashboard-notification-item:hover {
+  background: rgba(51, 75, 110, 0.82);
 }
 
 [data-theme='night'] .dashboard-icon-button,
@@ -291,20 +332,20 @@
   border-top-color: var(--night-line);
 }
 
-[data-theme='night'] .student-registry-page .form-group label {
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group label {
   color: var(--night-text-2);
 }
 
-[data-theme='night'] .student-registry-page .form-group input,
-[data-theme='night'] .student-registry-page .form-group select,
-[data-theme='night'] .student-registry-page .form-group textarea,
-[data-theme='night'] .student-registry-page .users-filter-select select {
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group input,
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group select,
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group textarea,
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .users-filter-select select {
   background: rgba(24, 34, 53, 0.92);
   border-color: rgba(80, 101, 132, 0.78);
 }
 
-[data-theme='night'] .student-registry-page .form-group input::placeholder,
-[data-theme='night'] .student-registry-page .form-group textarea::placeholder {
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group input::placeholder,
+[data-theme='night'] :is(.student-registry-page, .student-registry-detail-page, .student-registry-edit-page) .form-group textarea::placeholder {
   color: var(--night-text-3);
   opacity: 1;
 }
@@ -1008,6 +1049,44 @@
 
 [data-theme='night'] .calendar-toggle-inline .calendar-toggle-thumb {
   background: #dbe7f8;
+}
+
+[data-theme='night'] .announcements-unread-chip-new {
+  background: rgba(185, 28, 28, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  color: #fecaca;
+}
+
+[data-theme='night'] .announcements-unread-chip-updated {
+  background: rgba(29, 78, 216, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #bfdbfe;
+}
+
+[data-theme='night'] .announcements-toggle-switch {
+  background: var(--night-bg-2);
+  border-color: var(--night-line);
+}
+
+[data-theme='night'] .announcements-toggle-switch:hover {
+  background: var(--night-bg-3);
+  border-color: var(--night-primary-strong);
+}
+
+[data-theme='night'] .announcements-toggle-track {
+  background: #41536f;
+}
+
+[data-theme='night'] .announcements-toggle-thumb {
+  background: #dbe7f8;
+}
+
+[data-theme='night'] .announcements-toggle-copy strong {
+  color: var(--night-text-2);
+}
+
+[data-theme='night'] .announcements-toggle-copy small {
+  color: var(--night-text-3);
 }
 
 [data-theme='night'] .auth-body {

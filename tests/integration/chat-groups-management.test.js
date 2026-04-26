@@ -254,7 +254,7 @@ test('permite gestionar un grupo de mensajeria con admins, transferencia y cierr
   assert.equal(blockedMessageResponse.status, 422);
   const blockedMessageBody = await blockedMessageResponse.json();
   assert.equal(blockedMessageBody.ok, false);
-  assert.equal(blockedMessageBody.fieldErrors.content.msg, 'El grupo esta cerrado y no admite nuevos mensajes.');
+  assert.equal(blockedMessageBody.fieldErrors.content.msg, 'El grupo está cerrado y no admite nuevos mensajes.');
 
   const blockedMessageCountResult = await pool.query(
     "SELECT COUNT(*)::int AS total FROM messages WHERE conversation_id = $1 AND message_type = 'user'",
@@ -298,11 +298,11 @@ test('permite gestionar un grupo de mensajeria con admins, transferencia y cierr
   );
   assert.equal(systemMessagesResult.rows[0].content, 'Creador Grupo Tests creo el grupo.');
   assert.equal(systemMessagesResult.rows[1].content, `Creador Grupo Tests cambio el nombre del grupo a "Grupo ${marker} Renombrado".`);
-  assert.equal(systemMessagesResult.rows[2].content, 'Creador Grupo Tests dio permisos de administracion a Miembro Uno Grupo Tests.');
+  assert.equal(systemMessagesResult.rows[2].content, 'Creador Grupo Tests dio permisos de administración a Miembro Uno Grupo Tests.');
   assert.equal(systemMessagesResult.rows[3].content, 'Miembro Uno Grupo Tests anadio a Miembro Extra Grupo Tests al grupo.');
   assert.equal(systemMessagesResult.rows[4].content, 'Miembro Uno Grupo Tests quito a Miembro Dos Grupo Tests del grupo.');
   assert.equal(systemMessagesResult.rows[5].content, 'Creador Grupo Tests transfirio la propiedad del grupo a Miembro Uno Grupo Tests.');
-  assert.equal(systemMessagesResult.rows[6].content, 'Miembro Uno Grupo Tests quito los permisos de administracion a Creador Grupo Tests.');
+  assert.equal(systemMessagesResult.rows[6].content, 'Miembro Uno Grupo Tests quitó los permisos de administración a Creador Grupo Tests.');
   assert.equal(systemMessagesResult.rows[7].content, 'Miembro Uno Grupo Tests cerro el grupo.');
   assert.equal(systemMessagesResult.rows[8].content, 'Miembro Uno Grupo Tests reabrio el grupo.');
   assert.equal(systemMessagesResult.rows[9].content, 'Mensaje habilitado tras reapertura');

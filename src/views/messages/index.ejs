@@ -38,8 +38,8 @@
 <div class="messaging-page">
   <section class="messaging-hero">
     <div>
-      <span class="dashboard-kicker">Comunicacion interna</span>
-      <h2>Mensajeria interna</h2>
+      <span class="dashboard-kicker">Comunicación interna</span>
+      <h2>Mensajería interna</h2>
     </div>
 
     <div class="messaging-hero-actions">
@@ -73,7 +73,7 @@
         <summary class="messaging-filters-summary" data-messaging-filters-summary>
           <span class="messaging-filters-summary-copy">
             <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
-            <span>Busqueda y filtros</span>
+            <span>Búsqueda y filtros</span>
           </span>
           <span class="messaging-filters-summary-meta">
             <% if (hasActiveConversationFilters) { %>
@@ -147,7 +147,7 @@
               </div>
 
               <div class="messaging-conversation-preview">
-                <span><%= conversation.last_message_content ? truncateText(conversation.last_message_content, 84) : 'Sin mensajes aun' %></span>
+                <span><%= conversation.last_message_content ? truncateText(conversation.last_message_content, 84) : 'Sin mensajes aún' %></span>
                 <time><%= helpers.formatDate(conversation.last_message_created_at || conversation.created_at) %></time>
               </div>
             </a>
@@ -159,16 +159,16 @@
             </div>
             <% if (hasActiveConversationFilters) { %>
               <h3>No hay resultados con los filtros actuales</h3>
-              <p>Prueba a limpiar la busqueda o cambiar de tipo para volver a ver conversaciones.</p>
+              <p>Prueba a limpiar la búsqueda o cambiar de tipo para volver a ver conversaciones.</p>
               <div class="messaging-form-actions">
                 <a class="messaging-ghost-action" href="<%= resetConversationListHref %>">Limpiar filtros</a>
               </div>
             <% } else if (currentView === 'archivadas') { %>
               <h3>No tienes conversaciones archivadas</h3>
-              <p>Cuando archives conversaciones solo para ti, apareceran aqui para poder recuperarlas despues.</p>
+              <p>Cuando archives conversaciones solo para ti, aparecerán aquí para poder recuperarlas después.</p>
             <% } else { %>
               <h3>No tienes conversaciones activas</h3>
-              <p>Inicia un chat privado o crea un grupo para empezar a usar la mensajeria interna.</p>
+              <p>Inicia un chat privado o crea un grupo para empezar a usar la mensajería interna.</p>
             <% } %>
           </div>
         <% } %>
@@ -181,10 +181,10 @@
           <div class="messaging-thread-header-copy">
             <span class="messaging-section-kicker"><%= activeConversation.type === 'group' ? 'Grupo' : 'Chat privado' %></span>
             <div class="messaging-thread-title-row">
-              <h3><%= activeConversation.display_name || 'Conversacion privada' %></h3>
+              <h3><%= activeConversation.display_name || 'Conversación privada' %></h3>
 
               <details class="messaging-thread-menu-disclosure">
-                <summary class="messaging-thread-menu-trigger" aria-label="Abrir opciones de la conversacion" title="Opciones">
+                <summary class="messaging-thread-menu-trigger" aria-label="Abrir opciones de la conversación" title="Opciones">
                   <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
                 </summary>
 
@@ -194,11 +194,11 @@
                       <form method="post" action="/mensajeria/<%= activeConversation.id %>/desarchivar?view=archivadas">
                         <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                           <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
-                          <span>Reactivar conversacion</span>
+                          <span>Reactivar conversación</span>
                         </button>
                       </form>
                     <% } else { %>
-                      <form method="post" action="/mensajeria/<%= activeConversation.id %>/archivar" onsubmit="return confirm('La conversacion se ocultara de tu bandeja principal y pasara a archivadas. Continuar?')">
+                      <form method="post" action="/mensajeria/<%= activeConversation.id %>/archivar" onsubmit="return confirm('La conversación se ocultará de tu bandeja principal y pasará a archivadas. ¿Continuar?')">
                         <button type="submit" class="messaging-ghost-action">
                           <span class="material-symbols-outlined" aria-hidden="true">archive</span>
                           <span>Archivar para mi</span>
@@ -220,7 +220,7 @@
                       </p>
 
                       <p class="messaging-thread-menu-copy">
-                        <strong>Moderacion:</strong>
+                        <strong>Moderación:</strong>
                         <%= isGroupOwner ? 'Puedes gestionar admins y transferir la propiedad del grupo.' : canManageVisibleGroup ? 'Puedes gestionar participantes y administradores del grupo.' : 'Solo el equipo administrador del grupo puede hacer cambios.' %>
                       </p>
 
@@ -243,18 +243,18 @@
 
                               <% if (canManageVisibleGroup && participant.id !== activeConversation.created_by) { %>
                                 <div class="messaging-form-actions messaging-thread-menu-stack">
-                                  <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/<%= participant.is_admin ? 'admin/eliminar' : 'admin' %>"<%= participant.is_admin ? ' onsubmit="return confirm(\'Se quitaran los permisos de administracion a ' + participant.full_name.replace(/'/g, "\\'") + '. Continuar?\')"' : '' %>>
+                                  <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/<%= participant.is_admin ? 'admin/eliminar' : 'admin' %>"<%= participant.is_admin ? ' onsubmit="return confirm(\'Se quitarán los permisos de administración a ' + participant.full_name.replace(/'/g, "\\'") + '. ¿Continuar?\')"' : '' %>>
                                     <button type="submit" class="messaging-ghost-action"><%= participant.is_admin ? 'Quitar admin' : 'Hacer admin' %></button>
                                   </form>
 
                                   <% if (isGroupOwner) { %>
-                                    <form method="post" action="/mensajeria/<%= activeConversation.id %>/propiedad" onsubmit="return confirm('La propiedad del grupo pasara a <%= participant.full_name.replace(/'/g, "\\'") %>. Continuar?')">
+                                    <form method="post" action="/mensajeria/<%= activeConversation.id %>/propiedad" onsubmit="return confirm('La propiedad del grupo pasará a <%= participant.full_name.replace(/'/g, "\\'") %>. ¿Continuar?')">
                                       <input type="hidden" name="ownerId" value="<%= participant.id %>" />
                                       <button type="submit" class="messaging-ghost-action">Transferir propiedad</button>
                                     </form>
                                   <% } %>
 
-                                  <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/eliminar" onsubmit="return confirm('Se quitara a <%= participant.full_name.replace(/'/g, "\\'") %> del grupo. Continuar?')">
+                                  <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/eliminar" onsubmit="return confirm('Se quitará a <%= participant.full_name.replace(/'/g, "\\'") %> del grupo. ¿Continuar?')">
                                     <button type="submit" class="messaging-ghost-action">Quitar</button>
                                   </form>
                                 </div>
@@ -286,7 +286,7 @@
 
                         <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes" class="form-stack messaging-form-stack messaging-thread-menu-stack">
                           <div class="form-group form-group-full">
-                            <label>Anadir participantes</label>
+                            <label>Añadir participantes</label>
                             <% if (addableUsers.length) { %>
                               <div class="messaging-member-picker-grid-modern">
                                 <% addableUsers.forEach((user) => { %>
@@ -309,7 +309,7 @@
                                 <div class="messaging-empty-icon">
                                   <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
                                 </div>
-                                <h3>No hay mas usuarios disponibles</h3>
+                                <h3>No hay más usuarios disponibles</h3>
                                 <p>Todo el personal activo elegible ya forma parte de este grupo.</p>
                               </div>
                             <% } %>
@@ -322,13 +322,13 @@
                             <div class="messaging-form-actions">
                               <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                                 <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-                                <span>Anadir participantes</span>
+                                <span>Añadir participantes</span>
                               </button>
                             </div>
                           <% } %>
                         </form>
 
-                        <form method="post" action="/mensajeria/<%= activeConversation.id %>/<%= isGroupClosed ? 'reabrir' : 'cerrar' %>" class="messaging-form-actions messaging-thread-menu-stack"<%= isGroupClosed ? '' : ' onsubmit="return confirm(\'Se cerrara el grupo y nadie podra enviar mensajes hasta reabrirlo. Continuar?\')"' %>>
+                        <form method="post" action="/mensajeria/<%= activeConversation.id %>/<%= isGroupClosed ? 'reabrir' : 'cerrar' %>" class="messaging-form-actions messaging-thread-menu-stack"<%= isGroupClosed ? '' : ' onsubmit="return confirm(\'Se cerrará el grupo y nadie podrá enviar mensajes hasta reabrirlo. ¿Continuar?\')"' %>>
                           <button type="submit" class="<%= isGroupClosed ? 'messaging-secondary-action messaging-secondary-action-primary' : 'messaging-ghost-action' %>">
                             <span class="material-symbols-outlined" aria-hidden="true"><%= isGroupClosed ? 'lock_open' : 'lock' %></span>
                             <span><%= isGroupClosed ? 'Reabrir grupo' : 'Cerrar grupo' %></span>
@@ -345,14 +345,14 @@
               <% if (activeConversation.type === 'group') { %>
                 Participantes: <%= participantNames.join(', ') %>
               <% } else { %>
-                Conversacion vinculada a usuarios autenticados del sistema.
+                Conversación vinculada a usuarios autenticados del sistema.
               <% } %>
             </p>
             <% if (isGroupClosed) { %>
               <p class="field-error">Grupo cerrado. Solo se conserva el historial hasta que una persona administradora lo reabra.</p>
             <% } %>
             <% if (isConversationArchived) { %>
-              <p class="field-error">Conversacion archivada para ti. Reactivala antes de volver a escribir o gestionarla.</p>
+              <p class="field-error">Conversación archivada para ti. Reactívala antes de volver a escribir o gestionarla.</p>
             <% } %>
           </div>
         </div>
@@ -391,8 +391,8 @@
               <div class="messaging-empty-icon">
                 <span class="material-symbols-outlined" aria-hidden="true">chat</span>
               </div>
-              <h3>Sin mensajes todavia</h3>
-              <p><%= activeConversation.type === 'group' ? 'Lanza el primer mensaje para activar la coordinacion del grupo.' : 'Escribe el primer mensaje para iniciar la conversacion privada.' %></p>
+              <h3>Sin mensajes todavía</h3>
+              <p><%= activeConversation.type === 'group' ? 'Lanza el primer mensaje para activar la coordinación del grupo.' : 'Escribe el primer mensaje para iniciar la conversación privada.' %></p>
             </div>
           <% } %>
         </div>
@@ -402,13 +402,13 @@
             <div class="messaging-empty-icon">
               <span class="material-symbols-outlined" aria-hidden="true">archive</span>
             </div>
-            <h3>Conversacion archivada</h3>
+            <h3>Conversación archivada</h3>
             <p>El historial sigue disponible, pero debes reactivarla para volver a enviar mensajes.</p>
             <div class="messaging-form-actions">
               <form method="post" action="/mensajeria/<%= activeConversation.id %>/desarchivar<%= currentView === 'archivadas' ? '?view=archivadas' : '' %>">
                 <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                   <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
-                  <span>Reactivar conversacion</span>
+                  <span>Reactivar conversación</span>
                 </button>
               </form>
             </div>
@@ -435,7 +435,7 @@
           <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer-modern" data-message-composer-form data-conversation-id="<%= activeConversation.id %>">
             <div class="form-group form-group-full">
               <label for="content">Nuevo mensaje</label>
-              <textarea id="content" name="content" rows="2" placeholder="Escribe tu mensaje aqui" data-message-composer-input><%= messageValues.content %></textarea>
+              <textarea id="content" name="content" rows="2" placeholder="Escribe tu mensaje aquí" data-message-composer-input><%= messageValues.content %></textarea>
               <p class="field-error" data-message-composer-error hidden></p>
               <% if (messageErrors.content) { %>
                 <p class="field-error"><%= messageErrors.content.msg %></p>
@@ -452,9 +452,9 @@
         <% } %>
       <% } else { %>
         <div class="messaging-thread-empty-state">
-          <span class="messaging-section-kicker"><%= hasActiveConversationFilters ? 'Refina la bandeja' : 'Selecciona una conversacion' %></span>
-          <h3><%= hasActiveConversationFilters ? 'Los filtros actuales no muestran ningun chat' : currentView === 'archivadas' ? 'Tu archivo de mensajeria esta vacio' : 'Tu espacio de mensajeria esta listo' %></h3>
-          <p><%= hasActiveConversationFilters ? 'Limpia la busqueda o cambia los filtros para volver a ver resultados.' : currentView === 'archivadas' ? 'Cuando archives conversaciones para ti, podras revisarlas y recuperarlas desde aqui.' : 'Elige un chat existente desde la lista lateral o crea una nueva conversacion para empezar.' %></p>
+          <span class="messaging-section-kicker"><%= hasActiveConversationFilters ? 'Refina la bandeja' : 'Selecciona una conversación' %></span>
+          <h3><%= hasActiveConversationFilters ? 'Los filtros actuales no muestran ningún chat' : currentView === 'archivadas' ? 'Tu archivo de mensajería está vacío' : 'Tu espacio de mensajería está listo' %></h3>
+          <p><%= hasActiveConversationFilters ? 'Limpia la búsqueda o cambia los filtros para volver a ver resultados.' : currentView === 'archivadas' ? 'Cuando archives conversaciones para ti, podrás revisarlas y recuperarlas desde aquí.' : 'Elige un chat existente desde la lista lateral o crea una nueva conversación para empezar.' %></p>
           <div class="messaging-hero-actions messaging-hero-actions-start">
             <% if (hasActiveConversationFilters) { %>
               <a class="messaging-ghost-action" href="<%= resetConversationListHref %>">

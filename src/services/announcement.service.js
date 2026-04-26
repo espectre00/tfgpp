@@ -1,5 +1,21 @@
 const announcementModel = require('../models/announcement.model');
 
+function parseAnnouncementStats(stats = {}) {
+  return {
+    total: Number(stats.total) || 0,
+    ownCount: Number(stats.ownCount ?? stats.owncount) || 0,
+    recentCount: Number(stats.recentCount ?? stats.recentcount) || 0,
+  };
+}
+
+function parseNotifyEditInput(value) {
+  if (Array.isArray(value)) {
+    return value.includes('1');
+  }
+
+  return value === '1' || value === true;
+}
+
 function normalizeAnnouncementFilters(query = {}) {
   const search = typeof query.search === 'string' ? query.search.trim().slice(0, 120) : '';
 
@@ -12,6 +28,7 @@ function getAnnouncementFormValues(input = {}) {
   return {
     title: typeof input.title === 'string' ? input.title.trim() : '',
     content: typeof input.content === 'string' ? input.content.trim() : '',
+    notifyEdit: parseNotifyEditInput(input.notifyEdit),
   };
 }
 
@@ -32,22 +49,30 @@ async function getAnnouncementListData(query, currentUser) {
 
   const [stats, announcements] = await Promise.all([
     announcementModel.getAnnouncementStats(currentUser.id),
-    announcementModel.listAnnouncements(filters),
+    announcementModel.listAnnouncements(filters, currentUser.id),
   ]);
 
   return {
     filters,
-    stats: {
-      total: stats.total || 0,
-      ownCount: stats.ownCount || 0,
-      recentCount: stats.recentCount || 0,
-    },
+    stats: parseAnnouncementStats(stats),
     announcements,
   };
 }
 
 async function getAnnouncementById(id) {
   return announcementModel.findAnnouncementById(id);
+}
+
+async function getUnreadAnnouncementCount(userId) {
+  return announcementModel.getUnreadAnnouncementCount(userId);
+}
+
+async function markAnnouncementAsRead(announcementId, currentUser) {
+  if (!currentUser || !announcementId) {
+    return;
+  }
+
+  await announcementModel.markAnnouncementRead(announcementId, currentUser.id);
 }
 
 async function createAnnouncement(data, currentUser) {
@@ -59,9 +84,11 @@ async function createAnnouncement(data, currentUser) {
   });
 }
 
-async function updateAnnouncement(id, data) {
+async function updateAnnouncement(id, data, options = {}) {
   const values = getAnnouncementFormValues(data);
-  return announcementModel.updateAnnouncement(id, values);
+  return announcementModel.updateAnnouncement(id, values, {
+    notifyEdit: options.notifyEdit === true,
+  });
 }
 
 async function deleteAnnouncement(id) {
@@ -73,8 +100,11 @@ module.exports = {
   getAnnouncementFormValues,
   canEditAnnouncement,
   canDeleteAnnouncement,
+  parseNotifyEditInput,
   getAnnouncementListData,
   getAnnouncementById,
+  getUnreadAnnouncementCount,
+  markAnnouncementAsRead,
   createAnnouncement,
   updateAnnouncement,
   deleteAnnouncement,

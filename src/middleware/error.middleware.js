@@ -5,11 +5,28 @@ function errorMiddleware(error, req, res, next) {
     return next(error);
   }
 
-  const layout = req.session.user ? 'layouts/main' : 'layouts/auth';
+  const currentUser = req.session && req.session.user ? req.session.user : null;
+  const isAuthenticated = Boolean(currentUser);
+  const layout = isAuthenticated ? 'layouts/main' : 'layouts/auth';
 
   res.status(500).render('errors/500', {
     layout,
+    currentUser,
+    currentPath: req.path || '',
+    isAuthenticated,
     pageTitle: 'Error interno',
+    realtimeClientConfig: null,
+    sidebarUnreadConversationsCount: 0,
+    sidebarUnreadAnnouncementsCount: 0,
+    sidebarActiveIncidentsCount: 0,
+    topbarNotifications: {
+      attentionBaseCount: 0,
+      unreadConversationsCount: 0,
+      recentAnnouncements: [],
+      relevantIncidents: [],
+      agendaItems: [],
+      pendingConversations: [],
+    },
     errorMessage:
       process.env.NODE_ENV === 'development'
         ? error.message

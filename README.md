@@ -1,7 +1,7 @@
 # Panel Interno del Centro
 
-Aplicacion web interna para profesorado y administracion de un centro educativo.
-Esta construida como backoffice SSR clasico con Node.js + Express + EJS + Postgres,
+Aplicación web interna para profesorado y administración de un centro educativo.
+Está construida como backoffice SSR clásico con Node.js + Express + EJS + Postgres,
 organizada por capas (routes/controllers/services/models/views).
 
 ## Estado actual (abril 2026)
@@ -11,48 +11,48 @@ organizada por capas (routes/controllers/services/models/views).
   - Usuarios
   - Incidencias
   - Comunicados
-  - Mensajeria
-  - Academico
-- Modulo Academico evolucionado a enfoque `clase/materia` (`classId`) con compatibilidad legacy.
-- Asistencia integrada dentro de Academico (sesiones + registros + resumenes).
+  - Mensajería
+  - Académico
+- Módulo Académico evolucionado a enfoque `clase/materia` (`classId`) con compatibilidad legacy.
+- Asistencia integrada dentro de Académico (sesiones + registros + resúmenes).
 - Workspace docente en `/academico` con selector curso -> asignaturas sin recarga completa del panel.
 - Calendario de agenda rehecho con `FullCalendar`:
   - vista mensual y semanal real
-  - preview rapido de eventos
-  - creacion rapida desde el propio calendario
+  - preview rápido de eventos
+  - creación rápida desde el propio calendario
   - mezcla de eventos personales y globales con permisos por rol
-- Mensajeria en tiempo real con Pusher:
-  - envio de mensajes sin recarga (AJAX/fetch)
-  - recepcion de mensajes al instante
-  - popup interno global en cualquier pagina
-  - actualizacion realtime de la bandeja (nuevos chats + movimientos por ultimo mensaje)
+- Mensajería en tiempo real con Pusher:
+  - envío de mensajes sin recarga (AJAX/fetch)
+  - recepción de mensajes al instante
+  - popup interno global en cualquier página
+  - actualización realtime de la bandeja (nuevos chats + movimientos por último mensaje)
 
-## Caracteristicas principales
+## Características principales
 
-- Autenticacion por usuario o email, sesiones persistentes y logout.
-- Dashboard operativo orientado al dia a dia docente:
+- Autenticación por usuario o email, sesiones persistentes y logout.
+- Dashboard operativo orientado al día a día docente:
   - mensajes pendientes
-  - ultimos comunicados
-  - agenda del dia
+  - últimos comunicados
+  - agenda del día
   - incidencias relevantes
-- Incidencias internas con filtros, detalle, edicion y cambio de estado.
-- Comunicados internos con busqueda, detalle, edicion y borrado restringido a admin.
-- Usuarios (admin): alta, edicion, activacion/desactivacion, rol y reset de contraseña.
-- Mensajeria interna en tiempo real: conversaciones privadas y grupos con control de participantes, popup interno global y bandeja viva.
+- Incidencias internas con filtros, detalle, edición y cambio de estado.
+- Comunicados internos con búsqueda, detalle, edición y borrado restringido a admin.
+- Usuarios (admin): alta, edición, activación/desactivación, rol y reset de contraseña.
+- Mensajería interna en tiempo real: conversaciones privadas y grupos con control de participantes, popup interno global y bandeja viva.
 - Calendario integrado:
   - resumen en `/calendario`
   - agenda real en `/calendario/agenda`
   - horario docente en `/calendario/horario`
   - eventos personales y globales del centro en la misma vista de agenda
-- Gestion academica docente:
+- Gestión académica docente:
   - panel global y workspace por clase
   - alumnado
   - actividades evaluables
   - calificaciones
-  - modelo de evaluacion con ponderaciones
-  - asistencia por sesion
+  - modelo de evaluación con ponderaciones
+  - asistencia por sesión
 
-## Stack tecnico
+## Stack técnico
 
 - Node.js (>= 18)
 - Express.js
@@ -96,18 +96,18 @@ organizada por capas (routes/controllers/services/models/views).
 - Dashboard: `/dashboard`
 - Incidencias: `/incidencias`
 - Comunicados: `/comunicados`
-- Mensajeria: `/mensajeria`
+- Mensajería: `/mensajeria`
 - Calendario:
   - `/calendario`
   - `/calendario/agenda`
   - `/calendario/horario`
 - Usuarios (admin): `/usuarios`
-- Academico:
+- Académico:
   - Global: `/academico`
   - Clases (ruta nueva): `/academico/clases/:classId/...`
   - Legacy compatible: `/academico/asignaciones/:assignmentId/...`
 
-### Rutas academicas activas (clases)
+### Rutas académicas activas (clases)
 
 - `GET /academico/clases/:classId`
 - `GET /academico/clases/:classId/resumen`
@@ -130,7 +130,7 @@ organizada por capas (routes/controllers/services/models/views).
 - `POST /academico/clases/:classId/categorias/:categoryId`
 - `POST /academico/clases/:classId/categorias/:categoryId/eliminar`
 
-## Instalacion local
+## Instalación local
 
 1) Instalar dependencias
 
@@ -158,7 +158,7 @@ npm run seed
 npm run css:build
 ```
 
-5) Levantar aplicacion
+5) Levantar aplicación
 
 ```bash
 npm run dev
@@ -171,15 +171,15 @@ Disponible por defecto en `http://localhost:3000`.
 - `npm run dev`: servidor con nodemon
 - `npm start`: servidor en modo normal
 - `npm run seed`: reinicia DB con datos de ejemplo
-- `npm test`: suite de integracion HTTP para auth, permisos, comunicados, incidencias y `Reg. Alumnos`
-- `npm run test:integration`: alias explicito de la suite de integracion
+- `npm test`: suite de integración HTTP para auth, permisos, comunicados, incidencias y `Reg. Alumnos`
+- `npm run test:integration`: alias explícito de la suite de integración
 - `npm run smoke:postgres`: smoke amplio contra Postgres con datos demo
 - `npm run css:build`: compila Tailwind
 - `npm run css:watch`: compila Tailwind en watch
 
 ## Tests automatizados
 
-La base automatizada actual usa `node:test` y levanta la aplicacion real contra la base configurada en `.env`.
+La base automatizada actual usa `node:test` y levanta la aplicación real contra la base configurada en `.env`.
 
 - `npm test`
   - valida login y proteccion de rutas privadas
@@ -189,7 +189,7 @@ La base automatizada actual usa `node:test` y levanta la aplicacion real contra 
   - recorre happy path basico de `Reg. Alumnos`
 - `npm run smoke:postgres`
   - ejecuta un recorrido mas grande entre modulos
-  - es util como comprobacion manual amplia, pero depende mas del seed/demo disponible
+  - es útil como comprobación manual amplia, pero depende más del seed/demo disponible
 
 En este entorno la suite de `node:test` se ejecuta con `--test-isolation=none` para evitar problemas de `spawn EPERM`.
 
@@ -200,7 +200,7 @@ Se ejecutan directamente con `node`:
 - `node src/database/grant-admin-academic.js`
   - asigna al admin todas las combinaciones grupo x asignatura (si no existen)
 - `node src/database/check-admin-academic.js`
-  - muestra por consola la carga academica actual del admin
+  - muestra por consola la carga académica actual del admin
 - `node src/database/make-admin-courses-distinct.js`
   - deja asignaturas diferenciadas por curso para probar el selector del workspace
 
@@ -217,7 +217,7 @@ Obligatorias:
 - `DATABASE_URL`
 - `DATABASE_DIRECT_URL`
 
-Opcionales de base de datos/sesion:
+Opcionales de base de datos/sesión:
 
 - `DATABASE_POOL_MAX`
 - `SESSION_DATABASE_URL`
@@ -225,7 +225,7 @@ Opcionales de base de datos/sesion:
 - `SESSION_TABLE`
 - `DATABASE_SSL`
 
-Opcionales de documentacion/operativa:
+Opcionales de documentación/operativa:
 
 - `SUPABASE_PROJECT_REF`
 
@@ -236,13 +236,13 @@ Realtime (Pusher, recomendado en Vercel):
 - `PUSHER_SECRET`
 - `PUSHER_CLUSTER`
 
-Si no se configuran las variables de Pusher, la mensajeria sigue funcionando pero sin eventos realtime.
+Si no se configuran las variables de Pusher, la mensajería sigue funcionando pero sin eventos realtime.
 
 ## Despliegue en Vercel (resumen)
 
 - Configura en Vercel las mismas variables de entorno de `.env.example`.
-- Para realtime, asegurate de definir `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`.
-- Tras cambiar variables, fuerza un nuevo deploy para aplicar configuracion.
+- Para realtime, asegúrate de definir `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`.
+- Tras cambiar variables, fuerza un nuevo deploy para aplicar configuración.
 
 ## Credenciales de demo
 
@@ -271,45 +271,45 @@ El esquema incluye, entre otras, estas tablas:
 ## Seguridad y control de acceso
 
 - Passwords hasheadas con `bcrypt`
-- Rutas privadas protegidas por sesion
+- Rutas privadas protegidas por sesión
 - Restricciones por rol (`admin` / `profesor` / `secretaria`)
-- Validacion server-side en formularios
-- Control de acceso en conversaciones de mensajeria
-- Rehidratacion de usuario de sesion contra DB para evitar sesiones obsoletas tras reseed
+- Validación server-side en formularios
+- Control de acceso en conversaciones de mensajería
+- Rehidratación de usuario de sesión contra DB para evitar sesiones obsoletas tras reseed
 
-## Academico: documentacion y estado
+## Académico: documentación y estado
 
-- Documento funcional/tecnico: `docs/modulos/academico/ACADEMICO_REDISENO.md`
+- Documento funcional/técnico: `docs/modulos/academico/ACADEMICO_REDISENO.md`
 - Implementado actualmente:
-  - panel academico global y workspace clase/materia
+  - panel académico global y workspace clase/materia
   - resumen de clase
   - alumnado (listado)
   - actividades evaluables
   - calificaciones
-  - modelo de evaluacion
+  - modelo de evaluación
   - asistencia integrada
 - Pendiente en roadmap:
   - informes de clase
   - ficha individual de alumno
-  - mejoras adicionales de reporting/exportacion
+  - mejoras adicionales de reporting/exportación
 
-## Planificacion TFG (configuracion academica)
+## Planificación TFG (configuración académica)
 
-- Roadmap tecnico por sprints: `docs/config-academica/CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md`
-- Version corta para presentacion: `docs/config-academica/CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md`
-- Checklist operativo de ejecucion: `docs/config-academica/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
+- Roadmap técnico por sprints: `docs/config-academica/CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md`
+- Versión corta para presentación: `docs/config-academica/CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md`
+- Checklist operativo de ejecución: `docs/config-academica/CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md`
 
 ## Notas importantes
 
 - `npm run seed` borra y recrea datos de demo.
-- Este proyecto esta preparado para entorno local o red interna educativa.
-- Documentacion tecnica de mensajeria realtime: `docs/modulos/mensajeria/mensajeria-realtime-vercel-pusher.md`.
+- Este proyecto está preparado para entorno local o red interna educativa.
+- Documentación técnica de mensajería realtime: `docs/modulos/mensajeria/mensajeria-realtime-vercel-pusher.md`.
 
 ## Trabajo en varios equipos (recomendado)
 
 Usa Git con remoto privado (GitHub/GitLab/Bitbucket).
 
-`.gitignore` recomendado minimo:
+`.gitignore` recomendado mínimo:
 
 ```gitignore
 node_modules/

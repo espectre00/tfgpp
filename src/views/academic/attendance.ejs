@@ -31,7 +31,7 @@
           <h3><%= attendance.totals.lateCount %></h3>
         </div>
       </div>
-      <p class="academic-metric-copy">Entradas tardias detectadas en el grupo.</p>
+      <p class="academic-metric-copy">Entradas tardías detectadas en el grupo.</p>
     </article>
   </section>
 
@@ -42,8 +42,8 @@
         <h3>Historial de sesiones</h3>
       </div>
       <div class="academic-hero-actions">
-        <span class="academic-summary-chip"><%= attendanceSessions.length %> sesion<%= attendanceSessions.length === 1 ? '' : 'es' %></span>
-        <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/asistencia/nueva">Nueva sesion</a>
+        <span class="academic-summary-chip"><%= attendanceSessions.length %> sesión<%= attendanceSessions.length === 1 ? '' : 'es' %></span>
+        <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/asistencia/nueva">Nueva sesión</a>
       </div>
     </div>
     <% if (attendanceSessions.length) { %>
@@ -77,7 +77,7 @@
       <div class="academic-empty-state-card academic-empty-state-inline">
         <div class="academic-empty-icon"><span class="material-symbols-outlined">event_busy</span></div>
         <h3>No hay sesiones de asistencia registradas</h3>
-        <p>Crea la primera sesion para empezar a pasar lista en esta asignatura.</p>
+        <p>Crea la primera sesión para empezar a pasar lista en esta asignatura.</p>
       </div>
     <% } %>
   </section>

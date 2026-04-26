@@ -23,7 +23,7 @@ function mapDbErrorToField(error) {
   }
 
   if (message.includes('academic_stages_academic_year_id_code_key')) {
-    return { field: 'code', message: 'Ya existe una etapa con ese codigo en el curso seleccionado.' };
+    return { field: 'code', message: 'Ya existe una etapa con ese código en el curso seleccionado.' };
   }
 
   if (message.includes('academic_stages_academic_year_id_name_key')) {
@@ -31,7 +31,7 @@ function mapDbErrorToField(error) {
   }
 
   if (message.includes('academic_levels_academic_year_id_code_key')) {
-    return { field: 'code', message: 'Ya existe un nivel con ese codigo en el curso seleccionado.' };
+    return { field: 'code', message: 'Ya existe un nivel con ese código en el curso seleccionado.' };
   }
 
   if (message.includes('academic_levels_stage_id_name_key')) {
@@ -43,7 +43,7 @@ function mapDbErrorToField(error) {
   }
 
   if (message.includes('academic_catalog_subjects_code_key')) {
-    return { field: 'code', message: 'Ya existe una asignatura con ese codigo.' };
+    return { field: 'code', message: 'Ya existe una asignatura con ese código.' };
   }
 
   if (message.includes('academic_catalog_subjects_name_key')) {
@@ -51,30 +51,30 @@ function mapDbErrorToField(error) {
   }
 
   if (message.includes('academic_subject_offerings_academic_year_id_level_id_subject_i_key')) {
-    return { field: 'subjectId', message: 'Esa asignatura ya esta ofertada para el nivel en este curso.' };
+    return { field: 'subjectId', message: 'Esa asignatura ya está ofertada para el nivel en este curso.' };
   }
 
   if (message.includes('academic_group_subjects_academic_year_id_group_id_subject_id_key')) {
-    return { field: 'subjectId', message: 'Esa asignatura ya esta registrada para el grupo en este curso.' };
+    return { field: 'subjectId', message: 'Esa asignatura ya está registrada para el grupo en este curso.' };
   }
 
   if (
     message.includes('academic_teacher_assignments_academic_year_id_group_subject_id_key') ||
     message.includes('academic_teacher_assignments_academic_year_id_group_subject_key')
   ) {
-    return { field: 'teacherId', message: 'Ese docente ya esta asignado a la combinacion grupo-asignatura.' };
+    return { field: 'teacherId', message: 'Ese docente ya está asignado a la combinación grupo-asignatura.' };
   }
 
   if (message.includes('idx_academic_teacher_assignments_main_unique')) {
-    return { field: 'assignmentRole', message: 'Esa combinacion grupo-asignatura ya tiene docente principal.' };
+    return { field: 'assignmentRole', message: 'Esa combinación grupo-asignatura ya tiene docente principal.' };
   }
 
   if (message.includes('idx_academic_group_tutorships_active_unique')) {
-    return { field: 'groupId', message: 'Ese grupo ya tiene una tutoria activa en este curso.' };
+    return { field: 'groupId', message: 'Ese grupo ya tiene una tutoría activa en este curso.' };
   }
 
   if (message.includes('idx_academic_student_enrollments_active_unique')) {
-    return { field: 'studentId', message: 'El alumno ya tiene una matricula activa en este curso.' };
+    return { field: 'studentId', message: 'El alumno ya tiene una matrícula activa en este curso.' };
   }
 
   if (message.includes('academic_time_slots_academic_year_id_label_key')) {
@@ -93,21 +93,21 @@ function mapDbErrorToField(error) {
   }
 
   if (message.includes('academic_classrooms_code_key')) {
-    return { field: 'code', message: 'Ya existe un aula con ese codigo.' };
+    return { field: 'code', message: 'Ya existe un aula con ese código.' };
   }
 
   if (
     message.includes('academic_timetable_sessions_academic_year_id_group_subject_id_day_') ||
     message.includes('academic_timetable_sessions_academic_year_id_group_subject_id_day_of_week_time_slot_id_key')
   ) {
-    return { field: 'groupSubjectId', message: 'Ese grupo-asignatura ya tiene sesion en ese dia y franja.' };
+    return { field: 'groupSubjectId', message: 'Ese grupo-asignatura ya tiene sesión en ese día y franja.' };
   }
 
   if (
     message.includes('academic_timetable_sessions_academic_year_id_teacher_assignm') ||
     message.includes('academic_timetable_sessions_academic_year_id_teacher_assignment_id_day_of_week_time_slot_id_key')
   ) {
-    return { field: 'teacherAssignmentId', message: 'Ese docente ya tiene una sesion en ese dia y franja.' };
+    return { field: 'teacherAssignmentId', message: 'Ese docente ya tiene una sesión en ese día y franja.' };
   }
 
   return null;
@@ -189,7 +189,7 @@ async function renderStructurePage(
     : null;
 
   return res.status(statusCode).render('academic-config/structure-index', {
-    pageTitle: 'Configuracion academica - Estructura',
+    pageTitle: 'Configuración académica - Estructura',
     ...structureData,
     activeStructureSection,
     editingStageId: editingStage ? Number(editingStage.id) : null,
@@ -247,7 +247,7 @@ async function renderSubjectsPage(
     : null;
 
   return res.status(statusCode).render('academic-config/subjects-index', {
-    pageTitle: 'Configuracion academica - Asignaturas',
+    pageTitle: 'Configuración académica - Asignaturas',
     ...pageData,
     activeSubjectsSection,
     editingSubjectId: editingSubject ? Number(editingSubject.id) : null,
@@ -292,7 +292,7 @@ async function renderTeachingPage(
     : null;
 
   return res.status(statusCode).render('academic-config/teaching-index', {
-    pageTitle: 'Configuracion academica - Docencia',
+    pageTitle: 'Configuración académica - Docencia',
     ...pageData,
     activeTeachingSection,
     editingGroupSubjectId: editingGroupSubject ? Number(editingGroupSubject.id) : null,
@@ -385,7 +385,7 @@ async function renderTimetablePage(
     : null;
 
   return res.status(statusCode).render('academic-config/timetable-index', {
-    pageTitle: 'Configuracion academica - Horarios',
+    pageTitle: 'Configuración académica - Horarios',
     ...pageData,
     activeTimetableSection,
     editingTimeSlotId: editingTimeSlot ? Number(editingTimeSlot.id) : null,
@@ -431,7 +431,7 @@ async function renderCoursesPage(
     : null;
 
   return res.status(statusCode).render('academic-config/years-index', {
-    pageTitle: 'Configuracion academica - Curso escolar',
+    pageTitle: 'Configuración académica - Curso escolar',
       ...pageData,
       editingCourseId: editingCourse ? Number(editingCourse.id) : null,
       courseValues: courseValues || academicConfigService.getCourseFormValues(editingCourse || {}),
@@ -463,7 +463,7 @@ async function showConfigHome(req, res, next) {
     await setAcademicConfigFlow(res, 'home', pageData.selectedCourse);
 
     return res.render('academic-config/home-index', {
-      pageTitle: 'Configuracion academica',
+      pageTitle: 'Configuración académica',
       ...pageData,
     });
   } catch (error) {
@@ -1024,7 +1024,7 @@ async function createGroup(req, res, next) {
     if (inheritedCount > 0) {
       req.flash(
         'success',
-        `Grupo creado correctamente. Se heredaron ${inheritedCount} combinaciones grupo-asignatura desde la oferta por nivel.`
+        `Grupo creado correctamente. Se heredaron ${inheritedCount} combinaciónes grupo-asignatura desde la oferta por nivel.`
       );
     } else {
       req.flash('success', 'Grupo creado correctamente.');
@@ -1359,7 +1359,7 @@ async function deleteSubject(req, res, next) {
     }
 
     if (String(error.message || '').includes('FOREIGN KEY')) {
-      req.flash('error', 'No puedes eliminar una asignatura que ya esta usada en oferta anual o docencia.');
+      req.flash('error', 'No puedes eliminar una asignatura que ya está usada en oferta anual o docencia.');
       return res.redirect(buildSubjectsSectionUrl(req.query.courseId || req.body.academicYearId, activeSubjectsSection));
     }
 
@@ -1397,7 +1397,7 @@ async function createSubjectOffering(req, res, next) {
     if (propagatedCount > 0) {
       req.flash(
         'success',
-        `Oferta de asignatura registrada correctamente. Se crearon ${propagatedCount} combinaciones grupo-asignatura automaticamente.`
+        `Oferta de asignatura registrada correctamente. Se crearon ${propagatedCount} combinaciónes grupo-asignatura automaticamente.`
       );
     } else {
       req.flash('success', 'Oferta de asignatura registrada correctamente.');
@@ -1535,7 +1535,7 @@ async function deleteSubjectOffering(req, res, next) {
 
     const data = matchedData(req, { locations: ['body', 'params'] });
     await academicConfigService.deleteSubjectOffering(data.offeringId, data.academicYearId);
-    req.flash('success', 'Oferta eliminada correctamente. Las combinaciones ya propagadas a grupos no se han modificado.');
+    req.flash('success', 'Oferta eliminada correctamente. Las combinaciónes ya propagadas a grupos no se han modificado.');
     return res.redirect(buildSubjectsSectionUrl(selectedCourseId, activeSubjectsSection));
   } catch (error) {
     if (isValidationError(error)) {
@@ -1577,7 +1577,7 @@ async function createGroupSubject(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: values,
@@ -1600,7 +1600,7 @@ async function createGroupSubject(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1618,7 +1618,7 @@ async function createGroupSubject(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1718,7 +1718,7 @@ async function deleteGroupSubject(req, res, next) {
     const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
 
     if (!validation.isEmpty()) {
-      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la combinacion grupo-asignatura.');
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la combinación grupo-asignatura.');
       return res.redirect(buildTeachingSectionUrl(selectedCourseId, activeTeachingSection));
     }
 
@@ -1748,7 +1748,7 @@ async function createTeacherAssignment(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1771,7 +1771,7 @@ async function createTeacherAssignment(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1789,7 +1789,7 @@ async function createTeacherAssignment(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1919,7 +1919,7 @@ async function createTutorship(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1942,7 +1942,7 @@ async function createTutorship(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -1960,7 +1960,7 @@ async function createTutorship(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/teaching-index', {
-        pageTitle: 'Configuracion academica - Docencia',
+        pageTitle: 'Configuración académica - Docencia',
         ...pageData,
         activeTeachingSection,
         groupSubjectValues: academicConfigService.getGroupSubjectFormValues(req.body),
@@ -2060,7 +2060,7 @@ async function deleteTutorship(req, res, next) {
     const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
 
     if (!validation.isEmpty()) {
-      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la tutoria.');
+      req.flash('error', Object.values(getFieldErrors(req))[0]?.msg || 'No se pudo eliminar la tutoría.');
       return res.redirect(buildTeachingSectionUrl(selectedCourseId, activeTeachingSection));
     }
 
@@ -2085,7 +2085,7 @@ async function showEnrollments(req, res, next) {
     await setAcademicConfigFlow(res, 'enrollments', pageData.selectedCourse);
 
     return res.render('academic-config/enrollments-index', {
-      pageTitle: 'Configuracion academica - Matriculas',
+      pageTitle: 'Configuración académica - Matrículas',
       ...pageData,
       enrollmentValues: academicConfigService.getEnrollmentFormValues({ academicYearId: selectedCourseId || '' }),
       enrollmentErrors: {},
@@ -2105,7 +2105,7 @@ async function createEnrollment(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/enrollments-index', {
-        pageTitle: 'Configuracion academica - Matriculas',
+        pageTitle: 'Configuración académica - Matrículas',
         ...pageData,
         enrollmentValues: values,
         enrollmentErrors: getFieldErrors(req),
@@ -2114,7 +2114,7 @@ async function createEnrollment(req, res, next) {
 
     const data = matchedData(req, { locations: ['body'] });
     await academicConfigService.createEnrollment(data);
-    req.flash('success', 'Matricula registrada correctamente.');
+    req.flash('success', 'Matrícula registrada correctamente.');
     return res.redirect(`/admin/config-academica/matriculas?courseId=${data.academicYearId}`);
   } catch (error) {
     const selectedCourseId = parseId(req.body.academicYearId || req.query.courseId);
@@ -2123,7 +2123,7 @@ async function createEnrollment(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/enrollments-index', {
-        pageTitle: 'Configuracion academica - Matriculas',
+        pageTitle: 'Configuración académica - Matrículas',
         ...pageData,
         enrollmentValues: academicConfigService.getEnrollmentFormValues(req.body),
         enrollmentErrors: {
@@ -2136,7 +2136,7 @@ async function createEnrollment(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/enrollments-index', {
-        pageTitle: 'Configuracion academica - Matriculas',
+        pageTitle: 'Configuración académica - Matrículas',
         ...pageData,
         enrollmentValues: academicConfigService.getEnrollmentFormValues(req.body),
         enrollmentErrors: {
@@ -2184,7 +2184,7 @@ async function createTimeSlot(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: values,
@@ -2207,7 +2207,7 @@ async function createTimeSlot(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2225,7 +2225,7 @@ async function createTimeSlot(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2343,7 +2343,7 @@ async function deleteTimeSlot(req, res, next) {
     }
 
     if (String(error.message || '').includes('FOREIGN KEY')) {
-      req.flash('error', 'No puedes eliminar una franja que ya esta usada en sesiones de horario.');
+      req.flash('error', 'No puedes eliminar una franja que ya está usada en sesiones de horario.');
       return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
     }
 
@@ -2363,7 +2363,7 @@ async function createClassroom(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2386,7 +2386,7 @@ async function createClassroom(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2404,7 +2404,7 @@ async function createClassroom(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2522,7 +2522,7 @@ async function deleteClassroom(req, res, next) {
     }
 
     if (String(error.message || '').includes('FOREIGN KEY')) {
-      req.flash('error', 'No puedes eliminar un aula que ya esta usada en sesiones de horario.');
+      req.flash('error', 'No puedes eliminar un aula que ya está usada en sesiones de horario.');
       return res.redirect(buildTimetableSectionUrl(req.body.academicYearId || req.query.courseId, activeTimetableSection));
     }
 
@@ -2542,7 +2542,7 @@ async function createTimetableSession(req, res, next) {
 
     if (!validation.isEmpty()) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2567,7 +2567,7 @@ async function createTimetableSession(req, res, next) {
 
     if (isValidationError(error)) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2589,7 +2589,7 @@ async function createTimetableSession(req, res, next) {
 
     if (dbConflict) {
       return res.status(422).render('academic-config/timetable-index', {
-        pageTitle: 'Configuracion academica - Horarios',
+        pageTitle: 'Configuración académica - Horarios',
         ...pageData,
         activeTimetableSection,
         timeSlotValues: academicConfigService.getTimeSlotFormValues(req.body),
@@ -2638,7 +2638,7 @@ async function autogenerateTimetableGroup(req, res, next) {
     if (result.generatedCount > 0) {
       req.flash(
         'success',
-        `Autogenerado completado para ${result.groupName}: ${result.generatedCount} sesion(es) lectiva(s) creada(s).`
+        `Autogenerado completado para ${result.groupName}: ${result.generatedCount} sesión(es) lectiva(s) creada(s).`
       );
     }
 
@@ -2762,11 +2762,11 @@ async function deleteTimetableGridCell(req, res, next) {
         return res.status(422).json({
           ok: false,
           fieldErrors,
-          error: Object.values(fieldErrors)[0]?.msg || 'No se pudo eliminar la sesion.',
+          error: Object.values(fieldErrors)[0]?.msg || 'No se pudo eliminar la sesión.',
         });
       }
 
-      req.flash('error', Object.values(fieldErrors)[0]?.msg || 'No se pudo eliminar la sesion.');
+      req.flash('error', Object.values(fieldErrors)[0]?.msg || 'No se pudo eliminar la sesión.');
       return res.redirect(fallbackUrl);
     }
 
@@ -2777,11 +2777,11 @@ async function deleteTimetableGridCell(req, res, next) {
       return res.json({
         ok: true,
         deleted: result.deleted,
-        message: result.deleted ? 'Sesion eliminada correctamente.' : 'No habia sesion registrada en esa celda.',
+        message: result.deleted ? 'Sesion eliminada correctamente.' : 'No habia sesión registrada en esa celda.',
       });
     }
 
-    req.flash('success', result.deleted ? 'Sesion eliminada correctamente.' : 'No habia sesion registrada en esa celda.');
+    req.flash('success', result.deleted ? 'Sesion eliminada correctamente.' : 'No habia sesión registrada en esa celda.');
     return res.redirect(buildTimetableSectionUrl(data.academicYearId, 'sessions', `groupId=${data.groupId}`));
   } catch (error) {
     if (isValidationError(error)) {
@@ -2817,7 +2817,7 @@ async function recalculateConflicts(req, res, next) {
     const result = await academicConfigService.detectPlanningConflictsForYear(Number(data.academicYearId), req.session.user.id);
     req.flash(
       'success',
-      `Validacion completada: ${result.createdCount} conflicto(s) abierto(s) detectado(s) en ${result.processedSessions} sesion(es).`
+      `Validación completada: ${result.createdCount} conflicto(s) abierto(s) detectado(s) en ${result.processedSessions} sesión(es).`
     );
     return res.redirect(`/admin/config-academica/conflictos?courseId=${data.academicYearId}`);
   } catch (error) {
@@ -2840,7 +2840,7 @@ async function showConflicts(req, res, next) {
     await setAcademicConfigFlow(res, 'conflicts', pageData.selectedCourse);
 
     return res.render('academic-config/conflicts-index', {
-      pageTitle: 'Configuracion academica - Conflictos',
+      pageTitle: 'Configuración académica - Conflictos',
       ...pageData,
     });
   } catch (error) {
@@ -2880,7 +2880,7 @@ async function showChecklist(req, res, next) {
     await setAcademicConfigFlow(res, 'checklist', pageData.selectedCourse);
 
     return res.render('academic-config/checklist-index', {
-      pageTitle: 'Configuracion academica - Checklist final',
+      pageTitle: 'Configuración académica - Checklist final',
       ...pageData,
     });
   } catch (error) {
@@ -3000,7 +3000,7 @@ async function showAudit(req, res, next) {
     await setAcademicConfigFlow(res, 'checklist', pageData.selectedCourse);
 
     return res.render('academic-config/audit-index', {
-      pageTitle: 'Configuracion academica - Auditoria',
+      pageTitle: 'Configuración académica - Auditoría',
       ...pageData,
     });
   } catch (error) {

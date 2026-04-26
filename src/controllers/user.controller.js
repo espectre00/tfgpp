@@ -204,7 +204,7 @@ async function updateUser(req, res, next) {
       if (user) {
         return renderUserEdit(res, user, userService.getUserFormValues(req.body), {
           role: {
-            msg: 'La base de datos no admite todavia el rol seleccionado. Aplica la migracion de roles y vuelve a intentarlo.',
+            msg: 'La base de datos no admite todavía el rol seleccionado. Aplica la migración de roles y vuelve a intentarlo.',
           },
         });
       }
@@ -285,7 +285,7 @@ async function updateOwnProfilePhoto(req, res, next) {
     const backPath = req.profilePhotoBackPath || '/dashboard';
 
     if (!req.session.user || !req.session.user.id) {
-      req.flash('error', 'Debes iniciar sesion para actualizar la foto de perfil.');
+      req.flash('error', 'Debes iniciar sesión para actualizar la foto de perfil.');
       return res.redirect('/login');
     }
 
@@ -298,7 +298,7 @@ async function updateOwnProfilePhoto(req, res, next) {
 
     if (!currentUser || !currentUser.is_active) {
       req.session.user = null;
-      req.flash('error', 'No se pudo actualizar la foto de perfil. Inicia sesion de nuevo.');
+      req.flash('error', 'No se pudo actualizar la foto de perfil. Inicia sesión de nuevo.');
       return res.redirect('/login');
     }
 

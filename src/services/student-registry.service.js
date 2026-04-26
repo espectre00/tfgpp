@@ -223,7 +223,7 @@ async function archiveStudent(studentId, academicYearId, archivedByUserId = null
   }
 
   if (activeEnrollment) {
-    throw createValidationError('studentId', 'No puedes archivar una ficha con matricula activa');
+    throw createValidationError('studentId', 'No puedes archivar una ficha con matrícula activa');
   }
 
   if (!['withdrawn', 'moved'].includes(String(enrollment.enrollment_status || '').trim())) {

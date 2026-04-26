@@ -60,10 +60,10 @@ test('rechaza una incidencia invalida con estado 422 y no inserta datos', async 
   assert.equal(response.status, 422);
 
   const html = await response.text();
-  assert.match(html, /El titulo debe tener entre 5 y 120 caracteres\./);
-  assert.match(html, /La descripcion debe tener entre 10 y 2000 caracteres\./);
-  assert.match(html, /Debes indicar el aula o ubicacion\./);
-  assert.match(html, /La prioridad seleccionada no es valida\./);
+  assert.match(html, /El título debe tener entre 5 y 120 caracteres\./);
+  assert.match(html, /La descripción debe tener entre 10 y 2000 caracteres\./);
+  assert.match(html, /Debes indicar el aula o ubicación\./);
+  assert.match(html, /La prioridad seleccionada no es válida\./);
 
   const afterCountResult = await pool.query('SELECT COUNT(*)::int AS total FROM incidents');
   assert.equal(afterCountResult.rows[0].total, beforeCountResult.rows[0].total);
@@ -93,7 +93,7 @@ test('rechaza un alta invalida de reg. alumnos con estado 422 y no inserta estud
   const html = await response.text();
   assert.match(html, /Debes indicar el nombre del alumno\./);
   assert.match(html, /Debes indicar los apellidos del alumno\./);
-  assert.match(html, /La fecha de nacimiento no es valida\./);
+  assert.match(html, /La fecha de nacimiento no es válida\./);
   assert.match(html, /Debes seleccionar un curso escolar\./);
   assert.match(html, /Debes seleccionar una clase o grupo\./);
 

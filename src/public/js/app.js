@@ -70,6 +70,134 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const topbarNotificationsRoot = document.querySelector('[data-topbar-notifications]');
+  const topbarNotificationsToggle = document.querySelector('[data-topbar-notifications-toggle]');
+  const topbarNotificationsPanel = document.querySelector('[data-topbar-notifications-panel]');
+  let topbarNotificationsBadge = document.querySelector('[data-topbar-notifications-badge]');
+
+  const createTopbarNotificationsBadge = () => {
+    if (!topbarNotificationsToggle) {
+      return null;
+    }
+
+    const badge = document.createElement('span');
+    badge.className = 'dashboard-topbar-notification-badge';
+    badge.dataset.topbarNotificationsBadge = '';
+    topbarNotificationsToggle.appendChild(badge);
+    return badge;
+  };
+
+  const updateTopbarNotificationsBadge = (messageCountValue) => {
+    if (!topbarNotificationsToggle) {
+      return;
+    }
+
+    const baseCount = Number.parseInt(String(topbarNotificationsToggle.dataset.topbarNotificationsBaseCount || '0'), 10) || 0;
+    const parsedMessageCount = Number.parseInt(String(messageCountValue || ''), 10);
+    const nextMessageCount = Number.isInteger(parsedMessageCount) && parsedMessageCount > 0 ? parsedMessageCount : 0;
+    const nextCount = baseCount + nextMessageCount;
+
+    if (nextCount <= 0) {
+      if (topbarNotificationsBadge && topbarNotificationsBadge.parentElement) {
+        topbarNotificationsBadge.remove();
+      }
+      topbarNotificationsBadge = null;
+      return;
+    }
+
+    if (!topbarNotificationsBadge) {
+      topbarNotificationsBadge = createTopbarNotificationsBadge();
+    }
+
+    if (!topbarNotificationsBadge) {
+      return;
+    }
+
+    topbarNotificationsBadge.textContent = nextCount > 99 ? '99+' : String(nextCount);
+  };
+
+  if (topbarNotificationsRoot && topbarNotificationsToggle && topbarNotificationsPanel) {
+    const topbarNotificationsReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let topbarNotificationsCloseTimer = null;
+
+    const clearTopbarNotificationsCloseTimer = () => {
+      if (topbarNotificationsCloseTimer) {
+        window.clearTimeout(topbarNotificationsCloseTimer);
+        topbarNotificationsCloseTimer = null;
+      }
+    };
+
+    const finishTopbarNotificationsClose = () => {
+      clearTopbarNotificationsCloseTimer();
+      topbarNotificationsPanel.hidden = true;
+      topbarNotificationsPanel.classList.remove('is-open', 'is-closing');
+      topbarNotificationsToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    const openTopbarNotifications = () => {
+      clearTopbarNotificationsCloseTimer();
+      topbarNotificationsPanel.hidden = false;
+      topbarNotificationsPanel.classList.remove('is-closing');
+      topbarNotificationsToggle.setAttribute('aria-expanded', 'true');
+
+      if (topbarNotificationsReducedMotion) {
+        topbarNotificationsPanel.classList.add('is-open');
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        topbarNotificationsPanel.classList.add('is-open');
+      });
+    };
+
+    const closeTopbarNotifications = () => {
+      if (topbarNotificationsPanel.hidden) {
+        return;
+      }
+
+      if (topbarNotificationsReducedMotion) {
+        finishTopbarNotificationsClose();
+        return;
+      }
+
+      topbarNotificationsPanel.classList.remove('is-open');
+      topbarNotificationsPanel.classList.add('is-closing');
+      topbarNotificationsToggle.setAttribute('aria-expanded', 'false');
+      clearTopbarNotificationsCloseTimer();
+      topbarNotificationsCloseTimer = window.setTimeout(finishTopbarNotificationsClose, 220);
+    };
+
+    topbarNotificationsToggle.addEventListener('click', () => {
+      if (topbarNotificationsPanel.hidden) {
+        openTopbarNotifications();
+        return;
+      }
+
+      closeTopbarNotifications();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (topbarNotificationsPanel.hidden) {
+        return;
+      }
+
+      if (topbarNotificationsRoot.contains(event.target)) {
+        return;
+      }
+
+      closeTopbarNotifications();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || topbarNotificationsPanel.hidden) {
+        return;
+      }
+
+      closeTopbarNotifications();
+      topbarNotificationsToggle.focus();
+    });
+  }
+
   const passwordToggleButtons = Array.from(document.querySelectorAll('[data-password-toggle]'));
 
   passwordToggleButtons.forEach((button) => {
@@ -1002,7 +1130,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const getConversationMetaLabel = (conversation) => {
     if (conversation.type === 'group') {
       const count = Number.isInteger(conversation.participantCount) ? conversation.participantCount : 0;
-      return `Grupo · ${count} miembros${conversation.isClosed ? ' · Cerrado' : ''}`;
+      return `Grupo | ${count} miembros${conversation.isClosed ? ' | Cerrado' : ''}`;
     }
 
     return 'Chat privado';
@@ -1031,6 +1159,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updateSidebarUnreadBadge = (countValue) => {
     if (!sidebarMessagesLink) {
+      updateTopbarNotificationsBadge(countValue);
       return;
     }
 
@@ -1042,6 +1171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarUnreadBadge.remove();
       }
       sidebarUnreadBadge = null;
+      updateTopbarNotificationsBadge(0);
       return;
     }
 
@@ -1054,6 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     sidebarUnreadBadge.textContent = nextCount > 99 ? '99+' : String(nextCount);
+    updateTopbarNotificationsBadge(nextCount);
   };
 
   const syncSidebarUnreadBadgeFromConversationList = () => {

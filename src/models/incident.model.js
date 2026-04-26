@@ -120,10 +120,10 @@ async function getIncidentStats() {
 
   return db.get(`
     SELECT
-      COUNT(*) AS total,
-      SUM(CASE WHEN status = 'abierta' THEN 1 ELSE 0 END) AS openCount,
-      SUM(CASE WHEN status = 'en_proceso' THEN 1 ELSE 0 END) AS inProgressCount,
-      SUM(CASE WHEN status = 'resuelta' THEN 1 ELSE 0 END) AS resolvedCount
+      COUNT(*) AS "total",
+      SUM(CASE WHEN status = 'abierta' THEN 1 ELSE 0 END) AS "openCount",
+      SUM(CASE WHEN status = 'en_proceso' THEN 1 ELSE 0 END) AS "inProgressCount",
+      SUM(CASE WHEN status = 'resuelta' THEN 1 ELSE 0 END) AS "resolvedCount"
     FROM incidents
   `);
 }

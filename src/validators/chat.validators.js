@@ -6,7 +6,7 @@ const createPrivateConversationValidator = [
     .notEmpty()
     .withMessage('Debes seleccionar un usuario.')
     .isInt({ gt: 0 })
-    .withMessage('Debes seleccionar un usuario valido.'),
+    .withMessage('Debes seleccionar un usuario válido.'),
 ];
 
 const createGroupConversationValidator = [
@@ -29,13 +29,13 @@ const createGroupConversationValidator = [
       return [value];
     })
     .custom((value) => Array.isArray(value))
-    .withMessage('Debes seleccionar participantes validos.')
+    .withMessage('Debes seleccionar participantes válidos.')
     .custom((value) => value.length >= 2)
     .withMessage('Debes seleccionar al menos dos usuarios para crear un grupo.'),
   body('memberIds.*')
     .trim()
     .isInt({ gt: 0 })
-    .withMessage('Los participantes seleccionados no son validos.'),
+    .withMessage('Los participantes seleccionados no son válidos.'),
 ];
 
 const updateGroupConversationValidator = [
@@ -61,13 +61,13 @@ const addGroupParticipantsValidator = [
       return [value];
     })
     .custom((value) => Array.isArray(value))
-    .withMessage('Debes seleccionar participantes validos.')
+    .withMessage('Debes seleccionar participantes válidos.')
     .custom((value) => value.length >= 1)
-    .withMessage('Debes seleccionar al menos un usuario para anadirlo al grupo.'),
+    .withMessage('Debes seleccionar al menos un usuario para añadirlo al grupo.'),
   body('memberIds.*')
     .trim()
     .isInt({ gt: 0 })
-    .withMessage('Los participantes seleccionados no son validos.'),
+    .withMessage('Los participantes seleccionados no son válidos.'),
 ];
 
 const removeGroupParticipantValidator = [
@@ -76,7 +76,7 @@ const removeGroupParticipantValidator = [
     .notEmpty()
     .withMessage('Debes indicar el participante que quieres quitar.')
     .isInt({ gt: 0 })
-    .withMessage('El participante seleccionado no es valido.'),
+    .withMessage('El participante seleccionado no es válido.'),
 ];
 
 const updateGroupAdminValidator = [
@@ -85,7 +85,7 @@ const updateGroupAdminValidator = [
     .notEmpty()
     .withMessage('Debes indicar el participante que quieres actualizar.')
     .isInt({ gt: 0 })
-    .withMessage('El participante seleccionado no es valido.'),
+    .withMessage('El participante seleccionado no es válido.'),
 ];
 
 const transferGroupOwnershipValidator = [
@@ -94,7 +94,7 @@ const transferGroupOwnershipValidator = [
     .notEmpty()
     .withMessage('Debes indicar la nueva persona propietaria del grupo.')
     .isInt({ gt: 0 })
-    .withMessage('La persona seleccionada no es valida.'),
+    .withMessage('La persona seleccionada no es válida.'),
 ];
 
 const sendMessageValidator = [
@@ -103,7 +103,7 @@ const sendMessageValidator = [
     .notEmpty()
     .withMessage('Debes escribir un mensaje antes de enviarlo.')
     .isLength({ min: 1, max: 2000 })
-    .withMessage('El mensaje debe tener un maximo de 2000 caracteres.'),
+    .withMessage('El mensaje debe tener un máximo de 2000 caracteres.'),
 ];
 
 module.exports = {

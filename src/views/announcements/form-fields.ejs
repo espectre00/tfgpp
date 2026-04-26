@@ -25,4 +25,17 @@
       <p class="field-error"><%= fieldErrors.content.msg %></p>
     <% } %>
   </div>
+
+  <% if (showNotifyEditToggle) { %>
+    <div class="form-group form-group-full">
+      <label class="announcements-toggle-switch" for="notifyEdit">
+        <input id="notifyEdit" type="checkbox" name="notifyEdit" value="1" <%= values.notifyEdit ? 'checked' : '' %> />
+        <span class="announcements-toggle-track" aria-hidden="true"><span class="announcements-toggle-thumb"></span></span>
+        <span class="announcements-toggle-copy">
+          <strong>Notificar sobre la edicion</strong>
+          <small>Si la activas, quienes ya lo habian leido volveran a verlo como actualizado.</small>
+        </span>
+      </label>
+    </div>
+  <% } %>
 </div>

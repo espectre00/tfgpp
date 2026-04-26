@@ -7,9 +7,9 @@
 <div class="users-form-page student-registry-edit-page">
   <section class="users-form-hero">
     <div>
-      <span class="dashboard-kicker">Edicion</span>
+      <span class="dashboard-kicker">Edición</span>
       <h2>Editar alumno</h2>
-      <p><%= isReadOnly ? 'Ficha archivada en modo solo lectura.' : 'Actualiza la ficha basica del alumno. Los movimientos academicos siguen gestionandose desde Reg. Alumnos.' %></p>
+      <p><%= isReadOnly ? 'Ficha archivada en modo solo lectura.' : 'Actualiza la ficha básica del alumno. Los movimientos académicos siguen gestionándose desde Reg. Alumnos.' %></p>
     </div>
 
     <div class="users-hero-actions">
@@ -24,7 +24,7 @@
     <article class="users-form-card">
       <div class="users-card-header">
         <div>
-          <span class="users-section-kicker">Ficha basica</span>
+          <span class="users-section-kicker">Ficha básica</span>
           <h3>Datos personales del alumno</h3>
         </div>
       </div>
@@ -34,7 +34,7 @@
           <div>
             <span class="users-section-kicker">Bloqueo</span>
             <h3>Ficha archivada en modo solo lectura</h3>
-            <p>La ruta de edicion sigue disponible para consulta, pero no admite cambios hasta que reactives la ficha desde la vista principal.</p>
+            <p>La ruta de edición sigue disponible para consulta, pero no admite cambios hasta que reactives la ficha desde la vista principal.</p>
           </div>
         </div>
       <% } %>
@@ -81,7 +81,7 @@
           </div>
 
           <div class="form-group">
-            <label for="studentContactPhone">Telefono contacto</label>
+              <label for="studentContactPhone">Teléfono contacto</label>
             <input id="studentContactPhone" name="contactPhone" type="text" value="<%= values.contactPhone %>" <%= isReadOnly ? 'disabled' : '' %> />
             <% if (fieldErrors.contactPhone) { %><p class="field-error"><%= fieldErrors.contactPhone.msg %></p><% } %>
           </div>
@@ -100,7 +100,7 @@
         </div>
 
         <div class="users-form-actions">
-          <a class="users-ghost-action" href="<%= studentShowPath %>">Cancelar</a>
+          <a class="users-ghost-action" href="<%= registryBackPath %>">Cancelar</a>
           <% if (!isReadOnly) { %>
             <button type="submit" class="users-secondary-action users-secondary-action-primary">
               <span class="material-symbols-outlined" aria-hidden="true">save</span>
@@ -132,7 +132,7 @@
               <dd><%= student.contact_email || '-' %></dd>
             </div>
             <div>
-              <dt>Telefono</dt>
+                <dt>Teléfono</dt>
               <dd><%= student.contact_phone || '-' %></dd>
             </div>
             <div>

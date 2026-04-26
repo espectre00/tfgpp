@@ -104,7 +104,14 @@
           <article class="announcements-row-card">
             <div class="announcements-row-main">
               <div class="announcements-row-topline">
-                <h4><%= announcement.title %></h4>
+                <div class="announcements-row-heading">
+                  <h4><%= announcement.title %></h4>
+                  <% if (announcement.isUnread && announcement.unreadLabel) { %>
+                    <span class="announcements-unread-chip announcements-unread-chip-<%= announcement.unreadLabel === 'Actualizado' ? 'updated' : 'new' %>">
+                      <%= announcement.unreadLabel %>
+                    </span>
+                  <% } %>
+                </div>
                 <span class="announcements-date-chip"><%= helpers.formatDate(announcement.created_at) %></span>
               </div>
               <p class="announcements-row-copy"><%= excerptText(announcement.content) %></p>

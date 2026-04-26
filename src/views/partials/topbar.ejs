@@ -1,6 +1,58 @@
 <%
   const headerTitle = pageTitle || 'Dashboard';
   const headerRole = currentUser ? helpers.getRoleShortLabel(currentUser.role) : '';
+  const notifications = topbarNotifications || {};
+  const recentAnnouncements = Array.isArray(notifications.recentAnnouncements) ? notifications.recentAnnouncements : [];
+  const relevantIncidents = Array.isArray(notifications.relevantIncidents) ? notifications.relevantIncidents : [];
+  const agendaItems = Array.isArray(notifications.agendaItems) ? notifications.agendaItems : [];
+  const pendingConversations = Array.isArray(notifications.pendingConversations) ? notifications.pendingConversations : [];
+  const attentionBaseCount = Number.parseInt(String(notifications.attentionBaseCount || 0), 10) || 0;
+  const unreadConversationsCount = Number.parseInt(String(notifications.unreadConversationsCount || 0), 10) || 0;
+  const totalAttentionCount = attentionBaseCount + unreadConversationsCount;
+
+  function getRelativeTime(value) {
+    if (!value) {
+      return 'Ahora mismo';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Ahora mismo';
+    }
+
+    const diffMinutes = Math.max(1, Math.round((Date.now() - date.getTime()) / 60000));
+
+    if (diffMinutes < 60) {
+      return diffMinutes === 1 ? 'Hace 1 min' : `Hace ${diffMinutes} min`;
+    }
+
+    const diffHours = Math.round(diffMinutes / 60);
+
+    if (diffHours < 24) {
+      return diffHours === 1 ? 'Hace 1 h' : `Hace ${diffHours} h`;
+    }
+
+    const diffDays = Math.round(diffHours / 24);
+
+    return diffDays === 1 ? 'Ayer' : `Hace ${diffDays} dias`;
+  }
+
+  function getCalendarLabel(item) {
+    if (!item) {
+      return 'Agenda';
+    }
+
+    if (item.eventType) {
+      return helpers.getCalendarEventTypeLabel(item.eventType);
+    }
+
+    if (item.category) {
+      return item.category;
+    }
+
+    return item.sourceLabel || 'Agenda';
+  }
 %>
 
 <header class="topbar dashboard-topbar">
@@ -13,9 +65,147 @@
 
     <div class="topbar-actions dashboard-topbar-actions">
       <div class="dashboard-topbar-icon-group">
-        <button type="button" class="dashboard-icon-button" title="Notificaciones">
-          <span class="material-symbols-outlined">notifications</span>
-        </button>
+        <div class="dashboard-notifications" data-topbar-notifications>
+          <button
+            type="button"
+            class="dashboard-icon-button dashboard-notifications-toggle"
+            title="Notificaciones"
+            aria-label="Abrir centro de notificaciones"
+            aria-expanded="false"
+            aria-controls="topbarNotificationsPanel"
+            data-topbar-notifications-toggle
+            data-topbar-notifications-base-count="<%= attentionBaseCount %>"
+          >
+            <span class="material-symbols-outlined">notifications</span>
+            <% if (totalAttentionCount > 0) { %>
+              <span class="dashboard-topbar-notification-badge" data-topbar-notifications-badge><%= totalAttentionCount > 99 ? '99+' : totalAttentionCount %></span>
+            <% } %>
+          </button>
+
+          <section
+            id="topbarNotificationsPanel"
+            class="dashboard-notifications-panel"
+            aria-label="Centro de notificaciones"
+            data-topbar-notifications-panel
+            hidden
+          >
+            <header class="dashboard-notifications-header">
+              <div>
+                <p class="dashboard-notifications-kicker">Centro de notificaciones</p>
+                <h2>Actividad reciente</h2>
+              </div>
+              <% if (totalAttentionCount > 0) { %>
+                <span class="dashboard-notifications-total"><%= totalAttentionCount > 99 ? '99+' : totalAttentionCount %> avisos</span>
+              <% } %>
+            </header>
+
+            <% if (!pendingConversations.length && !relevantIncidents.length && !agendaItems.length && !recentAnnouncements.length) { %>
+              <div class="dashboard-notifications-empty">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_off</span>
+                <p>No hay novedades por ahora.</p>
+              </div>
+            <% } else { %>
+              <% if (pendingConversations.length) { %>
+                <section class="dashboard-notifications-section">
+                  <div class="dashboard-notifications-section-head">
+                    <h3>Mensajes</h3>
+                    <a href="/mensajeria">Abrir</a>
+                  </div>
+                  <div class="dashboard-notifications-list">
+                    <% pendingConversations.forEach((conversation) => { %>
+                      <a class="dashboard-notification-item" href="/mensajeria/<%= conversation.id %>">
+                        <div class="dashboard-notification-item-icon tone-mail">
+                          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                        </div>
+                        <div class="dashboard-notification-item-copy">
+                          <strong><%= conversation.display_name || 'Conversacion' %></strong>
+                          <p>
+                            <% if (conversation.unread_count > 0) { %>
+                              <%= conversation.unread_count %> sin leer
+                            <% } else { %>
+                              Respuesta pendiente
+                            <% } %>
+                          </p>
+                        </div>
+                        <span class="dashboard-notification-item-meta"><%= getRelativeTime(conversation.last_message_created_at || conversation.last_message_at || conversation.created_at) %></span>
+                      </a>
+                    <% }) %>
+                  </div>
+                </section>
+              <% } %>
+
+              <% if (relevantIncidents.length) { %>
+                <section class="dashboard-notifications-section">
+                  <div class="dashboard-notifications-section-head">
+                    <h3>Incidencias</h3>
+                    <a href="/incidencias">Ver modulo</a>
+                  </div>
+                  <div class="dashboard-notifications-list">
+                    <% relevantIncidents.forEach((incident) => { %>
+                      <a class="dashboard-notification-item" href="/incidencias/<%= incident.id %>">
+                        <div class="dashboard-notification-item-icon tone-incident">
+                          <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+                        </div>
+                        <div class="dashboard-notification-item-copy">
+                          <strong><%= incident.title %></strong>
+                          <p><%= helpers.getPriorityLabel(incident.priority) %> | <%= helpers.getStatusLabel(incident.status) %></p>
+                        </div>
+                        <span class="dashboard-notification-item-meta"><%= getRelativeTime(incident.updated_at || incident.created_at) %></span>
+                      </a>
+                    <% }) %>
+                  </div>
+                </section>
+              <% } %>
+
+              <% if (agendaItems.length) { %>
+                <section class="dashboard-notifications-section">
+                  <div class="dashboard-notifications-section-head">
+                    <h3>Agenda</h3>
+                    <a href="/calendario/agenda">Abrir agenda</a>
+                  </div>
+                  <div class="dashboard-notifications-list">
+                    <% agendaItems.forEach((item) => { %>
+                      <a class="dashboard-notification-item" href="<%= item.url %>">
+                        <div class="dashboard-notification-item-icon tone-calendar">
+                          <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                        </div>
+                        <div class="dashboard-notification-item-copy">
+                          <strong><%= item.title %></strong>
+                          <p><%= item.startTime %><% if (item.endTime) { %> - <%= item.endTime %><% } %> | <%= getCalendarLabel(item) %></p>
+                        </div>
+                        <span class="dashboard-notification-item-meta"><%= item.isOngoing ? 'Ahora' : item.isUpcomingWindow ? 'Pronto' : 'Hoy' %></span>
+                      </a>
+                    <% }) %>
+                  </div>
+                </section>
+              <% } %>
+
+              <% if (recentAnnouncements.length) { %>
+                <section class="dashboard-notifications-section">
+                  <div class="dashboard-notifications-section-head">
+                    <h3>Comunicados</h3>
+                    <a href="/comunicados">Ver todos</a>
+                  </div>
+                  <div class="dashboard-notifications-list">
+                    <% recentAnnouncements.forEach((announcement) => { %>
+                      <a class="dashboard-notification-item" href="/comunicados/<%= announcement.id %>">
+                        <div class="dashboard-notification-item-icon tone-announcement">
+                          <span class="material-symbols-outlined" aria-hidden="true">campaign</span>
+                        </div>
+                        <div class="dashboard-notification-item-copy">
+                          <strong><%= announcement.title %></strong>
+                          <p><%= announcement.author_name %></p>
+                        </div>
+                        <span class="dashboard-notification-item-meta"><%= getRelativeTime(announcement.created_at) %></span>
+                      </a>
+                    <% }) %>
+                  </div>
+                </section>
+              <% } %>
+            <% } %>
+          </section>
+        </div>
+
         <button
           type="button"
           class="dashboard-icon-button"

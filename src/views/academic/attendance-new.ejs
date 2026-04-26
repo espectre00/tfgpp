@@ -6,7 +6,7 @@
     <article class="academic-surface-card academic-form-card">
       <div class="academic-card-header">
         <div>
-          <span class="academic-section-kicker">Nueva sesion</span>
+          <span class="academic-section-kicker">Nueva sesión</span>
           <h3>Pasar lista</h3>
         </div>
       </div>
@@ -15,7 +15,7 @@
           <%- include('./attendance-form-fields', { attendanceValues, attendanceErrors, attendanceStatusLabels }) %>
           <div class="academic-card-actions academic-card-actions-end">
             <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/asistencia">Cancelar</a>
-            <button type="submit" class="academic-primary-action">Guardar sesion</button>
+            <button type="submit" class="academic-primary-action">Guardar sesión</button>
           </div>
         </form>
       <% } else { %>
@@ -37,8 +37,8 @@
         </div>
         <dl class="academic-definition-list">
           <div><dt>Presente</dt><dd>El alumno asiste con normalidad.</dd></div>
-          <div><dt>Ausente</dt><dd>No asiste a la sesion y no consta justificacion.</dd></div>
-          <div><dt>Retraso</dt><dd>Asiste, pero entra tarde a la sesion.</dd></div>
+          <div><dt>Ausente</dt><dd>No asiste a la sesión y no consta justificación.</dd></div>
+          <div><dt>Retraso</dt><dd>Asiste, pero entra tarde a la sesión.</dd></div>
           <div><dt>Justificada</dt><dd>La ausencia consta como justificada.</dd></div>
         </dl>
       </article>

@@ -121,11 +121,11 @@ function buildParticipantRemovedSystemMessage(actorFullName, participantName) {
 }
 
 function buildParticipantPromotedToAdminSystemMessage(actorFullName, participantName) {
-  return `${actorFullName} dio permisos de administracion a ${participantName}.`;
+  return `${actorFullName} dio permisos de administración a ${participantName}.`;
 }
 
 function buildParticipantRemovedFromAdminSystemMessage(actorFullName, participantName) {
-  return `${actorFullName} quito los permisos de administracion a ${participantName}.`;
+  return `${actorFullName} quitó los permisos de administración a ${participantName}.`;
 }
 
 function buildGroupOwnershipTransferredSystemMessage(actorFullName, participantName) {
@@ -246,7 +246,7 @@ async function archiveConversationForUser(conversationId, currentUserId) {
   }
 
   if (conversation.archived_at) {
-    throw createValidationError('conversationId', 'La conversacion ya estaba archivada para ti.');
+    throw createValidationError('conversationId', 'La conversación ya estaba archivada para ti.');
   }
 
   await chatModel.archiveConversationForUser(conversationId, currentUserId);
@@ -261,7 +261,7 @@ async function unarchiveConversationForUser(conversationId, currentUserId) {
   }
 
   if (!conversation.archived_at) {
-    throw createValidationError('conversationId', 'La conversacion ya estaba activa para ti.');
+    throw createValidationError('conversationId', 'La conversación ya estaba activa para ti.');
   }
 
   await chatModel.unarchiveConversationForUser(conversationId, currentUserId);
@@ -292,7 +292,7 @@ async function getManageableGroupConversation(conversationId, currentUserId) {
   }
 
   if (conversation.archived_at) {
-    throw createValidationError('conversationId', 'La conversacion esta archivada para ti. Reactivala antes de gestionarla.');
+    throw createValidationError('conversationId', 'La conversación está archivada para ti. Reactívala antes de gestionarla.');
   }
 
   if (!canManageGroupConversation(conversation, currentUserId)) {
@@ -357,7 +357,7 @@ async function addGroupParticipants(conversationId, memberIds, currentUserId) {
   const normalizedIds = [...new Set((Array.isArray(memberIds) ? memberIds : [memberIds]).map(Number).filter(Number.isInteger))];
 
   if (!normalizedIds.length) {
-    throw createValidationError('memberIds', 'Debes seleccionar al menos un usuario para anadirlo al grupo.');
+    throw createValidationError('memberIds', 'Debes seleccionar al menos un usuario para añadirlo al grupo.');
   }
 
   const [participants, addableUsers] = await Promise.all([
@@ -374,7 +374,7 @@ async function addGroupParticipants(conversationId, memberIds, currentUserId) {
   }
 
   if (normalizedIds.some((memberId) => !addableIds.has(memberId))) {
-    throw createValidationError('memberIds', 'Los participantes seleccionados no son validos o no estan disponibles.');
+    throw createValidationError('memberIds', 'Los participantes seleccionados no son válidos o no están disponibles.');
   }
 
   await chatModel.addConversationParticipants(conversationId, normalizedIds);
@@ -402,7 +402,7 @@ async function removeGroupParticipant(conversationId, participantId, currentUser
   const numericParticipantId = Number(participantId);
 
   if (!Number.isInteger(numericParticipantId) || numericParticipantId <= 0) {
-    throw createValidationError('participantId', 'El participante seleccionado no es valido.');
+    throw createValidationError('participantId', 'El participante seleccionado no es válido.');
   }
 
   if (numericParticipantId === Number(conversation.created_by)) {
@@ -442,7 +442,7 @@ async function promoteGroupAdmin(conversationId, participantId, currentUserId) {
   const numericParticipantId = Number(participantId);
 
   if (!Number.isInteger(numericParticipantId) || numericParticipantId <= 0) {
-    throw createValidationError('participantId', 'El participante seleccionado no es valido.');
+    throw createValidationError('participantId', 'El participante seleccionado no es válido.');
   }
 
   const participants = await chatModel.listConversationParticipants(conversationId);
@@ -485,11 +485,11 @@ async function revokeGroupAdmin(conversationId, participantId, currentUserId) {
   const numericParticipantId = Number(participantId);
 
   if (!Number.isInteger(numericParticipantId) || numericParticipantId <= 0) {
-    throw createValidationError('participantId', 'El participante seleccionado no es valido.');
+    throw createValidationError('participantId', 'El participante seleccionado no es válido.');
   }
 
   if (numericParticipantId === Number(conversation.created_by)) {
-    throw createValidationError('participantId', 'No puedes quitar la administracion a la persona propietaria del grupo.');
+    throw createValidationError('participantId', 'No puedes quitar la administración a la persona propietaria del grupo.');
   }
 
   const participants = await chatModel.listConversationParticipants(conversationId);
@@ -501,7 +501,7 @@ async function revokeGroupAdmin(conversationId, participantId, currentUserId) {
   }
 
   if (!targetParticipant.is_admin) {
-    throw createValidationError('participantId', 'La persona seleccionada no tiene permisos de administracion.');
+    throw createValidationError('participantId', 'La persona seleccionada no tiene permisos de administración.');
   }
 
   await chatModel.setConversationParticipantAdminStatus(conversationId, numericParticipantId, false);
@@ -528,7 +528,7 @@ async function transferGroupOwnership(conversationId, nextOwnerId, currentUserId
   const numericNextOwnerId = Number(nextOwnerId);
 
   if (!Number.isInteger(numericNextOwnerId) || numericNextOwnerId <= 0) {
-    throw createValidationError('ownerId', 'La persona seleccionada no es valida.');
+    throw createValidationError('ownerId', 'La persona seleccionada no es válida.');
   }
 
   if (numericNextOwnerId === Number(conversation.created_by)) {
@@ -615,11 +615,11 @@ async function sendMessage(conversationId, currentUserId, content) {
   }
 
   if (conversation.archived_at) {
-    throw createValidationError('content', 'La conversacion esta archivada para ti. Reactivala antes de enviar mensajes.');
+    throw createValidationError('content', 'La conversación está archivada para ti. Reactívala antes de enviar mensajes.');
   }
 
   if (conversation.type === 'group' && conversation.is_closed) {
-    throw createValidationError('content', 'El grupo esta cerrado y no admite nuevos mensajes.');
+    throw createValidationError('content', 'El grupo está cerrado y no admite nuevos mensajes.');
   }
 
   const trimmedContent = content.trim();

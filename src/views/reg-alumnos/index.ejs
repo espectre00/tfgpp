@@ -44,7 +44,7 @@
     <div>
       <span class="dashboard-kicker">Secretaria</span>
       <h2>Reg. Alumnos</h2>
-      <p>Gestiona las asignaciones de alumnado al curso y a la clase o grupo previamente configurados por administracion academica.</p>
+      <p>Gestiona las asignaciones de alumnado al curso y a la clase o grupo previamente configurados por administración académica.</p>
     </div>
   </section>
 
@@ -52,7 +52,7 @@
     <div class="users-directory-header">
       <div>
         <span class="users-section-kicker">Curso de trabajo</span>
-        <h3>Seleccion de curso</h3>
+        <h3>Selección de curso</h3>
       </div>
     </div>
 
@@ -105,7 +105,7 @@
         <div class="users-stat-top">
           <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">how_to_reg</span></span>
           <div>
-            <p class="users-stat-label">Matriculas activas</p>
+            <p class="users-stat-label">Matrículas activas</p>
             <h3><%= stats.activeEnrollmentsCount %></h3>
           </div>
         </div>
@@ -117,7 +117,7 @@
           <div>
             <p class="users-stat-label">Movimientos recientes</p>
             <h3><%= recentMovementStudentIds.size %></h3>
-            <p class="users-stat-copy">Ultimos 30 dias</p>
+            <p class="users-stat-copy">Últimos 30 días</p>
           </div>
         </div>
       </article>
@@ -127,8 +127,8 @@
       <div class="users-directory-header">
         <div>
           <span class="users-section-kicker">Alta completa</span>
-          <h3>Nuevo alumno y asignacion inicial</h3>
-          <p>Crea la ficha basica del alumno y asignalo directamente a su clase o grupo dentro del curso seleccionado.</p>
+          <h3>Nuevo alumno y asignación inicial</h3>
+          <p>Crea la ficha básica del alumno y asígnalo directamente a su clase o grupo dentro del curso seleccionado.</p>
         </div>
       </div>
 
@@ -162,7 +162,7 @@
           </div>
 
           <div class="form-group">
-            <label for="studentContactPhone">Telefono contacto</label>
+            <label for="studentContactPhone">Teléfono contacto</label>
             <input id="studentContactPhone" name="contactPhone" type="text" value="<%= studentFormValues.contactPhone %>" />
             <% if (studentFormErrors.contactPhone) { %><p class="field-error"><%= studentFormErrors.contactPhone.msg %></p><% } %>
           </div>
@@ -189,7 +189,7 @@
           <div class="form-group">
             <label for="studentEnrollmentStatus">Movimiento inicial</label>
             <input id="studentEnrollmentStatus" type="text" value="Alta inicial activa" disabled />
-            <small>Las bajas y traslados se registran despues desde la ficha individual.</small>
+            <small>Las bajas y traslados se registran después desde la ficha individual.</small>
             <% if (studentFormErrors.enrollmentStatus) { %><p class="field-error"><%= studentFormErrors.enrollmentStatus.msg %></p><% } %>
           </div>
 
@@ -228,7 +228,7 @@
         <div>
           <span class="users-section-kicker">Resumen</span>
           <h3>Registros del curso <%= selectedCourse.name %></h3>
-          <p>Busca rapidamente por nombre, documento, email, grupo, estado o visibilidad de ficha antes de revisar, archivar o reactivar alumnos.</p>
+          <p>Busca rápidamente por nombre, documento, email, grupo, estado o visibilidad de ficha antes de revisar, archivar o reactivar alumnos.</p>
         </div>
       </div>
 

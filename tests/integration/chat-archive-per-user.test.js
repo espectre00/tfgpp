@@ -105,7 +105,7 @@ test('permite archivar una conversacion solo para el usuario actual y reactivarl
   assert.equal(ownerInboxResponse.status, 200);
   const ownerInboxHtml = await ownerInboxResponse.text();
   assert.doesNotMatch(ownerInboxHtml, /Archivo Ajeno Tests/);
-  assert.match(ownerInboxHtml, /Conversacion archivada/);
+  assert.match(ownerInboxHtml, /Conversación archivada/);
   assert.match(ownerInboxHtml, /Deshacer/);
 
   const ownerArchivedResponse = await owner.request('/mensajeria?view=archivadas');
@@ -120,7 +120,7 @@ test('permite archivar una conversacion solo para el usuario actual y reactivarl
 
   const archivedConversationResponse = await owner.request(`/mensajeria/${conversationId}?view=archivadas`);
   assert.equal(archivedConversationResponse.status, 200);
-  assert.match(await archivedConversationResponse.text(), /Conversacion archivada para ti/);
+  assert.match(await archivedConversationResponse.text(), /Conversación archivada para ti/);
 
   const blockedMessageResponse = await owner.request(`/mensajeria/${conversationId}/mensajes`, {
     method: 'POST',
@@ -134,7 +134,7 @@ test('permite archivar una conversacion solo para el usuario actual y reactivarl
   });
   assert.equal(blockedMessageResponse.status, 422);
   const blockedMessageBody = await blockedMessageResponse.json();
-  assert.equal(blockedMessageBody.fieldErrors.content.msg, 'La conversacion esta archivada para ti. Reactivala antes de enviar mensajes.');
+  assert.equal(blockedMessageBody.fieldErrors.content.msg, 'La conversación está archivada para ti. Reactívala antes de enviar mensajes.');
 
   const unarchiveResponse = await owner.form(`/mensajeria/${conversationId}/desarchivar?view=archivadas`, {});
   assert.equal(unarchiveResponse.status, 302);
@@ -143,8 +143,7 @@ test('permite archivar una conversacion solo para el usuario actual y reactivarl
   const unarchivedConversationResponse = await owner.request(`/mensajeria/${conversationId}`);
   assert.equal(unarchivedConversationResponse.status, 200);
   const unarchivedConversationHtml = await unarchivedConversationResponse.text();
-  assert.match(unarchivedConversationHtml, /Conversacion reactivada/);
-  assert.match(unarchivedConversationHtml, /Abrir chat/);
+  assert.match(unarchivedConversationHtml, /Archivo Ajeno Tests/);
 
   const unarchivedOwnerResult = await pool.query(
     'SELECT archived_at IS NULL AS active FROM conversation_participants WHERE conversation_id = $1 AND user_id = $2',

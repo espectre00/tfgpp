@@ -43,7 +43,7 @@ function renderChatNotFound(res) {
 
 function renderMessagingView(res, data, statusCode = 200) {
   return res.status(statusCode).render('messages/index', {
-    pageTitle: 'Mensajeria interna',
+    pageTitle: 'Mensajería interna',
     conversations: data.conversations,
     conversationFilters: data.conversationFilters || chatService.normalizeConversationFilters({}),
     conversationListQuery: data.conversationListQuery || '',
@@ -316,7 +316,7 @@ async function archiveConversation(req, res, next) {
     req.flash(
       'success',
       buildFlashMessage(
-        'Conversacion archivada',
+        'Conversación archivada',
         'Solo se ha ocultado para ti. El resto de participantes sigue viendola y puedes recuperarla cuando quieras.',
         buildFlashAction('Deshacer', `/mensajeria/${conversationId}/desarchivar`, 'post')
       )
@@ -351,7 +351,7 @@ async function unarchiveConversation(req, res, next) {
     req.flash(
       'success',
       buildFlashMessage(
-        'Conversacion reactivada',
+        'Conversación reactivada',
         'El chat vuelve a tu bandeja activa y ya puedes escribir o gestionarlo con normalidad.',
         buildFlashAction('Abrir chat', `/mensajeria/${conversationId}`)
       )
@@ -408,7 +408,7 @@ async function createPrivateChat(req, res, next) {
         selectableUsers,
         values,
         fieldErrors: {
-          recipientId: { msg: 'Debes seleccionar un usuario valido para iniciar la conversacion.' },
+          recipientId: { msg: 'Debes seleccionar un usuario válido para iniciar la conversación.' },
         },
       });
     }
@@ -422,7 +422,7 @@ async function createPrivateChat(req, res, next) {
             conversation: mapConversationForRealtime(recipientInboxItem),
           });
         } catch (publishError) {
-          console.warn('No se pudo publicar el evento realtime de nueva conversacion privada:', publishError.message || publishError);
+          console.warn('No se pudo publicar el evento realtime de nueva conversación privada:', publishError.message || publishError);
         }
       }
     }
@@ -766,7 +766,7 @@ async function revokeGroupAdmin(req, res, next) {
       'success',
       buildFlashMessage(
         'Permisos actualizados',
-        `${result.participant.full_name} ya no tiene permisos de administracion en este grupo.`
+        `${result.participant.full_name} ya no tiene permisos de administración en este grupo.`
       )
     );
     return res.redirect(`/mensajeria/${conversationId}`);
@@ -793,7 +793,7 @@ async function transferGroupOwnership(req, res, next) {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      req.flash('error', 'Debes seleccionar una persona valida para transferir la propiedad.');
+      req.flash('error', 'Debes seleccionar una persona válida para transferir la propiedad.');
       return res.redirect(`/mensajeria/${conversationId}`);
     }
 
@@ -809,7 +809,7 @@ async function transferGroupOwnership(req, res, next) {
       'success',
       buildFlashMessage(
         'Propiedad transferida',
-        `${result.nextOwner.full_name} pasa a ser la persona propietaria del grupo. El resto de permisos de administracion se mantiene tal como estaba.`
+        `${result.nextOwner.full_name} pasa a ser la persona propietaria del grupo. El resto de permisos de administración se mantiene tal como estaba.`
       )
     );
     return res.redirect(`/mensajeria/${conversationId}`);

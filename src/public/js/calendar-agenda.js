@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
       sourceLabel: extendedProps.sourceLabel || 'Personal',
       categoryLabel: extendedProps.categoryLabel || 'Personal',
       dateLabel: extendedProps.dateLabel || '',
-      timeLabel: extendedProps.timeLabel || 'Todo el dia',
+      timeLabel: extendedProps.timeLabel || 'Todo el día',
       location: extendedProps.location || '',
       description: extendedProps.description || '',
       viewUrl: extendedProps.viewUrl || plainEvent.url || '#',

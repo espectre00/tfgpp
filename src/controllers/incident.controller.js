@@ -20,20 +20,20 @@ function renderIncidentNotFound(res) {
 function denyIncidentEdit(req, res, incidentId, incident) {
   const message =
     incident && incident.status === 'resuelta'
-      ? 'Solo administracion puede editar una incidencia resuelta.'
-      : 'Solo la persona que la registro o administracion pueden editar esta incidencia.';
+      ? 'Solo administración puede editar una incidencia resuelta.'
+      : 'Solo la persona que la registró o administración pueden editar esta incidencia.';
 
   req.flash('error', message);
   return res.redirect(`/incidencias/${incidentId}`);
 }
 
 function denyIncidentStatusChange(req, res, incidentId) {
-  req.flash('error', 'Solo administracion puede cambiar el estado de una incidencia.');
+  req.flash('error', 'Solo administración puede cambiar el estado de una incidencia.');
   return res.redirect(`/incidencias/${incidentId}`);
 }
 
 function denyIncidentAssignment(req, res, incidentId) {
-  req.flash('error', 'Solo administracion puede asignar responsable a una incidencia.');
+  req.flash('error', 'Solo administración puede asignar responsable a una incidencia.');
   return res.redirect(`/incidencias/${incidentId}`);
 }
 
@@ -222,7 +222,7 @@ async function updateIncidentStatus(req, res, next) {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      req.flash('error', 'El estado seleccionado no es valido.');
+        req.flash('error', 'El estado seleccionado no es válido.');
       return res.redirect(`/incidencias/${incidentId}`);
     }
 
@@ -257,7 +257,7 @@ async function updateIncidentAssignment(req, res, next) {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
-      req.flash('error', 'El responsable seleccionado no es valido.');
+        req.flash('error', 'El responsable seleccionado no es válido.');
       return res.redirect(`/incidencias/${incidentId}`);
     }
 
@@ -268,7 +268,7 @@ async function updateIncidentAssignment(req, res, next) {
       const assignee = await incidentService.findAssignableUserById(assignedTo);
 
       if (!assignee) {
-        req.flash('error', 'La persona responsable debe ser un usuario activo de administracion o profesorado.');
+        req.flash('error', 'La persona responsable debe ser un usuario activo de administración o profesorado.');
         return res.redirect(`/incidencias/${incidentId}`);
       }
     }

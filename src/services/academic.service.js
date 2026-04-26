@@ -15,7 +15,7 @@ const TASK_TYPES = ['examen', 'proyecto', 'practica', 'tarea', 'oral'];
 const TASK_TYPE_LABELS = {
   examen: 'Examen',
   proyecto: 'Proyecto',
-  practica: 'Practica',
+  practica: 'Práctica',
   tarea: 'Tarea',
   oral: 'Oral',
 };
@@ -23,20 +23,20 @@ const TASK_TYPE_LABELS = {
 const TASK_TYPE_CTA = {
   examen: 'Nuevo examen',
   proyecto: 'Nuevo proyecto',
-  practica: 'Nueva practica',
+  practica: 'Nueva práctica',
   tarea: 'Nueva tarea',
   oral: 'Nueva oral',
 };
 
 const TASK_TYPE_HELP = {
-  examen: 'Control escrito o prueba objetiva con calificacion directa.',
+  examen: 'Control escrito o prueba objetiva con calificación directa.',
   proyecto: 'Trabajo de desarrollo sostenido, individual o grupal.',
-  practica: 'Actividad aplicada de laboratorio o resolucion guiada.',
+  practica: 'Actividad aplicada de laboratorio o resolución guiada.',
   tarea: 'Trabajo habitual de clase o para casa con seguimiento continuo.',
-  oral: 'Exposicion, lectura, defensa o intervencion oral evaluable.',
+  oral: 'Exposición, lectura, defensa o intervención oral evaluable.',
 };
 
-const DEFAULT_CATEGORY_TEMPLATES = ['Examenes', 'Proyectos', 'Tareas'];
+const DEFAULT_CATEGORY_TEMPLATES = ['Exámenes', 'Proyectos', 'Tareas'];
 
 const TASK_TYPE_ALIASES = {
   examen: 'examen',
@@ -1197,7 +1197,7 @@ async function saveGrades(context, body) {
 
       if (!Number.isFinite(numericValue) || numericValue < 0 || numericValue > Number(task.max_score)) {
         return {
-          error: `La nota de ${student.first_name} ${student.last_name} para ${task.title} no es valida.`,
+          error: `La nota de ${student.first_name} ${student.last_name} para ${task.title} no es válida.`,
         };
       }
 
@@ -1216,12 +1216,12 @@ async function saveSingleGrade(context, payload) {
 
   const student = context.students.find((entry) => Number(entry.id) === studentId);
   if (!student) {
-    return { error: 'Alumno no valido para esta clase.' };
+    return { error: 'Alumno no válido para esta clase.' };
   }
 
   const task = context.tasks.find((entry) => Number(entry.id) === taskId);
   if (!task) {
-    return { error: 'Actividad no valida para esta clase.' };
+    return { error: 'Actividad no válida para esta clase.' };
   }
 
   let normalizedScore = null;
@@ -1234,7 +1234,7 @@ async function saveSingleGrade(context, payload) {
 
     if (!Number.isFinite(parsedNumericValue) || numericValue > Number(task.max_score)) {
       return {
-        error: `La nota de ${student.first_name} ${student.last_name} para ${task.title} no es valida.`,
+        error: `La nota de ${student.first_name} ${student.last_name} para ${task.title} no es válida.`,
       };
     }
 
@@ -1290,12 +1290,12 @@ function validateAttendanceForm(students, input) {
   const fieldErrors = {};
 
   if (!values.sessionDate) {
-    fieldErrors.sessionDate = { msg: 'Debes indicar la fecha de la sesion.' };
+    fieldErrors.sessionDate = { msg: 'Debes indicar la fecha de la sesión.' };
   }
 
   for (const record of values.records) {
     if (!ATTENDANCE_STATUSES.includes(record.status)) {
-      fieldErrors.attendance = { msg: 'Hay estados de asistencia no validos en la sesion.' };
+      fieldErrors.attendance = { msg: 'Hay estados de asistencia no válidos en la sesión.' };
       break;
     }
   }

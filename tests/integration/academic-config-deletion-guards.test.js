@@ -154,7 +154,7 @@ test('bloquea borrar recursos de config. academica cuando siguen en uso', async 
 
   const groupSubjectPage = await admin.request(`/admin/config-academica/docencia?courseId=${courseId}&section=group-subjects`);
   assert.equal(groupSubjectPage.status, 200);
-  assert.match(await groupSubjectPage.text(), /no puedes eliminar la combinacion grupo-asignatura porque sigue en uso/i);
+  assert.match(await groupSubjectPage.text(), /no puedes eliminar la combinación grupo-asignatura porque sigue en uso/i);
 
   const teacherAssignmentDeleteResponse = await admin.form(
     `/admin/config-academica/docencia/asignaciones/${teacherAssignmentId}/eliminar?section=assignments`,
@@ -168,7 +168,7 @@ test('bloquea borrar recursos de config. academica cuando siguen en uso', async 
 
   const teacherAssignmentsPage = await admin.request(`/admin/config-academica/docencia?courseId=${courseId}&section=assignments`);
   assert.equal(teacherAssignmentsPage.status, 200);
-  assert.match(await teacherAssignmentsPage.text(), /no puedes eliminar la asignacion docente porque sigue usada/i);
+  assert.match(await teacherAssignmentsPage.text(), /no puedes eliminar la asignación docente porque sigue usada/i);
 
   const timeSlotDeleteResponse = await admin.form(
     `/admin/config-academica/horarios/franjas/${timeSlotId}/eliminar?section=slots`,
@@ -182,7 +182,7 @@ test('bloquea borrar recursos de config. academica cuando siguen en uso', async 
 
   const timeSlotsPage = await admin.request(`/admin/config-academica/horarios?courseId=${courseId}&section=slots`);
   assert.equal(timeSlotsPage.status, 200);
-  assert.match(await timeSlotsPage.text(), /no puedes eliminar una franja que ya esta usada/i);
+  assert.match(await timeSlotsPage.text(), /no puedes eliminar una franja que ya está usada/i);
 
   const classroomDeleteResponse = await admin.form(
     `/admin/config-academica/horarios/aulas/${classroomId}/eliminar?section=classrooms`,
@@ -196,5 +196,5 @@ test('bloquea borrar recursos de config. academica cuando siguen en uso', async 
 
   const classroomsPage = await admin.request(`/admin/config-academica/horarios?courseId=${courseId}&section=classrooms`);
   assert.equal(classroomsPage.status, 200);
-  assert.match(await classroomsPage.text(), /no puedes eliminar un aula que ya esta usada/i);
+  assert.match(await classroomsPage.text(), /no puedes eliminar un aula que ya está usada/i);
 });
