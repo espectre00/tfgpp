@@ -128,12 +128,15 @@
   border-color: rgba(169, 180, 185, 0.22);
 }
 
-.incidents-stats-grid,
-.incidents-detail-summary-grid {
+.incidents-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   margin-bottom: 32px;
+}
+
+.incidents-detail-summary-grid {
+  margin-bottom: 24px;
 }
 
 .incidents-stat-card,
@@ -151,6 +154,34 @@
 .incidents-stat-card,
 .incidents-summary-card {
   padding: 24px;
+}
+
+.incidents-detail-summary-bar {
+  padding: 18px 20px;
+}
+
+.incidents-detail-summary-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+
+.incidents-detail-summary-item {
+  min-width: 0;
+}
+
+.incidents-detail-summary-item .incidents-stat-label {
+  margin-bottom: 8px;
+}
+
+.incidents-detail-summary-item .incidents-info-pills {
+  gap: 8px;
+}
+
+.incidents-detail-summary-value {
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .incidents-stat-top {
@@ -523,16 +554,32 @@
   gap: 24px;
 }
 
+.incidents-detail-followup-stack {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.incidents-detail-page > .incidents-directory-card {
+  margin-top: 24px;
+}
+
 .incidents-info-card {
   padding-bottom: 28px;
 }
 
-.incidents-info-card p,
+.incidents-info-card-body {
+  display: grid;
+  gap: 24px;
+  padding: 24px 28px 0;
+}
+
+.incidents-info-card-body > p,
 .incidents-hint-list,
 .incidents-detail-list,
 .incidents-status-action-grid {
   margin: 0;
-  padding: 24px 28px 0;
 }
 
 .incidents-hint-list {
@@ -578,15 +625,21 @@
   font-weight: 700;
 }
 
+.incidents-detail-summary-item .incidents-detail-summary-value {
+  margin-top: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
 @media (max-width: 1100px) {
-  .incidents-stats-grid,
-  .incidents-detail-summary-grid {
+  .incidents-stats-grid {
     grid-template-columns: 1fr 1fr;
   }
 
   .incidents-filter-bar,
   .incidents-form-layout,
-  .incidents-detail-layout {
+  .incidents-detail-layout,
+  .incidents-detail-followup-stack {
     grid-template-columns: 1fr;
   }
 
@@ -608,19 +661,24 @@
   }
 
   .incidents-stats-grid,
-  .incidents-detail-summary-grid,
   .incidents-filter-bar {
     grid-template-columns: 1fr;
+  }
+
+  .incidents-detail-summary-bar {
+    padding: 16px 18px;
+  }
+
+  .incidents-detail-summary-items {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
   }
 
   .incidents-directory-header,
   .incidents-card-header,
   .incidents-filter-bar,
   .incidents-form-stack,
-  .incidents-info-card p,
-  .incidents-hint-list,
-  .incidents-detail-list,
-  .incidents-status-action-grid,
+  .incidents-info-card-body,
   .incidents-table thead th,
   .incidents-table tbody td,
   .incidents-description-copy {
@@ -643,6 +701,10 @@
   .incidents-summary-card,
   .incidents-detail-card {
     border-radius: 20px;
+  }
+
+  .incidents-detail-summary-items {
+    grid-template-columns: 1fr;
   }
 }
 

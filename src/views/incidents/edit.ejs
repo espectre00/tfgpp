@@ -44,12 +44,14 @@
             <h3>Estado de la incidencia</h3>
           </div>
         </div>
-        <div class="incidents-info-pills">
-          <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
-          <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+        <div class="incidents-info-card-body">
+          <div class="incidents-info-pills">
+            <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+            <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+          </div>
+          <p>Responsable actual: <strong><%= incident.assigned_to_name || 'Sin asignar' %></strong></p>
+          <p>Ultima actualizacion: <strong><%= helpers.formatDate(incident.updated_at) %></strong></p>
         </div>
-        <p>Responsable actual: <strong><%= incident.assigned_to_name || 'Sin asignar' %></strong></p>
-        <p>Ultima actualizacion: <strong><%= helpers.formatDate(incident.updated_at) %></strong></p>
       </article>
 
       <article class="incidents-info-card">
@@ -59,11 +61,13 @@
             <h3>Siguiente paso</h3>
           </div>
         </div>
-        <p>Si necesitas avanzar el seguimiento, cambia el estado desde la pantalla de detalle.</p>
-        <a class="incidents-secondary-action" href="/incidencias/<%= incident.id %>">
-          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-          <span>Ir al detalle</span>
-        </a>
+        <div class="incidents-info-card-body">
+          <p>Si necesitas avanzar el seguimiento, cambia el estado desde la pantalla de detalle.</p>
+          <a class="incidents-secondary-action" href="/incidencias/<%= incident.id %>">
+            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+            <span>Ir al detalle</span>
+          </a>
+        </div>
       </article>
     </aside>
   </section>

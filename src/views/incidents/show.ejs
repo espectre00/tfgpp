@@ -21,29 +21,33 @@
   </section>
 
   <section class="incidents-detail-summary-grid">
-    <article class="incidents-summary-card">
-      <p class="incidents-stat-label">Ubicacion</p>
-      <h3><%= incident.location %></h3>
-    </article>
-    <article class="incidents-summary-card">
-      <p class="incidents-stat-label">Prioridad</p>
-      <div class="incidents-info-pills">
-        <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+    <article class="incidents-summary-card incidents-detail-summary-bar">
+      <div class="incidents-detail-summary-items">
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Ubicacion</p>
+          <h3 class="incidents-detail-summary-value"><%= incident.location %></h3>
+        </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Prioridad</p>
+          <div class="incidents-info-pills">
+            <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= helpers.getPriorityLabel(incident.priority) %></span>
+          </div>
+        </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Estado actual</p>
+          <div class="incidents-info-pills">
+            <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
+          </div>
+        </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Responsable</p>
+          <h3 class="incidents-detail-summary-value"><%= incident.assigned_to_name || 'Sin asignar' %></h3>
+        </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Ultima actualizacion</p>
+          <h3 class="incidents-detail-summary-value"><%= helpers.formatDate(incident.updated_at) %></h3>
+        </div>
       </div>
-    </article>
-    <article class="incidents-summary-card">
-      <p class="incidents-stat-label">Estado actual</p>
-      <div class="incidents-info-pills">
-        <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
-      </div>
-    </article>
-    <article class="incidents-summary-card">
-      <p class="incidents-stat-label">Responsable</p>
-      <h3><%= incident.assigned_to_name || 'Sin asignar' %></h3>
-    </article>
-    <article class="incidents-summary-card">
-      <p class="incidents-stat-label">Ultima actualizacion</p>
-      <h3><%= helpers.formatDate(incident.updated_at) %></h3>
     </article>
   </section>
 
@@ -66,32 +70,36 @@
             <h3>Contexto</h3>
           </div>
         </div>
-        <dl class="incidents-detail-list">
-          <div>
-            <dt>Usuario creador</dt>
-            <dd><%= incident.created_by_name %> (<%= incident.created_by_username %>)</dd>
-          </div>
-          <div>
-            <dt>Responsable</dt>
-            <dd>
-              <%= incident.assigned_to_name ? `${incident.assigned_to_name} (${incident.assigned_to_username})` : 'Sin asignar' %>
-            </dd>
-          </div>
-          <div>
-            <dt>Asignada el</dt>
-            <dd><%= incident.assigned_at ? helpers.formatDate(incident.assigned_at) : '-' %></dd>
-          </div>
-          <div>
-            <dt>Fecha de registro</dt>
-            <dd><%= helpers.formatDate(incident.created_at) %></dd>
-          </div>
-          <div>
-            <dt>Ultima modificacion</dt>
-            <dd><%= helpers.formatDate(incident.updated_at) %></dd>
-          </div>
-        </dl>
+        <div class="incidents-info-card-body">
+          <dl class="incidents-detail-list">
+            <div>
+              <dt>Usuario creador</dt>
+              <dd><%= incident.created_by_name %> (<%= incident.created_by_username %>)</dd>
+            </div>
+            <div>
+              <dt>Responsable</dt>
+              <dd>
+                <%= incident.assigned_to_name ? `${incident.assigned_to_name} (${incident.assigned_to_username})` : 'Sin asignar' %>
+              </dd>
+            </div>
+            <div>
+              <dt>Asignada el</dt>
+              <dd><%= incident.assigned_at ? helpers.formatDate(incident.assigned_at) : '-' %></dd>
+            </div>
+            <div>
+              <dt>Fecha de registro</dt>
+              <dd><%= helpers.formatDate(incident.created_at) %></dd>
+            </div>
+            <div>
+              <dt>Ultima modificacion</dt>
+              <dd><%= helpers.formatDate(incident.updated_at) %></dd>
+            </div>
+          </dl>
+        </div>
       </article>
+    </aside>
 
+    <div class="incidents-detail-followup-stack">
       <% if (canAssign) { %>
         <article class="incidents-info-card">
           <div class="incidents-card-header">
@@ -100,24 +108,26 @@
               <h3>Asignar seguimiento</h3>
             </div>
           </div>
-          <form method="post" action="/incidencias/<%= incident.id %>/asignacion" class="form-stack">
-            <div class="form-group">
-              <label for="assignedTo">Persona responsable</label>
-              <select id="assignedTo" name="assignedTo">
-                <option value="">Sin asignar</option>
-                <% assignableUsers.forEach((user) => { %>
-                  <option value="<%= user.id %>" <%= Number(incident.assigned_to) === Number(user.id) ? 'selected' : '' %>>
-                    <%= user.full_name %> · <%= helpers.getRoleLabel(user.role) %>
-                  </option>
-                <% }) %>
-              </select>
-              <p class="users-muted-cell">Solo se pueden asignar usuarios activos de administracion o profesorado.</p>
-            </div>
-            <button type="submit" class="incidents-secondary-action incidents-secondary-action-primary">
-              <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-              <span>Guardar asignacion</span>
-            </button>
-          </form>
+          <div class="incidents-info-card-body">
+            <form method="post" action="/incidencias/<%= incident.id %>/asignacion" class="form-stack">
+              <div class="form-group">
+                <label for="assignedTo">Persona responsable</label>
+                <select id="assignedTo" name="assignedTo">
+                  <option value="">Sin asignar</option>
+                  <% assignableUsers.forEach((user) => { %>
+                    <option value="<%= user.id %>" <%= Number(incident.assigned_to) === Number(user.id) ? 'selected' : '' %>>
+                      <%= user.full_name %> · <%= helpers.getRoleLabel(user.role) %>
+                    </option>
+                  <% }) %>
+                </select>
+                <p class="users-muted-cell">Solo se pueden asignar usuarios activos de administracion o profesorado.</p>
+              </div>
+              <button type="submit" class="incidents-secondary-action incidents-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                <span>Guardar asignacion</span>
+              </button>
+            </form>
+          </div>
         </article>
       <% } %>
 
@@ -128,23 +138,25 @@
             <h3>Actualizar estado</h3>
           </div>
         </div>
-        <% if (canChangeStatus) { %>
-          <p>Selecciona el nuevo estado para reflejar el avance del seguimiento tecnico.</p>
-          <div class="incidents-status-action-grid">
-            <% statusOptions.forEach((option) => { %>
-              <form method="post" action="/incidencias/<%= incident.id %>/estado">
-                <input type="hidden" name="status" value="<%= option %>" />
-                <button type="submit" class="incidents-status-action <%= incident.status === option ? 'is-active' : '' %>" <%= incident.status === option ? 'disabled' : '' %>>
-                  <span><%= helpers.getStatusLabel(option) %></span>
-                </button>
-              </form>
-            <% }) %>
-          </div>
-        <% } else { %>
-          <p>El cambio de estado queda reservado a administracion para mantener el seguimiento operativo bajo control.</p>
-        <% } %>
+        <div class="incidents-info-card-body">
+          <% if (canChangeStatus) { %>
+            <p>Selecciona el nuevo estado para reflejar el avance del seguimiento tecnico.</p>
+            <div class="incidents-status-action-grid">
+              <% statusOptions.forEach((option) => { %>
+                <form method="post" action="/incidencias/<%= incident.id %>/estado">
+                  <input type="hidden" name="status" value="<%= option %>" />
+                  <button type="submit" class="incidents-status-action <%= incident.status === option ? 'is-active' : '' %>" <%= incident.status === option ? 'disabled' : '' %>>
+                    <span><%= helpers.getStatusLabel(option) %></span>
+                  </button>
+                </form>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p>El cambio de estado queda reservado a administracion para mantener el seguimiento operativo bajo control.</p>
+          <% } %>
+        </div>
       </article>
-    </aside>
+    </div>
   </section>
 
   <section class="incidents-directory-card">
