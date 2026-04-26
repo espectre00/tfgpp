@@ -19,6 +19,7 @@ const testFiles = [
   'tests/integration/academic-config-courses-crud.test.js',
   'tests/integration/academic-config-deletion-guards.test.js',
   'tests/integration/academic-config-structure-deletion-guards.test.js',
+  'tests/integration/academic-config-wizard-flow.test.js',
 ];
 
 for (const testFile of testFiles) {

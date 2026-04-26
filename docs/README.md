@@ -12,6 +12,8 @@ Este directorio ya está separado entre documentación viva y documentación his
 ### Visión y siguientes pasos
 
 - [Mejoras recomendadas del sistema](MEJORAS_RECOMENDADAS_SISTEMA.md)
+- [Análisis de competencia funcional](ANALISIS_COMPETENCIA_FUNCIONAL.md)
+- [Auditoría UX/UI del backoffice](AUDITORIA_UX_UI_BACKOFFICE.md)
 
 ### Diseño y frontend
 

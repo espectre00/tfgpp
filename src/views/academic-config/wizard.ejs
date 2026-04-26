@@ -1,0 +1,765 @@
+<%
+  function sectionClass(stepKey) {
+    const section = wizardSections[stepKey];
+    const classes = ['academic-config-mesa-section'];
+    if (section && section.isActive) classes.push('is-active');
+    if (section && section.isComplete) classes.push('is-complete');
+    if (section && !section.isUnlocked) classes.push('is-locked');
+    return classes.join(' ');
+  }
+
+  function isSectionOpen(stepKey) {
+    const section = wizardSections[stepKey];
+    if (!section) return true;
+    return section.isActive || !section.isComplete;
+  }
+%>
+
+<div class="users-page academic-config-page academic-config-wizard-page" data-wizard-root>
+  <div class="academic-config-mesa-live-status" data-wizard-live-status hidden aria-live="polite">
+    Actualizando la mesa...
+  </div>
+
+  <section class="users-hero academic-config-mesa-hero">
+    <div class="academic-config-mesa-hero-copy">
+      <span class="dashboard-kicker">Configuracion academica</span>
+      <h2>Mesa de creacion del curso</h2>
+      <p>Piensa el curso como lo hace el centro: define la intencion, dibuja la estructura, decide las materias y reparte la cobertura. Horarios se quedan fuera y siguen en el modo avanzado.</p>
+    </div>
+
+    <div class="academic-config-flow-actions">
+      <a class="users-ghost-action" href="/admin/config-academica">
+        <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+        <span>Ir al modo avanzado</span>
+      </a>
+      <form method="post" action="/admin/config-academica/wizard/reset">
+        <button type="submit" class="users-secondary-action">
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+          <span>Cancelar wizard</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <% if (wizardFormErrors && wizardFormErrors.length) { %>
+    <section class="users-directory-card academic-config-wizard-errors">
+      <div class="users-directory-header">
+        <div>
+          <span class="users-section-kicker">Hay que ajustar algo</span>
+          <h3>La mesa te ha dejado algunos avisos</h3>
+        </div>
+      </div>
+      <ul class="academic-config-wizard-error-list">
+        <% wizardFormErrors.forEach((errorMessage) => { %>
+          <li><%= errorMessage %></li>
+        <% }) %>
+      </ul>
+    </section>
+  <% } %>
+
+  <div class="academic-config-mesa-layout">
+    <main class="academic-config-mesa-main">
+      <section class="<%= sectionClass('course') %>" id="wizard-course" data-wizard-section="course">
+        <button type="button" class="academic-config-mesa-toggle" data-wizard-toggle aria-expanded="<%= isSectionOpen('course') ? 'true' : 'false' %>" aria-controls="wizard-course-panel">
+          <span class="academic-config-mesa-section-head">
+            <span class="academic-config-mesa-toggle-copy">
+              <span class="users-section-kicker">1. Que curso quieres montar</span>
+              <span class="academic-config-mesa-toggle-title">Arrancamos por la intencion general</span>
+              <span class="academic-config-mesa-toggle-text">Ponle nombre al curso y marca el periodo escolar. Se guardara solo como borrador hasta el cierre final.</span>
+            </span>
+            <span class="academic-config-mesa-toggle-meta">
+              <span class="academic-summary-chip">Editar este bloque</span>
+              <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+            </span>
+          </span>
+        </button>
+
+        <div id="wizard-course-panel" data-wizard-panel <%= isSectionOpen('course') ? '' : 'hidden' %>>
+        <form method="post" action="/admin/config-academica/wizard/step/course" class="form-stack academic-config-wizard-form">
+          <div class="users-filter-bar">
+            <div class="form-group">
+              <label for="wizardCourseName">Como quieres llamar al curso</label>
+              <input id="wizardCourseName" name="name" type="text" value="<%= wizardState.course.name %>" placeholder="Curso 2027/2028" />
+              <% if (wizardFieldErrors.name) { %><p class="field-error"><%= wizardFieldErrors.name %></p><% } %>
+            </div>
+
+            <div class="form-group">
+              <label for="wizardCourseStartDate">Cuando empieza</label>
+              <input id="wizardCourseStartDate" name="startDate" type="date" value="<%= wizardState.course.startDate %>" />
+              <% if (wizardFieldErrors.startDate) { %><p class="field-error"><%= wizardFieldErrors.startDate %></p><% } %>
+            </div>
+
+            <div class="form-group">
+              <label for="wizardCourseEndDate">Cuando termina</label>
+              <input id="wizardCourseEndDate" name="endDate" type="date" value="<%= wizardState.course.endDate %>" />
+              <% if (wizardFieldErrors.endDate) { %><p class="field-error"><%= wizardFieldErrors.endDate %></p><% } %>
+            </div>
+          </div>
+
+          <div class="academic-config-inline-actions">
+            <button type="submit" name="intent" value="save_and_exit" class="users-ghost-action">
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              <span>Guardar y salir</span>
+            </button>
+            <button type="submit" name="intent" value="save_and_continue" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              <span>Guardar y pasar a la organizacion</span>
+            </button>
+          </div>
+        </form>
+        </div>
+      </section>
+
+      <section class="<%= sectionClass('structure') %>" id="wizard-structure" data-wizard-section="structure">
+        <button type="button" class="academic-config-mesa-toggle" data-wizard-toggle aria-expanded="<%= isSectionOpen('structure') ? 'true' : 'false' %>" aria-controls="wizard-structure-panel">
+          <span class="academic-config-mesa-section-head">
+            <span class="academic-config-mesa-toggle-copy">
+              <span class="users-section-kicker">2. Como se organiza</span>
+              <span class="academic-config-mesa-toggle-title">Dibuja etapas, niveles y grupos reales</span>
+              <span class="academic-config-mesa-toggle-text">Trabaja con tarjetas visibles. Nada de sintaxis rara: anade etapas, crea niveles y marca los grupos con chips.</span>
+            </span>
+            <span class="academic-config-mesa-toggle-meta">
+              <% if (wizardSections.structure.isComplete) { %>
+                <span class="academic-summary-chip is-success">Estructura lista</span>
+              <% } %>
+              <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+            </span>
+          </span>
+        </button>
+
+        <div id="wizard-structure-panel" data-wizard-panel <%= isSectionOpen('structure') ? '' : 'hidden' %>>
+        <% if (!wizardSections.structure.isUnlocked) { %>
+          <div class="users-empty-state academic-config-mesa-lock">
+            <div class="users-empty-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            </div>
+            <h3>Primero cierra la idea del curso</h3>
+            <p>En cuanto guardes nombre y fechas, esta mesa se abrira para que montes la estructura.</p>
+          </div>
+        <% } else { %>
+          <form method="post" action="/admin/config-academica/wizard/step/structure" class="form-stack academic-config-wizard-form">
+            <div class="academic-config-mesa-stage-stack">
+              <% wizardState.structure.stages.forEach((stage, stageIndex) => { %>
+                <article class="academic-config-mesa-stage-card" data-wizard-stage-card data-stage-id="<%= stage.id %>">
+                  <input type="hidden" name="stages[<%= stageIndex %>][id]" value="<%= stage.id %>" />
+
+                  <div class="academic-config-mesa-stage-head">
+                    <button type="button" class="academic-config-mesa-stage-toggle" data-wizard-stage-toggle aria-expanded="true" aria-controls="stage-panel-<%= stage.id %>">
+                      <span class="academic-config-mesa-stage-toggle-copy">
+                        <span class="users-section-kicker">Etapa <%= stageIndex + 1 %></span>
+                        <span class="academic-config-mesa-stage-toggle-title"><%= stage.name || stage.code || 'Nueva etapa' %></span>
+                      </span>
+                      <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+                    </button>
+
+                    <% if (wizardState.structure.stages.length > 1) { %>
+                      <button type="submit" name="structureAction" value="remove_stage:<%= stage.id %>" class="users-ghost-action">
+                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        <span>Quitar etapa</span>
+                      </button>
+                    <% } %>
+                  </div>
+
+                  <div id="stage-panel-<%= stage.id %>" data-wizard-stage-panel>
+                  <div class="users-filter-bar">
+                    <div class="form-group">
+                      <label for="stage-code-<%= stageIndex %>">Codigo corto</label>
+                      <input id="stage-code-<%= stageIndex %>" name="stages[<%= stageIndex %>][code]" type="text" value="<%= stage.code %>" placeholder="ESO" />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="stage-name-<%= stageIndex %>">Nombre visible</label>
+                      <input id="stage-name-<%= stageIndex %>" name="stages[<%= stageIndex %>][name]" type="text" value="<%= stage.name %>" placeholder="Educacion Secundaria" />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="stage-capacity-<%= stageIndex %>">Capacidad por defecto</label>
+                      <input id="stage-capacity-<%= stageIndex %>" name="stages[<%= stageIndex %>][defaultCapacity]" type="number" min="1" max="60" value="<%= stage.defaultCapacity %>" />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="stage-shift-<%= stageIndex %>">Turno base</label>
+                      <select id="stage-shift-<%= stageIndex %>" name="stages[<%= stageIndex %>][defaultShift]">
+                        <option value="manana" <%= stage.defaultShift === 'manana' ? 'selected' : '' %>>Manana</option>
+                        <option value="tarde" <%= stage.defaultShift === 'tarde' ? 'selected' : '' %>>Tarde</option>
+                        <option value="mixto" <%= stage.defaultShift === 'mixto' ? 'selected' : '' %>>Mixto</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="academic-config-mesa-level-stack">
+                    <% stage.levels.forEach((level, levelIndex) => { %>
+                      <article class="academic-config-mesa-level-card">
+                        <input type="hidden" name="stages[<%= stageIndex %>][levels][<%= levelIndex %>][id]" value="<%= level.id %>" />
+
+                        <div class="academic-config-mesa-level-head">
+                          <div>
+                            <span class="users-section-kicker">Nivel <%= levelIndex + 1 %></span>
+                            <h5><%= level.name || level.code || 'Nivel por definir' %></h5>
+                          </div>
+
+                          <% if (stage.levels.length > 1) { %>
+                            <button type="submit" name="structureAction" value="remove_level:<%= stage.id %>:<%= level.id %>" class="users-ghost-action">
+                              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                              <span>Quitar nivel</span>
+                            </button>
+                          <% } %>
+                        </div>
+
+                        <div class="users-filter-bar">
+                          <div class="form-group">
+                            <label for="level-code-<%= stageIndex %>-<%= levelIndex %>">Codigo</label>
+                            <input id="level-code-<%= stageIndex %>-<%= levelIndex %>" name="stages[<%= stageIndex %>][levels][<%= levelIndex %>][code]" type="text" value="<%= level.code %>" placeholder="1ESO" />
+                          </div>
+
+                          <div class="form-group">
+                            <label for="level-name-<%= stageIndex %>-<%= levelIndex %>">Nombre</label>
+                            <input id="level-name-<%= stageIndex %>-<%= levelIndex %>" name="stages[<%= stageIndex %>][levels][<%= levelIndex %>][name]" type="text" value="<%= level.name %>" placeholder="1 ESO" />
+                          </div>
+                        </div>
+
+                        <div class="form-group form-group-full">
+                          <label>Que grupos quieres abrir aqui</label>
+                          <div class="academic-config-mesa-group-chip-list">
+                            <% if (level.groups.length) { %>
+                              <% level.groups.forEach((group, groupIndex) => { %>
+                                <div class="academic-config-mesa-group-chip">
+                                  <input type="hidden" name="stages[<%= stageIndex %>][levels][<%= levelIndex %>][groups][<%= groupIndex %>][id]" value="<%= group.id %>" />
+                                  <input type="hidden" name="stages[<%= stageIndex %>][levels][<%= levelIndex %>][groups][<%= groupIndex %>][name]" value="<%= group.name %>" />
+                                  <span><%= group.name %></span>
+                                  <button type="submit" name="structureAction" value="remove_group:<%= stage.id %>:<%= level.id %>:<%= group.id %>" class="users-icon-action users-icon-action-danger" title="Quitar grupo">
+                                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                                  </button>
+                                </div>
+                              <% }) %>
+                            <% } else { %>
+                              <p class="users-muted-cell">Todavia no has marcado ningun grupo para este nivel.</p>
+                            <% } %>
+                          </div>
+
+                          <div class="academic-config-mesa-group-picker">
+                            <% wizardDefaultGroupNames.forEach((groupName) => { %>
+                              <% if (!level.groups.some((group) => group.name === groupName)) { %>
+                                <button type="submit" name="structureAction" value="add_group:<%= stage.id %>:<%= level.id %>:<%= groupName %>" class="academic-summary-chip">
+                                  <span>Anadir <%= groupName %></span>
+                                </button>
+                              <% } %>
+                            <% }) %>
+                          </div>
+
+                          <div class="academic-config-mesa-custom-group">
+                            <input name="customGroupName[<%= stage.id %>][<%= level.id %>]" type="text" maxlength="12" placeholder="Otro grupo" />
+                            <button type="submit" name="structureAction" value="add_custom_group:<%= stage.id %>:<%= level.id %>" class="users-secondary-action">
+                              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                              <span>Anadir grupo</span>
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    <% }) %>
+                  </div>
+
+                  <div class="academic-config-inline-actions">
+                    <button type="submit" name="structureAction" value="add_level:<%= stage.id %>" class="users-secondary-action">
+                      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                      <span>Anadir nivel</span>
+                    </button>
+                  </div>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+
+            <div class="academic-config-inline-actions">
+              <button type="submit" name="structureAction" value="add_stage" class="users-secondary-action">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <span>Anadir otra etapa</span>
+              </button>
+              <button type="submit" name="intent" value="save_and_exit" class="users-ghost-action">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Guardar y salir</span>
+              </button>
+              <button type="submit" name="intent" value="save_and_continue" class="users-secondary-action users-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                <span>Guardar estructura y pasar a materias</span>
+              </button>
+            </div>
+          </form>
+        <% } %>
+        </div>
+      </section>
+
+      <section class="<%= sectionClass('offerings') %>" id="wizard-offerings" data-wizard-section="offerings">
+        <button type="button" class="academic-config-mesa-toggle" data-wizard-toggle aria-expanded="<%= isSectionOpen('offerings') ? 'true' : 'false' %>" aria-controls="wizard-offerings-panel">
+          <span class="academic-config-mesa-section-head">
+            <span class="academic-config-mesa-toggle-copy">
+              <span class="users-section-kicker">3. Que se imparte en cada nivel</span>
+              <span class="academic-config-mesa-toggle-title">Completa la oferta con el catalogo o con altas rapidas</span>
+              <span class="academic-config-mesa-toggle-text">Elige nivel, anade materias existentes o crea una nueva sin salir de esta mesa.</span>
+            </span>
+            <span class="academic-config-mesa-toggle-meta">
+              <% if (wizardSections.offerings.isComplete) { %>
+                <span class="academic-summary-chip is-success">Oferta lista</span>
+              <% } %>
+              <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+            </span>
+          </span>
+        </button>
+
+        <div id="wizard-offerings-panel" data-wizard-panel <%= isSectionOpen('offerings') ? '' : 'hidden' %>>
+        <% if (!wizardSections.offerings.isUnlocked) { %>
+          <div class="users-empty-state academic-config-mesa-lock">
+            <div class="users-empty-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">library_books</span>
+            </div>
+            <h3>Antes necesitamos la estructura</h3>
+            <p>Cuando la estructura quede guardada, aqui podras repartir materias por nivel.</p>
+          </div>
+        <% } else { %>
+          <% const selectedLevel = wizardStructure.levelMap.get(wizardSelectedOfferingLevelKey) || wizardStructure.levels[0] || null; %>
+          <% const selectedLevelOfferings = selectedLevel ? wizardOfferings.filter((offering) => offering.levelKey === selectedLevel.key) : []; %>
+
+          <div class="academic-config-mesa-level-selector">
+            <% wizardStructure.levels.forEach((level) => { %>
+              <% const levelOfferings = wizardOfferings.filter((offering) => offering.levelKey === level.key); %>
+              <form method="post" action="/admin/config-academica/wizard/step/offerings">
+                <input type="hidden" name="levelKey" value="<%= level.key %>" />
+                <button type="submit" name="intent" value="select_level" class="academic-config-mesa-level-button <%= wizardSelectedOfferingLevelKey === level.key ? 'is-selected' : '' %>">
+                  <span class="users-section-kicker"><%= level.stageName %></span>
+                  <strong><%= level.name %></strong>
+                  <span><%= levelOfferings.length %> materia(s)</span>
+                </button>
+              </form>
+            <% }) %>
+          </div>
+
+          <% if (selectedLevel) { %>
+            <section class="academic-config-mesa-offering-focus">
+              <div class="academic-config-mesa-card-head">
+                <div>
+                  <span class="users-section-kicker"><%= selectedLevel.stageName %></span>
+                  <h4>Configurar <%= selectedLevel.name %></h4>
+                  <p>Marca las asignaturas del catalogo que quieres impartir en este nivel y ajusta aqui sus horas objetivo.</p>
+                </div>
+                <span class="academic-summary-chip"><%= selectedLevelOfferings.length %> materia(s) activas</span>
+              </div>
+
+              <form method="post" action="/admin/config-academica/wizard/step/offerings" class="form-stack academic-config-wizard-form academic-config-mesa-offering-catalog-form">
+                <input type="hidden" name="levelKey" value="<%= selectedLevel.key %>" />
+
+                <div class="academic-config-mesa-catalog-list">
+                  <% wizardSubjects.forEach((subject) => { %>
+                    <% const currentOffering = selectedLevelOfferings.find((offering) => offering.sourceMode === 'existing' && String(offering.subjectId) === String(subject.id)); %>
+                    <% const catalogFieldKey = `subject_${subject.id}`; %>
+                    <label class="academic-config-mesa-catalog-item <%= currentOffering ? 'is-selected' : '' %>">
+                      <span class="academic-config-mesa-catalog-check">
+                        <input type="checkbox" name="catalogSelections[<%= catalogFieldKey %>][selected]" value="1" <%= currentOffering ? 'checked' : '' %> />
+                      </span>
+                      <span class="academic-config-mesa-catalog-copy">
+                        <strong><%= subject.code %> - <%= subject.name %></strong>
+                        <span><%= subject.kind %></span>
+                      </span>
+                      <span class="academic-config-mesa-catalog-fields">
+                        <span class="form-group">
+                          <label for="catalog-hours-<%= subject.id %>">Horas objetivo</label>
+                          <input id="catalog-hours-<%= subject.id %>" name="catalogSelections[<%= catalogFieldKey %>][weeklyHoursTarget]" type="number" min="1" max="20" value="<%= currentOffering ? currentOffering.weeklyHoursTarget : (subject.weekly_hours_ref || 2) %>" />
+                        </span>
+                        <span class="form-group">
+                          <label for="catalog-optative-<%= subject.id %>">Como cuenta</label>
+                          <select id="catalog-optative-<%= subject.id %>" name="catalogSelections[<%= catalogFieldKey %>][isOptative]">
+                            <option value="0" <%= currentOffering ? (currentOffering.isOptative === '0' ? 'selected' : '') : (subject.kind !== 'optativa' ? 'selected' : '') %>>Obligatoria</option>
+                            <option value="1" <%= currentOffering ? (currentOffering.isOptative === '1' ? 'selected' : '') : (subject.kind === 'optativa' ? 'selected' : '') %>>Optativa</option>
+                          </select>
+                        </span>
+                      </span>
+                    </label>
+                  <% }) %>
+                </div>
+
+                <div class="academic-config-inline-actions">
+                  <button type="submit" name="intent" value="save_catalog" class="users-secondary-action">
+                    <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
+                    <span>Guardar materias de <%= selectedLevel.name %></span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="academic-config-mesa-offering-grid">
+                <article class="academic-config-mesa-add-offering-form">
+                  <form method="post" action="/admin/config-academica/wizard/step/offerings" class="form-stack academic-config-wizard-form">
+                    <input type="hidden" name="levelKey" value="<%= selectedLevel.key %>" />
+                    <div class="academic-config-mesa-card-head">
+                      <div>
+                        <span class="users-section-kicker">Alta rapida</span>
+                        <h4>Crear una materia nueva para <%= selectedLevel.name %></h4>
+                      </div>
+                    </div>
+
+                    <div class="users-filter-bar">
+                      <div class="form-group">
+                        <label for="offeringCode">Codigo</label>
+                        <input id="offeringCode" name="code" type="text" value="<%= wizardAddOfferingValues.code %>" placeholder="MAT1" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="offeringName">Nombre</label>
+                        <input id="offeringName" name="name" type="text" value="<%= wizardAddOfferingValues.name %>" placeholder="Matematicas" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="offeringKind">Tipo</label>
+                        <select id="offeringKind" name="kind">
+                          <% ['troncal', 'especifica', 'optativa', 'ambito', 'modulo'].forEach((kind) => { %>
+                            <option value="<%= kind %>" <%= wizardAddOfferingValues.kind === kind ? 'selected' : '' %>><%= kind %></option>
+                          <% }) %>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="users-filter-bar">
+                      <div class="form-group">
+                        <label for="offeringWeeklyHoursTarget">Horas objetivo</label>
+                        <input id="offeringWeeklyHoursTarget" name="weeklyHoursTarget" type="number" min="1" max="20" value="<%= wizardAddOfferingValues.weeklyHoursTarget %>" />
+                      </div>
+
+                      <div class="form-group">
+                        <label for="offeringIsOptative">Como cuenta</label>
+                        <select id="offeringIsOptative" name="isOptative">
+                          <option value="0" <%= wizardAddOfferingValues.isOptative === '0' ? 'selected' : '' %>>Obligatoria</option>
+                          <option value="1" <%= wizardAddOfferingValues.isOptative === '1' ? 'selected' : '' %>>Optativa</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="academic-config-inline-actions">
+                      <button type="submit" name="intent" value="add_new_offering" class="users-secondary-action">
+                        <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+                        <span>Crear materia nueva</span>
+                      </button>
+                    </div>
+                  </form>
+                </article>
+
+                <article class="academic-config-mesa-offering-card">
+                  <div class="academic-config-mesa-card-head">
+                    <div>
+                      <span class="users-section-kicker">Ya elegidas</span>
+                      <h4>Materias activas en <%= selectedLevel.name %></h4>
+                    </div>
+                  </div>
+
+                  <% if (selectedLevelOfferings.length) { %>
+                    <div class="academic-config-mesa-offering-list">
+                      <% selectedLevelOfferings.forEach((offering) => { %>
+                        <div class="academic-config-mesa-offering-item">
+                          <div>
+                            <strong><%= offering.subject ? `${offering.subject.code} - ${offering.subject.name}` : 'Asignatura pendiente' %></strong>
+                            <p><%= offering.isOptative === '1' ? 'Optativa' : 'Obligatoria' %> - <%= offering.weeklyHoursTarget %> h/semana</p>
+                          </div>
+                          <form method="post" action="/admin/config-academica/wizard/step/offerings">
+                            <input type="hidden" name="offeringId" value="<%= offering.id %>" />
+                            <button type="submit" name="intent" value="remove_offering" class="users-icon-action users-icon-action-danger" title="Quitar materia">
+                              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                            </button>
+                          </form>
+                        </div>
+                      <% }) %>
+                    </div>
+                  <% } else { %>
+                    <p class="users-muted-cell">Todavia no has activado materias para este nivel.</p>
+                  <% } %>
+                </article>
+              </div>
+            </section>
+          <% } %>
+
+          <form method="post" action="/admin/config-academica/wizard/step/offerings" class="academic-config-inline-actions">
+            <button type="submit" name="intent" value="save_and_exit" class="users-ghost-action">
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              <span>Guardar y salir</span>
+            </button>
+            <button type="submit" name="intent" value="save_and_continue" class="users-secondary-action users-secondary-action-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              <span>Guardar oferta y pasar a cobertura</span>
+            </button>
+          </form>
+        <% } %>
+        </div>
+      </section>
+
+      <section class="<%= sectionClass('teaching') %>" id="wizard-teaching" data-wizard-section="teaching">
+        <button type="button" class="academic-config-mesa-toggle" data-wizard-toggle aria-expanded="<%= isSectionOpen('teaching') ? 'true' : 'false' %>" aria-controls="wizard-teaching-panel">
+          <span class="academic-config-mesa-section-head">
+            <span class="academic-config-mesa-toggle-copy">
+              <span class="users-section-kicker">4. Quien lo cubre</span>
+              <span class="academic-config-mesa-toggle-title">Reparte tutorias y docencia minima por grupo</span>
+              <span class="academic-config-mesa-toggle-text">No hace falta dejarlo perfecto. Puedes avanzar con avisos y cerrar el curso igualmente en borrador.</span>
+            </span>
+            <span class="academic-config-mesa-toggle-meta">
+              <% if (wizardSections.teaching.isComplete) { %>
+                <span class="academic-summary-chip is-success">Cobertura revisada</span>
+              <% } %>
+              <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+            </span>
+          </span>
+        </button>
+
+        <div id="wizard-teaching-panel" data-wizard-panel <%= isSectionOpen('teaching') ? '' : 'hidden' %>>
+        <% if (!wizardSections.teaching.isUnlocked) { %>
+          <div class="users-empty-state academic-config-mesa-lock">
+            <div class="users-empty-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">co_present</span>
+            </div>
+            <h3>Antes necesitamos materias</h3>
+            <p>En cuanto cierres la oferta, aqui podras asignar tutor y profesorado.</p>
+          </div>
+        <% } else { %>
+          <form method="post" action="/admin/config-academica/wizard/step/teaching" class="form-stack academic-config-wizard-form">
+            <div class="academic-config-mesa-teaching-stack">
+              <% wizardTeachingMatrix.forEach((groupRow) => { %>
+                <article class="academic-config-mesa-teaching-card">
+                  <div class="academic-config-mesa-card-head">
+                    <div>
+                      <span class="users-section-kicker"><%= groupRow.group.stageName %> - <%= groupRow.group.levelName %></span>
+                      <h4><%= groupRow.group.label %></h4>
+                    </div>
+                    <span class="academic-summary-chip"><%= groupRow.offerings.length %> materia(s)</span>
+                  </div>
+
+                  <div class="users-filter-bar">
+                    <div class="form-group">
+                      <label for="tutor-<%= groupRow.group.key %>">Tutor del grupo</label>
+                      <select id="tutor-<%= groupRow.group.key %>" name="tutors[<%= groupRow.group.key %>][teacherId]">
+                        <option value="">Sin asignar por ahora</option>
+                        <% wizardTeachers.forEach((teacher) => { %>
+                          <option value="<%= teacher.id %>" <%= String(groupRow.tutor.teacherId || '') === String(teacher.id) ? 'selected' : '' %>><%= teacher.full_name %> (<%= teacher.username %>)</option>
+                        <% }) %>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="tutor-from-<%= groupRow.group.key %>">Desde</label>
+                      <input id="tutor-from-<%= groupRow.group.key %>" name="tutors[<%= groupRow.group.key %>][fromDate]" type="date" value="<%= groupRow.tutor.fromDate %>" />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="tutor-to-<%= groupRow.group.key %>">Hasta</label>
+                      <input id="tutor-to-<%= groupRow.group.key %>" name="tutors[<%= groupRow.group.key %>][toDate]" type="date" value="<%= groupRow.tutor.toDate %>" />
+                    </div>
+                  </div>
+
+                  <div class="academic-config-mesa-assignment-list">
+                    <% groupRow.offerings.forEach((entry) => { %>
+                      <div class="academic-config-mesa-assignment-item">
+                        <div class="academic-config-mesa-assignment-copy">
+                          <strong><%= entry.offering.subject ? entry.offering.subject.name : 'Materia sin resolver' %></strong>
+                          <p><%= entry.offering.subject ? entry.offering.subject.code : entry.offering.id %> - <%= entry.offering.weeklyHoursTarget %> h/semana</p>
+                        </div>
+                        <div class="users-filter-bar">
+                          <div class="form-group">
+                            <label>Docente principal</label>
+                            <select name="assignments[<%= groupRow.group.key %>][<%= entry.offering.id %>][mainTeacherId]">
+                              <option value="">Sin asignar</option>
+                              <% wizardTeachers.forEach((teacher) => { %>
+                                <option value="<%= teacher.id %>" <%= String(entry.assignment.mainTeacherId || '') === String(teacher.id) ? 'selected' : '' %>><%= teacher.full_name %></option>
+                              <% }) %>
+                            </select>
+                          </div>
+
+                          <div class="form-group">
+                            <label>Apoyo opcional</label>
+                            <select name="assignments[<%= groupRow.group.key %>][<%= entry.offering.id %>][supportTeacherId]">
+                              <option value="">Sin apoyo</option>
+                              <% wizardTeachers.forEach((teacher) => { %>
+                                <option value="<%= teacher.id %>" <%= String(entry.assignment.supportTeacherId || '') === String(teacher.id) ? 'selected' : '' %>><%= teacher.full_name %></option>
+                              <% }) %>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    <% }) %>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+
+            <div class="academic-config-inline-actions">
+              <button type="submit" name="intent" value="save_and_exit" class="users-ghost-action">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Guardar y salir</span>
+              </button>
+              <button type="submit" name="intent" value="save_and_continue" class="users-secondary-action users-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                <span>Guardar cobertura y revisar</span>
+              </button>
+            </div>
+          </form>
+        <% } %>
+        </div>
+      </section>
+
+      <section class="<%= sectionClass('review') %>" id="wizard-review" data-wizard-section="review">
+        <button type="button" class="academic-config-mesa-toggle" data-wizard-toggle aria-expanded="<%= isSectionOpen('review') ? 'true' : 'false' %>" aria-controls="wizard-review-panel">
+          <span class="academic-config-mesa-section-head">
+            <span class="academic-config-mesa-toggle-copy">
+              <span class="users-section-kicker">5. Revision final</span>
+              <span class="academic-config-mesa-toggle-title">Cierra el borrador con una vista completa</span>
+              <span class="academic-config-mesa-toggle-text">Puedes terminar aunque falten tutores o docentes principales. Esos huecos se quedan marcados para seguir afinando despues.</span>
+            </span>
+            <span class="academic-config-mesa-toggle-meta">
+              <span class="material-symbols-outlined academic-config-mesa-toggle-icon" aria-hidden="true">expand_more</span>
+            </span>
+          </span>
+        </button>
+
+        <div id="wizard-review-panel" data-wizard-panel <%= isSectionOpen('review') ? '' : 'hidden' %>>
+        <% if (!wizardSections.review.isUnlocked) { %>
+          <div class="users-empty-state academic-config-mesa-lock">
+            <div class="users-empty-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+            </div>
+            <h3>La revision se abrira en cuanto avances un poco mas</h3>
+            <p>En cuanto cierres la oferta, esta zona te resumira el estado real del borrador.</p>
+          </div>
+        <% } else { %>
+          <div class="academic-config-mesa-review-grid">
+            <% wizardReview.summaryCards.forEach((card) => { %>
+              <article class="academic-config-mesa-review-card">
+                <strong><%= card.value %></strong>
+                <span><%= card.label %></span>
+              </article>
+            <% }) %>
+          </div>
+
+          <% if (wizardReview.warnings.length) { %>
+            <div class="academic-config-mesa-warning-box">
+              <h4>Antes de cerrar, te conviene revisar esto</h4>
+              <ul class="academic-config-wizard-error-list">
+                <% wizardReview.warnings.forEach((warning) => { %>
+                  <li><%= warning %></li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } else { %>
+            <div class="users-empty-state academic-config-mesa-ok-box">
+              <div class="users-empty-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+              </div>
+              <h3>La base del curso ya esta consistente</h3>
+              <p>Estructura, oferta y cobertura minima estan en orden para crear el borrador.</p>
+            </div>
+          <% } %>
+
+          <div class="academic-config-mesa-review-list">
+            <% wizardTeachingMatrix.forEach((groupRow) => { %>
+              <article class="academic-config-mesa-review-row">
+                <div>
+                  <span class="users-section-kicker"><%= groupRow.group.stageName %> - <%= groupRow.group.levelName %></span>
+                  <h4><%= groupRow.group.label %></h4>
+                  <p>Tutor: <strong><%= groupRow.tutor.teacher ? groupRow.tutor.teacher.full_name : 'Pendiente' %></strong></p>
+                </div>
+                <div class="academic-config-mesa-review-badges">
+                  <% groupRow.offerings.forEach((entry) => { %>
+                    <span class="academic-summary-chip <%= entry.assignment.mainTeacherId ? 'is-success' : 'is-warning' %>">
+                      <%= entry.offering.subject ? entry.offering.subject.name : 'Materia' %> - <%= entry.assignment.mainTeacherId ? 'cubierta' : 'sin principal' %>
+                    </span>
+                  <% }) %>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+
+          <div class="academic-config-inline-actions">
+            <a class="users-ghost-action" href="/admin/config-academica/wizard?step=teaching">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>Volver a cobertura</span>
+            </a>
+            <form method="post" action="/admin/config-academica/wizard/finalizar">
+              <button type="submit" class="users-secondary-action users-secondary-action-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Crear curso en borrador</span>
+              </button>
+            </form>
+          </div>
+        <% } %>
+        </div>
+      </section>
+    </main>
+
+    <aside class="academic-config-mesa-sidebar">
+      <section class="academic-config-mesa-sidebar-card academic-config-mesa-sidebar-card-primary">
+        <span class="dashboard-kicker">Resumen vivo</span>
+        <h3><%= wizardSummary.courseName %></h3>
+        <p><%= wizardSummary.dateRange %></p>
+
+        <div class="academic-config-mesa-count-grid">
+          <% wizardSummary.counts.forEach((item) => { %>
+            <article>
+              <strong><%= item.value %></strong>
+              <span><%= item.label %></span>
+            </article>
+          <% }) %>
+        </div>
+
+        <p class="academic-config-mesa-next-action"><%= wizardSummary.nextAction %></p>
+      </section>
+
+      <section class="academic-config-mesa-sidebar-card">
+        <span class="dashboard-kicker">Camino</span>
+        <div class="academic-config-mesa-step-list">
+          <% wizardProgress.steps.forEach((step) => { %>
+            <a class="academic-config-mesa-step <%= step.isCurrent ? 'is-current' : step.isCompleted ? 'is-completed' : '' %>" href="<%= step.href %>">
+              <span class="academic-config-mesa-step-index"><%= step.index %></span>
+              <span><%= step.label %></span>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="academic-config-mesa-sidebar-card">
+        <span class="dashboard-kicker">Estructura</span>
+        <% if (wizardSummary.structurePreview.length) { %>
+          <div class="academic-config-mesa-sidebar-list">
+            <% wizardSummary.structurePreview.forEach((item) => { %>
+              <div>
+                <strong><%= item.label %></strong>
+                <span><%= item.levelCount %> nivel(es)</span>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="users-muted-cell">Todavia no hay una estructura real dibujada.</p>
+        <% } %>
+      </section>
+
+      <section class="academic-config-mesa-sidebar-card">
+        <span class="dashboard-kicker">Materias visibles</span>
+        <% if (wizardSummary.offeringsPreview.length) { %>
+          <div class="academic-config-mesa-sidebar-list">
+            <% wizardSummary.offeringsPreview.forEach((item) => { %>
+              <div>
+                <strong><%= item.label %></strong>
+                <span><%= item.levelLabel %></span>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="users-muted-cell">Aun no has enlazado materias a ningun nivel.</p>
+        <% } %>
+      </section>
+
+      <section class="academic-config-mesa-sidebar-card">
+        <span class="dashboard-kicker">Avisos</span>
+        <% if (wizardSummary.hasWarnings) { %>
+          <ul class="academic-config-wizard-error-list">
+            <% wizardSummary.warnings.forEach((warning) => { %>
+              <li><%= warning %></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="users-muted-cell">Sin avisos importantes por ahora.</p>
+        <% } %>
+      </section>
+    </aside>
+  </div>
+</div>

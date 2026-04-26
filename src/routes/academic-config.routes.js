@@ -1,6 +1,7 @@
 const express = require('express');
 
 const academicConfigController = require('../controllers/academic-config.controller');
+const academicConfigWizardController = require('../controllers/academic-config-wizard.controller');
 const { requireAuth } = require('../middleware/auth.middleware');
 const { requireAdmin } = require('../middleware/role.middleware');
 const {
@@ -54,6 +55,10 @@ const router = express.Router();
 router.use('/admin/config-academica', requireAuth, requireAdmin);
 
 router.get('/admin/config-academica', academicConfigController.showConfigHome);
+router.get('/admin/config-academica/wizard', academicConfigWizardController.showWizard);
+router.post('/admin/config-academica/wizard/reset', academicConfigWizardController.resetWizard);
+router.post('/admin/config-academica/wizard/finalizar', academicConfigWizardController.finalizeWizard);
+router.post('/admin/config-academica/wizard/step/:stepKey', academicConfigWizardController.submitWizardStep);
 
 router.get('/admin/config-academica/cursos', academicConfigController.listAcademicYears);
 router.post('/admin/config-academica/cursos', createAcademicYearValidator, academicConfigController.createAcademicYear);

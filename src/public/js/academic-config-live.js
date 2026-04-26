@@ -83,7 +83,94 @@ document.addEventListener('DOMContentLoaded', () => {
       window.initAcademicConfigTimetableGrid();
     }
 
+    initAcademicConfigWizardMesa();
     autoDismissAlerts();
+  };
+
+  const getWizardRoot = (source = document) => source.querySelector('[data-wizard-root]');
+  const getWizardLiveStatus = (source = document) => source.querySelector('[data-wizard-live-status]');
+
+  const setWizardDisclosureState = (toggle, panel, open) => {
+    if (!(toggle instanceof HTMLElement) || !(panel instanceof HTMLElement)) {
+      return;
+    }
+
+    const nextOpen = Boolean(open);
+    toggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    toggle.classList.toggle('is-open', nextOpen);
+    panel.hidden = !nextOpen;
+
+    const host = toggle.closest('[data-wizard-section], [data-wizard-stage-card]');
+    if (host) {
+      host.classList.toggle('is-collapsed', !nextOpen);
+    }
+  };
+
+  const collectWizardUiState = (source = document) => {
+    const sections = {};
+    const stages = {};
+
+    source.querySelectorAll('[data-wizard-section]').forEach((section) => {
+      const key = String(section.getAttribute('data-wizard-section') || '').trim();
+      const toggle = section.querySelector('[data-wizard-toggle]');
+      if (key && toggle) {
+        sections[key] = toggle.getAttribute('aria-expanded') !== 'false';
+      }
+    });
+
+    source.querySelectorAll('[data-wizard-stage-card]').forEach((stageCard) => {
+      const stageId = String(stageCard.getAttribute('data-stage-id') || '').trim();
+      const toggle = stageCard.querySelector('[data-wizard-stage-toggle]');
+      if (stageId && toggle) {
+        stages[stageId] = toggle.getAttribute('aria-expanded') !== 'false';
+      }
+    });
+
+    return { sections, stages };
+  };
+
+  const applyWizardUiState = (state = {}, source = document) => {
+    const sectionState = state && state.sections ? state.sections : {};
+    const stageState = state && state.stages ? state.stages : {};
+
+    source.querySelectorAll('[data-wizard-section]').forEach((section) => {
+      const key = String(section.getAttribute('data-wizard-section') || '').trim();
+      const toggle = section.querySelector('[data-wizard-toggle]');
+      const panel = section.querySelector('[data-wizard-panel]');
+      if (!key || !toggle || !panel) {
+        return;
+      }
+
+      const nextOpen = Object.prototype.hasOwnProperty.call(sectionState, key)
+        ? Boolean(sectionState[key])
+        : toggle.getAttribute('aria-expanded') !== 'false';
+      setWizardDisclosureState(toggle, panel, nextOpen);
+    });
+
+    source.querySelectorAll('[data-wizard-stage-card]').forEach((stageCard) => {
+      const stageId = String(stageCard.getAttribute('data-stage-id') || '').trim();
+      const toggle = stageCard.querySelector('[data-wizard-stage-toggle]');
+      const panel = stageCard.querySelector('[data-wizard-stage-panel]');
+      if (!stageId || !toggle || !panel) {
+        return;
+      }
+
+      const nextOpen = Object.prototype.hasOwnProperty.call(stageState, stageId)
+        ? Boolean(stageState[stageId])
+        : true;
+      setWizardDisclosureState(toggle, panel, nextOpen);
+    });
+  };
+
+  const initAcademicConfigWizardMesa = () => {
+    const wizardRoot = getWizardRoot();
+    if (!wizardRoot) {
+      return;
+    }
+
+    const existingState = window.__acfgWizardUiState || collectWizardUiState(wizardRoot);
+    applyWizardUiState(existingState, wizardRoot);
+    window.__acfgWizardUiState = collectWizardUiState(wizardRoot);
   };
 
   const getCourseDeleteModalElements = () => {
@@ -273,28 +360,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.dataset.liveSubmitting = busy ? '1' : '0';
     form.setAttribute('aria-busy', busy ? 'true' : 'false');
+
+    const wizardRoot = form.closest('[data-wizard-root]');
+    if (wizardRoot) {
+      wizardRoot.classList.toggle('is-live-updating', Boolean(busy));
+      wizardRoot.setAttribute('aria-busy', busy ? 'true' : 'false');
+      const liveStatus = getWizardLiveStatus(wizardRoot);
+      if (liveStatus) {
+        liveStatus.hidden = !busy;
+        liveStatus.textContent = method === 'GET' ? 'Actualizando la mesa...' : 'Guardando cambios en la mesa...';
+      }
+    }
   };
 
   const getScrollState = (form) => ({
     scrollY: window.scrollY,
     formSignature: getFormSignature(form),
+    exactPosition: Boolean(form.closest('[data-wizard-root]')),
   });
 
   const restoreScrollState = (state = {}) => {
+    const nextScrollY = Number.isFinite(state.scrollY) ? Number(state.scrollY) : 0;
+
+    if (state.exactPosition) {
+      window.scrollTo(0, Math.max(0, nextScrollY));
+      return;
+    }
+
     const targetForm = findFormBySignature(state.formSignature || '');
 
     if (targetForm) {
       targetForm.scrollIntoView({ block: 'start', inline: 'nearest' });
       return;
     }
-
-    const nextScrollY = Number.isFinite(state.scrollY) ? Number(state.scrollY) : 0;
     window.scrollTo(0, Math.max(0, nextScrollY));
   };
 
   const swapContentFromHtml = (htmlText, nextUrl, navigationState = {}, historyMode = 'replace') => {
     clearBodyScrollLock();
     closeCourseDeleteModal(false);
+    const wizardUiState = window.__acfgWizardUiState || collectWizardUiState(document);
 
     const parser = new DOMParser();
     const nextDocument = parser.parseFromString(htmlText, 'text/html');
@@ -325,6 +430,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     rehydrateConfigWidgets();
+    window.__acfgWizardUiState = wizardUiState;
+    applyWizardUiState(window.__acfgWizardUiState, document);
     restoreScrollState(navigationState);
   };
 
@@ -370,6 +477,32 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         event.stopPropagation();
         closeCourseDeleteModal(true);
+        return;
+      }
+
+      const wizardToggle = event.target.closest('[data-wizard-toggle]');
+      if (wizardToggle && isPrimaryClick(event)) {
+        event.preventDefault();
+        const section = wizardToggle.closest('[data-wizard-section]');
+        const panel = section ? section.querySelector('[data-wizard-panel]') : null;
+        if (section && panel) {
+          const nextOpen = wizardToggle.getAttribute('aria-expanded') === 'false';
+          setWizardDisclosureState(wizardToggle, panel, nextOpen);
+          window.__acfgWizardUiState = collectWizardUiState(document);
+        }
+        return;
+      }
+
+      const stageToggle = event.target.closest('[data-wizard-stage-toggle]');
+      if (stageToggle && isPrimaryClick(event)) {
+        event.preventDefault();
+        const stageCard = stageToggle.closest('[data-wizard-stage-card]');
+        const panel = stageCard ? stageCard.querySelector('[data-wizard-stage-panel]') : null;
+        if (stageCard && panel) {
+          const nextOpen = stageToggle.getAttribute('aria-expanded') === 'false';
+          setWizardDisclosureState(stageToggle, panel, nextOpen);
+          window.__acfgWizardUiState = collectWizardUiState(document);
+        }
         return;
       }
 
@@ -476,6 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { method, url, options } = buildRequest(form, submitter);
     const navigationState = getScrollState(form);
     const historyMode = method === 'GET' ? 'push' : 'replace';
+    window.__acfgWizardUiState = collectWizardUiState(document);
 
     setFormBusy(form, submitter, true, method);
 

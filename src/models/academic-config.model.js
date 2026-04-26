@@ -185,8 +185,8 @@ async function findAcademicYearById(academicYearId) {
   );
 }
 
-async function createAcademicYear(data) {
-  const db = await getDb();
+async function createAcademicYear(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
 
   const result = await db.run(
     `
@@ -196,7 +196,15 @@ async function createAcademicYear(data) {
     [data.name, data.startDate, data.endDate, data.status, data.basedOnYearId, data.createdBy]
   );
 
-  return findAcademicYearById(result.lastID);
+  return db.get(
+    `
+    SELECT id, name, start_date, end_date, status, based_on_year_id, published_at, created_by, created_at, updated_at
+    FROM academic_years
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
 }
 
 async function updateAcademicYear(academicYearId, data) {
@@ -258,8 +266,8 @@ async function findAcademicStageById(stageId) {
   );
 }
 
-async function createAcademicStage(data) {
-  const db = await getDb();
+async function createAcademicStage(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
 
   const result = await db.run(
     `
@@ -269,7 +277,15 @@ async function createAcademicStage(data) {
     [data.academicYearId, data.code, data.name, data.stageOrder]
   );
 
-  return findAcademicStageById(result.lastID);
+  return db.get(
+    `
+    SELECT id, academic_year_id, code, name, stage_order, created_at, updated_at
+    FROM academic_stages
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
 }
 
 async function updateAcademicStage(stageId, data) {
@@ -341,8 +357,8 @@ async function findAcademicLevelById(levelId) {
   );
 }
 
-async function createAcademicLevel(data) {
-  const db = await getDb();
+async function createAcademicLevel(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
 
   const result = await db.run(
     `
@@ -352,7 +368,15 @@ async function createAcademicLevel(data) {
     [data.academicYearId, data.stageId, data.code, data.name, data.levelOrder]
   );
 
-  return findAcademicLevelById(result.lastID);
+  return db.get(
+    `
+    SELECT id, academic_year_id, stage_id, code, name, level_order, created_at, updated_at
+    FROM academic_levels
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
 }
 
 async function updateAcademicLevel(levelId, data) {
@@ -415,8 +439,8 @@ async function listAcademicConfigGroupsByYear(academicYearId) {
   );
 }
 
-async function createAcademicConfigGroup(data) {
-  const db = await getDb();
+async function createAcademicConfigGroup(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
 
   const result = await db.run(
     `
@@ -523,8 +547,8 @@ async function findAcademicCatalogSubjectById(subjectId) {
   );
 }
 
-async function createAcademicCatalogSubject(data) {
-  const db = await getDb();
+async function createAcademicCatalogSubject(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
   const result = await db.run(
     `
     INSERT INTO academic_catalog_subjects (code, name, kind, weekly_hours_ref, is_active)
@@ -533,7 +557,15 @@ async function createAcademicCatalogSubject(data) {
     [data.code, data.name, data.kind, data.weeklyHoursRef, data.isActive]
   );
 
-  return findAcademicCatalogSubjectById(result.lastID);
+  return db.get(
+    `
+    SELECT id, code, name, kind, weekly_hours_ref, is_active, created_at, updated_at
+    FROM academic_catalog_subjects
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
 }
 
 async function updateAcademicCatalogSubject(subjectId, data) {
@@ -598,8 +630,8 @@ async function listAcademicSubjectOfferingsByYear(academicYearId) {
   );
 }
 
-async function createAcademicSubjectOffering(data) {
-  const db = await getDb();
+async function createAcademicSubjectOffering(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
   const result = await db.run(
     `
     INSERT INTO academic_subject_offerings (academic_year_id, level_id, subject_id, is_optative, weekly_hours_target)
@@ -918,8 +950,8 @@ async function findAcademicGroupSubjectByYearGroupSubject(academicYearId, groupI
   );
 }
 
-async function createAcademicGroupSubject(data) {
-  const db = await getDb();
+async function createAcademicGroupSubject(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
   const result = await db.run(
     `
     INSERT INTO academic_group_subjects (academic_year_id, group_id, subject_id, weekly_hours_target, is_optative)
@@ -928,7 +960,15 @@ async function createAcademicGroupSubject(data) {
     [data.academicYearId, data.groupId, data.subjectId, data.weeklyHoursTarget, data.isOptative]
   );
 
-  return findAcademicGroupSubjectById(result.lastID);
+  return db.get(
+    `
+    SELECT id, academic_year_id, group_id, subject_id, weekly_hours_target, is_optative, created_at, updated_at
+    FROM academic_group_subjects
+    WHERE id = ?
+    LIMIT 1
+  `,
+    [result.lastID]
+  );
 }
 
 async function updateAcademicGroupSubject(groupSubjectId, data) {
@@ -1005,8 +1045,8 @@ async function listAcademicTeacherAssignmentsByYear(academicYearId) {
   );
 }
 
-async function createAcademicTeacherAssignment(data) {
-  const db = await getDb();
+async function createAcademicTeacherAssignment(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
   const result = await db.run(
     `
     INSERT INTO academic_teacher_assignments (academic_year_id, group_subject_id, teacher_id, assignment_role)
@@ -1125,8 +1165,8 @@ async function listAcademicTutorshipsByYear(academicYearId) {
   );
 }
 
-async function createAcademicTutorship(data) {
-  const db = await getDb();
+async function createAcademicTutorship(data, transactionDb = null) {
+  const db = transactionDb || await getDb();
   const result = await db.run(
     `
     INSERT INTO academic_group_tutorships (academic_year_id, group_id, teacher_id, from_date, to_date, is_active)
