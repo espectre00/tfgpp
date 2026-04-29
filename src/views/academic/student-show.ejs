@@ -124,7 +124,12 @@
           <tbody>
             <% studentProfile.taskRows.forEach((row) => { %>
               <tr>
-                <td><strong><%= row.title %></strong></td>
+                <td>
+                  <strong><%= row.title %></strong>
+                  <% if (row.criteriaItems && row.criteriaItems.length) { %>
+                    <div><small><%= row.criteriaItems.join(' · ') %></small></div>
+                  <% } %>
+                </td>
                 <td><%= row.categoryName || '-' %></td>
                 <td><%= row.taskDate %></td>
                 <td><%= row.score != null ? `${row.score.toFixed(2)} / ${row.maxScore}` : '-' %></td>

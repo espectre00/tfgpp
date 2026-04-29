@@ -50,6 +50,10 @@ const taskValidator = [
     .withMessage('Debes indicar la nota maxima.')
     .isFloat({ gt: 0, lte: 10 })
     .withMessage('La nota maxima debe estar entre 0 y 10.'),
+  body('criteriaText')
+    .trim()
+    .isLength({ max: 3000 })
+    .withMessage('Los criterios no pueden superar los 3000 caracteres.'),
   body('observations')
     .trim()
     .isLength({ max: 3000 })

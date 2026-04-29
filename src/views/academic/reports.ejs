@@ -60,6 +60,7 @@
             <tr>
               <th>Actividad</th>
               <th>Categoria</th>
+              <th>Criterios</th>
               <th>Fecha</th>
               <th>Sin nota</th>
               <th>Con nota</th>
@@ -70,6 +71,7 @@
               <tr>
                 <td><strong><%= task.title %></strong></td>
                 <td><%= task.categoryName || '-' %></td>
+                <td><%= task.criteriaItems && task.criteriaItems.length ? task.criteriaItems.length : '-' %></td>
                 <td><%= task.taskDate %></td>
                 <td><%= task.pendingCount %></td>
                 <td><%= task.gradedCount %></td>

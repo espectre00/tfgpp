@@ -36,6 +36,11 @@ const statusValidator = body('isActive')
   .isIn(['0', '1'])
   .withMessage('El estado seleccionado no es valido.');
 
+const managementDashboardValidator = body('canViewManagementDashboard')
+  .optional()
+  .isIn(['1'])
+  .withMessage('El permiso de direccion no es valido.');
+
 const passwordValidator = body('password')
   .notEmpty()
   .withMessage('Debes indicar una contraseña.')
@@ -66,10 +71,18 @@ const createUserValidator = [
   emailValidator,
   roleValidator,
   statusValidator,
+  managementDashboardValidator,
   passwordValidator,
 ];
 
-const updateUserValidator = [fullNameValidator, usernameValidator, emailValidator, roleValidator, statusValidator];
+const updateUserValidator = [
+  fullNameValidator,
+  usernameValidator,
+  emailValidator,
+  roleValidator,
+  statusValidator,
+  managementDashboardValidator,
+];
 
 const resetPasswordValidator = [newPasswordValidator, confirmPasswordValidator];
 

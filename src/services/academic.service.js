@@ -37,6 +37,8 @@ const TASK_TYPE_HELP = {
 };
 
 const DEFAULT_CATEGORY_TEMPLATES = ['Exámenes', 'Proyectos', 'Tareas'];
+const TASK_CRITERIA_MARKER = '[[CRITERIOS]]';
+const TASK_NOTES_MARKER = '[[OBSERVACIONES]]';
 
 const TASK_TYPE_ALIASES = {
   examen: 'examen',
@@ -166,6 +168,88 @@ function roundGrade(value) {
   return value == null ? null : Math.round(value * 100) / 100;
 }
 
+function normalizeCriteriaLines(value) {
+  return String(value || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[-*]\s*/, ''))
+    .filter(Boolean);
+}
+
+function parseTaskSupportFields(rawValue) {
+  const raw = String(rawValue || '').trim();
+  const criteriaIndex = raw.indexOf(TASK_CRITERIA_MARKER);
+  const notesIndex = raw.indexOf(TASK_NOTES_MARKER);
+  const isEncoded = criteriaIndex !== -1 || notesIndex !== -1;
+
+  if (!isEncoded) {
+    return {
+      isEncoded: false,
+      criteriaText: '',
+      criteriaItems: [],
+      teacherNotes: raw,
+    };
+  }
+
+  let criteriaBlock = '';
+  let notesBlock = '';
+
+  if (criteriaIndex !== -1) {
+    const criteriaStart = criteriaIndex + TASK_CRITERIA_MARKER.length;
+    const criteriaEnd = notesIndex !== -1 && notesIndex > criteriaIndex ? notesIndex : raw.length;
+    criteriaBlock = raw.slice(criteriaStart, criteriaEnd).trim();
+  }
+
+  if (notesIndex !== -1) {
+    const notesStart = notesIndex + TASK_NOTES_MARKER.length;
+    const notesEnd = criteriaIndex !== -1 && criteriaIndex > notesIndex ? criteriaIndex : raw.length;
+    notesBlock = raw.slice(notesStart, notesEnd).trim();
+  }
+
+  const criteriaItems = normalizeCriteriaLines(criteriaBlock);
+
+  return {
+    isEncoded: true,
+    criteriaText: criteriaItems.join('\n'),
+    criteriaItems,
+    teacherNotes: notesBlock,
+  };
+}
+
+function encodeTaskSupportFields(criteriaText, teacherNotes) {
+  const criteriaItems = normalizeCriteriaLines(criteriaText);
+  const normalizedNotes = String(teacherNotes || '').trim();
+  const sections = [];
+
+  if (criteriaItems.length) {
+    sections.push(`${TASK_CRITERIA_MARKER}\n${criteriaItems.join('\n')}`);
+  }
+
+  if (normalizedNotes) {
+    sections.push(`${TASK_NOTES_MARKER}\n${normalizedNotes}`);
+  }
+
+  return sections.join('\n\n');
+}
+
+function normalizeTaskRecord(task) {
+  if (!task) {
+    return null;
+  }
+
+  const support = parseTaskSupportFields(task.observations);
+
+  return {
+    ...task,
+    criteriaText: support.criteriaText,
+    criteriaItems: support.criteriaItems,
+    teacherNotes: support.teacherNotes,
+  };
+}
+
+function normalizeTaskRecords(tasks) {
+  return (tasks || []).map((task) => normalizeTaskRecord(task));
+}
+
 function getCategoryFormValues(input = {}) {
   return {
     name: typeof input.name === 'string' ? input.name.trim() : '',
@@ -174,6 +258,8 @@ function getCategoryFormValues(input = {}) {
 }
 
 function getTaskFormValues(input = {}) {
+  const taskSupport = parseTaskSupportFields(input.observations);
+
   return {
     taskType:
       typeof input.taskType === 'string'
@@ -190,7 +276,11 @@ function getTaskFormValues(input = {}) {
     taskDate: typeof input.taskDate === 'string' ? input.taskDate : typeof input.task_date === 'string' ? input.task_date : '',
     categoryId: typeof input.categoryId === 'string' ? input.categoryId : input.category_id != null ? String(input.category_id) : '',
     maxScore: typeof input.maxScore === 'string' ? input.maxScore : input.max_score != null ? String(input.max_score) : '10',
-    observations: typeof input.observations === 'string' ? input.observations.trim() : '',
+    criteriaText: typeof input.criteriaText === 'string' ? input.criteriaText.trim() : taskSupport.criteriaText,
+    observations:
+      typeof input.observations === 'string' && !taskSupport.isEncoded
+        ? input.observations.trim()
+        : taskSupport.teacherNotes,
   };
 }
 
@@ -284,6 +374,45 @@ function buildAttendanceSummary(students, sessions, records) {
     studentRows: rowsWithRates,
     totals,
   };
+}
+
+function escapeCsvCell(value) {
+  const normalizedValue = value == null ? '' : String(value);
+
+  if (!/[",\n\r]/.test(normalizedValue)) {
+    return normalizedValue;
+  }
+
+  return `"${normalizedValue.replace(/"/g, '""')}"`;
+}
+
+function buildAttendanceCsv(context) {
+  const rows = [
+    [
+      'Alumno',
+      'Grupo',
+      'Asignatura',
+      'Sesiones registradas',
+      'Presentes',
+      'Ausentes',
+      'Retrasos',
+      'Justificadas',
+      'Asistencia',
+    ],
+    ...context.attendance.studentRows.map((student) => [
+      student.fullName,
+      context.assignment.groupLabel,
+      context.assignment.subjectName,
+      context.attendance.totalSessions,
+      student.presentCount,
+      student.absentCount,
+      student.lateCount,
+      student.justifiedCount,
+      student.attendanceRate != null ? `${student.attendanceRate.toFixed(2)}%` : '-',
+    ]),
+  ];
+
+  return rows.map((columns) => columns.map(escapeCsvCell).join(',')).join('\r\n');
 }
 
 function groupTeacherCourses(rows) {
@@ -671,6 +800,7 @@ function buildClassReport(context) {
       taskDate: task.task_date,
       pendingCount,
       gradedCount: Math.max(totalStudents - pendingCount, 0),
+      criteriaItems: Array.isArray(task.criteriaItems) ? task.criteriaItems : [],
     };
   });
 
@@ -986,7 +1116,7 @@ async function getAssignmentContext(teacherId, assignmentId) {
     return null;
   }
 
-  const [students, categories, tasks, grades, groupAssignments, courses, attendanceSessions, attendanceRecords] = await Promise.all([
+  const [students, categories, rawTasks, grades, groupAssignments, courses, attendanceSessions, attendanceRecords] = await Promise.all([
     academicModel.listStudentsByGroup(assignment.group_id),
     academicModel.listCategoriesByAssignment(assignment.id),
     academicModel.listTasksByAssignment(assignment.id),
@@ -997,6 +1127,7 @@ async function getAssignmentContext(teacherId, assignmentId) {
     academicModel.listAttendanceRecordsByAssignment(assignment.id),
   ]);
 
+  const tasks = normalizeTaskRecords(rawTasks);
   const ensuredCategories = await ensureDefaultCategoriesForAssignment(assignment.id, categories);
 
   const metrics = buildAcademicMetrics(students, ensuredCategories, tasks, grades);
@@ -1145,7 +1276,7 @@ async function getCategory(assignmentId, categoryId) {
 }
 
 async function getTask(assignmentId, taskId) {
-  return academicModel.findTaskById(assignmentId, taskId);
+  return normalizeTaskRecord(await academicModel.findTaskById(assignmentId, taskId));
 }
 
 async function createTask(assignmentId, data) {
@@ -1156,7 +1287,7 @@ async function createTask(assignmentId, data) {
     description: data.description || '',
     taskDate: data.taskDate,
     maxScore: Number(data.maxScore),
-    observations: data.observations || '',
+    observations: encodeTaskSupportFields(data.criteriaText, data.observations),
   });
 }
 
@@ -1172,7 +1303,7 @@ async function updateTask(assignmentId, taskId, data) {
     description: data.description || '',
     taskDate: data.taskDate,
     maxScore: Number(data.maxScore),
-    observations: data.observations || '',
+    observations: encodeTaskSupportFields(data.criteriaText, data.observations),
   });
 }
 
@@ -1347,6 +1478,7 @@ module.exports = {
   getTaskFormValues,
   getAttendanceSessionFormValues,
   buildGradeMatrix,
+  buildAttendanceCsv,
   buildStudentProfile,
   buildClassReport,
   getTeacherCourses,

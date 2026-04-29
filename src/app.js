@@ -37,6 +37,7 @@ if (isDevelopment) {
 }
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor/fullcalendar', express.static(path.join(__dirname, '..', 'node_modules', 'fullcalendar')));
+app.use('/vendor/chart.js', express.static(path.join(__dirname, '..', 'node_modules', 'chart.js', 'dist')));
 app.use(expressLayouts);
 app.use(sessionMiddleware);
 app.use(flashMiddleware);

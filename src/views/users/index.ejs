@@ -82,6 +82,19 @@
       <p class="users-stat-copy">Usuarios de secretaria con acceso administrativo parcial.</p>
     </article>
 
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true">
+          <span class="material-symbols-outlined">monitoring</span>
+        </span>
+        <div>
+          <p class="users-stat-label">Acceso dirección</p>
+          <h3><%= stats.managementDashboardCount %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Usuarios con permiso extra para panel directivo.</p>
+    </article>
+
   </section>
 
   <section class="users-directory-card">
@@ -170,9 +183,14 @@
                 <td class="users-muted-cell"><%= user.username %></td>
                 <td class="users-muted-cell"><%= user.email %></td>
                 <td>
-                  <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>">
-                    <%= helpers.getRoleLabel(user.role) %>
-                  </span>
+                  <div class="users-info-pills users-account-summary-pills">
+                    <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>">
+                      <%= helpers.getRoleLabel(user.role) %>
+                    </span>
+                    <% if (user.can_view_management_dashboard) { %>
+                      <span class="users-role-badge is-admin">Direccion</span>
+                    <% } %>
+                  </div>
                 </td>
                 <td>
                   <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">

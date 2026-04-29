@@ -1,0 +1,463 @@
+<%
+  const canAccessAcademic = currentUser && ['admin', 'profesor'].includes(currentUser.role);
+  const canAccessParts = currentUser && ['admin', 'profesor', 'secretaria'].includes(currentUser.role);
+  const canAccessIncidents = Boolean(currentUser);
+%>
+
+<div class="users-page">
+  <section class="users-hero">
+    <div>
+      <span class="dashboard-kicker">Dirección</span>
+      <h2>Panel de dirección</h2>
+      <p>Vista transversal del centro con foco en seguimiento académico, absentismo y carga operativa pendiente.</p>
+    </div>
+
+    <div class="users-hero-actions">
+      <% if (canAccessIncidents) { %>
+        <a class="users-ghost-action" href="/incidencias">
+          <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
+          <span>Incidencias</span>
+        </a>
+      <% } %>
+      <% if (canAccessParts) { %>
+        <a class="users-ghost-action" href="/partes?status=pendiente">
+          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+          <span>Partes</span>
+        </a>
+      <% } %>
+      <% if (canAccessAcademic) { %>
+        <a class="users-secondary-action users-secondary-action-primary" href="/academico">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+          <span>Académico</span>
+        </a>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Periodo visible</span>
+        <h3><%= dashboardData.period.label %></h3>
+      </div>
+    </div>
+
+    <form method="get" action="/direccion" class="users-filter-bar">
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">date_range</span>
+        <select id="period" name="period">
+          <% dashboardData.period.options.forEach((option) => { %>
+            <option value="<%= option.value %>" <%= dashboardData.period.value === option.value ? 'selected' : '' %>><%= option.label %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+        <select id="level" name="level">
+          <option value="">Todos los cursos</option>
+          <% dashboardData.filters.levelOptions.forEach((option) => { %>
+            <option value="<%= option.value %>" <%= dashboardData.filters.level === option.value ? 'selected' : '' %>><%= option.label %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+        <select id="groupId" name="groupId">
+          <option value="">Todos los grupos</option>
+          <% dashboardData.filters.groupOptions.forEach((option) => { %>
+            <option value="<%= option.value %>" <%= Number(dashboardData.filters.groupId) === Number(option.value) ? 'selected' : '' %>><%= option.label %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="users-filter-actions">
+        <button type="submit" class="users-secondary-action users-secondary-action-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+          <span>Aplicar</span>
+        </button>
+        <a class="users-ghost-action" href="/direccion">
+          <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+          <span>Limpiar</span>
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Radar directivo</span>
+        <h3><%= dashboardData.radar.title %></h3>
+        <p>Lectura rápida del equilibrio entre asistencia, evaluación, convivencia y seguimiento dentro del ámbito filtrado.</p>
+      </div>
+    </div>
+
+    <div class="users-form-layout users-form-layout-edit">
+      <article class="users-form-card">
+        <div
+          data-management-radar-config
+          data-radar-labels='<%- JSON.stringify(dashboardData.radar.axes.map((axis) => axis.label)) %>'
+          data-radar-values='<%- JSON.stringify(dashboardData.radar.axes.map((axis) => axis.score)) %>'
+        ></div>
+        <canvas id="managementRadarChart" aria-label="Spider chart de salud del ámbito" role="img"></canvas>
+      </article>
+
+      <aside class="users-side-stack">
+        <article class="users-info-card">
+          <div class="users-card-header">
+            <div>
+              <span class="users-section-kicker">Desglose</span>
+              <h3>Valores del radar</h3>
+            </div>
+          </div>
+
+          <dl class="users-detail-list users-account-summary-details">
+            <% dashboardData.radar.axes.forEach((axis) => { %>
+              <div>
+                <dt><%= axis.label %></dt>
+                <dd><%= axis.rawLabel %></dd>
+              </div>
+            <% }) %>
+          </dl>
+        </article>
+      </aside>
+    </div>
+  </section>
+
+  <section class="users-stats-grid">
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">groups</span></span>
+        <div>
+          <p class="users-stat-label">Alumnado activo</p>
+          <h3><%= dashboardData.headline.totalStudents %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Alumnos presentes en los grupos del workspace académico.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
+        <div>
+          <p class="users-stat-label">Asignaturas activas</p>
+          <h3><%= dashboardData.headline.totalAssignments %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Asignaciones docentes actualmente visibles en el sistema.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">report_problem</span></span>
+        <div>
+          <p class="users-stat-label">Incidencias activas</p>
+          <h3><%= dashboardData.headline.activeIncidents %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Incidencias abiertas o en proceso que requieren seguimiento.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">gavel</span></span>
+        <div>
+          <p class="users-stat-label">Partes pendientes</p>
+          <h3><%= dashboardData.headline.pendingParts %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Partes disciplinarios aún no revisados o cerrados.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">event_available</span></span>
+        <div>
+          <p class="users-stat-label">Asistencia global</p>
+          <h3><%= dashboardData.headline.attendanceRate != null ? `${dashboardData.headline.attendanceRate.toFixed(2)}%` : '-' %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Promedio de presencia y retrasos sobre todos los registros de asistencia.</p>
+    </article>
+
+    <article class="users-stat-card">
+      <div class="users-stat-top">
+        <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">rule</span></span>
+        <div>
+          <p class="users-stat-label">Evaluación incompleta</p>
+          <h3><%= dashboardData.headline.incompleteAssignments %></h3>
+        </div>
+      </div>
+      <p class="users-stat-copy">Asignaturas con modelo de evaluación aún por debajo del 100%.</p>
+    </article>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Absentismo</span>
+        <h3>Grupos con menor asistencia</h3>
+        <p>Lectura rápida de los grupos que concentran más ausencias o retrasos.</p>
+      </div>
+
+      <% if (canAccessAcademic) { %>
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/academico">
+            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            <span>Abrir académico</span>
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (dashboardData.lowestAttendanceGroups.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th>Sesiones</th>
+              <th>Ausencias</th>
+              <th>Retrasos</th>
+              <th>Asistencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dashboardData.lowestAttendanceGroups.forEach((group) => { %>
+              <tr>
+                <td><strong><%= group.groupLabel %></strong></td>
+                <td><%= group.sessionCount %></td>
+                <td><%= group.absentCount %></td>
+                <td><%= group.lateCount %></td>
+                <td><%= group.attendanceRate != null ? `${group.attendanceRate.toFixed(2)}%` : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon"><span class="material-symbols-outlined" aria-hidden="true">event_busy</span></div>
+        <h3>Sin datos de asistencia agregados</h3>
+        <p>Todavía no hay sesiones suficientes para construir un ranking de absentismo por grupo.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Calificación</span>
+        <h3>Actividades con notas pendientes</h3>
+        <p>Prioriza las tareas que todavía arrastran mayor volumen de alumnado sin calificar.</p>
+      </div>
+
+      <% if (canAccessAcademic) { %>
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/academico">
+            <span class="material-symbols-outlined" aria-hidden="true">grading</span>
+            <span>Ir a calificaciones</span>
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (dashboardData.pendingGradingTasks.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Grupo</th>
+              <th>Fecha</th>
+              <th>Sin nota</th>
+              <th>Cobertura</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dashboardData.pendingGradingTasks.forEach((task) => { %>
+              <tr>
+                <td>
+                  <strong><%= task.title %></strong>
+                  <div class="users-user-meta"><%= task.subjectName %></div>
+                </td>
+                <td><%= task.groupLabel %></td>
+                <td><%= task.taskDate %></td>
+                <td><%= `${task.pendingCount}/${task.studentCount}` %></td>
+                <td><%= task.coverageRate != null ? `${task.coverageRate.toFixed(2)}%` : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span></div>
+        <h3>Sin actividades pendientes destacables</h3>
+        <p>No hay tareas con volumen relevante de notas pendientes en este momento.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Seguimiento</span>
+        <h3>Alumnos en seguimiento</h3>
+        <p>Prioriza alumnos con peor asistencia o acumulación de partes antes de que el problema crezca.</p>
+      </div>
+
+      <% if (canAccessParts) { %>
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/partes?status=pendiente">
+            <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+            <span>Ir a partes</span>
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (dashboardData.atRiskStudents.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Grupo</th>
+              <th>Asistencia</th>
+              <th>Ausencias</th>
+              <th>Retrasos</th>
+              <th>Partes pendientes</th>
+              <th>Total partes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dashboardData.atRiskStudents.forEach((student) => { %>
+              <tr>
+                <td><strong><%= student.fullName %></strong></td>
+                <td><%= student.groupLabel || '-' %></td>
+                <td><%= student.attendanceRate != null ? `${student.attendanceRate.toFixed(2)}%` : '-' %></td>
+                <td><%= student.absentCount %></td>
+                <td><%= student.lateCount %></td>
+                <td><%= student.pendingParts %></td>
+                <td><%= student.totalParts %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon"><span class="material-symbols-outlined" aria-hidden="true">person_search</span></div>
+        <h3>Sin alumnos especialmente sensibles</h3>
+        <p>No se detectan alumnos con combinación relevante de absentismo o partes en este momento.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Convivencia</span>
+        <h3>Grupos con más partes</h3>
+        <p>Lectura rápida de los grupos que concentran más carga disciplinaria acumulada.</p>
+      </div>
+
+      <% if (canAccessParts) { %>
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/partes?status=pendiente">
+            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            <span>Abrir partes</span>
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (dashboardData.groupsWithMostParts.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th>Total partes</th>
+              <th>Pendientes</th>
+              <th>Revisados</th>
+              <th>Cerrados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dashboardData.groupsWithMostParts.forEach((group) => { %>
+              <tr>
+                <td><strong><%= group.groupLabel %></strong></td>
+                <td><%= group.totalParts %></td>
+                <td><%= group.pendingParts %></td>
+                <td><%= group.reviewedParts %></td>
+                <td><%= group.closedParts %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon"><span class="material-symbols-outlined" aria-hidden="true">gavel</span></div>
+        <h3>Sin datos disciplinarios agregados</h3>
+        <p>Todavía no hay partes vinculados a grupos que permitan construir esta vista comparativa.</p>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Modelo académico</span>
+        <h3>Asignaturas con evaluación incompleta</h3>
+        <p>Detecta rápido dónde la ponderación aún no está cerrada y puede distorsionar el seguimiento.</p>
+      </div>
+
+      <% if (canAccessAcademic) { %>
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/academico">
+            <span class="material-symbols-outlined" aria-hidden="true">rule</span>
+            <span>Revisar modelo</span>
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (dashboardData.incompleteEvaluationAssignments.length) { %>
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Asignatura</th>
+              <th>Grupo</th>
+              <th>Categorías</th>
+              <th>Actividades</th>
+              <th>Ponderación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dashboardData.incompleteEvaluationAssignments.forEach((assignment) => { %>
+              <tr>
+                <td><strong><%= assignment.subjectName %></strong></td>
+                <td><%= assignment.groupLabel %></td>
+                <td><%= assignment.categoryCount %></td>
+                <td><%= assignment.taskCount %></td>
+                <td><%= `${assignment.totalWeight.toFixed(2)}%` %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon"><span class="material-symbols-outlined" aria-hidden="true">rule</span></div>
+        <h3>Sin alertas de ponderación</h3>
+        <p>Todas las asignaturas visibles tienen el modelo de evaluación completo al 100%.</p>
+      </div>
+    <% } %>
+  </section>
+</div>

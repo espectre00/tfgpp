@@ -30,7 +30,19 @@ function getUserFormValues(input = {}) {
       input.isActive === '0' || input.is_active === 0 || input.is_active === '0'
         ? '0'
         : '1',
+    canViewManagementDashboard:
+      input.canViewManagementDashboard === '1' ||
+      input.can_view_management_dashboard === true ||
+      input.can_view_management_dashboard === 'true' ||
+      input.can_view_management_dashboard === 1 ||
+      input.can_view_management_dashboard === '1'
+        ? '1'
+        : '0',
   };
+}
+
+function canViewManagementDashboard(user) {
+  return Boolean(user && (user.canViewManagementDashboard || user.can_view_management_dashboard));
 }
 
 function getPasswordFormValues(input = {}) {
@@ -52,6 +64,7 @@ async function getUserListData(query) {
       adminCount: toCount(stats && (stats.adminCount ?? stats.admincount)),
       teacherCount: toCount(stats && (stats.teacherCount ?? stats.teachercount)),
       secretaryCount: toCount(stats && (stats.secretaryCount ?? stats.secretarycount)),
+      managementDashboardCount: toCount(stats && (stats.managementDashboardCount ?? stats.managementdashboardcount)),
       activeCount: toCount(stats && (stats.activeCount ?? stats.activecount)),
     },
     users,
@@ -86,6 +99,7 @@ async function createUser(data) {
     passwordHash,
     role: data.role,
     isActive: data.isActive,
+    canViewManagementDashboard: data.canViewManagementDashboard,
   });
 }
 
@@ -96,6 +110,7 @@ async function updateUser(id, data) {
     email: data.email,
     role: data.role,
     isActive: data.isActive,
+    canViewManagementDashboard: data.canViewManagementDashboard,
   });
 }
 
@@ -147,4 +162,5 @@ module.exports = {
   getUserProfilePhotoById,
   canChangeOwnAdminRole,
   canChangeOwnActiveState,
+  canViewManagementDashboard,
 };

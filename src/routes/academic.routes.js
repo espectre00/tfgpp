@@ -33,6 +33,7 @@ router.get('/academico/clases/:classId/calificaciones', academicController.showG
 router.post('/academico/clases/:classId/calificaciones', academicController.updateGrades);
 router.post('/academico/clases/:classId/calificaciones/celda', academicController.updateSingleGrade);
 router.get('/academico/clases/:classId/asistencia', academicController.showAttendance);
+router.get('/academico/clases/:classId/asistencia/exportar', academicController.exportAttendance);
 router.get('/academico/clases/:classId/asistencia/nueva', academicController.showNewAttendance);
 router.post('/academico/clases/:classId/asistencia', attendanceSessionValidator, academicController.createAttendance);
 router.get('/academico/clases/:classId/asistencia/:sessionId', academicController.showEditAttendance);
@@ -65,6 +66,7 @@ router.get('/academico/asignaciones/:assignmentId/calificaciones', academicContr
 router.post('/academico/asignaciones/:assignmentId/calificaciones', academicController.updateGrades);
 router.post('/academico/asignaciones/:assignmentId/calificaciones/celda', academicController.updateSingleGrade);
 router.get('/academico/asignaciones/:assignmentId/asistencia', academicController.showAttendance);
+router.get('/academico/asignaciones/:assignmentId/asistencia/exportar', academicController.exportAttendance);
 router.get('/academico/asignaciones/:assignmentId/asistencia/nueva', academicController.showNewAttendance);
 router.post('/academico/asignaciones/:assignmentId/asistencia', attendanceSessionValidator, academicController.createAttendance);
 router.get('/academico/asignaciones/:assignmentId/asistencia/:sessionId', academicController.showEditAttendance);

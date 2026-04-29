@@ -139,7 +139,18 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
     `/reg-alumnos/alumnos/${createdStudentId}?courseId=${enrollmentContext.courseId}`
   );
   assert.equal(detailResponse.status, 200);
-  assert.match(await detailResponse.text(), /Lucia/);
+  const detailHtml = await detailResponse.text();
+  assert.match(detailHtml, /Lucia/);
+  assert.match(detailHtml, /Imprimir ficha/);
+
+  const printResponse = await secretary.request(
+    `/reg-alumnos/alumnos/${createdStudentId}/imprimir?courseId=${enrollmentContext.courseId}`
+  );
+  assert.equal(printResponse.status, 200);
+  const printHtml = await printResponse.text();
+  assert.match(printHtml, /Ficha de alumno imprimible/);
+  assert.match(printHtml, /Imprimir \/ Guardar PDF/);
+  assert.match(printHtml, /Resumen documental de la ficha personal/);
 
   const updateResponse = await secretary.form(`/reg-alumnos/alumnos/${createdStudentId}?courseId=${enrollmentContext.courseId}`, {
     firstName: 'Lucia Maria',
@@ -163,6 +174,19 @@ test('permite a secretaria crear, consultar, editar, dar de baja, archivar y rea
   createdStudentLastNames.delete(currentLastName);
   currentLastName = updatedResult.rows[0].last_name;
   createdStudentLastNames.add(currentLastName);
+
+  const exportResponse = await secretary.request(
+    `/reg-alumnos/exportar?courseId=${enrollmentContext.courseId}&search=${encodeURIComponent(currentLastName)}`
+  );
+  assert.equal(exportResponse.status, 200);
+  assert.match(exportResponse.headers.get('content-type') || '', /text\/csv/i);
+  assert.match(exportResponse.headers.get('content-disposition') || '', /reg-alumnos-curso-/i);
+  const exportCsv = (await exportResponse.text()).replace(/^\uFEFF/, '');
+  assert.match(exportCsv, /Alumno,Documento,Telefono,Email,Curso,Clase \/ Grupo,Estado matricula,Estado ficha,Fecha inicio,Fecha fin/);
+  assert.match(exportCsv, /Lucia Maria/);
+  assert.match(exportCsv, /Actualizada/);
+  assert.match(exportCsv, /Activa/);
+  assert.match(exportCsv, /Operativa/);
 
   const invalidWithdrawResponse = await secretary.form('/reg-alumnos/matriculas', {
     academicYearId: enrollmentContext.courseId,

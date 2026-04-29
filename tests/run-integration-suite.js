@@ -2,6 +2,8 @@ const { spawnSync } = require('node:child_process');
 
 const testFiles = [
   'tests/integration/auth-permissions.test.js',
+  'tests/integration/user-management-direction-flag.test.js',
+  'tests/integration/management-dashboard-permissions.test.js',
   'tests/integration/form-validations.test.js',
   'tests/integration/incidents-permissions-history.test.js',
   'tests/integration/announcements.test.js',

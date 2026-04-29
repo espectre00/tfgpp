@@ -47,6 +47,16 @@ function getSingleGradeUrl(req, classId) {
     : getClassUrl(classId, '/calificaciones/celda');
 }
 
+function getAttendanceUrl(req, classId, suffix = '') {
+  return isLegacyAcademicRoute(req)
+    ? getLegacyClassUrl(classId, `/asistencia${suffix}`)
+    : getClassUrl(classId, `/asistencia${suffix}`);
+}
+
+function buildAttendanceExportFilename(context) {
+  return `asistencia-clase-${context.assignment.id}.csv`;
+}
+
 function renderNotFound(res, title = 'Recurso academico no encontrado') {
   return res.status(404).render('errors/404', {
     pageTitle: title,
@@ -490,8 +500,24 @@ async function showAttendance(req, res, next) {
       pageTitle: 'Asistencia',
       context,
       activeTab: 'attendance',
-      extra: {},
+      extra: {
+        attendanceExportUrl: getAttendanceUrl(req, context.assignment.id, '/exportar'),
+      },
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function exportAttendance(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    const csv = academicService.buildAttendanceCsv(context);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${buildAttendanceExportFilename(context)}"`);
+    return res.status(200).send(`\uFEFF${csv}`);
   } catch (error) {
     return next(error);
   }
@@ -858,6 +884,7 @@ module.exports = {
   updateGrades,
   updateSingleGrade,
   showAttendance,
+  exportAttendance,
   showNewAttendance,
   createAttendance,
   showEditAttendance,

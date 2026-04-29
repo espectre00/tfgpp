@@ -98,6 +98,88 @@ function normalizeStudentRegistryFilters(input = {}) {
   };
 }
 
+function formatEnrollmentStatusLabel(status) {
+  if (status === 'active') {
+    return 'Activa';
+  }
+
+  if (status === 'withdrawn') {
+    return 'Baja';
+  }
+
+  if (status === 'moved') {
+    return 'Traslado';
+  }
+
+  return status || '';
+}
+
+function formatArchiveLabel(isArchived) {
+  return isArchived ? 'Archivada' : 'Operativa';
+}
+
+function formatExportDate(value) {
+  if (!value) {
+    return '';
+  }
+
+  const normalizedValue = String(value);
+  const isoDateMatch = normalizedValue.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+  if (isoDateMatch) {
+    return `${isoDateMatch[3]}/${isoDateMatch[2]}/${isoDateMatch[1]}`;
+  }
+
+  const parsedDate = new Date(normalizedValue);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return normalizedValue;
+  }
+
+  return `${String(parsedDate.getDate()).padStart(2, '0')}/${String(parsedDate.getMonth() + 1).padStart(2, '0')}/${parsedDate.getFullYear()}`;
+}
+
+function escapeCsvCell(value) {
+  const normalizedValue = value == null ? '' : String(value);
+
+  if (!/[",\n\r]/.test(normalizedValue)) {
+    return normalizedValue;
+  }
+
+  return `"${normalizedValue.replace(/"/g, '""')}"`;
+}
+
+function buildStudentRegistryCsv(selectedCourse, enrollments = []) {
+  const rows = [
+    [
+      'Alumno',
+      'Documento',
+      'Telefono',
+      'Email',
+      'Curso',
+      'Clase / Grupo',
+      'Estado matricula',
+      'Estado ficha',
+      'Fecha inicio',
+      'Fecha fin',
+    ],
+    ...enrollments.map((row) => [
+      `${row.last_name || ''}, ${row.first_name || ''}`.replace(/^,\s*/, '').trim(),
+      row.document_id || '',
+      row.contact_phone || '',
+      row.contact_email || '',
+      selectedCourse ? selectedCourse.name || '' : '',
+      [row.stage_name, row.level_name, row.group_name].filter(Boolean).join(' - '),
+      formatEnrollmentStatusLabel(row.enrollment_status),
+      formatArchiveLabel(row.is_archived),
+      formatExportDate(row.start_date),
+      formatExportDate(row.end_date),
+    ]),
+  ];
+
+  return rows.map((columns) => columns.map(escapeCsvCell).join(',')).join('\r\n');
+}
+
 async function createStudentWithEnrollment(data) {
   const documentId = normalizeDocumentId(data.documentId);
 
@@ -251,6 +333,7 @@ async function reactivateStudent(studentId) {
 module.exports = {
   normalizeStudentRegistryFilters,
   getStudentFormValues,
+  buildStudentRegistryCsv,
   createStudentWithEnrollment,
   getStudentProfile,
   updateStudent,

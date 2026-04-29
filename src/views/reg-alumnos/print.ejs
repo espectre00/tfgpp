@@ -1,0 +1,417 @@
+<%
+  const fullName = `${student.first_name} ${student.last_name}`.trim();
+  const isArchived = Boolean(student.is_archived);
+  const enrollmentFocus = currentEnrollment;
+  const statusLabel = (status) => {
+    if (status === 'active') return 'Activa';
+    if (status === 'withdrawn') return 'Baja';
+    if (status === 'moved') return 'Traslado';
+    return status || '-';
+  };
+  const getMovementWindow = (row) => {
+    const startLabel = row.start_date ? helpers.formatDateOnly(row.start_date) : '-';
+    const endLabel = row.end_date ? helpers.formatDateOnly(row.end_date) : 'Abierta';
+    return `${startLabel} - ${endLabel}`;
+  };
+%>
+<!DOCTYPE html>
+<html lang="es" data-theme="nord">
+  <head>
+    <%- include('../partials/head', { pageTitle: pageTitle }) %>
+    <style>
+      body {
+        margin: 0;
+        background: #f5f7fb;
+        color: #142033;
+        font-family: Inter, sans-serif;
+      }
+
+      .student-print-shell {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .student-print-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .student-print-toolbar-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .student-print-document {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 20px 50px rgba(20, 32, 51, 0.08);
+      }
+
+      .student-print-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(20, 32, 51, 0.12);
+      }
+
+      .student-print-kicker {
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        font-weight: 700;
+        color: #4f6b95;
+      }
+
+      .student-print-title {
+        margin: 0;
+        font-family: Manrope, sans-serif;
+        font-size: 34px;
+        line-height: 1.05;
+      }
+
+      .student-print-copy {
+        margin: 10px 0 0;
+        color: #4d5f7b;
+      }
+
+      .student-print-meta {
+        min-width: 220px;
+        text-align: right;
+        font-size: 14px;
+        color: #4d5f7b;
+      }
+
+      .student-print-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .student-print-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        background: #e9eef8;
+        color: #1d3353;
+      }
+
+      .student-print-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .student-print-card {
+        border: 1px solid rgba(20, 32, 51, 0.1);
+        border-radius: 18px;
+        padding: 20px;
+        background: #fcfdff;
+      }
+
+      .student-print-card-full {
+        grid-column: 1 / -1;
+      }
+
+      .student-print-card h2 {
+        margin: 0 0 16px;
+        font-size: 18px;
+        font-family: Manrope, sans-serif;
+      }
+
+      .student-print-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 18px;
+        margin: 0;
+      }
+
+      .student-print-details div,
+      .student-print-history-grid {
+        min-width: 0;
+      }
+
+      .student-print-details dt,
+      .student-print-history-grid dt {
+        margin: 0 0 4px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5b6d88;
+      }
+
+      .student-print-details dd,
+      .student-print-history-grid dd {
+        margin: 0;
+        font-size: 15px;
+        color: #142033;
+      }
+
+      .student-print-notes {
+        margin: 0;
+        white-space: pre-wrap;
+        color: #22344f;
+      }
+
+      .student-print-history-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .student-print-history-item {
+        border: 1px solid rgba(20, 32, 51, 0.1);
+        border-radius: 16px;
+        padding: 18px;
+      }
+
+      .student-print-history-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+
+      .student-print-history-top h3 {
+        margin: 0 0 4px;
+        font-size: 17px;
+      }
+
+      .student-print-history-top p {
+        margin: 0;
+        color: #4d5f7b;
+      }
+
+      .student-print-history-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 18px;
+      }
+
+      @media (max-width: 720px) {
+        .student-print-header,
+        .student-print-toolbar,
+        .student-print-history-top {
+          flex-direction: column;
+        }
+
+        .student-print-meta {
+          text-align: left;
+        }
+
+        .student-print-grid,
+        .student-print-details,
+        .student-print-history-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .student-print-document {
+          padding: 22px;
+        }
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+        }
+
+        .student-print-shell {
+          max-width: none;
+          padding: 0;
+        }
+
+        .student-print-toolbar {
+          display: none;
+        }
+
+        .student-print-document {
+          box-shadow: none;
+          border-radius: 0;
+          padding: 0;
+        }
+
+        .student-print-card,
+        .student-print-history-item {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="student-print-shell">
+      <div class="student-print-toolbar">
+        <a class="users-ghost-action" href="<%= studentShowPath %>">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Volver a la ficha</span>
+        </a>
+
+        <div class="student-print-toolbar-actions">
+          <a class="users-ghost-action" href="<%= registryBackPath %>">
+            <span class="material-symbols-outlined" aria-hidden="true">list</span>
+            <span>Volver al listado</span>
+          </a>
+          <button type="button" class="users-secondary-action users-secondary-action-primary" onclick="window.print()">
+            <span class="material-symbols-outlined" aria-hidden="true">print</span>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <article class="student-print-document">
+        <header class="student-print-header">
+          <div>
+            <p class="student-print-kicker">Ficha de alumno imprimible</p>
+            <h1 class="student-print-title"><%= fullName %></h1>
+            <p class="student-print-copy">Resumen documental de la ficha personal y del historial academico registrado en el sistema.</p>
+            <div class="student-print-badges">
+              <% if (enrollmentFocus) { %>
+                <span class="student-print-badge"><%= statusLabel(enrollmentFocus.enrollment_status) %></span>
+              <% } %>
+              <span class="student-print-badge"><%= isArchived ? 'Ficha archivada' : 'Ficha operativa' %></span>
+              <% if (selectedCourse) { %>
+                <span class="student-print-badge">Curso <%= selectedCourse.name %></span>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="student-print-meta">
+            <p><strong>Centro:</strong> <%= appName %></p>
+            <p><strong>Generado:</strong> <%= helpers.formatDate(new Date()) %></p>
+            <p><strong>ID alumno:</strong> <%= student.id %></p>
+          </div>
+        </header>
+
+        <section class="student-print-grid">
+          <article class="student-print-card">
+            <h2>Datos personales</h2>
+            <dl class="student-print-details">
+              <div>
+                <dt>Nombre</dt>
+                <dd><%= student.first_name %></dd>
+              </div>
+              <div>
+                <dt>Apellidos</dt>
+                <dd><%= student.last_name %></dd>
+              </div>
+              <div>
+                <dt>Fecha de nacimiento</dt>
+                <dd><%= student.birth_date ? helpers.formatDateOnly(student.birth_date) : '-' %></dd>
+              </div>
+              <div>
+                <dt>Documento</dt>
+                <dd><%= student.document_id || '-' %></dd>
+              </div>
+              <div>
+                <dt>Telefono</dt>
+                <dd><%= student.contact_phone || '-' %></dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd><%= student.contact_email || '-' %></dd>
+              </div>
+              <div>
+                <dt>Alta en sistema</dt>
+                <dd><%= helpers.formatDate(student.created_at) %></dd>
+              </div>
+              <div>
+                <dt>Ultima actualizacion</dt>
+                <dd><%= helpers.formatDate(student.updated_at) %></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="student-print-card">
+            <h2>Situacion academica</h2>
+            <% if (enrollmentFocus) { %>
+              <dl class="student-print-details">
+                <div>
+                  <dt>Curso</dt>
+                  <dd><%= enrollmentFocus.academic_year_name %></dd>
+                </div>
+                <div>
+                  <dt>Estado</dt>
+                  <dd><%= statusLabel(enrollmentFocus.enrollment_status) %></dd>
+                </div>
+                <div>
+                  <dt>Clase / Grupo</dt>
+                  <dd><%= enrollmentFocus.stage_name %> - <%= enrollmentFocus.level_name %> <%= enrollmentFocus.group_name %></dd>
+                </div>
+                <div>
+                  <dt>Ventana</dt>
+                  <dd><%= getMovementWindow(enrollmentFocus) %></dd>
+                </div>
+                <% if (isArchived) { %>
+                  <div>
+                    <dt>Archivada el</dt>
+                    <dd><%= student.archived_at ? helpers.formatDate(student.archived_at) : '-' %></dd>
+                  </div>
+                <% } %>
+              </dl>
+            <% } else { %>
+              <p class="student-print-notes">No hay movimientos academicos registrados para este alumno.</p>
+            <% } %>
+          </article>
+
+          <article class="student-print-card student-print-card-full">
+            <h2>Observaciones</h2>
+            <p class="student-print-notes"><%= student.notes || 'Sin observaciones registradas.' %></p>
+          </article>
+
+          <article class="student-print-card student-print-card-full">
+            <h2>Historico academico</h2>
+            <% if (enrollmentHistory.length) { %>
+              <div class="student-print-history-list">
+                <% enrollmentHistory.forEach((row, index) => { %>
+                  <article class="student-print-history-item">
+                    <div class="student-print-history-top">
+                      <div>
+                        <p class="student-print-kicker">Movimiento <%= index + 1 %></p>
+                        <h3><%= statusLabel(row.enrollment_status) %></h3>
+                        <p><%= row.academic_year_name %> · <%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></p>
+                      </div>
+                      <span class="student-print-badge"><%= getMovementWindow(row) %></span>
+                    </div>
+
+                    <dl class="student-print-history-grid">
+                      <div>
+                        <dt>Curso</dt>
+                        <dd><%= row.academic_year_name %></dd>
+                      </div>
+                      <div>
+                        <dt>Clase / Grupo</dt>
+                        <dd><%= row.stage_name %> - <%= row.level_name %> <%= row.group_name %></dd>
+                      </div>
+                      <div>
+                        <dt>Inicio</dt>
+                        <dd><%= row.start_date ? helpers.formatDateOnly(row.start_date) : '-' %></dd>
+                      </div>
+                      <div>
+                        <dt>Fin</dt>
+                        <dd><%= row.end_date ? helpers.formatDateOnly(row.end_date) : '-' %></dd>
+                      </div>
+                    </dl>
+                  </article>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <p class="student-print-notes">No hay historico academico disponible.</p>
+            <% } %>
+          </article>
+        </section>
+      </article>
+    </div>
+  </body>
+</html>

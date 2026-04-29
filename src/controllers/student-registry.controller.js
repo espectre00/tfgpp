@@ -57,10 +57,19 @@ function buildStudentEditPath(studentId, courseId, filters = {}) {
   return serialized ? `/reg-alumnos/alumnos/${studentId}/editar?${serialized}` : `/reg-alumnos/alumnos/${studentId}/editar`;
 }
 
+function buildStudentPrintPath(studentId, courseId, filters = {}) {
+  const serialized = serializeRegistryQuery(courseId, filters);
+  return serialized ? `/reg-alumnos/alumnos/${studentId}/imprimir?${serialized}` : `/reg-alumnos/alumnos/${studentId}/imprimir`;
+}
+
 function renderStudentNotFound(res) {
   return res.status(404).render('errors/404', {
     pageTitle: 'Alumno no encontrado',
   });
+}
+
+function buildRegistryExportFilename(courseId) {
+  return `reg-alumnos-curso-${courseId}.csv`;
 }
 
 function getRegistryFilterInput(req) {
@@ -149,9 +158,42 @@ async function renderStudentShowPageWithForm(
     registryFilters,
     registryBackPath,
     studentEditPath: buildStudentEditPath(studentId, effectiveCourseId, registryFilters),
+    studentPrintPath: buildStudentPrintPath(studentId, effectiveCourseId, registryFilters),
     studentShowPath: buildStudentPath(studentId, effectiveCourseId, registryFilters),
     enrollmentValues: enrollmentValues || fallbackEnrollmentValues,
     enrollmentErrors,
+  });
+}
+
+async function renderStudentPrintPage(res, studentId, selectedCourseId, registryFilters, statusCode = 200) {
+  const profile = await studentRegistryService.getStudentProfile(studentId, selectedCourseId);
+
+  if (!profile) {
+    return renderStudentNotFound(res);
+  }
+
+  const effectiveCourseId =
+    selectedCourseId ||
+    parseId(profile.selectedCourseEnrollment?.academic_year_id) ||
+    parseId(profile.activeEnrollment?.academic_year_id) ||
+    parseId(profile.enrollmentHistory[0]?.academic_year_id);
+  const pageData = effectiveCourseId
+    ? await academicConfigService.getEnrollmentsPageData(effectiveCourseId, registryFilters)
+    : {
+        selectedCourse: null,
+      };
+
+  const currentEnrollment = profile.selectedCourseEnrollment || profile.activeEnrollment || null;
+
+  return res.status(statusCode).render('reg-alumnos/print', {
+    layout: false,
+    pageTitle: 'Ficha de alumno imprimible',
+    ...profile,
+    selectedCourse: pageData.selectedCourse,
+    currentEnrollment,
+    registryFilters,
+    registryBackPath: buildRegistryRedirectPath(effectiveCourseId, registryFilters),
+    studentShowPath: buildStudentPath(studentId, effectiveCourseId, registryFilters),
   });
 }
 
@@ -198,6 +240,33 @@ async function showRegistry(req, res, next) {
         enrollmentErrors: {},
       }
     );
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function exportRegistryCsv(req, res, next) {
+  try {
+    const selectedCourseId = parseId(req.query.courseId);
+    const registryFilters = studentRegistryService.normalizeStudentRegistryFilters(req.query);
+
+    if (!selectedCourseId) {
+      req.flash('error', 'Selecciona un curso antes de exportar el listado.');
+      return res.redirect('/reg-alumnos');
+    }
+
+    const pageData = await academicConfigService.getEnrollmentsPageData(selectedCourseId, registryFilters);
+
+    if (!pageData.selectedCourse) {
+      req.flash('error', 'El curso seleccionado no existe o ya no esta disponible.');
+      return res.redirect('/reg-alumnos');
+    }
+
+    const csv = studentRegistryService.buildStudentRegistryCsv(pageData.selectedCourse, pageData.enrollments);
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${buildRegistryExportFilename(pageData.selectedCourse.id)}"`);
+    return res.status(200).send(`\uFEFF${csv}`);
   } catch (error) {
     return next(error);
   }
@@ -355,6 +424,22 @@ async function showStudent(req, res, next) {
     }
 
     return renderStudentShowPageWithForm(res, studentId, selectedCourseId, registryFilters);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function printStudent(req, res, next) {
+  try {
+    const studentId = parseId(req.params.studentId);
+    const selectedCourseId = parseId(req.query.courseId);
+    const registryFilters = studentRegistryService.normalizeStudentRegistryFilters(req.query);
+
+    if (!studentId) {
+      return renderStudentNotFound(res);
+    }
+
+    return renderStudentPrintPage(res, studentId, selectedCourseId, registryFilters);
   } catch (error) {
     return next(error);
   }
@@ -521,9 +606,11 @@ async function reactivateStudent(req, res, next) {
 
 module.exports = {
   showRegistry,
+  exportRegistryCsv,
   createStudent,
   createEnrollment,
   showStudent,
+  printStudent,
   showEditStudent,
   updateStudent,
   archiveStudent,

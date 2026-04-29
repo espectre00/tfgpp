@@ -48,8 +48,11 @@
                 <% gradeMatrix.tasks.forEach((task) => { %>
                   <th class="academic-gradebook-task-head" data-grade-column="<%= task.categoryId %>">
                     <div class="academic-gradebook-task-title">
-                      <strong title="<%= task.title %>"><%= task.title %></strong>
+                      <strong title="<%= [task.title, ...(task.criteriaItems || [])].join(' | ') %>"><%= task.title %></strong>
                       <span><%= task.categoryName %></span>
+                      <% if (task.criteriaItems && task.criteriaItems.length) { %>
+                        <small><%= `${task.criteriaItems.length} criterio(s)` %></small>
+                      <% } %>
                     </div>
                   </th>
                 <% }) %>

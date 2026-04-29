@@ -82,6 +82,7 @@ async function createUser(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
+    data.canViewManagementDashboard = req.body.canViewManagementDashboard === '1' ? '1' : '0';
     const conflict = await userService.validateUniqueUserFields({
       username: data.username,
       email: data.email,
@@ -96,6 +97,7 @@ async function createUser(req, res, next) {
     await userService.createUser({
       ...data,
       isActive: data.isActive === '0' ? 0 : 1,
+      canViewManagementDashboard: data.canViewManagementDashboard === '1' ? 1 : 0,
     });
 
     req.flash('success', 'El usuario se ha creado correctamente.');
@@ -155,6 +157,7 @@ async function updateUser(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
+    data.canViewManagementDashboard = req.body.canViewManagementDashboard === '1' ? '1' : '0';
     const conflict = await userService.validateUniqueUserFields({
       username: data.username,
       email: data.email,
@@ -182,6 +185,7 @@ async function updateUser(req, res, next) {
     await userService.updateUser(userId, {
       ...data,
       isActive: data.isActive === '0' ? 0 : 1,
+      canViewManagementDashboard: data.canViewManagementDashboard === '1' ? 1 : 0,
     });
 
     if (userId === req.session.user.id) {
@@ -191,6 +195,7 @@ async function updateUser(req, res, next) {
         username: data.username,
         email: data.email,
         role: data.role,
+        canViewManagementDashboard: data.canViewManagementDashboard === '1',
       };
       req.session.userVerifiedAt = Date.now();
     }

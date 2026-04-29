@@ -66,6 +66,23 @@
     <% } %>
   </div>
 
+  <div class="form-group form-group-full">
+    <label for="canViewManagementDashboard">Permiso adicional</label>
+    <label>
+      <input
+        id="canViewManagementDashboard"
+        name="canViewManagementDashboard"
+        type="checkbox"
+        value="1"
+        <%= values.canViewManagementDashboard === '1' ? 'checked' : '' %>
+      />
+      <span>Acceso a panel y analítica de dirección</span>
+    </label>
+    <% if (fieldErrors.canViewManagementDashboard) { %>
+      <p class="field-error"><%= fieldErrors.canViewManagementDashboard.msg %></p>
+    <% } %>
+  </div>
+
   <% if (typeof includePassword !== 'undefined' && includePassword) { %>
     <div class="form-group form-group-full">
       <label for="password">Contraseña</label>

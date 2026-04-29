@@ -193,17 +193,17 @@ Mantener el foco en el núcleo académico y de comunicación. Copiar todo el alc
 
 | Área | Estado actual | Brecha frente a competencia | Prioridad recomendada |
 |---|---|---|---|
-| Portal familias/alumnos | Ausente | Muy alta | Muy alta |
+| Portal familias/alumnos | Ausente | Muy alta | Baja por ahora |
 | Informes y exportaciones | Básico | Muy alta | Muy alta |
 | Rúbricas y competencias | Parcial en base de notas | Alta | Alta |
-| Justificación de faltas | Ausente o incompleta | Alta | Alta |
-| Email/notificaciones externas | Ausente | Alta | Alta |
+| Justificación de faltas | Ausente o incompleta | Alta | Baja por ahora |
+| Email/notificaciones externas | Ausente | Alta | Baja por ahora |
 | Importación/exportación masiva | Ausente probable | Alta | Alta |
-| Analítica directiva | Básica | Media-alta | Media-alta |
-| Integraciones LMS/calendario | Ausente | Media-alta | Media |
+| Analítica directiva | Básica | Media-alta | Alta |
+| Integraciones LMS/calendario | Ausente | Media-alta | Media-alta |
 | Planificación docente | Ausente | Media | Media |
 | Recursos y adjuntos | Ausente o muy limitado | Media | Media |
-| Formularios/autorizaciones | Ausente | Media | Media-baja hasta tener portal |
+| Formularios/autorizaciones | Ausente | Media | Baja mientras no haya portal |
 | Preinscripción online | Ausente | Media | Baja-media |
 | Gestión económica/TPV | Ausente | Alta frente a suites, baja para este foco | Baja |
 | Comedor/transporte/extraescolares | Ausente | Alta frente a suites, baja para este foco | Baja |
@@ -217,31 +217,15 @@ Esta fase debería reforzar lo que ya existe antes de abrir grandes frentes nuev
 Objetivos:
 
 - Exportar ficha de alumno, listados, asistencia y calificaciones.
-- Añadir email transaccional para avisos básicos.
-- Crear flujo de justificación de ausencias.
 - Mejorar informes internos de clase y alumno.
-- Preparar permisos y estructura para futuros usuarios externos.
+- Añadir importación/exportación masiva con CSV o Excel.
+- Dejar una base sólida para cuadros de mando e informes transversales.
 
 Resultado esperado:
 
 La aplicación seguiría siendo interna, pero mucho más útil para tareas administrativas reales.
 
-### Fase 2: Abrir la Plataforma a Familias y Alumnos
-
-Esta fase cambia la naturaleza del producto. Ya no sería solo un backoffice, sino un sistema conectado con la comunidad educativa.
-
-Objetivos:
-
-- Crear roles `familia` y `alumno`.
-- Crear portal de consulta con comunicados, asistencia, calendario y calificaciones publicadas.
-- Permitir mensajes o respuestas controladas, no necesariamente chat completo desde el primer día.
-- Añadir preferencias de notificación.
-
-Resultado esperado:
-
-El centro puede usar la aplicación como canal real de comunicación y seguimiento.
-
-### Fase 3: Diferenciación Académica
+### Fase 2: Diferenciación Académica
 
 Esta fase acerca el módulo docente a herramientas como Additio o iDoceo.
 
@@ -257,7 +241,7 @@ Resultado esperado:
 
 El profesorado tendría más motivos para trabajar dentro del sistema cada día, no solo al cerrar notas.
 
-### Fase 4: Datos, Integraciones y Escalabilidad
+### Fase 3: Datos, Integraciones y Escalabilidad
 
 Esta fase mejora adopción y visión directiva.
 
@@ -267,26 +251,41 @@ Objetivos:
 - Exportaciones programadas o avanzadas.
 - Importaciones CSV guiadas.
 - Integración ICS/Google Calendar.
-- Evaluar SSO o integración con Google/Microsoft si el centro lo requiere.
+- Evaluar integración con Google/Microsoft si el centro lo requiere.
 
 Resultado esperado:
 
 La aplicación se vuelve más fácil de integrar en un ecosistema real de centro.
 
+### Fase 4: Flujos Operativos Pendientes
+
+Esta fase cierra mejoras útiles pero menos urgentes en el contexto actual.
+
+Objetivos:
+
+- Crear flujo de justificación de ausencias.
+- Revisar si más adelante tiene sentido activar notificaciones externas.
+- Replantear la apertura a familias y alumnos solo cuando el núcleo interno esté más maduro.
+
+Resultado esperado:
+
+El producto cierra carencias operativas secundarias sin desviar el foco principal.
+
 ## Recomendación Principal
 
-La mejor dirección no es copiar todo Educamos, Alexia o Clickedu. Es convertir esta aplicación en una plataforma escolar interna muy sólida, con una apertura controlada a familias y alumnos.
+La mejor dirección no es copiar todo Educamos, Alexia o Clickedu. Es convertir esta aplicación en una plataforma escolar interna muy sólida, reforzando primero el núcleo académico, documental y analítico.
 
 La secuencia más rentable sería:
 
 1. Informes y exportaciones.
-2. Justificación de faltas y notificaciones por email.
-3. Portal familias/alumnos de consulta.
-4. Rúbricas y competencias.
-5. Analítica directiva.
-6. Integraciones concretas.
+2. Rúbricas y competencias.
+3. Analítica directiva.
+4. Importación/exportación masiva.
+5. Integraciones concretas.
+6. Planificación docente y recursos.
+7. Justificación de faltas.
 
-Esta ruta aprovecha los datos y módulos ya construidos. Evita dispersarse en facturación, comedor o transporte antes de que el núcleo académico y comunicativo esté realmente cerrado.
+Esta ruta aprovecha los datos y módulos ya construidos. Evita dispersarse en portal externo, notificaciones, facturación, comedor o transporte antes de que el núcleo académico esté realmente cerrado.
 
 ## Fuentes Consultadas
 

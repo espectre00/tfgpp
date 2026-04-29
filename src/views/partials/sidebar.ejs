@@ -15,6 +15,7 @@
   const canAccessAcademic = currentUser && ['admin', 'profesor'].includes(currentUser.role);
   const canAccessStudentRegistry = currentUser && ['admin', 'secretaria'].includes(currentUser.role);
   const canAccessParts = currentUser && ['admin', 'profesor', 'secretaria'].includes(currentUser.role);
+  const canAccessManagementDashboard = currentUser && currentUser.canViewManagementDashboard;
   const currentCenterName = centerSettings && centerSettings.centerName ? centerSettings.centerName : appName;
   const currentSidebarSubtitle = centerSettings && centerSettings.sidebarSubtitle ? centerSettings.sidebarSubtitle : 'Backoffice Interno';
 %>
@@ -38,6 +39,15 @@
           <span class="nav-link-label">Inicio</span>
         </span>
       </a>
+
+      <% if (canAccessManagementDashboard) { %>
+        <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/direccion') ? 'is-active' : '' %>" href="/direccion">
+          <span class="nav-link-main">
+            <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+            <span class="nav-link-label">Dirección</span>
+          </span>
+        </a>
+      <% } %>
 
       <% if (currentUser && currentUser.role === 'admin') { %>
         <a class="nav-link dashboard-nav-link <%= currentPath.startsWith('/comunicados') ? 'is-active' : '' %>" href="/comunicados">

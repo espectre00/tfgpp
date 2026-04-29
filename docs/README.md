@@ -9,6 +9,10 @@ Este directorio ya está separado entre documentación viva y documentación his
 
 ## Documentación Viva
 
+### Pendiente
+
+- [Plan consolidado de pendientes](pendiente/PLAN_PENDIENTES.md)
+
 ### Visión y siguientes pasos
 
 - [Mejoras recomendadas del sistema](MEJORAS_RECOMENDADAS_SISTEMA.md)

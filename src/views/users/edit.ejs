@@ -78,6 +78,9 @@
 
           <div class="users-info-pills users-account-summary-pills">
             <span class="users-role-badge <%= helpers.getRoleBadgeClass(user.role) %>"><%= roleLabel %></span>
+            <% if (user.can_view_management_dashboard) { %>
+              <span class="users-role-badge is-admin">Direccion</span>
+            <% } %>
             <span class="users-status-chip <%= user.is_active ? 'is-active' : 'is-inactive' %>">
               <span class="users-status-dot" aria-hidden="true"></span>
               <span><%= statusLabel %></span>
@@ -96,6 +99,10 @@
             <div>
               <dt>Actualizado</dt>
               <dd><%= helpers.formatDate(user.updated_at) %></dd>
+            </div>
+            <div>
+              <dt>Direccion</dt>
+              <dd><%= user.can_view_management_dashboard ? 'Acceso habilitado' : 'Sin acceso' %></dd>
             </div>
           </dl>
         </div>

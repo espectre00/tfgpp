@@ -15,6 +15,7 @@ function mapSessionUser(user) {
     username: user.username,
     email: user.email,
     role: user.role,
+    canViewManagementDashboard: Boolean(user.can_view_management_dashboard),
     profilePhotoUrl: user.profile_photo_url || null,
   };
 }

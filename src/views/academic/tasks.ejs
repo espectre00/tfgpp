@@ -46,6 +46,16 @@
                 <span class="academic-pill is-secondary"><%= task.category_name %></span>
                 <span class="academic-pill"><%= task.max_score %> puntos</span>
               </div>
+              <% if (task.criteriaItems && task.criteriaItems.length) { %>
+                <div class="academic-activity-meta">
+                  <% task.criteriaItems.forEach((criterion) => { %>
+                    <span class="academic-pill is-secondary"><%= criterion %></span>
+                  <% }) %>
+                </div>
+              <% } %>
+              <% if (task.teacherNotes) { %>
+                <p><strong>Observaciones:</strong> <%= task.teacherNotes.length > 140 ? `${task.teacherNotes.slice(0, 140)}...` : task.teacherNotes %></p>
+              <% } %>
             </div>
             <div class="academic-row-actions">
               <a class="academic-icon-action" href="/academico/clases/<%= assignment.id %>/tareas/<%= task.id %>/editar" title="Editar actividad" aria-label="Editar actividad <%= task.title %>">

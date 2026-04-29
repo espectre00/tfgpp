@@ -4,6 +4,7 @@
     const currentPathValue = typeof currentPath === 'string' ? currentPath : '';
     const isAcademicConfigPage = currentPathValue.startsWith('/admin/config-academica');
     const isCenterSettingsPage = currentPathValue.startsWith('/admin/centro');
+    const isManagementDashboardPage = currentPathValue.startsWith('/direccion');
   %>
   <head>
     <%- include('../partials/head', { pageTitle: pageTitle }) %>
@@ -40,6 +41,10 @@
     <% } %>
     <% if (isCenterSettingsPage) { %>
       <script src="/js/center-settings-preview.js" defer></script>
+    <% } %>
+    <% if (isManagementDashboardPage) { %>
+      <script src="/vendor/chart.js/chart.umd.js" defer></script>
+      <script src="/js/management-dashboard.js" defer></script>
     <% } %>
   </body>
 </html>

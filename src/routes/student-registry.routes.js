@@ -16,8 +16,10 @@ const router = express.Router();
 router.use('/reg-alumnos', requireAuth, requireRoles(['admin', 'secretaria']));
 
 router.get('/reg-alumnos', studentRegistryController.showRegistry);
+router.get('/reg-alumnos/exportar', studentRegistryController.exportRegistryCsv);
 router.post('/reg-alumnos/alumnos', createStudentRegistrationValidator, studentRegistryController.createStudent);
 router.get('/reg-alumnos/alumnos/:studentId', studentRegistryController.showStudent);
+router.get('/reg-alumnos/alumnos/:studentId/imprimir', studentRegistryController.printStudent);
 router.get('/reg-alumnos/alumnos/:studentId/editar', studentRegistryController.showEditStudent);
 router.post('/reg-alumnos/alumnos/:studentId', updateStudentValidator, studentRegistryController.updateStudent);
 router.post('/reg-alumnos/alumnos/:studentId/archivar', archiveStudentValidator, studentRegistryController.archiveStudent);

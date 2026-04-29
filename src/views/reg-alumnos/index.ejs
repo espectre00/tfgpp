@@ -230,6 +230,13 @@
           <h3>Registros del curso <%= selectedCourse.name %></h3>
           <p>Busca rápidamente por nombre, documento, email, grupo, estado o visibilidad de ficha antes de revisar, archivar o reactivar alumnos.</p>
         </div>
+
+        <div class="users-filter-actions">
+          <a class="users-ghost-action" href="/reg-alumnos/exportar?<%= registryQuery %>">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            <span>Exportar CSV</span>
+          </a>
+        </div>
       </div>
 
       <% const registryQuerySuffix = registryQuery ? `?${registryQuery}` : ''; %>

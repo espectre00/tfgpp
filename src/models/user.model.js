@@ -1,5 +1,50 @@
 const { getDb } = require('../database/connection');
 
+let userColumnsPromise;
+
+async function getUserColumnSet() {
+  if (!userColumnsPromise) {
+    userColumnsPromise = (async () => {
+      const db = await getDb();
+      const rows = await db.all(
+        `
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'users'
+      `
+      );
+
+      return new Set(rows.map((row) => String(row.column_name || '').trim()));
+    })();
+  }
+
+  return userColumnsPromise;
+}
+
+async function ensureManagementDashboardColumn() {
+  const userColumns = await getUserColumnSet();
+
+  if (userColumns.has('can_view_management_dashboard')) {
+    return userColumns;
+  }
+
+  const db = await getDb();
+  await db.exec(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS can_view_management_dashboard boolean NOT NULL DEFAULT false
+  `);
+
+  userColumnsPromise = Promise.resolve(new Set([...userColumns, 'can_view_management_dashboard']));
+  return userColumnsPromise;
+}
+
+function buildUserManagementDashboardSelect(userColumns) {
+  return userColumns.has('can_view_management_dashboard')
+    ? 'can_view_management_dashboard'
+    : 'false AS can_view_management_dashboard';
+}
+
 function normalizeStatusFilter(status) {
   if (status === '' || status === null || typeof status === 'undefined') {
     return null;
@@ -10,10 +55,12 @@ function normalizeStatusFilter(status) {
 
 async function findByIdentity(identity) {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
 
   return db.get(
     `
     SELECT id, full_name, username, email, password_hash, role, is_active,
+      ${buildUserManagementDashboardSelect(userColumns)},
       CASE
         WHEN profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
@@ -29,10 +76,12 @@ async function findByIdentity(identity) {
 
 async function findById(id) {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
 
   return db.get(
     `
     SELECT id, full_name, username, email, role, is_active,
+      ${buildUserManagementDashboardSelect(userColumns)},
       CASE
         WHEN profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
@@ -48,10 +97,12 @@ async function findById(id) {
 
 async function listActiveUsersExcluding(userId) {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
 
   return db.all(
     `
     SELECT id, full_name, username, email, role,
+      ${buildUserManagementDashboardSelect(userColumns)},
       CASE
         WHEN profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
@@ -66,9 +117,11 @@ async function listActiveUsersExcluding(userId) {
 
 async function listActiveUsers() {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
 
   return db.all(`
     SELECT id, full_name, username, email, role,
+      ${buildUserManagementDashboardSelect(userColumns)},
       CASE
         WHEN profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
@@ -81,6 +134,7 @@ async function listActiveUsers() {
 
 async function listUsers(filters = {}) {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
   const clauses = [];
   const params = [];
 
@@ -109,6 +163,7 @@ async function listUsers(filters = {}) {
   return db.all(
     `
     SELECT id, full_name, username, email, role, is_active,
+      ${buildUserManagementDashboardSelect(userColumns)},
       CASE
         WHEN profile_photo_data IS NULL THEN NULL
         ELSE CONCAT('/perfil/foto/', id, '/v/', CAST(EXTRACT(EPOCH FROM COALESCE(updated_at, created_at)) * 1000 AS BIGINT))
@@ -125,6 +180,7 @@ async function listUsers(filters = {}) {
 
 async function getUserStats() {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
 
   return db.get(`
     SELECT
@@ -132,6 +188,7 @@ async function getUserStats() {
       COALESCE(SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END), 0) AS "adminCount",
       COALESCE(SUM(CASE WHEN role = 'profesor' THEN 1 ELSE 0 END), 0) AS "teacherCount",
       COALESCE(SUM(CASE WHEN role = 'secretaria' THEN 1 ELSE 0 END), 0) AS "secretaryCount",
+      COALESCE(SUM(CASE WHEN ${userColumns.has('can_view_management_dashboard') ? 'can_view_management_dashboard' : 'false'} THEN 1 ELSE 0 END), 0) AS "managementDashboardCount",
       COALESCE(SUM(CASE WHEN is_active THEN 1 ELSE 0 END), 0) AS "activeCount"
     FROM users
   `);
@@ -165,12 +222,29 @@ async function findUserConflict({ username, email, excludeId = null }) {
 
 async function createUser(data) {
   const db = await getDb();
+  const userColumns = await ensureManagementDashboardColumn();
   const result = await db.run(
     `
-    INSERT INTO users (full_name, username, email, password_hash, role, is_active)
-    VALUES (?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+    INSERT INTO users (
+      full_name,
+      username,
+      email,
+      password_hash,
+      role,
+      is_active,
+      ${userColumns.has('can_view_management_dashboard') ? 'can_view_management_dashboard' : 'can_view_management_dashboard'}
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [data.fullName, data.username, data.email, data.passwordHash, data.role, Boolean(data.isActive)]
+    [
+      data.fullName,
+      data.username,
+      data.email,
+      data.passwordHash,
+      data.role,
+      Boolean(data.isActive),
+      Boolean(data.canViewManagementDashboard),
+    ]
   );
 
   return findById(result.lastID);
@@ -178,6 +252,7 @@ async function createUser(data) {
 
 async function updateUser(id, data) {
   const db = await getDb();
+  await ensureManagementDashboardColumn();
   await db.run(
     `
     UPDATE users
@@ -187,10 +262,19 @@ async function updateUser(id, data) {
       email = ?,
       role = ?,
       is_active = ?,
+      can_view_management_dashboard = ?,
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `,
-    [data.fullName, data.username, data.email, data.role, Boolean(data.isActive), id]
+    [
+      data.fullName,
+      data.username,
+      data.email,
+      data.role,
+      Boolean(data.isActive),
+      Boolean(data.canViewManagementDashboard),
+      id,
+    ]
   );
 
   return findById(id);

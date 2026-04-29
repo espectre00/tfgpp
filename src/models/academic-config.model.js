@@ -1312,6 +1312,7 @@ async function listAcademicStudentEnrollmentsByYear(academicYearId, filters = {}
       students.first_name,
       students.last_name,
       ${studentColumns.has('document_id') ? 'students.document_id' : 'NULL AS document_id'},
+      ${studentColumns.has('contact_phone') ? 'students.contact_phone' : 'NULL AS contact_phone'},
       ${studentColumns.has('contact_email') ? 'students.contact_email' : 'NULL AS contact_email'},
       ${studentColumns.has('is_archived') ? 'students.is_archived' : 'false AS is_archived'},
       ${studentColumns.has('archived_at') ? 'students.archived_at' : 'NULL AS archived_at'},

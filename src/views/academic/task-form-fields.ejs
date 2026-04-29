@@ -49,8 +49,14 @@
   </div>
 
   <div class="form-group form-group-full">
+    <label for="criteriaText">Criterios evaluados</label>
+    <textarea id="criteriaText" name="criteriaText" rows="4" placeholder="Escribe un criterio por linea. Ej. Identifica topologias de red"><%= values.criteriaText %></textarea>
+    <% if (fieldErrors.criteriaText) { %><p class="field-error"><%= fieldErrors.criteriaText.msg %></p><% } %>
+  </div>
+
+  <div class="form-group form-group-full">
     <label for="observations">Observaciones</label>
-    <textarea id="observations" name="observations" rows="4" placeholder="Indicaciones adicionales, criterios o notas para el profesorado."><%= values.observations %></textarea>
+    <textarea id="observations" name="observations" rows="4" placeholder="Indicaciones adicionales o notas internas para el profesorado."><%= values.observations %></textarea>
     <% if (fieldErrors.observations) { %><p class="field-error"><%= fieldErrors.observations.msg %></p><% } %>
   </div>
 </div>

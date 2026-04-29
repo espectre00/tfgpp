@@ -179,22 +179,35 @@ test('permite un flujo docente completo de tareas, nota rapida y asistencia', as
     taskDate: '2026-05-15',
     categoryId: examCategory.id,
     maxScore: '10',
+    criteriaText: 'Identifica topologias\nConfigura switching basico',
     observations: 'Traer boligrafo azul',
   });
   assert.equal(createTaskResponse.status, 302);
   assert.equal(createTaskResponse.headers.get('location'), `/academico/clases/${assignment.id}/tareas`);
 
   const taskResult = await pool.query(
-    'SELECT id, title, category_id, max_score FROM evaluation_tasks WHERE assignment_id = $1 AND title = $2 LIMIT 1',
+    'SELECT id, title, category_id, max_score, observations FROM evaluation_tasks WHERE assignment_id = $1 AND title = $2 LIMIT 1',
     [assignment.id, `Control tema 1 ${marker}`]
   );
   assert.equal(taskResult.rows.length, 1);
   assert.equal(taskResult.rows[0].category_id, examCategory.id);
   assert.equal(Number(taskResult.rows[0].max_score), 10);
+  assert.match(taskResult.rows[0].observations, /\[\[CRITERIOS\]\]/);
+  assert.match(taskResult.rows[0].observations, /Identifica topologias/);
+  assert.match(taskResult.rows[0].observations, /\[\[OBSERVACIONES\]\]/);
 
   const tasksResponse = await owner.request(`/academico/clases/${assignment.id}/tareas`);
   assert.equal(tasksResponse.status, 200);
-  assert.match(await tasksResponse.text(), new RegExp(`Control tema 1 ${marker}`));
+  const tasksHtml = await tasksResponse.text();
+  assert.match(tasksHtml, new RegExp(`Control tema 1 ${marker}`));
+  assert.match(tasksHtml, /Identifica topologias/);
+  assert.match(tasksHtml, /Observaciones:/);
+
+  const editTaskResponse = await owner.request(`/academico/clases/${assignment.id}/tareas/${taskResult.rows[0].id}/editar`);
+  assert.equal(editTaskResponse.status, 200);
+  const editTaskHtml = await editTaskResponse.text();
+  assert.match(editTaskHtml, /Criterios evaluados/);
+  assert.match(editTaskHtml, /Configura switching basico/);
 
   const singleGradeResponse = await owner.request(`/academico/clases/${assignment.id}/calificaciones/celda`, {
     method: 'POST',
@@ -255,6 +268,20 @@ test('permite un flujo docente completo de tareas, nota rapida y asistencia', as
   assert.match(attendanceHtml, /Historial de sesiones/);
   assert.match(attendanceHtml, /1 sesión/);
   assert.match(attendanceHtml, /Retrasos/);
+  assert.match(attendanceHtml, /Exportar CSV/);
+
+  const attendanceExportResponse = await owner.request(`/academico/clases/${assignment.id}/asistencia/exportar`);
+  assert.equal(attendanceExportResponse.status, 200);
+  assert.match(attendanceExportResponse.headers.get('content-type') || '', /text\/csv/i);
+  assert.match(attendanceExportResponse.headers.get('content-disposition') || '', /asistencia-clase-/i);
+  const attendanceCsv = (await attendanceExportResponse.text()).replace(/^\uFEFF/, '');
+  assert.match(
+    attendanceCsv,
+    /Alumno,Grupo,Asignatura,Sesiones registradas,Presentes,Ausentes,Retrasos,Justificadas,Asistencia/
+  );
+  assert.match(attendanceCsv, /Alba Prueba/);
+  assert.match(attendanceCsv, /Bruno Prueba/);
+  assert.match(attendanceCsv, /50\.00%|100\.00%/);
 });
 
 test('bloquea el acceso de otro profesor a una clase ajena', async () => {

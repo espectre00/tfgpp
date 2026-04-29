@@ -43,6 +43,7 @@
       </div>
       <div class="academic-hero-actions">
         <span class="academic-summary-chip"><%= attendanceSessions.length %> sesión<%= attendanceSessions.length === 1 ? '' : 'es' %></span>
+        <a class="academic-ghost-action" href="<%= attendanceExportUrl %>">Exportar CSV</a>
         <a class="academic-primary-action" href="/academico/clases/<%= assignment.id %>/asistencia/nueva">Nueva sesión</a>
       </div>
     </div>
