@@ -16,7 +16,7 @@ Módulos ya cubiertos:
 - Gestión de usuarios, activación/desactivación y foto de perfil.
 - Dashboard operativo con mensajes, comunicados, agenda e incidencias.
 - Configuración académica avanzada: cursos, etapas, niveles, grupos, asignaturas, docencia, tutorías, aulas, franjas, sesiones, conflictos, checklist y auditoría.
-- Registro de alumnos con altas, edición, ficha, archivo/reactivación y matrículas básicas.
+- Registro de alumnos con altas, edición, ficha, impresión, exportación CSV, archivo/reactivación y movimientos académicos base.
 - Workspace docente con clases, alumnado, actividades, calificaciones, asistencia, modelo de evaluación e informes internos.
 - Calendario con eventos personales, eventos globales y horario.
 - Comunicados, mensajería interna en tiempo real, grupos y notificaciones internas.
@@ -57,11 +57,11 @@ Reduce llamadas y consultas manuales a secretaría/profesorado, aumenta transpar
 
 Additio e iDoceo destacan mucho por sus informes en PDF, CSV, XLS y boletines configurables. Clickedu y Educamos también insisten en documentación, listados oficiales, informes visuales y explotación de datos.
 
-La aplicación tiene informes internos, métricas y dashboards, pero no se aprecia un módulo sólido de exportación formal. Faltan descargas de boletines, actas, fichas de alumno, informes de asistencia, partes, calificaciones o datos administrativos.
+La aplicación ya tiene una primera capa útil de exportación operativa: ficha imprimible de alumno, listado CSV de `Reg. Alumnos` y exportación CSV de asistencia por clase. Aun así, sigue sin existir un módulo sólido de exportación formal. Faltan boletines, actas, exportes de calificaciones, partes, informes académicos más presentables y salidas administrativas más completas.
 
 Oportunidad:
 
-Construir una capa de exportaciones progresiva. Empezar por casos de alto uso: ficha de alumno en PDF, listado de alumnado en CSV/Excel, asistencia por grupo, calificaciones por clase y partes disciplinarios.
+Construir una capa de exportaciones progresiva a partir de la base ya abierta. El siguiente salto lógico sería formalizar mejor ficha de alumno en PDF, listado de alumnado en CSV/Excel, asistencia por grupo, calificaciones por clase y partes disciplinarios.
 
 Impacto esperado:
 

@@ -18,16 +18,28 @@ Se han tomado como fuente principal:
 
 Referencias: `docs/modulos/reg-alumnos/REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md:114-147`, `docs/MEJORAS_RECOMENDADAS_SISTEMA.md:26-39`.
 
+Validado hoy:
+
+- alta inicial, edición, ficha individual, ficha imprimible y exportación CSV ya están cerradas
+- baja, traslado, archivado, reactivación y filtro de fichas archivadas también están cubiertos
+- existe test de integración específico en `tests/integration/student-registry-happy-path.test.js`
+
 Falta:
 
 - limpiar textos y documentación para hablar de `ficha`, `movimiento`, `baja`, `traslado` y `archivado`
-- decidir si el flujo heredado de `Matrículas` en `Config. académica` se oculta del todo o queda como soporte interno
+- confirmar si el flujo heredado de `Matrículas` en `Config. académica` se mantiene solo como soporte interno o se retira del todo; en la práctica ya no aparece en el panel principal
 - validar manualmente el flujo completo `alta -> baja/traslado -> archivado -> reactivación`
 - cerrar la coherencia final con `Académico`
 
 2. Convertir `Config. académica` en un módulo de mantenimiento real.
 
 Referencia: `docs/MEJORAS_RECOMENDADAS_SISTEMA.md:40-53`.
+
+Situación actual validada:
+
+- ya existe panel de módulos con `Cursos`, `Estructura`, `Asignaturas`, `Docencia`, `Horarios`, `Conflictos`, `Checklist final` y `Auditoría`
+- también hay `wizard` y soporte de mantenimiento real para varias piezas clave del curso
+- el flujo heredado de `Matrículas` sigue accesible por ruta, pero ya no está expuesto como bloque principal del panel
 
 Falta:
 
@@ -40,12 +52,17 @@ Falta:
 
 Referencia: `docs/MEJORAS_RECOMENDADAS_SISTEMA.md:54-69`.
 
+Validado hoy:
+
+- ya existe ficha individual del alumno dentro de clase
+- ya existen informes operativos en `/academico/*/informes`
+- ya existe exportación CSV de asistencia
+- ya están integrados criterios evaluados dentro de actividades y edición
+
 Falta:
 
-- ficha individual del alumno dentro de clase
-- informes más útiles
-- exportes
 - cierre de evaluación
+- exportes adicionales fuera de asistencia si realmente aportan valor operativo
 - recuperaciones
 - observaciones docentes
 

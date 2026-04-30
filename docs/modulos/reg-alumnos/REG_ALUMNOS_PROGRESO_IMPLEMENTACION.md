@@ -57,12 +57,14 @@ Estado actual:
 - se valida documento duplicado
 - se puede asignar directamente curso, grupo y fecha de inicio
 
-### 5. Ficha individual, edición e histórico
+### 5. Ficha individual, edición, impresión e histórico
 
 Estado actual:
 
 - existe ficha individual del alumno
-- existe edición de ficha
+- existe edición de ficha cuando está operativa
+- existe ficha imprimible preparada para navegador o PDF
+- existe exportación CSV del listado filtrado por curso
 - existe histórico académico visible
 - el histórico de la ficha se presenta en formato más legible por movimientos
 - existe registro de alta, baja y traslado desde la propia ficha
@@ -78,13 +80,21 @@ La tabla `students` se amplió con:
 Estado actual:
 
 - el borrado visible ha sido sustituido por archivado lógico
-- no se puede archivar una ficha con matricula activa
+- no se puede archivar una ficha mientras siga existiendo un movimiento activo en el curso visible
 - antes de archivar debe existir baja o traslado
 - la ficha archivada queda en modo solo lectura
 - la edición queda bloqueada hasta reactivación
 - los movimientos académicos quedan bloqueados hasta reactivación
 - `admin` y `secretaria` pueden reactivar la ficha
-- reactivar no crea matrícula automáticamente
+- reactivar no crea un movimiento nuevo automáticamente
+
+### 7. Validación automatizada del flujo base
+
+Estado actual:
+
+- existe test de integración específico para el flujo completo de `Reg. Alumnos`
+- el test cubre alta, edición, impresión, exportación, baja, archivado y reactivación
+- referencia: `tests/integration/student-registry-happy-path.test.js`
 
 ## Estado funcional actual de Reg. Alumnos
 
@@ -96,9 +106,12 @@ El modulo ya permite:
 - asignarlo a una clase o grupo
 - consultar su ficha individual
 - editar la ficha cuando esta operativa
-- registrar baja o traslado
+- imprimir la ficha en formato de trabajo
+- exportar el listado visible en CSV
+- registrar movimientos de alta, baja o traslado desde la ficha
 - archivar la ficha
 - reactivar la ficha
+- bloquear edición y movimientos cuando la ficha está archivada
 - filtrar entre fichas `operativas`, `archivadas` o `todas`
 - distinguir mejor en listado las fichas operativas, archivadas y con movimientos recientes
 
@@ -110,25 +123,38 @@ El modulo ya permite:
 4. `Secretaría` trabaja sobre grupos ya creados; no crea estructura académica.
 5. El archivado sustituye al borrado visible en `Reg. Alumnos`.
 6. El alta inicial de ficha y los movimientos posteriores se separan en la UI y en validacion de servidor.
+7. La ficha imprimible y la exportación CSV forman parte del flujo operativo normal del módulo, no de un añadido puntual.
 
 ## Riesgos o puntos abiertos
 
 1. Sigue existiendo código heredado de matrículas en `academic-config.controller.js` y en `academic-config/enrollments-index.ejs`, aunque ya no forme parte del flujo diario.
-2. Queda limpieza semántica pendiente en documentación y algunos textos técnicos donde todavía aparece `matriculas` como etiqueta principal en vez de `ficha` o `movimiento académico`.
+2. Siguen quedando nombres técnicos internos y algunas referencias documentales con `matriculas` como etiqueta principal, aunque a nivel funcional el módulo ya se explica como `ficha` y `movimiento académico`.
 3. Conviene revisar el encaje final con `Académico` para confirmar que la visibilidad de fichas archivadas no induzca confusión funcional.
 
 ## Siguiente bloque recomendado
 
 ### Objetivo inmediato
 
-Rematar coherencia funcional y documental de `Reg. Alumnos` tras el cierre del archivado.
+Cerrar validación manual y remate de legado técnico/documental de `Reg. Alumnos`.
 
 ### Siguiente fase propuesta
 
-1. Limpiar textos visibles y documentación para hablar de `ficha`, `movimiento`, `baja`, `traslado` y `archivado` donde proceda.
+1. Verificar manualmente con datos reales el flujo completo `alta -> baja/traslado -> archivado -> reactivación`.
 2. Revisar si el flujo heredado de `Matrículas` en `Config. académica` debe quedar oculto de forma definitiva o reducirse a soporte interno.
-3. Verificar manualmente con datos reales el flujo completo de baja, traslado, archivado y reactivación.
-4. Documentar el comportamiento final esperado para demo, defensa y mantenimiento.
+3. Revisar el encaje final con `Académico` para evitar ambigüedad entre ficha archivada y visibilidad operativa en clase.
+4. Mantener este documento como referencia funcional de demo, defensa y mantenimiento.
+
+## Comportamiento final esperado
+
+Como referencia funcional estable, `Reg. Alumnos` debe entenderse así:
+
+1. El alta inicial crea una ficha operativa y la asignación inicial del alumno al curso y grupo visibles.
+2. La ficha individual es el centro del trabajo diario: consulta, edición, movimientos, histórico e impresión.
+3. La baja y el traslado son movimientos posteriores de la ficha, no variantes del alta inicial.
+4. El archivado solo procede cuando ya no queda un movimiento activo en el curso visible; al archivar, la ficha pasa a solo lectura.
+5. La reactivación vuelve a abrir la ficha para edición y nuevos movimientos, pero no genera por sí sola un movimiento académico nuevo.
+6. La exportación CSV y la ficha imprimible forman parte del uso diario de Secretaría para revisión, entrega y seguimiento.
+7. `Config. académica` no es la entrada diaria para Secretaría; queda como soporte de estructura y legado técnico mientras siga viva la lógica interna de matriculación.
 
 ## Resumen corto
 
@@ -138,6 +164,7 @@ Rematar coherencia funcional y documental de `Reg. Alumnos` tras el cierre del a
 - alta y asignación inicial
 - ficha individual
 - edición
+- impresión y exportación
 - histórico
 - baja y traslado
 - archivado lógico

@@ -27,10 +27,10 @@ La siguiente fase no debería centrarse tanto en abrir módulos nuevos, sino en 
 
 Foco:
 
-- ficha individual potente del alumno
-- histórico visible de matrículas, bajas, reactivaciones y traslados
-- separar mejor alta inicial frente a movimientos posteriores
-- acciones de archivo/reactivación/traslado más claras
+- limpieza semántica final entre `ficha`, `movimiento`, `baja`, `traslado` y `archivado`
+- validación manual fina del flujo completo `alta -> baja/traslado -> archivado -> reactivación`
+- cierre del encaje final con `Académico`
+- decidir el destino definitivo del flujo heredado de `Matrículas` en `Config. académica`
 
 Valor:
 
@@ -55,10 +55,8 @@ Valor:
 
 Foco:
 
-- ficha individual del alumno dentro de una clase
-- informes más útiles
-- exportes
 - cierre de evaluación
+- exportes adicionales fuera de asistencia si realmente aportan valor operativo
 - recuperaciones
 - observaciones docentes
 
