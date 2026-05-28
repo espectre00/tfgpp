@@ -5,6 +5,24 @@ function errorMiddleware(error, req, res, next) {
     return next(error);
   }
 
+  if (error && error.code === 'EBADCSRFTOKEN') {
+    const acceptsJson = req.xhr || String(req.headers.accept || '').includes('application/json');
+
+    if (acceptsJson) {
+      return res.status(403).json({
+        ok: false,
+        error: error.message,
+      });
+    }
+
+    if (req.flash) {
+      req.flash('error', error.message);
+    }
+
+    const redirectPath = req.get('referer') || '/dashboard';
+    return res.redirect(redirectPath);
+  }
+
   const currentUser = req.session && req.session.user ? req.session.user : null;
   const isAuthenticated = Boolean(currentUser);
   const layout = isAuthenticated ? 'layouts/main' : 'layouts/auth';

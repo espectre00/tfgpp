@@ -76,17 +76,37 @@
   <section class="users-directory-card">
     <div class="users-directory-header">
       <div>
-        <span class="users-section-kicker"><%= isEditingCourse ? 'Edicion' : 'Nuevo curso' %></span>
-        <h3><%= isEditingCourse ? 'Editar curso escolar' : 'Alta de curso escolar' %></h3>
+        <span class="users-section-kicker"><%= isEditingCourse ? 'Edicion' : 'Alta guiada' %></span>
+        <h3><%= isEditingCourse ? 'Editar curso escolar' : 'Crear curso desde el wizard' %></h3>
       </div>
     </div>
 
-    <form
-      method="post"
-      action="<%= isEditingCourse ? `/admin/config-academica/cursos/${editingCourseId}` : '/admin/config-academica/cursos' %>"
-      class="form-stack"
-      data-onboarding="course-form"
-    >
+    <% if (!isEditingCourse) { %>
+      <div class="users-info-card">
+        <p>
+          La creación de cursos nuevos ya no se hace desde este formulario manual.
+          El flujo principal vive en el <strong>wizard académico</strong>, que prepara curso, estructura, oferta y docencia inicial.
+        </p>
+      </div>
+
+      <div class="users-filter-actions">
+        <a class="users-secondary-action users-secondary-action-primary" href="/admin/config-academica/wizard">
+          <span class="material-symbols-outlined" aria-hidden="true">auto_mode</span>
+          <span>Ir al wizard</span>
+        </a>
+        <a class="users-ghost-action" href="/admin/config-academica">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span>Volver al panel</span>
+        </a>
+      </div>
+    <% } else { %>
+      <form
+        method="post"
+        action="<%= `/admin/config-academica/cursos/${editingCourseId}` %>"
+        class="form-stack"
+        data-onboarding="course-form"
+      >
+            <%- csrfField %>
       <div class="form-group">
         <label for="name">Nombre</label>
         <input id="name" name="name" type="text" value="<%= courseValues.name %>" placeholder="Ejemplo: 2026/2027" data-onboarding="course-name" />
@@ -160,7 +180,8 @@
           </a>
         <% } %>
       </div>
-    </form>
+      </form>
+    <% } %>
   </section>
 
   <section class="users-directory-card">
@@ -280,6 +301,7 @@
       </p>
 
       <form method="post" action="" data-course-delete-form>
+          <%- csrfField %>
         <div class="acfg-confirm-modal-actions">
           <button type="button" class="users-ghost-action" data-course-delete-close>
             <span class="material-symbols-outlined" aria-hidden="true">undo</span>

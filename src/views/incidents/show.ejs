@@ -47,6 +47,21 @@
           <p class="incidents-stat-label">Ultima actualizacion</p>
           <h3 class="incidents-detail-summary-value"><%= helpers.formatDate(incident.updated_at) %></h3>
         </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">Antiguedad</p>
+          <h3 class="incidents-detail-summary-value"><%= incident.ageLabel %></h3>
+        </div>
+        <div class="incidents-detail-summary-item">
+          <p class="incidents-stat-label">SLA</p>
+          <div class="incidents-info-pills">
+            <span class="incidents-priority-badge incidents-priority-<%= incident.priority %>"><%= incident.slaDays %> día(s)</span>
+            <% if (incident.isOverdue) { %>
+              <span class="incidents-status-badge incidents-status-abierta">Vencida</span>
+            <% } else if (incident.isStalled) { %>
+              <span class="incidents-status-badge incidents-status-en_proceso">Atascada</span>
+            <% } %>
+          </div>
+        </div>
       </div>
     </article>
   </section>
@@ -94,6 +109,16 @@
               <dt>Ultima modificacion</dt>
               <dd><%= helpers.formatDate(incident.updated_at) %></dd>
             </div>
+            <div>
+              <dt>Antiguedad</dt>
+              <dd><%= incident.ageLabel %></dd>
+            </div>
+            <div>
+              <dt>Seguimiento</dt>
+              <dd>
+                <%= incident.isOverdue ? 'Vencida por SLA' : incident.isStalled ? 'Atascada' : incident.isUnassigned && incident.status !== 'resuelta' ? 'Sin responsable' : 'En plazo' %>
+              </dd>
+            </div>
           </dl>
         </div>
       </article>
@@ -110,6 +135,7 @@
           </div>
           <div class="incidents-info-card-body">
             <form method="post" action="/incidencias/<%= incident.id %>/asignacion" class="form-stack">
+          <%- csrfField %>
               <div class="form-group">
                 <label for="assignedTo">Persona responsable</label>
                 <select id="assignedTo" name="assignedTo">
@@ -144,6 +170,7 @@
             <div class="incidents-status-action-grid">
               <% statusOptions.forEach((option) => { %>
                 <form method="post" action="/incidencias/<%= incident.id %>/estado">
+          <%- csrfField %>
                   <input type="hidden" name="status" value="<%= option %>" />
                   <button type="submit" class="incidents-status-action <%= incident.status === option ? 'is-active' : '' %>" <%= incident.status === option ? 'disabled' : '' %>>
                     <span><%= helpers.getStatusLabel(option) %></span>
@@ -164,7 +191,7 @@
       <div>
         <span class="incidents-section-kicker">Historial</span>
         <h3>Actividad registrada</h3>
-        <p>Consulta quien ha tocado la incidencia, cuando y que tipo de cambio se ha realizado.</p>
+        <p>Consulta quien ha tocado la incidencia, cuando y que tipo de cambio se ha realizado. El historial debe permitir detectar asignaciones, bloqueos y tiempos muertos.</p>
       </div>
 
       <div class="incidents-directory-summary">

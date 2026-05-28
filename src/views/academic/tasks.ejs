@@ -62,6 +62,7 @@
                 <span class="material-symbols-outlined">edit</span>
               </a>
               <form method="post" action="/academico/clases/<%= assignment.id %>/tareas/<%= task.id %>/eliminar" onsubmit="return confirm('¿Seguro que quieres eliminar esta tarea?');">
+          <%- csrfField %>
                 <button type="submit" class="academic-icon-action" title="Eliminar actividad" aria-label="Eliminar actividad <%= task.title %>">
                   <span class="material-symbols-outlined">delete</span>
                 </button>

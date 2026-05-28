@@ -48,6 +48,22 @@
   <section class="academic-surface-card">
     <div class="academic-card-header">
       <div>
+        <span class="academic-section-kicker">Evaluación</span>
+        <h3><%= evaluationPeriod.name %></h3>
+      </div>
+      <div class="academic-row-actions academic-row-actions-wrap">
+        <span class="academic-summary-chip <%= evaluationPeriod.status === 'closed' ? 'is-warning' : 'is-success' %>"><%= evaluationPeriod.statusLabel %></span>
+        <a class="academic-ghost-action" href="<%= evaluationReportExportUrl %>">
+          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+          <span>Exportar CSV</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="academic-surface-card">
+    <div class="academic-card-header">
+      <div>
         <span class="academic-section-kicker">Calificacion</span>
         <h3>Actividades con notas pendientes</h3>
       </div>

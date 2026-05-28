@@ -7,6 +7,46 @@ const PostgresStore = connectPgSimple(session);
 
 let sessionPool;
 
+function normalizeBooleanConfig(value) {
+  const normalizedValue = String(value || '').trim().toLowerCase();
+
+  if (normalizedValue === 'true' || normalizedValue === '1') {
+    return true;
+  }
+
+  if (normalizedValue === 'false' || normalizedValue === '0') {
+    return false;
+  }
+
+  return null;
+}
+
+function resolveSessionSecret() {
+  const configuredSecret = String(process.env.SESSION_SECRET || '').trim();
+
+  if (configuredSecret) {
+    return configuredSecret;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET es obligatorio cuando NODE_ENV=production.');
+  }
+
+  const fallbackSecret = 'desarrollo-no-seguro';
+  console.warn('[session] SESSION_SECRET no configurado. Se usa un fallback inseguro solo para desarrollo local.');
+  return fallbackSecret;
+}
+
+function resolveSessionCookieSecure() {
+  const explicitValue = normalizeBooleanConfig(process.env.SESSION_COOKIE_SECURE);
+
+  if (explicitValue !== null) {
+    return explicitValue;
+  }
+
+  return process.env.NODE_ENV === 'production';
+}
+
 function getSessionStoreDialect() {
   return 'postgres';
 }
@@ -43,14 +83,14 @@ function getSessionStore() {
 
 const sessionMiddleware = session({
   store: getSessionStore(),
-  secret: process.env.SESSION_SECRET || 'desarrollo-no-seguro',
+  secret: resolveSessionSecret(),
   resave: false,
   saveUninitialized: false,
   rolling: String(process.env.SESSION_ROLLING || '').trim().toLowerCase() === 'true',
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: resolveSessionCookieSecure(),
     maxAge: 1000 * 60 * 60 * 8,
   },
 });

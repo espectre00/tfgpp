@@ -147,4 +147,130 @@
       </div>
     <% } %>
   </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Recuperaciones</span>
+        <h3>Notas de recuperación</h3>
+      </div>
+      <span class="academic-summary-chip <%= evaluationPeriod.status === 'closed' ? 'is-warning' : 'is-success' %>"><%= evaluationPeriod.statusLabel %></span>
+    </div>
+
+    <% if (evaluationPeriod.status === 'closed') { %>
+      <p class="academic-side-copy">La evaluación está cerrada. Las recuperaciones quedan bloqueadas hasta su reapertura.</p>
+    <% } else { %>
+      <form method="post" action="/academico/clases/<%= assignment.id %>/alumnado/<%= studentProfile.id %>/recuperaciones" class="form-stack academic-form-stack">
+        <%- csrfField %>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="recoveryTaskId">Actividad</label>
+            <select id="recoveryTaskId" name="taskId">
+              <option value="">Selecciona actividad</option>
+              <% recoveryValues.tasks.forEach((task) => { %>
+                <option value="<%= task.id %>" <%= String(recoveryValues.taskId) === String(task.id) ? 'selected' : '' %>><%= task.title %></option>
+              <% }) %>
+            </select>
+            <% if (recoveryErrors.taskId) { %><p class="field-error"><%= recoveryErrors.taskId.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="recoveryScore">Nota recuperación</label>
+            <input id="recoveryScore" name="recoveryScore" type="number" step="0.01" min="0" value="<%= recoveryValues.recoveryScore %>" />
+            <% if (recoveryErrors.recoveryScore) { %><p class="field-error"><%= recoveryErrors.recoveryScore.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="finalScore">Nota final</label>
+            <input id="finalScore" name="finalScore" type="number" step="0.01" min="0" value="<%= recoveryValues.finalScore %>" />
+            <% if (recoveryErrors.finalScore) { %><p class="field-error"><%= recoveryErrors.finalScore.msg %></p><% } %>
+          </div>
+          <div class="form-group form-group-full">
+            <label for="recoveryNotes">Observaciones</label>
+            <textarea id="recoveryNotes" name="notes" rows="3"><%= recoveryValues.notes %></textarea>
+          </div>
+        </div>
+        <div class="academic-card-actions academic-card-actions-end">
+          <button type="submit" class="academic-primary-action">Guardar recuperación</button>
+        </div>
+      </form>
+    <% } %>
+
+    <% if (studentProfile.recoveryRows.length) { %>
+      <div class="academic-table-wrap academic-top-gap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Original</th>
+              <th>Recuperación</th>
+              <th>Final</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% studentProfile.recoveryRows.forEach((row) => { %>
+              <tr>
+                <td><strong><%= row.taskTitle %></strong></td>
+                <td><%= row.originalScore != null ? row.originalScore.toFixed(2) : '-' %></td>
+                <td><%= row.recoveryScore.toFixed(2) %></td>
+                <td><%= row.finalScore.toFixed(2) %></td>
+                <td><%= row.notes || '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Observaciones docentes</span>
+        <h3>Seguimiento cualitativo</h3>
+      </div>
+      <span class="academic-summary-chip <%= evaluationPeriod.status === 'closed' ? 'is-warning' : 'is-success' %>"><%= evaluationPeriod.statusLabel %></span>
+    </div>
+
+    <% if (evaluationPeriod.status === 'closed') { %>
+      <p class="academic-side-copy">Las observaciones quedan bloqueadas mientras la evaluación esté cerrada.</p>
+    <% } else { %>
+      <form method="post" action="/academico/clases/<%= assignment.id %>/alumnado/<%= studentProfile.id %>/observaciones" class="form-stack academic-form-stack">
+        <%- csrfField %>
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="studentObservation">Observación</label>
+            <textarea id="studentObservation" name="observation" rows="4"><%= observationValues.observation %></textarea>
+            <% if (observationErrors.observation) { %><p class="field-error"><%= observationErrors.observation.msg %></p><% } %>
+          </div>
+          <div class="form-group">
+            <label for="studentObservationVisibility">Visibilidad</label>
+            <select id="studentObservationVisibility" name="visibility">
+              <option value="internal" <%= observationValues.visibility === 'internal' ? 'selected' : '' %>>Interna</option>
+              <option value="team" <%= observationValues.visibility === 'team' ? 'selected' : '' %>>Equipo docente</option>
+            </select>
+          </div>
+        </div>
+        <div class="academic-card-actions academic-card-actions-end">
+          <button type="submit" class="academic-primary-action">Registrar observación</button>
+        </div>
+      </form>
+    <% } %>
+
+    <% if (studentProfile.observationRows.length) { %>
+      <div class="academic-list-stack academic-dashboard-list-stack academic-top-gap">
+        <% studentProfile.observationRows.forEach((row) => { %>
+          <article class="academic-activity-card">
+            <div>
+              <div class="academic-activity-topline">
+                <h4><%= row.visibility === 'team' ? 'Equipo docente' : 'Interna' %></h4>
+                <span class="academic-summary-chip"><%= helpers.formatDate(row.createdAt) %></span>
+              </div>
+              <p><%= row.observation %></p>
+              <small><%= row.createdByName || 'Sistema' %></small>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
 </div>

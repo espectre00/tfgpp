@@ -12,6 +12,7 @@
 
 <section class="panel-card form-card">
   <form method="post" action="/calendario/horario" class="form-stack">
+          <%- csrfField %>
     <%- include('./form-fields', { values, fieldErrors, users, weekDays }) %>
 
     <div class="inline-actions form-actions-end">

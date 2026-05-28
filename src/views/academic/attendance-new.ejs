@@ -12,6 +12,7 @@
       </div>
       <% if (students.length) { %>
         <form method="post" action="/academico/clases/<%= assignment.id %>/asistencia" class="form-stack academic-form-stack">
+          <%- csrfField %>
           <%- include('./attendance-form-fields', { attendanceValues, attendanceErrors, attendanceStatusLabels }) %>
           <div class="academic-card-actions academic-card-actions-end">
             <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/asistencia">Cancelar</a>

@@ -65,6 +65,7 @@
           </div>
           <p>Esta accion elimina el comunicado de forma permanente y solo esta disponible para administradores.</p>
           <form method="post" action="/comunicados/<%= announcement.id %>/eliminar" class="announcements-danger-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este comunicado?');">
+          <%- csrfField %>
             <button type="submit" class="announcements-danger-action">
               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
               <span>Eliminar comunicado</span>

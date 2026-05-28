@@ -12,6 +12,7 @@
 
 <section class="panel-card form-card">
   <form method="post" action="/calendario/agenda/centro/<%= event.id %>" class="form-stack">
+          <%- csrfField %>
     <%- include('./form-fields', { values, fieldErrors, eventTypeOptions }) %>
 
     <div class="inline-actions form-actions-end">

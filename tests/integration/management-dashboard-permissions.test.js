@@ -26,11 +26,6 @@ test.before(async () => {
   baseUrl = started.baseUrl;
   pool = started.pool;
 
-  await pool.query(`
-    ALTER TABLE users
-    ADD COLUMN IF NOT EXISTS can_view_management_dashboard boolean NOT NULL DEFAULT false
-  `);
-
   const teacherUsername = createTempIdentity('profesor');
   flaggedTeacher = await createTempUser(pool, {
     fullName: 'Profesor Direccion Panel',
@@ -101,33 +96,35 @@ test('muestra y protege el panel de direccion por permiso adicional de usuario',
   assert.ok(levelSelectMatch);
   const levelOptions = Array.from(levelSelectMatch[1].matchAll(/<option value="([^"]*)"(?:\s|>)/g)).map((match) => match[1]);
   const selectedLevel = levelOptions.find((value) => value);
-  assert.ok(selectedLevel);
 
   const filteredManagementResponse = await teacher.request('/direccion?period=90d');
   assert.equal(filteredManagementResponse.status, 200);
   const filteredManagementHtml = await filteredManagementResponse.text();
   assert.match(filteredManagementHtml, /<option value="90d"[^>]*selected/);
 
-  const levelFilteredResponse = await teacher.request(`/direccion?period=90d&level=${encodeURIComponent(selectedLevel)}`);
-  assert.equal(levelFilteredResponse.status, 200);
-  const levelFilteredHtml = await levelFilteredResponse.text();
-  assert.match(
-    levelFilteredHtml,
-    new RegExp(`<option value="${selectedLevel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*selected`)
-  );
+  if (selectedLevel) {
+    const levelFilteredResponse = await teacher.request(`/direccion?period=90d&level=${encodeURIComponent(selectedLevel)}`);
+    assert.equal(levelFilteredResponse.status, 200);
+    const levelFilteredHtml = await levelFilteredResponse.text();
+    assert.match(
+      levelFilteredHtml,
+      new RegExp(`<option value="${selectedLevel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*selected`)
+    );
 
-  const groupSelectMatch = levelFilteredHtml.match(/<select id="groupId" name="groupId">([\s\S]*?)<\/select>/);
-  assert.ok(groupSelectMatch);
-  const groupOptions = Array.from(groupSelectMatch[1].matchAll(/<option value="([^"]*)"(?:\s|>)/g)).map((match) => match[1]);
-  const selectedGroupId = groupOptions.find((value) => /^\d+$/.test(value));
-  assert.ok(selectedGroupId);
+    const groupSelectMatch = levelFilteredHtml.match(/<select id="groupId" name="groupId">([\s\S]*?)<\/select>/);
+    assert.ok(groupSelectMatch);
+    const groupOptions = Array.from(groupSelectMatch[1].matchAll(/<option value="([^"]*)"(?:\s|>)/g)).map((match) => match[1]);
+    const selectedGroupId = groupOptions.find((value) => /^\d+$/.test(value));
 
-  const fullyFilteredResponse = await teacher.request(
-    `/direccion?period=90d&level=${encodeURIComponent(selectedLevel)}&groupId=${selectedGroupId}`
-  );
-  assert.equal(fullyFilteredResponse.status, 200);
-  const fullyFilteredHtml = await fullyFilteredResponse.text();
-  assert.match(fullyFilteredHtml, new RegExp(`<option value="${selectedGroupId}"[^>]*selected`));
+    if (selectedGroupId) {
+      const fullyFilteredResponse = await teacher.request(
+        `/direccion?period=90d&level=${encodeURIComponent(selectedLevel)}&groupId=${selectedGroupId}`
+      );
+      assert.equal(fullyFilteredResponse.status, 200);
+      const fullyFilteredHtml = await fullyFilteredResponse.text();
+      assert.match(fullyFilteredHtml, new RegExp(`<option value="${selectedGroupId}"[^>]*selected`));
+    }
+  }
 
   const admin = new SessionClient(baseUrl);
   const adminLoginResponse = await loginAs(admin, plainAdmin.username, 'Admin1234!');

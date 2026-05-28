@@ -24,6 +24,7 @@
       </div>
 
       <form method="post" action="/partes" class="form-stack parts-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors, students, assignmentOptions }) %>
 
         <div class="parts-form-actions">

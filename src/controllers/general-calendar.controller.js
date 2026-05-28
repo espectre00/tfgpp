@@ -48,6 +48,18 @@ async function createGeneralEvent(req, res, next) {
     req.flash('success', 'El evento del centro se ha creado correctamente.');
     return res.redirect(`/calendario/agenda/centro/${event.id}`);
   } catch (error) {
+    if (error && error.isValidationError) {
+      return res.status(422).render('calendar/general/new', {
+        pageTitle: 'Nuevo evento del centro',
+        section: 'agenda',
+        values: calendarService.getGeneralEventFormValues(req.body),
+        fieldErrors: {
+          [error.field]: { msg: error.message },
+        },
+        eventTypeOptions: calendarService.GENERAL_EVENT_TYPES,
+      });
+    }
+
     return next(error);
   }
 }
@@ -104,6 +116,8 @@ async function showEditGeneralEvent(req, res, next) {
 }
 
 async function updateGeneralEvent(req, res, next) {
+  let event = null;
+
   try {
     const eventId = parseId(req.params.id);
 
@@ -111,7 +125,7 @@ async function updateGeneralEvent(req, res, next) {
       return renderNotFound(res);
     }
 
-    const event = await calendarService.getGeneralEventById(eventId);
+    event = await calendarService.getGeneralEventById(eventId);
 
     if (!event) {
       return renderNotFound(res);
@@ -137,6 +151,19 @@ async function updateGeneralEvent(req, res, next) {
     req.flash('success', 'El evento del centro se ha actualizado correctamente.');
     return res.redirect(`/calendario/agenda/centro/${eventId}`);
   } catch (error) {
+    if (error && error.isValidationError) {
+      return res.status(422).render('calendar/general/edit', {
+        pageTitle: 'Editar evento del centro',
+        section: 'agenda',
+        event,
+        values: calendarService.getGeneralEventFormValues(req.body),
+        fieldErrors: {
+          [error.field]: { msg: error.message },
+        },
+        eventTypeOptions: calendarService.GENERAL_EVENT_TYPES,
+      });
+    }
+
     return next(error);
   }
 }

@@ -2,6 +2,87 @@
   <%- include('./partials/assignment-header', { assignment, groupAssignments }) %>
   <%- include('./partials/assignment-tabs', { assignment, activeTab }) %>
 
+  <section class="academic-surface-card academic-top-gap">
+    <div class="academic-card-header">
+      <div>
+        <span class="academic-section-kicker">Cierre de evaluación</span>
+        <h3>Estado operativo de la evaluación</h3>
+      </div>
+      <span class="academic-summary-chip <%= evaluationPeriod.status === 'closed' ? 'is-warning' : 'is-success' %>">
+        <%= evaluationPeriod.name %> · <%= evaluationPeriod.statusLabel %>
+      </span>
+    </div>
+
+    <div class="academic-form-layout">
+      <article class="academic-surface-card academic-form-card">
+        <div class="academic-card-header">
+          <div>
+            <span class="academic-section-kicker">Control</span>
+            <h3>Bloqueo y reapertura</h3>
+          </div>
+        </div>
+
+        <% if (evaluationPeriod.status === 'closed') { %>
+          <div class="academic-empty-state-card academic-empty-state-inline">
+            <div class="academic-empty-icon"><span class="material-symbols-outlined">lock</span></div>
+            <h3>Evaluación cerrada</h3>
+            <p>Notas, recuperaciones y observaciones están bloqueadas. Solo administración puede reabrirla indicando un motivo.</p>
+          </div>
+
+          <% if (helpers.getRoleShortLabel(currentUser.role) === 'ADMIN' || currentUser.role === 'admin') { %>
+            <form method="post" action="/academico/clases/<%= assignment.id %>/evaluacion/reabrir" class="form-stack academic-form-stack">
+              <%- csrfField %>
+              <div class="form-group">
+                <label for="reopenReason">Motivo de reapertura</label>
+                <textarea id="reopenReason" name="reopenReason" rows="3" placeholder="Explica por qué debe reabrirse la evaluación."></textarea>
+              </div>
+              <div class="academic-card-actions academic-card-actions-end">
+                <button type="submit" class="academic-primary-action">Reabrir evaluación</button>
+              </div>
+            </form>
+          <% } %>
+        <% } else { %>
+          <p class="academic-side-copy">Mientras la evaluación esté abierta, el profesorado puede seguir registrando notas, recuperaciones y observaciones del alumnado.</p>
+          <form method="post" action="/academico/clases/<%= assignment.id %>/evaluacion/cerrar" class="academic-card-actions academic-card-actions-end">
+            <%- csrfField %>
+            <button type="submit" class="academic-primary-action">Cerrar evaluación</button>
+          </form>
+        <% } %>
+      </article>
+
+      <aside class="academic-side-stack">
+        <article class="academic-surface-card academic-side-card">
+          <div class="academic-card-header">
+            <div>
+              <span class="academic-section-kicker">Historial</span>
+              <h3>Trazabilidad</h3>
+            </div>
+          </div>
+          <% if (evaluationHistory.length) { %>
+            <div class="academic-list-stack academic-dashboard-list-stack">
+              <% evaluationHistory.forEach((entry) => { %>
+                <article class="academic-activity-card">
+                  <div>
+                    <div class="academic-activity-topline">
+                      <h4><%= entry.toStatusLabel %></h4>
+                      <span class="academic-summary-chip"><%= helpers.formatDate(entry.createdAt) %></span>
+                    </div>
+                    <p><%= entry.actorUsername ? `${entry.actorName} (${entry.actorUsername})` : entry.actorName %></p>
+                    <% if (entry.reason) { %>
+                      <p><strong>Motivo:</strong> <%= entry.reason %></p>
+                    <% } %>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p class="academic-side-copy">Todavía no hay eventos de cierre o reapertura registrados.</p>
+          <% } %>
+        </article>
+      </aside>
+    </div>
+  </section>
+
   <section class="academic-form-layout">
     <article class="academic-surface-card academic-form-card">
       <div class="academic-card-header">
@@ -12,6 +93,7 @@
         <span class="academic-summary-chip <%= metrics.isWeightComplete ? 'is-success' : 'is-warning' %>">Total: <%= metrics.totalWeight %>%</span>
       </div>
       <form method="post" action="/academico/clases/<%= assignment.id %>/categorias" class="form-stack academic-form-stack">
+          <%- csrfField %>
         <div class="form-grid">
           <div class="form-group">
             <label for="name">Nombre</label>
@@ -44,6 +126,7 @@
             <% categories.forEach((category) => { %>
               <article class="academic-category-card-modern">
                 <form method="post" action="/academico/clases/<%= assignment.id %>/categorias/<%= category.id %>" class="form-stack">
+          <%- csrfField %>
                   <div class="form-grid">
                     <div class="form-group">
                       <label for="name-<%= category.id %>">Nombre</label>
@@ -63,6 +146,7 @@
                   </div>
                 </form>
                 <form method="post" action="/academico/clases/<%= assignment.id %>/categorias/<%= category.id %>/eliminar" onsubmit="return confirm('¿Seguro que quieres eliminar esta categoria?');">
+          <%- csrfField %>
                   <button type="submit" class="academic-icon-action" title="Eliminar categoria" aria-label="Eliminar categoria <%= category.name %>">
                     <span class="material-symbols-outlined">delete</span>
                   </button>

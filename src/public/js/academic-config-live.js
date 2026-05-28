@@ -1,5 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
   const isPrimaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+
+  const getCsrfHeaders = (headers = {}) => {
+    const csrfToken = String(csrfTokenMeta && csrfTokenMeta.getAttribute('content') ? csrfTokenMeta.getAttribute('content') : '').trim();
+
+    if (!csrfToken) {
+      return headers;
+    }
+
+    return {
+      ...headers,
+      'X-CSRF-Token': csrfToken,
+    };
+  };
 
   const hasAcademicConfigPage = () => Boolean(document.querySelector('.academic-config-page'));
 
@@ -71,7 +85,18 @@ document.addEventListener('DOMContentLoaded', () => {
           element.remove();
         }, 200);
       });
-    }, 4000);
+    }, 8000);
+  };
+
+  const parseCsrfErrorMessage = async (response) => {
+    const fallbackMessage = 'La sesion de seguridad del formulario ha caducado. Vuelve a intentarlo.';
+
+    try {
+      const body = await response.json();
+      return body && body.error ? String(body.error) : fallbackMessage;
+    } catch (error) {
+      return fallbackMessage;
+    }
   };
 
   const rehydrateConfigWidgets = () => {
@@ -299,16 +324,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return {
       method,
       url,
-      options: {
-        method,
-        headers: {
-          Accept: 'text/html',
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          'X-Requested-With': 'XMLHttpRequest',
+        options: {
+          method,
+          headers: getCsrfHeaders({
+            Accept: 'text/html',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+          }),
+          credentials: 'same-origin',
+          body: body.toString(),
         },
-        credentials: 'same-origin',
-        body: body.toString(),
-      },
     };
   };
 
@@ -615,11 +640,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const response = await window.fetch(url.toString(), options);
+
+      if (response.status === 403) {
+        throw new Error(await parseCsrfErrorMessage(response));
+      }
+
       const htmlText = await response.text();
       swapContentFromHtml(htmlText, response.url || url.toString(), navigationState, historyMode);
     } catch (error) {
       setFormBusy(form, submitter, false, method);
-      window.alert('No se pudo completar la accion. Intentalo de nuevo.');
+      window.alert(String(error && error.message ? error.message : 'No se pudo completar la accion. Intentalo de nuevo.'));
     }
   });
 });

@@ -192,6 +192,7 @@
                   <div class="messaging-thread-menu-section">
                     <% if (isConversationArchived) { %>
                       <form method="post" action="/mensajeria/<%= activeConversation.id %>/desarchivar?view=archivadas">
+          <%- csrfField %>
                         <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                           <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
                           <span>Reactivar conversación</span>
@@ -199,6 +200,7 @@
                       </form>
                     <% } else { %>
                       <form method="post" action="/mensajeria/<%= activeConversation.id %>/archivar" onsubmit="return confirm('La conversación se ocultará de tu bandeja principal y pasará a archivadas. ¿Continuar?')">
+          <%- csrfField %>
                         <button type="submit" class="messaging-ghost-action">
                           <span class="material-symbols-outlined" aria-hidden="true">archive</span>
                           <span>Archivar para mi</span>
@@ -244,6 +246,7 @@
                               <% if (canManageVisibleGroup && participant.id !== activeConversation.created_by) { %>
                                 <div class="messaging-form-actions messaging-thread-menu-stack">
                                   <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/<%= participant.is_admin ? 'admin/eliminar' : 'admin' %>"<%= participant.is_admin ? ' onsubmit="return confirm(\'Se quitarán los permisos de administración a ' + participant.full_name.replace(/'/g, "\\'") + '. ¿Continuar?\')"' : '' %>>
+          <%- csrfField %>
                                     <button type="submit" class="messaging-ghost-action"><%= participant.is_admin ? 'Quitar admin' : 'Hacer admin' %></button>
                                   </form>
 
@@ -255,6 +258,7 @@
                                   <% } %>
 
                                   <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes/<%= participant.id %>/eliminar" onsubmit="return confirm('Se quitará a <%= participant.full_name.replace(/'/g, "\\'") %> del grupo. ¿Continuar?')">
+                                    <%- csrfField %>
                                     <button type="submit" class="messaging-ghost-action">Quitar</button>
                                   </form>
                                 </div>
@@ -266,6 +270,7 @@
 
                       <% if (canManageVisibleGroup) { %>
                         <form method="post" action="/mensajeria/<%= activeConversation.id %>/grupo" class="form-stack messaging-form-stack messaging-thread-menu-stack">
+          <%- csrfField %>
                           <div class="form-grid">
                             <div class="form-group form-group-full">
                               <label for="groupName">Nombre del grupo</label>
@@ -285,6 +290,7 @@
                         </form>
 
                         <form method="post" action="/mensajeria/<%= activeConversation.id %>/participantes" class="form-stack messaging-form-stack messaging-thread-menu-stack">
+          <%- csrfField %>
                           <div class="form-group form-group-full">
                             <label>Añadir participantes</label>
                             <% if (addableUsers.length) { %>
@@ -329,6 +335,7 @@
                         </form>
 
                         <form method="post" action="/mensajeria/<%= activeConversation.id %>/<%= isGroupClosed ? 'reabrir' : 'cerrar' %>" class="messaging-form-actions messaging-thread-menu-stack"<%= isGroupClosed ? '' : ' onsubmit="return confirm(\'Se cerrará el grupo y nadie podrá enviar mensajes hasta reabrirlo. ¿Continuar?\')"' %>>
+          <%- csrfField %>
                           <button type="submit" class="<%= isGroupClosed ? 'messaging-secondary-action messaging-secondary-action-primary' : 'messaging-ghost-action' %>">
                             <span class="material-symbols-outlined" aria-hidden="true"><%= isGroupClosed ? 'lock_open' : 'lock' %></span>
                             <span><%= isGroupClosed ? 'Reabrir grupo' : 'Cerrar grupo' %></span>
@@ -406,6 +413,7 @@
             <p>El historial sigue disponible, pero debes reactivarla para volver a enviar mensajes.</p>
             <div class="messaging-form-actions">
               <form method="post" action="/mensajeria/<%= activeConversation.id %>/desarchivar<%= currentView === 'archivadas' ? '?view=archivadas' : '' %>">
+          <%- csrfField %>
                 <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                   <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
                   <span>Reactivar conversación</span>
@@ -423,6 +431,7 @@
             <% if (canManageVisibleGroup) { %>
               <div class="messaging-form-actions">
                 <form method="post" action="/mensajeria/<%= activeConversation.id %>/reabrir">
+          <%- csrfField %>
                   <button type="submit" class="messaging-secondary-action messaging-secondary-action-primary">
                     <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
                     <span>Reabrir grupo</span>
@@ -433,6 +442,7 @@
           </div>
         <% } else { %>
           <form method="post" action="/mensajeria/<%= activeConversation.id %>/mensajes" class="messaging-composer-modern" data-message-composer-form data-conversation-id="<%= activeConversation.id %>">
+          <%- csrfField %>
             <div class="form-group form-group-full">
               <label for="content">Nuevo mensaje</label>
               <textarea id="content" name="content" rows="2" placeholder="Escribe tu mensaje aquí" data-message-composer-input><%= messageValues.content %></textarea>

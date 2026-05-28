@@ -8,6 +8,7 @@ const calendarRoutes = require('./calendar.routes');
 const centerSettingsRoutes = require('./center-settings.routes');
 const chatRoutes = require('./chat.routes');
 const dashboardRoutes = require('./dashboard.routes');
+const healthController = require('../controllers/health.controller');
 const incidentRoutes = require('./incident.routes');
 const managementDashboardRoutes = require('./management-dashboard.routes');
 const partRoutes = require('./part.routes');
@@ -24,6 +25,8 @@ router.get('/', (req, res) => {
 
   return res.redirect('/login');
 });
+
+router.get('/health', healthController.getHealth);
 
 router.use(academicRoutes);
 router.use(academicConfigRoutes);

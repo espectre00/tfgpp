@@ -156,6 +156,7 @@
         </div>
 
         <form method="post" action="<%= isEditingTimeSlot ? `/admin/config-academica/horarios/franjas/${editingTimeSlotId}?section=slots` : '/admin/config-academica/horarios/franjas?section=slots' %>" class="form-stack">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
@@ -233,6 +234,7 @@
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
                         <form method="post" action="/admin/config-academica/horarios/franjas/<%= slot.id %>/eliminar?section=slots" onsubmit="return confirm('Se eliminará la franja <%= slot.label %>. ¿Continuar?')">
+          <%- csrfField %>
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= slotSessionsCount ? `En uso por ${slotSessionsCount} sesión(es)` : 'Eliminar franja' %>" <%= slotSessionsCount ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -259,6 +261,7 @@
         </div>
 
         <form method="post" action="<%= isEditingClassroom ? `/admin/config-academica/horarios/aulas/${editingClassroomId}?section=classrooms` : '/admin/config-academica/horarios/aulas?section=classrooms' %>" class="form-stack">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
@@ -346,6 +349,7 @@
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
                         <form method="post" action="/admin/config-academica/horarios/aulas/<%= classroom.id %>/eliminar?section=classrooms" onsubmit="return confirm('Se eliminará el aula <%= classroom.code %> - <%= classroom.name %>. ¿Continuar?')">
+          <%- csrfField %>
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= classroomSessionsCount ? `En uso por ${classroomSessionsCount} sesión(es)` : 'Eliminar aula' %>" <%= classroomSessionsCount ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -382,6 +386,7 @@
       <% if (canAutogenerateSessions) { %>
         <div class="users-filter-actions academic-config-inline-actions">
           <form method="post" action="/admin/config-academica/horarios/sesiones/autogenerar" class="academic-config-inline-form">
+          <%- csrfField %>
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
             <input type="hidden" name="groupId" value="<%= selectedGroup.id %>" />
             <button type="submit" class="users-secondary-action users-secondary-action-primary">

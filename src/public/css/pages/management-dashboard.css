@@ -1,0 +1,88 @@
+.management-dashboard-page > .users-directory-card,
+.management-dashboard-page > .users-stats-grid {
+  margin-top: 24px;
+}
+
+.management-dashboard-page > .users-hero + .users-directory-card,
+.management-dashboard-page > .users-hero + .users-stats-grid {
+  margin-top: 0;
+}
+
+.management-dashboard-page .users-hero {
+  align-items: center;
+}
+
+.management-dashboard-page .users-hero-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.management-dashboard-page .users-filter-bar {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+.management-dashboard-page .users-filter-actions {
+  align-items: stretch;
+}
+
+.management-dashboard-page .users-filter-actions .users-secondary-action,
+.management-dashboard-page .users-filter-actions .users-ghost-action {
+  min-height: 48px;
+}
+
+.management-dashboard-page .users-form-layout {
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
+  align-items: start;
+  padding: 24px 28px 28px;
+}
+
+.management-dashboard-page .users-form-card,
+.management-dashboard-page .users-info-card {
+  min-height: 100%;
+}
+
+.management-dashboard-page .users-form-card {
+  display: grid;
+  align-items: center;
+  padding: 28px;
+}
+
+.management-dashboard-page .management-dashboard-radar-shell {
+  width: min(100%, 520px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.management-dashboard-page #managementRadarChart {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.management-dashboard-page .users-account-summary-details {
+  padding-top: 18px;
+}
+
+@media (max-width: 1100px) {
+  .management-dashboard-page .users-filter-bar,
+  .management-dashboard-page .users-form-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .management-dashboard-page .users-form-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .management-dashboard-page .users-filter-bar,
+  .management-dashboard-page .users-form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .management-dashboard-page .users-form-layout {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

@@ -41,6 +41,7 @@
     <p class="section-copy">Esta accion elimina el evento de tu calendario personal.</p>
 
     <form method="post" action="/calendario/agenda/eventos/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento personal?');">
+          <%- csrfField %>
       <button type="submit" class="button button-danger button-block">Eliminar evento</button>
     </form>
   </article>

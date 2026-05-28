@@ -29,6 +29,7 @@
       </div>
 
       <form method="post" action="/calendario/agenda/eventos" class="form-stack calendar-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors }) %>
 
         <div class="calendar-form-actions">

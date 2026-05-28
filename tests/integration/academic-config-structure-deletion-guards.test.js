@@ -12,6 +12,7 @@ const {
   createTempUser,
   deleteUser,
   findEditableEnrollmentContext,
+  cleanupEditableEnrollmentContext,
   wait,
 } = require('../helpers/integration-helpers');
 
@@ -20,6 +21,7 @@ let baseUrl;
 let pool;
 let tempAdmin;
 let structureGuardContext;
+let enrollmentContext;
 
 test.before(async () => {
   const started = await startTestServer();
@@ -27,7 +29,7 @@ test.before(async () => {
   baseUrl = started.baseUrl;
   pool = started.pool;
 
-  const enrollmentContext = await findEditableEnrollmentContext(pool);
+  enrollmentContext = await findEditableEnrollmentContext(pool);
   const result = await pool.query(
     `
       SELECT
@@ -86,6 +88,8 @@ test.after(async () => {
   if (tempAdmin) {
     await deleteUser(pool, tempAdmin.id);
   }
+
+  await cleanupEditableEnrollmentContext(pool, enrollmentContext);
 
   await shutdownTestEnvironment(server);
 });

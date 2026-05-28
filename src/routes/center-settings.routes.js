@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 
 const centerSettingsController = require('../controllers/center-settings.controller');
+const { multipartCsrfMiddleware } = require('../middleware/csrf.middleware');
 const { requireAuth } = require('../middleware/auth.middleware');
 const { requireAdmin } = require('../middleware/role.middleware');
 
@@ -70,6 +71,6 @@ router.get('/centro/favicon/v/:version', centerSettingsController.serveFavicon);
 
 router.use('/admin/centro', requireAuth, requireAdmin);
 router.get('/admin/centro', centerSettingsController.showCenterSettings);
-router.post('/admin/centro', handleCenterSettingsUpload, centerSettingsController.updateCenterSettings);
+router.post('/admin/centro', handleCenterSettingsUpload, multipartCsrfMiddleware, centerSettingsController.updateCenterSettings);
 
 module.exports = router;

@@ -63,6 +63,13 @@ const SCHEDULE_SIMULATED_BLOCKS = [
   { dayOfWeek: 5, startTime: '15:00', endTime: '16:00', groupName: '4C', subjectName: 'Proyecto', classroom: 'Aula Multi' },
 ];
 
+function createCalendarValidationError(field, message) {
+  const error = new Error(message);
+  error.isValidationError = true;
+  error.field = field;
+  return error;
+}
+
 function toDateKey(value) {
   if (!value) {
     return '';
@@ -301,6 +308,65 @@ function normalizeScheduleTimeLabel(value) {
   return typeof value === 'string' ? value.trim().slice(0, 5) : '';
 }
 
+function eventsOverlap(firstEvent, secondEvent) {
+  if (!firstEvent || !secondEvent) {
+    return false;
+  }
+
+  if (toDateKey(firstEvent.eventDate || firstEvent.event_date) !== toDateKey(secondEvent.eventDate || secondEvent.event_date)) {
+    return false;
+  }
+
+  const firstStart = timeStringToMinutes(firstEvent.startTime || firstEvent.start_time);
+  const firstEnd = timeStringToMinutes(firstEvent.endTime || firstEvent.end_time);
+  const secondStart = timeStringToMinutes(secondEvent.startTime || secondEvent.start_time);
+  const secondEnd = timeStringToMinutes(secondEvent.endTime || secondEvent.end_time);
+
+  if ([firstStart, firstEnd, secondStart, secondEnd].some((value) => value === null)) {
+    return false;
+  }
+
+  return firstStart < secondEnd && secondStart < firstEnd;
+}
+
+async function assertNoPersonalEventConflict(data, currentUser, excludeEventId = null) {
+  const personalEvents = await personalEventModel.listPersonalEvents(currentUser.id);
+  const conflictingEvent = personalEvents.find((event) => {
+    if (excludeEventId && Number(event.id) === Number(excludeEventId)) {
+      return false;
+    }
+
+    return eventsOverlap(data, event);
+  });
+
+  if (conflictingEvent) {
+    throw createCalendarValidationError('startTime', 'Ya existe un evento personal solapado en esa franja horaria.');
+  }
+}
+
+async function assertNoGeneralEventConflict(data, excludeEventId = null) {
+  const generalEvents = await generalEventModel.listGeneralEvents();
+  const conflictingEvent = generalEvents.find((event) => {
+    if (excludeEventId && Number(event.id) === Number(excludeEventId)) {
+      return false;
+    }
+
+    if (!eventsOverlap(data, event)) {
+      return false;
+    }
+
+    if (data.location && event.location) {
+      return String(data.location).trim().toLowerCase() === String(event.location).trim().toLowerCase();
+    }
+
+    return true;
+  });
+
+  if (conflictingEvent) {
+    throw createCalendarValidationError('startTime', 'Ya existe un evento del centro incompatible en esa franja horaria.');
+  }
+}
+
 function buildHourTicks() {
   const ticks = [];
 
@@ -433,6 +499,7 @@ async function getGeneralEventById(id) {
 }
 
 async function createGeneralEvent(data, currentUser) {
+  await assertNoGeneralEventConflict(data);
   return generalEventModel.createGeneralEvent({
     ...data,
     createdBy: currentUser.id,
@@ -440,6 +507,7 @@ async function createGeneralEvent(data, currentUser) {
 }
 
 async function updateGeneralEvent(id, data) {
+  await assertNoGeneralEventConflict(data, id);
   return generalEventModel.updateGeneralEvent(id, data);
 }
 
@@ -452,6 +520,7 @@ async function getPersonalEventById(id, userId) {
 }
 
 async function createPersonalEvent(data, currentUser) {
+  await assertNoPersonalEventConflict(data, currentUser);
   return personalEventModel.createPersonalEvent({
     ...data,
     userId: currentUser.id,
@@ -459,6 +528,7 @@ async function createPersonalEvent(data, currentUser) {
 }
 
 async function updatePersonalEvent(id, userId, data) {
+  await assertNoPersonalEventConflict(data, { id: userId }, id);
   return personalEventModel.updatePersonalEvent(id, userId, data);
 }
 
@@ -667,6 +737,7 @@ module.exports = {
   createGeneralEvent,
   updateGeneralEvent,
   deleteGeneralEvent,
+  createCalendarValidationError,
   getPersonalEventById,
   createPersonalEvent,
   updatePersonalEvent,

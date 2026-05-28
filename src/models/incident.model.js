@@ -14,6 +14,15 @@ function buildListQuery(filters) {
     params.push(filters.priority);
   }
 
+  if (filters.assignedTo) {
+    if (filters.assignedTo === '__unassigned__') {
+      clauses.push('incidents.assigned_to IS NULL');
+    } else {
+      clauses.push('incidents.assigned_to = ?');
+      params.push(filters.assignedTo);
+    }
+  }
+
   if (filters.search) {
     const searchTerm = `%${filters.search}%`;
     clauses.push(`
@@ -143,9 +152,10 @@ async function listIncidents(filters) {
         ELSE 2
       END,
       CASE incidents.priority
-        WHEN 'alta' THEN 0
-        WHEN 'media' THEN 1
-        ELSE 2
+        WHEN 'urgente' THEN 0
+        WHEN 'alta' THEN 1
+        WHEN 'media' THEN 2
+        ELSE 3
       END,
       incidents.created_at DESC,
       incidents.id DESC

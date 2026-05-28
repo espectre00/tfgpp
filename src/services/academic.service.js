@@ -62,6 +62,13 @@ const TASK_TYPE_ALIASES = {
   participacion: 'oral',
 };
 
+function createAcademicValidationError(field, message) {
+  const error = new Error(message);
+  error.isValidationError = true;
+  error.field = field;
+  return error;
+}
+
 function normalizeLabel(value) {
   return String(value || '')
     .trim()
@@ -166,6 +173,10 @@ function normalizeClockLabel(value) {
 
 function roundGrade(value) {
   return value == null ? null : Math.round(value * 100) / 100;
+}
+
+function getEvaluationStatusLabel(status) {
+  return status === 'closed' ? 'Cerrada' : 'Abierta';
 }
 
 function normalizeCriteriaLines(value) {
@@ -754,6 +765,30 @@ function buildStudentProfile(context, studentId) {
     };
   });
 
+  const recoveryRows = (context.gradeRecoveries || [])
+    .filter((recovery) => Number(recovery.student_id) === normalizedStudentId)
+    .map((recovery) => ({
+      id: Number(recovery.id),
+      taskId: Number(recovery.task_id),
+      taskTitle: recovery.task_title,
+      originalScore: recovery.original_score != null ? Number(recovery.original_score) : null,
+      recoveryScore: Number(recovery.recovery_score),
+      finalScore: Number(recovery.final_score),
+      notes: recovery.notes || '',
+      createdAt: recovery.created_at,
+      createdByName: recovery.created_by_name || null,
+    }));
+
+  const observationRows = (context.studentObservations || [])
+    .filter((observation) => Number(observation.student_id) === normalizedStudentId)
+    .map((observation) => ({
+      id: Number(observation.id),
+      observation: observation.observation,
+      visibility: observation.visibility,
+      createdAt: observation.created_at,
+      createdByName: observation.created_by_name || null,
+    }));
+
   return {
     id: Number(student.id),
     fullName: `${student.first_name} ${student.last_name}`,
@@ -766,6 +801,8 @@ function buildStudentProfile(context, studentId) {
     attendance: attendanceRow,
     categoryRows,
     taskRows,
+    recoveryRows,
+    observationRows,
   };
 }
 
@@ -1107,24 +1144,127 @@ async function ensureDefaultCategoriesForAssignment(assignmentId, categories) {
   return academicModel.listCategoriesByAssignment(assignmentId);
 }
 
-async function getAssignmentContext(teacherId, assignmentId) {
-  await syncAcademicConfigToAcademicWorkspace(teacherId);
+async function ensureDefaultEvaluationPeriod(assignmentId) {
+  let period = await academicModel.findDefaultEvaluationPeriodByAssignment(assignmentId);
 
-  const assignment = await academicModel.findTeachingAssignmentForTeacher(assignmentId, teacherId);
+  if (period) {
+    return period;
+  }
+
+  period = await academicModel.createEvaluationPeriod(assignmentId, {
+    name: 'Evaluacion actual',
+  });
+
+  await academicModel.createEvaluationPeriodHistoryEntry({
+    evaluationPeriodId: period.id,
+    actorUserId: null,
+    actionKey: 'created',
+    fromStatus: null,
+    toStatus: 'open',
+    reason: 'Periodo inicial creado automaticamente.',
+  });
+
+  return period;
+}
+
+function formatEvaluationHistoryEntry(entry) {
+  return {
+    id: Number(entry.id),
+    actionKey: entry.action_key,
+    fromStatus: entry.from_status || null,
+    toStatus: entry.to_status || null,
+    fromStatusLabel: entry.from_status ? getEvaluationStatusLabel(entry.from_status) : '-',
+    toStatusLabel: entry.to_status ? getEvaluationStatusLabel(entry.to_status) : '-',
+    actorName: entry.actor_name || 'Sistema',
+    actorUsername: entry.actor_username || null,
+    reason: entry.reason || null,
+    createdAt: entry.created_at,
+  };
+}
+
+function ensureEvaluationOpen(context, field = 'evaluation') {
+  if (context.evaluationPeriod && context.evaluationPeriod.status === 'closed') {
+    throw createAcademicValidationError(field, 'La evaluación actual está cerrada. Reábrela antes de modificar notas, recuperaciones u observaciones.');
+  }
+}
+
+function canReopenEvaluation(currentUser) {
+  return Boolean(currentUser && currentUser.role === 'admin');
+}
+
+function canCloseEvaluation(currentUser, assignment) {
+  if (!currentUser || !assignment) {
+    return false;
+  }
+  return currentUser.role === 'admin' || Number(currentUser.id) === Number(assignment.teacherId);
+}
+
+function getRecoveryFormValues(studentProfile, input = {}) {
+  return {
+    taskId: typeof input.taskId === 'string' ? input.taskId : '',
+    recoveryScore: typeof input.recoveryScore === 'string' ? input.recoveryScore : '',
+    finalScore: typeof input.finalScore === 'string' ? input.finalScore : '',
+    notes: typeof input.notes === 'string' ? input.notes.trim() : '',
+    tasks: (studentProfile && studentProfile.taskRows) || [],
+  };
+}
+
+function getObservationFormValues(input = {}) {
+  return {
+    observation: typeof input.observation === 'string' ? input.observation.trim() : '',
+    visibility: input.visibility === 'team' ? 'team' : 'internal',
+  };
+}
+
+function buildEvaluationReportCsv(context) {
+  const rows = [
+    ['Alumno', 'Media actual', 'Recuperaciones', 'Observaciones'],
+    ...context.metrics.studentSummaries.map((student) => {
+      const profile = buildStudentProfile(context, student.id);
+      return [
+        student.fullName,
+        student.displayAverage != null ? student.displayAverage.toFixed(2) : '-',
+        profile.recoveryRows.length,
+        profile.observationRows.length,
+      ];
+    }),
+  ];
+
+  return rows
+    .map((columns) => columns.map((value) => {
+      const normalized = String(value == null ? '' : value);
+      return /[",\n\r]/.test(normalized) ? `"${normalized.replace(/"/g, '""')}"` : normalized;
+    }).join(','))
+    .join('\r\n');
+}
+
+async function getAssignmentContext(currentUser, assignmentId) {
+  const currentUserId = Number(currentUser && currentUser.id);
+  await syncAcademicConfigToAcademicWorkspace(currentUserId);
+
+  const assignment = currentUser && currentUser.role === 'admin'
+    ? await academicModel.findTeachingAssignmentById(assignmentId)
+    : await academicModel.findTeachingAssignmentForTeacher(assignmentId, currentUserId);
 
   if (!assignment) {
     return null;
   }
 
-  const [students, categories, rawTasks, grades, groupAssignments, courses, attendanceSessions, attendanceRecords] = await Promise.all([
+  await academicModel.ensureAcademicEvaluationSupport();
+  const evaluationPeriod = await ensureDefaultEvaluationPeriod(assignment.id);
+
+  const [students, categories, rawTasks, grades, groupAssignments, courses, attendanceSessions, attendanceRecords, evaluationHistory, gradeRecoveries, studentObservations] = await Promise.all([
     academicModel.listStudentsByGroup(assignment.group_id),
     academicModel.listCategoriesByAssignment(assignment.id),
     academicModel.listTasksByAssignment(assignment.id),
     academicModel.listGradesByAssignment(assignment.id),
-    getTeacherGroupAssignments(teacherId, assignment.group_id),
-    getTeacherCourses(teacherId),
+    getTeacherGroupAssignments(assignment.teacher_id, assignment.group_id),
+    getTeacherCourses(assignment.teacher_id),
     academicModel.listAttendanceSessionsByAssignment(assignment.id),
     academicModel.listAttendanceRecordsByAssignment(assignment.id),
+    academicModel.listEvaluationPeriodHistory(evaluationPeriod.id),
+    academicModel.listGradeRecoveriesByAssignment(assignment.id, evaluationPeriod.id),
+    academicModel.listStudentObservationsByAssignment(assignment.id, evaluationPeriod.id),
   ]);
 
   const tasks = normalizeTaskRecords(rawTasks);
@@ -1144,10 +1284,17 @@ async function getAssignmentContext(teacherId, assignmentId) {
       teacherName: assignment.teacher_name,
       teacherUsername: assignment.teacher_username,
     },
+    evaluationPeriod: {
+      ...evaluationPeriod,
+      statusLabel: getEvaluationStatusLabel(evaluationPeriod.status),
+    },
+    evaluationHistory: evaluationHistory.map((entry) => formatEvaluationHistoryEntry(entry)),
     students,
     categories: ensuredCategories,
     tasks,
     grades,
+    gradeRecoveries,
+    studentObservations,
     metrics,
     attendanceSessions,
     attendanceRecords,
@@ -1312,6 +1459,7 @@ async function deleteTask(assignmentId, taskId) {
 }
 
 async function saveGrades(context, body) {
+  ensureEvaluationOpen(context, 'evaluation');
   const operations = [];
 
   for (const student of context.students) {
@@ -1341,6 +1489,7 @@ async function saveGrades(context, body) {
 }
 
 async function saveSingleGrade(context, payload) {
+  ensureEvaluationOpen(context, 'evaluation');
   const studentId = Number(payload.studentId);
   const taskId = Number(payload.taskId);
   const rawValue = String(payload.score == null ? '' : payload.score).trim();
@@ -1395,6 +1544,122 @@ async function saveSingleGrade(context, payload) {
     displayAverage,
     finalStatus,
   };
+}
+
+async function closeEvaluationPeriod(context, currentUser) {
+  if (!canCloseEvaluation(currentUser, context.assignment)) {
+    throw createAcademicValidationError('evaluation', 'No tienes permisos para cerrar esta evaluación.');
+  }
+
+  if (context.evaluationPeriod.status === 'closed') {
+    return context.evaluationPeriod;
+  }
+
+  const updatedPeriod = await academicModel.closeEvaluationPeriod(context.evaluationPeriod.id, currentUser.id);
+  await academicModel.createEvaluationPeriodHistoryEntry({
+    evaluationPeriodId: context.evaluationPeriod.id,
+    actorUserId: currentUser.id,
+    actionKey: 'closed',
+    fromStatus: context.evaluationPeriod.status,
+    toStatus: 'closed',
+    reason: 'Cierre ordinario de evaluación.',
+  });
+
+  return {
+    ...updatedPeriod,
+    statusLabel: getEvaluationStatusLabel(updatedPeriod.status),
+  };
+}
+
+async function reopenEvaluationPeriod(context, currentUser, reason) {
+  if (!canReopenEvaluation(currentUser)) {
+    throw createAcademicValidationError('evaluation', 'Solo administración puede reabrir una evaluación cerrada.');
+  }
+
+  const normalizedReason = String(reason || '').trim();
+  if (!normalizedReason) {
+    throw createAcademicValidationError('reopenReason', 'Debes indicar un motivo para reabrir la evaluación.');
+  }
+
+  const updatedPeriod = await academicModel.reopenEvaluationPeriod(context.evaluationPeriod.id, currentUser.id, normalizedReason);
+  await academicModel.createEvaluationPeriodHistoryEntry({
+    evaluationPeriodId: context.evaluationPeriod.id,
+    actorUserId: currentUser.id,
+    actionKey: 'reopened',
+    fromStatus: context.evaluationPeriod.status,
+    toStatus: 'open',
+    reason: normalizedReason,
+  });
+
+  return {
+    ...updatedPeriod,
+    statusLabel: getEvaluationStatusLabel(updatedPeriod.status),
+  };
+}
+
+async function saveStudentRecovery(context, studentId, input, currentUser) {
+  ensureEvaluationOpen(context, 'evaluation');
+
+  const normalizedStudentId = Number(studentId);
+  const student = context.students.find((row) => Number(row.id) === normalizedStudentId);
+  if (!student) {
+    throw createAcademicValidationError('studentId', 'Alumno no válido para esta asignatura.');
+  }
+
+  const taskId = Number(input.taskId);
+  const task = context.tasks.find((row) => Number(row.id) === taskId);
+  if (!task) {
+    throw createAcademicValidationError('taskId', 'Debes seleccionar una actividad evaluable válida.');
+  }
+
+  const recoveryScore = Number(String(input.recoveryScore || '').replace(',', '.'));
+  const finalScore = Number(String(input.finalScore || '').replace(',', '.'));
+
+  if (!Number.isFinite(recoveryScore) || recoveryScore < 0 || recoveryScore > Number(task.max_score)) {
+    throw createAcademicValidationError('recoveryScore', 'La nota de recuperación no es válida para la escala de la actividad.');
+  }
+
+  if (!Number.isFinite(finalScore) || finalScore < 0 || finalScore > Number(task.max_score)) {
+    throw createAcademicValidationError('finalScore', 'La nota final no es válida para la escala de la actividad.');
+  }
+
+  const originalGrade = context.grades.find((grade) => Number(grade.student_id) === normalizedStudentId && Number(grade.task_id) === taskId);
+
+  return academicModel.upsertGradeRecovery({
+    evaluationPeriodId: context.evaluationPeriod.id,
+    assignmentId: context.assignment.id,
+    studentId: normalizedStudentId,
+    taskId,
+    originalScore: originalGrade ? Number(originalGrade.score) : null,
+    recoveryScore,
+    finalScore,
+    notes: typeof input.notes === 'string' ? input.notes.trim() : '',
+    createdBy: currentUser.id,
+  });
+}
+
+async function createStudentObservation(context, studentId, input, currentUser) {
+  ensureEvaluationOpen(context, 'evaluation');
+
+  const normalizedStudentId = Number(studentId);
+  const student = context.students.find((row) => Number(row.id) === normalizedStudentId);
+  if (!student) {
+    throw createAcademicValidationError('studentId', 'Alumno no válido para esta asignatura.');
+  }
+
+  const observation = typeof input.observation === 'string' ? input.observation.trim() : '';
+  if (!observation || observation.length < 6) {
+    throw createAcademicValidationError('observation', 'La observación debe tener al menos 6 caracteres.');
+  }
+
+  return academicModel.createStudentObservation({
+    evaluationPeriodId: context.evaluationPeriod.id,
+    assignmentId: context.assignment.id,
+    studentId: normalizedStudentId,
+    observation,
+    visibility: input.visibility === 'team' ? 'team' : 'internal',
+    createdBy: currentUser.id,
+  });
 }
 
 async function getAttendanceSession(assignmentId, sessionId) {
@@ -1499,6 +1764,15 @@ module.exports = {
   deleteTask,
   saveGrades,
   saveSingleGrade,
+  closeEvaluationPeriod,
+  reopenEvaluationPeriod,
+  getRecoveryFormValues,
+  getObservationFormValues,
+  saveStudentRecovery,
+  createStudentObservation,
+  buildEvaluationReportCsv,
+  canCloseEvaluation,
+  canReopenEvaluation,
   getAttendanceSession,
   getAttendanceSessionThread,
   validateAttendanceForm,

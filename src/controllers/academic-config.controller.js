@@ -2671,14 +2671,15 @@ async function autogenerateTimetableGroup(req, res, next) {
 }
 
 async function upsertTimetableGridCell(req, res, next) {
+  const fallbackGroupId = parseId(req.body.groupId || req.query.groupId);
+  const fallbackUrl = buildTimetableSectionUrl(
+    req.body.academicYearId || req.query.courseId,
+    'sessions',
+    fallbackGroupId ? `groupId=${fallbackGroupId}` : ''
+  );
+
   try {
     const validation = validationResult(req);
-    const fallbackGroupId = parseId(req.body.groupId || req.query.groupId);
-    const fallbackUrl = buildTimetableSectionUrl(
-      req.body.academicYearId || req.query.courseId,
-      'sessions',
-      fallbackGroupId ? `groupId=${fallbackGroupId}` : ''
-    );
 
     if (!validation.isEmpty()) {
       const fieldErrors = getFieldErrors(req);
@@ -2746,14 +2747,15 @@ async function upsertTimetableGridCell(req, res, next) {
 }
 
 async function deleteTimetableGridCell(req, res, next) {
+  const fallbackGroupId = parseId(req.body.groupId || req.query.groupId);
+  const fallbackUrl = buildTimetableSectionUrl(
+    req.body.academicYearId || req.query.courseId,
+    'sessions',
+    fallbackGroupId ? `groupId=${fallbackGroupId}` : ''
+  );
+
   try {
     const validation = validationResult(req);
-    const fallbackGroupId = parseId(req.body.groupId || req.query.groupId);
-    const fallbackUrl = buildTimetableSectionUrl(
-      req.body.academicYearId || req.query.courseId,
-      'sessions',
-      fallbackGroupId ? `groupId=${fallbackGroupId}` : ''
-    );
 
     if (!validation.isEmpty()) {
       const fieldErrors = getFieldErrors(req);

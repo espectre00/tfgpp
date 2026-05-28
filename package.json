@@ -10,6 +10,7 @@
     "test": "node tests/run-integration-suite.js",
     "test:integration": "node tests/run-integration-suite.js",
     "smoke:postgres": "node scripts/validate-postgres-smoke.js",
+    "lint": "eslint .",
     "css:build": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css",
     "css:watch": "tailwindcss -c tailwind.config.js -i ./src/public/css/tailwind.input.css -o ./src/public/css/tailwind.css --watch"
   },
@@ -46,6 +47,7 @@
   "devDependencies": {
     "connect-livereload": "^0.6.1",
     "daisyui": "^5.5.19",
+    "eslint": "^9.39.4",
     "livereload": "^0.10.3",
     "nodemon": "^3.1.9",
     "tailwindcss": "^3.4.17"

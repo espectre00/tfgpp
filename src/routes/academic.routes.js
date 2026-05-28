@@ -17,6 +17,8 @@ router.get('/academico/clases/:classId', academicController.showClassHome);
 router.get('/academico/clases/:classId/alumnos', academicController.showStudents);
 router.get('/academico/clases/:classId/alumnado', academicController.showStudents);
 router.get('/academico/clases/:classId/alumnado/:studentId', academicController.showStudent);
+router.post('/academico/clases/:classId/alumnado/:studentId/recuperaciones', academicController.createRecovery);
+router.post('/academico/clases/:classId/alumnado/:studentId/observaciones', academicController.createObservation);
 router.get('/academico/clases/:classId/tareas', academicController.showTasks);
 router.get('/academico/clases/:classId/actividades', academicController.showTasks);
 router.get('/academico/clases/:classId/tareas/nueva', academicController.showNewTask);
@@ -40,16 +42,21 @@ router.get('/academico/clases/:classId/asistencia/:sessionId', academicControlle
 router.post('/academico/clases/:classId/asistencia/:sessionId', attendanceSessionValidator, academicController.updateAttendance);
 router.get('/academico/clases/:classId/configuracion', academicController.showSettings);
 router.get('/academico/clases/:classId/evaluacion', academicController.showSettings);
+router.post('/academico/clases/:classId/evaluacion/cerrar', academicController.closeEvaluation);
+router.post('/academico/clases/:classId/evaluacion/reabrir', academicController.reopenEvaluation);
 router.post('/academico/clases/:classId/categorias', categoryValidator, academicController.createCategory);
 router.post('/academico/clases/:classId/categorias/:categoryId', categoryValidator, academicController.updateCategory);
 router.post('/academico/clases/:classId/categorias/:categoryId/eliminar', academicController.deleteCategory);
 router.get('/academico/clases/:classId/resumen', academicController.showSummary);
 router.get('/academico/clases/:classId/informes', academicController.showReports);
+router.get('/academico/clases/:classId/informes/exportar', academicController.exportReports);
 
 router.get('/academico/asignaciones/:assignmentId', academicController.showClassHome);
 router.get('/academico/asignaciones/:assignmentId/alumnos', academicController.showStudents);
 router.get('/academico/asignaciones/:assignmentId/alumnado', academicController.showStudents);
 router.get('/academico/asignaciones/:assignmentId/alumnado/:studentId', academicController.showStudent);
+router.post('/academico/asignaciones/:assignmentId/alumnado/:studentId/recuperaciones', academicController.createRecovery);
+router.post('/academico/asignaciones/:assignmentId/alumnado/:studentId/observaciones', academicController.createObservation);
 router.get('/academico/asignaciones/:assignmentId/tareas', academicController.showTasks);
 router.get('/academico/asignaciones/:assignmentId/actividades', academicController.showTasks);
 router.get('/academico/asignaciones/:assignmentId/tareas/nueva', academicController.showNewTask);
@@ -73,10 +80,13 @@ router.get('/academico/asignaciones/:assignmentId/asistencia/:sessionId', academ
 router.post('/academico/asignaciones/:assignmentId/asistencia/:sessionId', attendanceSessionValidator, academicController.updateAttendance);
 router.get('/academico/asignaciones/:assignmentId/configuracion', academicController.showSettings);
 router.get('/academico/asignaciones/:assignmentId/evaluacion', academicController.showSettings);
+router.post('/academico/asignaciones/:assignmentId/evaluacion/cerrar', academicController.closeEvaluation);
+router.post('/academico/asignaciones/:assignmentId/evaluacion/reabrir', academicController.reopenEvaluation);
 router.post('/academico/asignaciones/:assignmentId/categorias', categoryValidator, academicController.createCategory);
 router.post('/academico/asignaciones/:assignmentId/categorias/:categoryId', categoryValidator, academicController.updateCategory);
 router.post('/academico/asignaciones/:assignmentId/categorias/:categoryId/eliminar', academicController.deleteCategory);
 router.get('/academico/asignaciones/:assignmentId/resumen', academicController.showSummary);
 router.get('/academico/asignaciones/:assignmentId/informes', academicController.showReports);
+router.get('/academico/asignaciones/:assignmentId/informes/exportar', academicController.exportReports);
 
 module.exports = router;

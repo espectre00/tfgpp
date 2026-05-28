@@ -91,6 +91,7 @@
       </div>
 
       <form method="post" action="/admin/config-academica/matriculas" class="form-stack" data-onboarding="enrollments-form">
+          <%- csrfField %>
         <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
         <div class="users-filter-bar">

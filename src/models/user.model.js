@@ -22,23 +22,6 @@ async function getUserColumnSet() {
   return userColumnsPromise;
 }
 
-async function ensureManagementDashboardColumn() {
-  const userColumns = await getUserColumnSet();
-
-  if (userColumns.has('can_view_management_dashboard')) {
-    return userColumns;
-  }
-
-  const db = await getDb();
-  await db.exec(`
-    ALTER TABLE users
-    ADD COLUMN IF NOT EXISTS can_view_management_dashboard boolean NOT NULL DEFAULT false
-  `);
-
-  userColumnsPromise = Promise.resolve(new Set([...userColumns, 'can_view_management_dashboard']));
-  return userColumnsPromise;
-}
-
 function buildUserManagementDashboardSelect(userColumns) {
   return userColumns.has('can_view_management_dashboard')
     ? 'can_view_management_dashboard'
@@ -55,7 +38,7 @@ function normalizeStatusFilter(status) {
 
 async function findByIdentity(identity) {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
 
   return db.get(
     `
@@ -76,7 +59,7 @@ async function findByIdentity(identity) {
 
 async function findById(id) {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
 
   return db.get(
     `
@@ -97,7 +80,7 @@ async function findById(id) {
 
 async function listActiveUsersExcluding(userId) {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
 
   return db.all(
     `
@@ -117,7 +100,7 @@ async function listActiveUsersExcluding(userId) {
 
 async function listActiveUsers() {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
 
   return db.all(`
     SELECT id, full_name, username, email, role,
@@ -134,7 +117,7 @@ async function listActiveUsers() {
 
 async function listUsers(filters = {}) {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
   const clauses = [];
   const params = [];
 
@@ -180,7 +163,7 @@ async function listUsers(filters = {}) {
 
 async function getUserStats() {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
 
   return db.get(`
     SELECT
@@ -222,29 +205,24 @@ async function findUserConflict({ username, email, excludeId = null }) {
 
 async function createUser(data) {
   const db = await getDb();
-  const userColumns = await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
+  const insertColumns = ['full_name', 'username', 'email', 'password_hash', 'role', 'is_active'];
+  const insertValues = [data.fullName, data.username, data.email, data.passwordHash, data.role, Boolean(data.isActive)];
+
+  if (userColumns.has('can_view_management_dashboard')) {
+    insertColumns.push('can_view_management_dashboard');
+    insertValues.push(Boolean(data.canViewManagementDashboard));
+  }
+
+  const placeholders = insertColumns.map(() => '?').join(', ');
   const result = await db.run(
     `
     INSERT INTO users (
-      full_name,
-      username,
-      email,
-      password_hash,
-      role,
-      is_active,
-      ${userColumns.has('can_view_management_dashboard') ? 'can_view_management_dashboard' : 'can_view_management_dashboard'}
+      ${insertColumns.join(', ')}
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?)${db.dialect === 'postgres' ? ' RETURNING id' : ''}
+    VALUES (${placeholders})${db.dialect === 'postgres' ? ' RETURNING id' : ''}
   `,
-    [
-      data.fullName,
-      data.username,
-      data.email,
-      data.passwordHash,
-      data.role,
-      Boolean(data.isActive),
-      Boolean(data.canViewManagementDashboard),
-    ]
+    insertValues
   );
 
   return findById(result.lastID);
@@ -252,29 +230,30 @@ async function createUser(data) {
 
 async function updateUser(id, data) {
   const db = await getDb();
-  await ensureManagementDashboardColumn();
+  const userColumns = await getUserColumnSet();
+  const clauses = [
+    'full_name = ?',
+    'username = ?',
+    'email = ?',
+    'role = ?',
+    'is_active = ?',
+  ];
+  const params = [data.fullName, data.username, data.email, data.role, Boolean(data.isActive)];
+
+  if (userColumns.has('can_view_management_dashboard')) {
+    clauses.push('can_view_management_dashboard = ?');
+    params.push(Boolean(data.canViewManagementDashboard));
+  }
+
   await db.run(
     `
     UPDATE users
     SET
-      full_name = ?,
-      username = ?,
-      email = ?,
-      role = ?,
-      is_active = ?,
-      can_view_management_dashboard = ?,
+      ${clauses.join(', ')},
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `,
-    [
-      data.fullName,
-      data.username,
-      data.email,
-      data.role,
-      Boolean(data.isActive),
-      Boolean(data.canViewManagementDashboard),
-      id,
-    ]
+    [...params, id]
   );
 
   return findById(id);

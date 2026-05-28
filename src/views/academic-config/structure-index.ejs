@@ -148,6 +148,7 @@
           class="form-stack"
           data-onboarding="structure-stage-form"
         >
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <div class="users-filter-bar">
             <div class="form-group">
@@ -220,6 +221,7 @@
             class="form-stack"
             data-onboarding="structure-level-form"
           >
+          <%- csrfField %>
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
             <div class="users-filter-bar">
               <div class="form-group">
@@ -308,6 +310,7 @@
             class="form-stack"
             data-onboarding="structure-group-form"
           >
+          <%- csrfField %>
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
             <div class="users-filter-bar">
               <div class="form-group">
@@ -396,6 +399,7 @@
                     <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                   </a>
                   <form method="post" action="/admin/config-academica/estructura/etapas/<%= stage.id %>/eliminar" onsubmit="return confirm('Se eliminará la etapa <%= stage.code %> - <%= stage.name %>. ¿Continuar?')">
+          <%- csrfField %>
                     <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                     <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isStageLocked ? `No se puede eliminar mientras tenga ${stageLevels.length} nivel(es)` : 'Eliminar etapa' %>" <%= isStageLocked ? 'disabled' : '' %>>
                       <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -421,6 +425,7 @@
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
                           <form method="post" action="/admin/config-academica/estructura/niveles/<%= level.id %>/eliminar" onsubmit="return confirm('Se eliminará el nivel <%= level.code %> - <%= level.name %>. ¿Continuar?')">
+          <%- csrfField %>
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                             <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isLevelLocked ? `No se puede eliminar mientras tenga ${levelGroups.length} grupo(s)` : 'Eliminar nivel' %>" <%= isLevelLocked ? 'disabled' : '' %>>
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -443,6 +448,7 @@
                                   <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                                 </a>
                                 <form method="post" action="/admin/config-academica/estructura/grupos/<%= group.id %>/eliminar" onsubmit="return confirm('Se eliminará el grupo <%= level.name %> - <%= group.name %>. ¿Continuar?')">
+          <%- csrfField %>
                                   <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                                   <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupLocked ? `En uso por ${dependentGroupSubjectsCount} combinación(es), ${dependentTutorshipsCount} tutoría(s) y ${dependentEnrollmentsCount} matrícula(s)` : 'Eliminar grupo' %>" <%= isGroupLocked ? 'disabled' : '' %>>
                                     <span class="material-symbols-outlined" aria-hidden="true">delete</span>

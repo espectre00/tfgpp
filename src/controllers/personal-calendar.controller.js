@@ -46,6 +46,17 @@ async function createPersonalEvent(req, res, next) {
     req.flash('success', 'El evento personal se ha creado correctamente.');
     return res.redirect(`/calendario/agenda/eventos/${event.id}`);
   } catch (error) {
+    if (error && error.isValidationError) {
+      return res.status(422).render('calendar/personal/new', {
+        pageTitle: 'Nuevo evento personal',
+        section: 'agenda',
+        values: calendarService.getPersonalEventFormValues(req.body),
+        fieldErrors: {
+          [error.field]: { msg: error.message },
+        },
+      });
+    }
+
     return next(error);
   }
 }
@@ -101,6 +112,8 @@ async function showEditPersonalEvent(req, res, next) {
 }
 
 async function updatePersonalEvent(req, res, next) {
+  let event = null;
+
   try {
     const eventId = parseId(req.params.id);
 
@@ -108,7 +121,7 @@ async function updatePersonalEvent(req, res, next) {
       return renderNotFound(res);
     }
 
-    const event = await calendarService.getPersonalEventById(eventId, req.session.user.id);
+    event = await calendarService.getPersonalEventById(eventId, req.session.user.id);
 
     if (!event) {
       return renderNotFound(res);
@@ -133,6 +146,18 @@ async function updatePersonalEvent(req, res, next) {
     req.flash('success', 'El evento personal se ha actualizado correctamente.');
     return res.redirect(`/calendario/agenda/eventos/${eventId}`);
   } catch (error) {
+    if (error && error.isValidationError) {
+      return res.status(422).render('calendar/personal/edit', {
+        pageTitle: 'Editar evento personal',
+        section: 'agenda',
+        event,
+        values: calendarService.getPersonalEventFormValues(req.body),
+        fieldErrors: {
+          [error.field]: { msg: error.message },
+        },
+      });
+    }
+
     return next(error);
   }
 }

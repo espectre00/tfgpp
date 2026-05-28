@@ -355,6 +355,16 @@ const createAcademicEnrollmentValidator = [
     .trim()
     .isISO8601()
     .withMessage('La fecha de fin de matrícula no es válida.'),
+  body('movementReason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage('El motivo administrativo no puede superar 200 caracteres.'),
+  body('movementObservations')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage('Las observaciones del movimiento no pueden superar 2000 caracteres.'),
 ];
 
 const createAcademicTimeSlotValidator = [

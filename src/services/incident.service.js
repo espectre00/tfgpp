@@ -1,9 +1,15 @@
 const incidentModel = require('../models/incident.model');
 const userModel = require('../models/user.model');
 
-const INCIDENT_PRIORITIES = ['baja', 'media', 'alta'];
+const INCIDENT_PRIORITIES = ['baja', 'media', 'alta', 'urgente'];
 const INCIDENT_STATUSES = ['abierta', 'en_proceso', 'resuelta'];
 const INCIDENT_ASSIGNABLE_ROLES = ['admin', 'profesor'];
+const INCIDENT_SLA_DAYS = {
+  urgente: 1,
+  alta: 2,
+  media: 5,
+  baja: 10,
+};
 const INCIDENT_FIELD_LABELS = {
   title: 'Titulo',
   description: 'Descripcion',
@@ -20,11 +26,19 @@ function normalizeIncidentFilters(query = {}) {
   const status = INCIDENT_STATUSES.includes(query.status) ? query.status : '';
   const priority = INCIDENT_PRIORITIES.includes(query.priority) ? query.priority : '';
   const search = typeof query.search === 'string' ? query.search.trim().slice(0, 120) : '';
+  const assignedTo = String(query.assignedTo || '').trim();
+  const flags = String(query.flags || '').trim().toLowerCase();
+  const ageBucket = ['recent', 'stale', 'old'].includes(String(query.ageBucket || '').trim())
+    ? String(query.ageBucket).trim()
+    : '';
 
   return {
     status,
     priority,
     search,
+    assignedTo: assignedTo || '',
+    flags: ['overdue', 'stalled', 'unassigned'].includes(flags) ? flags : '',
+    ageBucket,
   };
 }
 
@@ -56,6 +70,88 @@ function safeParseJson(value) {
 
 function getIncidentStatusLabel(status) {
   return INCIDENT_STATUS_LABELS[status] || String(status || '').trim();
+}
+
+function getSlaDays(priority) {
+  return INCIDENT_SLA_DAYS[priority] || INCIDENT_SLA_DAYS.media;
+}
+
+function startOfToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function addDays(date, days) {
+  return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
+}
+
+function formatDurationDays(value) {
+  const totalDays = Math.max(0, Math.floor(value));
+  if (totalDays === 0) {
+    return 'Hoy';
+  }
+  if (totalDays === 1) {
+    return '1 dia';
+  }
+  return `${totalDays} dias`;
+}
+
+function getAgeBucketLabel(ageDays) {
+  if (ageDays >= 10) {
+    return 'old';
+  }
+  if (ageDays >= 3) {
+    return 'stale';
+  }
+  return 'recent';
+}
+
+function enrichIncident(incident) {
+  const createdAt = new Date(incident.created_at);
+  const updatedAt = new Date(incident.updated_at || incident.created_at);
+  const today = startOfToday();
+  const ageDays = Number.isNaN(createdAt.getTime()) ? 0 : Math.max(0, (today - new Date(createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate())) / (24 * 60 * 60 * 1000));
+  const lastUpdatedDays = Number.isNaN(updatedAt.getTime()) ? 0 : Math.max(0, (today - new Date(updatedAt.getFullYear(), updatedAt.getMonth(), updatedAt.getDate())) / (24 * 60 * 60 * 1000));
+  const slaDays = getSlaDays(incident.priority);
+  const dueAt = Number.isNaN(createdAt.getTime()) ? null : addDays(createdAt, slaDays);
+  const isResolved = incident.status === 'resuelta';
+  const isUnassigned = !incident.assigned_to;
+  const isOverdue = Boolean(dueAt && !isResolved && dueAt < new Date());
+  const isStalled = !isResolved && (lastUpdatedDays >= Math.max(1, Math.ceil(slaDays / 2)) || (isUnassigned && ageDays >= 1));
+
+  return {
+    ...incident,
+    slaDays,
+    dueAt,
+    ageDays,
+    ageLabel: formatDurationDays(ageDays),
+    lastUpdatedDays,
+    lastUpdatedLabel: formatDurationDays(lastUpdatedDays),
+    isUnassigned,
+    isOverdue,
+    isStalled,
+    ageBucket: getAgeBucketLabel(ageDays),
+  };
+}
+
+function matchesIncidentFlags(incident, filters) {
+  if (filters.flags === 'overdue') {
+    return incident.isOverdue;
+  }
+  if (filters.flags === 'stalled') {
+    return incident.isStalled;
+  }
+  if (filters.flags === 'unassigned') {
+    return incident.isUnassigned;
+  }
+  return true;
+}
+
+function matchesIncidentAgeBucket(incident, filters) {
+  if (!filters.ageBucket) {
+    return true;
+  }
+  return incident.ageBucket === filters.ageBucket;
 }
 
 function isIncidentCreator(currentUser, incident) {
@@ -184,15 +280,25 @@ function formatIncidentHistoryEntry(entry) {
 async function getIncidentListData(query) {
   const filters = normalizeIncidentFilters(query);
 
-  const [stats, incidents] = await Promise.all([
+  const [stats, incidents, assignableUsers] = await Promise.all([
     incidentModel.getIncidentStats(),
     incidentModel.listIncidents(filters),
+    getAssignableUsers(),
   ]);
 
   const openCount = Number(stats.openCount ?? stats.opencount) || 0;
   const inProgressCount = Number(stats.inProgressCount ?? stats.inprogresscount) || 0;
   const resolvedCount = Number(stats.resolvedCount ?? stats.resolvedcount) || 0;
   const total = Number(stats.total) || 0;
+
+  const enrichedIncidents = incidents
+    .map((incident) => enrichIncident(incident))
+    .filter((incident) => matchesIncidentFlags(incident, filters))
+    .filter((incident) => matchesIncidentAgeBucket(incident, filters));
+
+  const overdueCount = enrichedIncidents.filter((incident) => incident.isOverdue).length;
+  const stalledCount = enrichedIncidents.filter((incident) => incident.isStalled).length;
+  const unassignedCount = enrichedIncidents.filter((incident) => incident.isUnassigned && incident.status !== 'resuelta').length;
 
   return {
     filters,
@@ -201,8 +307,12 @@ async function getIncidentListData(query) {
       openCount,
       inProgressCount,
       resolvedCount,
+      overdueCount,
+      stalledCount,
+      unassignedCount,
     },
-    incidents,
+    incidents: enrichedIncidents,
+    assignableUsers,
   };
 }
 
@@ -223,7 +333,8 @@ async function getIncidentStatsSummary() {
 }
 
 async function getIncidentById(id) {
-  return incidentModel.findIncidentById(id);
+  const incident = await incidentModel.findIncidentById(id);
+  return incident ? enrichIncident(incident) : null;
 }
 
 async function getIncidentHistory(id) {

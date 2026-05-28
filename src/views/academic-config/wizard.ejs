@@ -33,6 +33,7 @@
         <span>Ir al modo avanzado</span>
       </a>
       <form method="post" action="/admin/config-academica/wizard/reset">
+          <%- csrfField %>
         <button type="submit" class="users-secondary-action">
           <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           <span>Cancelar wizard</span>
@@ -76,6 +77,7 @@
 
         <div id="wizard-course-panel" data-wizard-panel <%= isSectionOpen('course') ? '' : 'hidden' %>>
         <form method="post" action="/admin/config-academica/wizard/step/course" class="form-stack academic-config-wizard-form">
+          <%- csrfField %>
           <div class="users-filter-bar">
             <div class="form-group">
               <label for="wizardCourseName">Como quieres llamar al curso</label>
@@ -138,6 +140,7 @@
           </div>
         <% } else { %>
           <form method="post" action="/admin/config-academica/wizard/step/structure" class="form-stack academic-config-wizard-form">
+          <%- csrfField %>
             <div class="academic-config-mesa-stage-stack">
               <% wizardState.structure.stages.forEach((stage, stageIndex) => { %>
                 <article class="academic-config-mesa-stage-card" data-wizard-stage-card data-stage-id="<%= stage.id %>">
@@ -323,6 +326,7 @@
             <% wizardStructure.levels.forEach((level) => { %>
               <% const levelOfferings = wizardOfferings.filter((offering) => offering.levelKey === level.key); %>
               <form method="post" action="/admin/config-academica/wizard/step/offerings">
+          <%- csrfField %>
                 <input type="hidden" name="levelKey" value="<%= level.key %>" />
                 <button type="submit" name="intent" value="select_level" class="academic-config-mesa-level-button <%= wizardSelectedOfferingLevelKey === level.key ? 'is-selected' : '' %>">
                   <span class="users-section-kicker"><%= level.stageName %></span>
@@ -345,6 +349,7 @@
               </div>
 
               <form method="post" action="/admin/config-academica/wizard/step/offerings" class="form-stack academic-config-wizard-form academic-config-mesa-offering-catalog-form">
+          <%- csrfField %>
                 <input type="hidden" name="levelKey" value="<%= selectedLevel.key %>" />
 
                 <div class="academic-config-mesa-catalog-list">
@@ -387,6 +392,7 @@
               <div class="academic-config-mesa-offering-grid">
                 <article class="academic-config-mesa-add-offering-form">
                   <form method="post" action="/admin/config-academica/wizard/step/offerings" class="form-stack academic-config-wizard-form">
+          <%- csrfField %>
                     <input type="hidden" name="levelKey" value="<%= selectedLevel.key %>" />
                     <div class="academic-config-mesa-card-head">
                       <div>
@@ -457,6 +463,7 @@
                             <p><%= offering.isOptative === '1' ? 'Optativa' : 'Obligatoria' %> - <%= offering.weeklyHoursTarget %> h/semana</p>
                           </div>
                           <form method="post" action="/admin/config-academica/wizard/step/offerings">
+          <%- csrfField %>
                             <input type="hidden" name="offeringId" value="<%= offering.id %>" />
                             <button type="submit" name="intent" value="remove_offering" class="users-icon-action users-icon-action-danger" title="Quitar materia">
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -474,6 +481,7 @@
           <% } %>
 
           <form method="post" action="/admin/config-academica/wizard/step/offerings" class="academic-config-inline-actions">
+          <%- csrfField %>
             <button type="submit" name="intent" value="save_and_exit" class="users-ghost-action">
               <span class="material-symbols-outlined" aria-hidden="true">save</span>
               <span>Guardar y salir</span>
@@ -515,6 +523,7 @@
           </div>
         <% } else { %>
           <form method="post" action="/admin/config-academica/wizard/step/teaching" class="form-stack academic-config-wizard-form">
+          <%- csrfField %>
             <div class="academic-config-mesa-teaching-stack">
               <% wizardTeachingMatrix.forEach((groupRow) => { %>
                 <article class="academic-config-mesa-teaching-card">
@@ -675,6 +684,7 @@
               <span>Volver a cobertura</span>
             </a>
             <form method="post" action="/admin/config-academica/wizard/finalizar">
+          <%- csrfField %>
               <button type="submit" class="users-secondary-action users-secondary-action-primary">
                 <span class="material-symbols-outlined" aria-hidden="true">save</span>
                 <span>Crear curso en borrador</span>

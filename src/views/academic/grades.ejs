@@ -14,10 +14,23 @@
         <span class="academic-section-kicker">Libro de calificaciones</span>
         <h3>Tabla general de notas</h3>
       </div>
-      <% if (!metrics.isWeightComplete) { %>
-        <span class="academic-warning-chip">Ponderacion incompleta: <%= metrics.totalWeight %>%</span>
-      <% } %>
+      <div class="academic-row-actions academic-row-actions-wrap">
+        <% if (!metrics.isWeightComplete) { %>
+          <span class="academic-warning-chip">Ponderacion incompleta: <%= metrics.totalWeight %>%</span>
+        <% } %>
+        <span class="academic-summary-chip <%= evaluationPeriod.status === 'closed' ? 'is-warning' : 'is-success' %>">
+          <%= evaluationPeriod.name %> · <%= evaluationPeriod.statusLabel %>
+        </span>
+      </div>
     </div>
+
+    <% if (evaluationPeriod.status === 'closed') { %>
+      <div class="academic-empty-state-card academic-empty-state-inline">
+        <div class="academic-empty-icon"><span class="material-symbols-outlined">lock</span></div>
+        <h3>Evaluación cerrada</h3>
+        <p>La edición normal de notas queda bloqueada hasta que administración reabra la evaluación desde el modelo de evaluación.</p>
+      </div>
+    <% } %>
 
     <% if (gradeMatrix.tasks.length && gradeMatrix.rows.length) { %>
       <div class="academic-gradebook-filter-row" data-grade-filter-row>
@@ -31,6 +44,7 @@
       </div>
 
       <form method="post" action="<%= gradeSubmitUrl %>" class="academic-form-stack" data-grade-auto-save-form>
+          <%- csrfField %>
         <div class="academic-table-wrap academic-grade-table-wrap-modern">
           <table class="academic-table academic-gradebook-table">
             <thead>
@@ -85,6 +99,7 @@
                         max="<%= cell.maxScore %>"
                         name="grade_<%= row.studentId %>_<%= cell.taskId %>"
                         value="<%= cell.rawScore %>"
+                        <%= evaluationPeriod.status === 'closed' ? 'disabled' : '' %>
                       />
                     </td>
                   <% }) %>

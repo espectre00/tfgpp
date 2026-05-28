@@ -12,6 +12,7 @@ const {
   createTempUser,
   deleteUser,
   findEditableEnrollmentContext,
+  cleanupEditableEnrollmentContext,
   wait,
 } = require('../helpers/integration-helpers');
 
@@ -70,6 +71,8 @@ test.after(async () => {
   if (tempSecretary) {
     await deleteUser(pool, tempSecretary.id);
   }
+
+  await cleanupEditableEnrollmentContext(pool, enrollmentContext);
 
   await shutdownTestEnvironment(server);
 });

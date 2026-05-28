@@ -7,6 +7,7 @@ const STATUS_LABELS = {
 };
 
 const PRIORITY_LABELS = {
+  urgente: 'Urgente',
   baja: 'Baja',
   media: 'Media',
   alta: 'Alta',

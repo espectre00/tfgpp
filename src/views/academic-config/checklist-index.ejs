@@ -118,6 +118,7 @@
 
       <div class="users-filter-actions academic-config-action-cluster">
         <form method="post" action="/admin/config-academica/checklist/recalcular">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
             <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
@@ -126,6 +127,7 @@
         </form>
 
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/borrador" class="academic-config-inline-form">
+          <%- csrfField %>
           <input type="hidden" name="reason" value="Paso manual a borrador desde checklist final" />
           <button type="submit" class="users-secondary-action" <%= canDraft ? '' : 'disabled' %>>
             <span class="material-symbols-outlined" aria-hidden="true">edit_document</span>
@@ -134,6 +136,7 @@
         </form>
 
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/publicar" class="academic-config-inline-form">
+          <%- csrfField %>
           <input type="hidden" name="reason" value="Publicacion manual desde checklist final" />
           <button type="submit" class="users-secondary-action <%= canPublish ? 'users-secondary-action-primary' : '' %>" <%= canPublish ? '' : 'disabled' %> data-onboarding="checklist-publish">
             <span class="material-symbols-outlined" aria-hidden="true">publish</span>
@@ -142,6 +145,7 @@
         </form>
 
         <form method="post" action="/admin/config-academica/cursos/<%= selectedCourse.id %>/cerrar" class="academic-config-inline-form">
+          <%- csrfField %>
           <input type="hidden" name="reason" value="Cierre manual desde checklist final" />
           <button type="submit" class="users-secondary-action" <%= canClose ? '' : 'disabled' %> data-onboarding="checklist-close">
             <span class="material-symbols-outlined" aria-hidden="true">lock</span>

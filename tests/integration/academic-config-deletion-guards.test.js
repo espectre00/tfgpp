@@ -11,6 +11,8 @@ const {
   createTempIdentity,
   createTempUser,
   deleteUser,
+  findEditableEnrollmentContext,
+  cleanupEditableEnrollmentContext,
   wait,
 } = require('../helpers/integration-helpers');
 
@@ -21,12 +23,26 @@ let tempAdmin;
 let deletionGuardContext;
 let classroomGuardSessionId = null;
 let classroomGuardClassroomId = null;
+let enrollmentContext = null;
+let createdDeletionGuardTeacherAssignmentId = null;
+let createdDeletionGuardTimeSlotId = null;
+let createdDeletionGuardClassroomId = null;
+let createdDeletionGuardSessionId = null;
 
 test.before(async () => {
   const started = await startTestServer();
   server = started.server;
   baseUrl = started.baseUrl;
   pool = started.pool;
+
+  const adminUsername = createTempIdentity('admin');
+  tempAdmin = await createTempUser(pool, {
+    fullName: 'Admin Deletion Guards Tests',
+    username: adminUsername,
+    email: `${adminUsername}@centro.local`,
+    password: 'Admin1234!',
+    role: 'admin',
+  });
 
   const baseContextResult = await pool.query(
     `
@@ -43,10 +59,90 @@ test.before(async () => {
   );
 
   if (!baseContextResult.rows[0]) {
-    throw new Error('No hay un contexto sembrado con sesiones de horario suficientes para probar bloqueos de borrado en Config. academica.');
-  }
+    enrollmentContext = await findEditableEnrollmentContext(pool);
 
-  deletionGuardContext = baseContextResult.rows[0];
+    const groupSubjectResult = await pool.query(
+      `
+        SELECT id AS "groupSubjectId"
+        FROM academic_group_subjects
+        WHERE academic_year_id = $1
+          AND group_id = $2
+        ORDER BY id ASC
+        LIMIT 1
+      `,
+      [enrollmentContext.courseId, enrollmentContext.groupId]
+    );
+
+    if (!groupSubjectResult.rows[0]) {
+      throw new Error('No se pudo preparar un grupo-asignatura temporal para el test de borrado protegido en Config. academica.');
+    }
+
+    const teacherAssignmentResult = await pool.query(
+      `
+        INSERT INTO academic_teacher_assignments (academic_year_id, group_subject_id, teacher_id, assignment_role)
+        VALUES ($1, $2, $3, 'main')
+        RETURNING id
+      `,
+      [enrollmentContext.courseId, groupSubjectResult.rows[0].groupSubjectId, tempAdmin.id]
+    );
+    createdDeletionGuardTeacherAssignmentId = teacherAssignmentResult.rows[0].id;
+
+    const timeSlotResult = await pool.query(
+      `
+        INSERT INTO academic_time_slots (academic_year_id, label, slot_order, start_time, end_time, is_break)
+        VALUES ($1, $2, $3, $4, $5, false)
+        RETURNING id
+      `,
+      [enrollmentContext.courseId, `Franja ${adminUsername}`, 1, '08:00', '09:00']
+    );
+    createdDeletionGuardTimeSlotId = timeSlotResult.rows[0].id;
+
+    const classroomResult = await pool.query(
+      `
+        INSERT INTO academic_classrooms (code, name, kind, capacity, is_active)
+        VALUES ($1, $2, 'general', 30, true)
+        RETURNING id
+      `,
+      [`AULA_${adminUsername}`.slice(0, 40), `Aula ${adminUsername}`]
+    );
+    createdDeletionGuardClassroomId = classroomResult.rows[0].id;
+
+    const sessionResult = await pool.query(
+      `
+        INSERT INTO academic_timetable_sessions (
+          academic_year_id,
+          group_subject_id,
+          teacher_assignment_id,
+          day_of_week,
+          time_slot_id,
+          classroom_id,
+          session_type,
+          created_by
+        )
+        VALUES ($1, $2, $3, 1, $4, $5, 'lectiva', $6)
+        RETURNING id
+      `,
+      [
+        enrollmentContext.courseId,
+        groupSubjectResult.rows[0].groupSubjectId,
+        createdDeletionGuardTeacherAssignmentId,
+        createdDeletionGuardTimeSlotId,
+        createdDeletionGuardClassroomId,
+        tempAdmin.id,
+      ]
+    );
+    createdDeletionGuardSessionId = sessionResult.rows[0].id;
+
+    deletionGuardContext = {
+      courseId: enrollmentContext.courseId,
+      groupSubjectId: groupSubjectResult.rows[0].groupSubjectId,
+      teacherAssignmentId: createdDeletionGuardTeacherAssignmentId,
+      timeSlotId: createdDeletionGuardTimeSlotId,
+      classroomId: createdDeletionGuardClassroomId,
+    };
+  } else {
+    deletionGuardContext = baseContextResult.rows[0];
+  }
 
   const classroomSessionResult = await pool.query(
     `
@@ -104,14 +200,6 @@ test.before(async () => {
     );
   }
 
-  const adminUsername = createTempIdentity('admin');
-  tempAdmin = await createTempUser(pool, {
-    fullName: 'Admin Deletion Guards Tests',
-    username: adminUsername,
-    email: `${adminUsername}@centro.local`,
-    password: 'Admin1234!',
-    role: 'admin',
-  });
 });
 
 test.after(async () => {
@@ -122,9 +210,27 @@ test.after(async () => {
     );
   }
 
+  if (createdDeletionGuardSessionId) {
+    await pool.query('DELETE FROM academic_timetable_sessions WHERE id = $1', [createdDeletionGuardSessionId]);
+  }
+
+  if (createdDeletionGuardTeacherAssignmentId) {
+    await pool.query('DELETE FROM academic_teacher_assignments WHERE id = $1', [createdDeletionGuardTeacherAssignmentId]);
+  }
+
+  if (createdDeletionGuardTimeSlotId) {
+    await pool.query('DELETE FROM academic_time_slots WHERE id = $1', [createdDeletionGuardTimeSlotId]);
+  }
+
+  if (createdDeletionGuardClassroomId) {
+    await pool.query('DELETE FROM academic_classrooms WHERE id = $1', [createdDeletionGuardClassroomId]);
+  }
+
   if (tempAdmin) {
     await deleteUser(pool, tempAdmin.id);
   }
+
+  await cleanupEditableEnrollmentContext(pool, enrollmentContext);
 
   await shutdownTestEnvironment(server);
 });

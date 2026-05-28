@@ -45,6 +45,7 @@
       <p class="section-copy">Esta accion elimina el evento general del calendario compartido.</p>
 
       <form method="post" action="/calendario/agenda/centro/<%= event.id %>/eliminar" class="danger-zone-actions" onsubmit="return confirm('¿Seguro que quieres eliminar este evento?');">
+          <%- csrfField %>
         <button type="submit" class="button button-danger button-block">Eliminar evento</button>
       </form>
     </article>

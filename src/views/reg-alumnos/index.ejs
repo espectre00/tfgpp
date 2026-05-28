@@ -133,6 +133,7 @@
       </div>
 
         <form method="post" action="/reg-alumnos/alumnos" class="form-stack">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
           <input type="hidden" name="enrollmentStatus" value="active" />
 
@@ -209,6 +210,18 @@
             <label for="studentNotes">Observaciones</label>
             <textarea id="studentNotes" name="notes" rows="4"><%= studentFormValues.notes %></textarea>
             <% if (studentFormErrors.notes) { %><p class="field-error"><%= studentFormErrors.notes.msg %></p><% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="studentMovementReason">Motivo administrativo (opcional)</label>
+            <input id="studentMovementReason" name="movementReason" type="text" value="<%= studentFormValues.movementReason %>" placeholder="Alta inicial, incorporación, regularización..." />
+            <% if (studentFormErrors.movementReason) { %><p class="field-error"><%= studentFormErrors.movementReason.msg %></p><% } %>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="studentMovementObservations">Observaciones del movimiento (opcional)</label>
+            <textarea id="studentMovementObservations" name="movementObservations" rows="3"><%= studentFormValues.movementObservations %></textarea>
+            <% if (studentFormErrors.movementObservations) { %><p class="field-error"><%= studentFormErrors.movementObservations.msg %></p><% } %>
           </div>
         </div>
 
@@ -363,6 +376,7 @@
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
                         <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/archivar">
+          <%- csrfField %>
                           <button
                             type="button"
                             class="users-icon-action users-icon-action-danger"
@@ -382,6 +396,7 @@
                         </form>
                       <% } else { %>
                         <form method="post" action="/reg-alumnos/alumnos/<%= row.student_id %>/reactivar">
+          <%- csrfField %>
                           <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" />
                           <input type="hidden" name="search" value="<%= enrollmentFilters.search || '' %>" />
                           <input type="hidden" name="status" value="<%= enrollmentFilters.status || '' %>" />
@@ -430,6 +445,7 @@
         </p>
 
         <form method="post" action="" data-student-delete-form>
+          <%- csrfField %>
           <input type="hidden" name="courseId" value="<%= selectedCourse.id %>" data-student-delete-course-id />
           <input type="hidden" name="search" value="<%= enrollmentFilters.search || '' %>" data-student-delete-search />
           <input type="hidden" name="status" value="<%= enrollmentFilters.status || '' %>" data-student-delete-status />

@@ -4,7 +4,7 @@
   const canAccessIncidents = Boolean(currentUser);
 %>
 
-<div class="users-page">
+<div class="users-page management-dashboard-page">
   <section class="users-hero">
     <div>
       <span class="dashboard-kicker">Dirección</span>
@@ -44,6 +44,7 @@
 
     <form method="get" action="/direccion" class="users-filter-bar">
       <div class="users-filter-select">
+        <label class="sr-only" for="period">Periodo</label>
         <span class="material-symbols-outlined" aria-hidden="true">date_range</span>
         <select id="period" name="period">
           <% dashboardData.period.options.forEach((option) => { %>
@@ -53,6 +54,7 @@
       </div>
 
       <div class="users-filter-select">
+        <label class="sr-only" for="level">Curso</label>
         <span class="material-symbols-outlined" aria-hidden="true">school</span>
         <select id="level" name="level">
           <option value="">Todos los cursos</option>
@@ -63,6 +65,7 @@
       </div>
 
       <div class="users-filter-select">
+        <label class="sr-only" for="groupId">Grupo</label>
         <span class="material-symbols-outlined" aria-hidden="true">groups</span>
         <select id="groupId" name="groupId">
           <option value="">Todos los grupos</option>
@@ -96,12 +99,17 @@
 
     <div class="users-form-layout users-form-layout-edit">
       <article class="users-form-card">
+        <p id="managementRadarSummary" class="sr-only">
+          Resumen textual del radar directivo. El desglose completo de valores aparece en la tarjeta lateral de detalle.
+        </p>
         <div
           data-management-radar-config
           data-radar-labels='<%- JSON.stringify(dashboardData.radar.axes.map((axis) => axis.label)) %>'
           data-radar-values='<%- JSON.stringify(dashboardData.radar.axes.map((axis) => axis.score)) %>'
         ></div>
-        <canvas id="managementRadarChart" aria-label="Spider chart de salud del ámbito" role="img"></canvas>
+        <div class="management-dashboard-radar-shell">
+          <canvas id="managementRadarChart" aria-label="Radar de salud del ámbito filtrado" aria-describedby="managementRadarSummary managementRadarBreakdown" role="img"></canvas>
+        </div>
       </article>
 
       <aside class="users-side-stack">
@@ -113,7 +121,7 @@
             </div>
           </div>
 
-          <dl class="users-detail-list users-account-summary-details">
+          <dl id="managementRadarBreakdown" class="users-detail-list users-account-summary-details">
             <% dashboardData.radar.axes.forEach((axis) => { %>
               <div>
                 <dt><%= axis.label %></dt>

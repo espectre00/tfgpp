@@ -68,6 +68,45 @@
       </div>
       <p class="incidents-stat-copy">Ya solucionadas o cerradas definitivamente.</p>
     </article>
+
+    <article class="incidents-stat-card">
+      <div class="incidents-stat-top">
+        <span class="incidents-stat-icon incidents-stat-icon-danger" aria-hidden="true">
+          <span class="material-symbols-outlined">timer_off</span>
+        </span>
+        <div>
+          <p class="incidents-stat-label">Vencidas</p>
+          <h3><%= stats.overdueCount %></h3>
+        </div>
+      </div>
+      <p class="incidents-stat-copy">Han superado el SLA definido para su prioridad.</p>
+    </article>
+
+    <article class="incidents-stat-card">
+      <div class="incidents-stat-top">
+        <span class="incidents-stat-icon incidents-stat-icon-warning" aria-hidden="true">
+          <span class="material-symbols-outlined">pending_actions</span>
+        </span>
+        <div>
+          <p class="incidents-stat-label">Atascadas</p>
+          <h3><%= stats.stalledCount %></h3>
+        </div>
+      </div>
+      <p class="incidents-stat-copy">Sin avance suficiente o con seguimiento demasiado lento.</p>
+    </article>
+
+    <article class="incidents-stat-card">
+      <div class="incidents-stat-top">
+        <span class="incidents-stat-icon incidents-stat-icon-secondary" aria-hidden="true">
+          <span class="material-symbols-outlined">person_off</span>
+        </span>
+        <div>
+          <p class="incidents-stat-label">Sin responsable</p>
+          <h3><%= stats.unassignedCount %></h3>
+        </div>
+      </div>
+      <p class="incidents-stat-copy">Pendientes de asignación operativa.</p>
+    </article>
   </section>
 
   <section class="incidents-directory-card">
@@ -109,6 +148,37 @@
         </select>
       </div>
 
+      <div class="incidents-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        <select id="assignedTo" name="assignedTo">
+          <option value="">Todos los responsables</option>
+          <option value="__unassigned__" <%= filters.assignedTo === '__unassigned__' ? 'selected' : '' %>>Sin asignar</option>
+          <% assignableUsers.forEach((user) => { %>
+            <option value="<%= user.id %>" <%= String(filters.assignedTo) === String(user.id) ? 'selected' : '' %>><%= user.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="incidents-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
+        <select id="flags" name="flags">
+          <option value="">Todas las alertas</option>
+          <option value="overdue" <%= filters.flags === 'overdue' ? 'selected' : '' %>>Vencidas</option>
+          <option value="stalled" <%= filters.flags === 'stalled' ? 'selected' : '' %>>Atascadas</option>
+          <option value="unassigned" <%= filters.flags === 'unassigned' ? 'selected' : '' %>>Sin responsable</option>
+        </select>
+      </div>
+
+      <div class="incidents-filter-select">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        <select id="ageBucket" name="ageBucket">
+          <option value="">Toda la antigüedad</option>
+          <option value="recent" <%= filters.ageBucket === 'recent' ? 'selected' : '' %>>Recientes</option>
+          <option value="stale" <%= filters.ageBucket === 'stale' ? 'selected' : '' %>>Intermedias</option>
+          <option value="old" <%= filters.ageBucket === 'old' ? 'selected' : '' %>>Antiguas</option>
+        </select>
+      </div>
+
       <div class="incidents-filter-actions">
         <button type="submit" class="incidents-secondary-action">
           <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
@@ -132,7 +202,9 @@
               <th>Estado</th>
               <th>Creador</th>
               <th>Responsable</th>
-              <th>Fecha</th>
+              <th>Antigüedad</th>
+              <th>Última actualización</th>
+              <th>SLA</th>
               <th class="incidents-table-actions-head">Acciones</th>
             </tr>
           </thead>
@@ -156,8 +228,22 @@
                   <span class="incidents-status-badge incidents-status-<%= incident.status %>"><%= helpers.getStatusLabel(incident.status) %></span>
                 </td>
                 <td class="incidents-muted-cell"><%= incident.created_by_name %></td>
-                <td class="incidents-muted-cell"><%= incident.assigned_to_name || 'Sin asignar' %></td>
-                <td class="incidents-muted-cell"><%= helpers.formatDate(incident.created_at) %></td>
+                <td class="incidents-muted-cell">
+                  <%= incident.assigned_to_name || 'Sin asignar' %>
+                  <% if (incident.isUnassigned && incident.status !== 'resuelta') { %>
+                    <div><span class="incidents-status-badge incidents-status-abierta">Sin responsable</span></div>
+                  <% } %>
+                </td>
+                <td class="incidents-muted-cell"><%= incident.ageLabel %></td>
+                <td class="incidents-muted-cell"><%= helpers.formatDate(incident.updated_at) %></td>
+                <td class="incidents-muted-cell">
+                  <div><%= incident.slaDays %> día(s)</div>
+                  <% if (incident.isOverdue) { %>
+                    <div><span class="incidents-status-badge incidents-status-resuelta">Vencida</span></div>
+                  <% } else if (incident.isStalled) { %>
+                    <div><span class="incidents-status-badge incidents-status-en_proceso">Atascada</span></div>
+                  <% } %>
+                </td>
                 <td>
                   <div class="incidents-row-actions">
                     <a class="incidents-icon-action" href="/incidencias/<%= incident.id %>" aria-label="Ver incidencia <%= incident.title %>" title="Ver detalle">

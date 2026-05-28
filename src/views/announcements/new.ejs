@@ -24,6 +24,7 @@
       </div>
 
       <form method="post" action="/comunicados" class="form-stack announcements-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors, showNotifyEditToggle: false }) %>
 
         <div class="announcements-form-actions">

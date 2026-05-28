@@ -14,6 +14,7 @@
             <div class="alert-actions">
               <% if (item.action.method === 'post') { %>
                 <form method="post" action="<%= item.action.href %>" class="alert-action-form">
+          <%- csrfField %>
                   <% Object.entries(item.action.fields || {}).forEach(([fieldName, fieldValue]) => { %>
                     <input type="hidden" name="<%= fieldName %>" value="<%= fieldValue %>" />
                   <% }) %>

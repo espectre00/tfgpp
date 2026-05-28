@@ -204,6 +204,7 @@
                       <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                     </a>
                     <form method="post" action="/usuarios/<%= user.id %>/toggle">
+          <%- csrfField %>
                       <button type="submit" class="users-icon-action users-toggle-action" aria-label="<%= user.is_active ? 'Desactivar' : 'Activar' %> usuario <%= user.full_name %>" title="<%= user.is_active ? 'Desactivar' : 'Activar' %>">
                         <span class="material-symbols-outlined" aria-hidden="true"><%= user.is_active ? 'person_off' : 'check_circle' %></span>
                       </button>

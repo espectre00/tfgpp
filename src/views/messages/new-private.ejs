@@ -35,6 +35,7 @@
           }
         %>
         <form method="post" action="/mensajeria/privado" class="form-stack messaging-form-stack">
+          <%- csrfField %>
           <div class="form-group form-group-full">
             <label for="recipientId">Usuario destinatario</label>
             <div class="messaging-private-user-list" role="radiogroup" aria-label="Selecciona un usuario destinatario">

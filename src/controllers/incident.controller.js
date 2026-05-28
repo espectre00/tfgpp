@@ -47,13 +47,14 @@ function getPriorityOptions() {
 
 async function listIncidents(req, res, next) {
   try {
-    const { filters, stats, incidents } = await incidentService.getIncidentListData(req.query);
+    const { filters, stats, incidents, assignableUsers } = await incidentService.getIncidentListData(req.query);
 
     res.render('incidents/index', {
       pageTitle: 'Incidencias',
       incidents,
       filters,
       stats,
+      assignableUsers,
       statusOptions: getStatusOptions(),
       priorityOptions: getPriorityOptions(),
     });

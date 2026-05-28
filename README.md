@@ -166,6 +166,12 @@ npm run dev
 
 Disponible por defecto en `http://localhost:3000`.
 
+Comprobaciones rápidas útiles:
+
+```bash
+curl http://localhost:3000/health
+```
+
 ## Scripts npm
 
 - `npm run dev`: servidor con nodemon
@@ -174,12 +180,20 @@ Disponible por defecto en `http://localhost:3000`.
 - `npm test`: suite de integración HTTP para auth, permisos, comunicados, incidencias y `Reg. Alumnos`
 - `npm run test:integration`: alias explícito de la suite de integración
 - `npm run smoke:postgres`: smoke amplio contra Postgres con datos demo
+- `npm run lint`: comprobación básica de JavaScript sin formateo automático
 - `npm run css:build`: compila Tailwind
 - `npm run css:watch`: compila Tailwind en watch
 
 ## Tests automatizados
 
 La base automatizada actual usa `node:test` y levanta la aplicación real contra la base configurada en `.env`.
+
+Importante:
+
+- la suite puede crear, editar y borrar datos en la base configurada
+- no debe ejecutarse contra producción
+- los tests nuevos deben limpiar todo lo que creen
+- los helpers de integración reutilizan sesión y token CSRF para no saltarse seguridad real
 
 - `npm test`
   - valida login y proteccion de rutas privadas
@@ -223,6 +237,9 @@ Opcionales de base de datos/sesión:
 - `SESSION_DATABASE_URL`
 - `SESSION_DATABASE_POOL_MAX`
 - `SESSION_TABLE`
+- `TRUST_PROXY`
+- `SESSION_COOKIE_SECURE`
+- `SESSION_ROLLING`
 - `DATABASE_SSL`
 
 Opcionales de documentación/operativa:
@@ -237,6 +254,39 @@ Realtime (Pusher, recomendado en Vercel):
 - `PUSHER_CLUSTER`
 
 Si no se configuran las variables de Pusher, la mensajería sigue funcionando pero sin eventos realtime.
+
+Notas de seguridad y operativa:
+
+- `SESSION_SECRET` es obligatorio cuando `NODE_ENV=production`
+- en desarrollo existe fallback inseguro solo para no romper localhost, con warning en arranque
+- `TRUST_PROXY=true` debe activarse cuando la app vaya detrás de proxy HTTPS
+- `SESSION_COOKIE_SECURE=auto` deja cookie `secure` solo en producción; también acepta `true` y `false`
+- existe CSP inicial compatible; incluye permisos temporales como `unsafe-inline` mientras la app siga usando scripts/estilos inline heredados
+- CSRF está activo en rutas mutantes con sesión; formularios SSR y `fetch` autenticados deben enviar token
+
+## Healthcheck
+
+- `GET /health`
+- devuelve estado JSON de aplicación y comprobación básica de base de datos
+- pensado para validación local o futura monitorización de despliegue
+
+## Nota Temporal Del Repositorio
+
+Por comodidad de desarrollo entre varios PCs, este repositorio privado puede seguir versionando temporalmente:
+
+- `.env`
+- bases locales en `data/`
+- sesiones locales
+
+Esto no es válido para producción ni para una entrega final limpia.
+
+Antes de producción o entrega final habrá que:
+
+- rotar secretos
+- sacar `.env` y `data/` del tracking
+- añadir reglas completas a `.gitignore`
+- revisar credenciales históricas
+- limpiar historial si procede
 
 ## Despliegue en Vercel (resumen)
 

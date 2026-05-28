@@ -30,6 +30,10 @@ function createPostgresPool({ connectionString, max } = {}) {
   });
 }
 
+function getDbDialect() {
+  return POSTGRES_DIALECT;
+}
+
 function convertPlaceholders(sql) {
   let parameterIndex = 0;
   return sql.replace(/\?/g, () => `$${++parameterIndex}`);
@@ -126,6 +130,7 @@ module.exports = {
   closeDb,
   createPostgresPool,
   ensureDatabaseReady,
+  getDbDialect,
   getDb,
   getPostgresPool,
 };

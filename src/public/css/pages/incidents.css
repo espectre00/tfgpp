@@ -215,6 +215,11 @@
   color: #a86408;
 }
 
+.incidents-stat-icon-secondary {
+  background: rgba(35, 86, 216, 0.1);
+  color: #2356d8;
+}
+
 .incidents-stat-icon-success {
   background: #dcfce7;
   color: #15803d;
@@ -287,7 +292,7 @@
 
 .incidents-filter-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(180px, 0.65fr)) auto;
+  grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(160px, 0.65fr)) auto;
   gap: 16px;
   padding: 24px 28px 28px;
   border-bottom: 1px solid rgba(226, 232, 240, 0.85);
@@ -394,6 +399,10 @@
   background: #b4232b;
 }
 
+.incidents-severity-urgente {
+  background: #7f1d1d;
+}
+
 .incidents-severity-media {
   background: #a86408;
 }
@@ -441,6 +450,11 @@
 .incidents-priority-alta {
   background: #ffe7e8;
   color: #b4232b;
+}
+
+.incidents-priority-urgente {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .incidents-priority-media {

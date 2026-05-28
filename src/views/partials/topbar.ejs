@@ -75,6 +75,7 @@
       </div>
 
       <form method="post" action="/logout">
+          <%- csrfField %>
         <button type="submit" class="button button-secondary dashboard-logout-button" aria-label="Cerrar sesion" title="Cerrar sesion">
           <span class="material-symbols-outlined" aria-hidden="true">logout</span>
         </button>

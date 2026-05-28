@@ -24,6 +24,7 @@
       </div>
 
       <form method="post" action="/incidencias/<%= incident.id %>" class="form-stack incidents-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors, priorityOptions }) %>
 
         <div class="incidents-form-actions">

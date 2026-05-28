@@ -23,8 +23,9 @@ let tempPeerTeacher;
 let tempSecretary;
 let tempAssignmentId = null;
 let assignmentStudentId = null;
-let seededAcademicAssignmentId = null;
-let seededAcademicStudentId = null;
+let tempGroupId = null;
+let tempSubjectId = null;
+let tempLegacyStudentId = null;
 const createdPartIds = new Set();
 
 test.before(async () => {
@@ -69,18 +70,40 @@ test.before(async () => {
     role: 'secretaria',
   });
 
-  const baseAssignmentResult = await pool.query(
-    `
-    SELECT teaching_assignments.group_id, teaching_assignments.subject_id, group_students.student_id
-    FROM teaching_assignments
-    INNER JOIN group_students ON group_students.group_id = teaching_assignments.group_id
-    ORDER BY teaching_assignments.id ASC, group_students.student_id ASC
-    LIMIT 1
-  `
-  );
+  const marker = createTempIdentity('parte_ctx');
 
-  assert.ok(baseAssignmentResult.rows[0]);
-  const tempGroupId = Number(baseAssignmentResult.rows[0].group_id);
+  const groupInsertResult = await pool.query(
+    `
+    INSERT INTO academic_groups (level_name, section_name)
+    VALUES ($1, $2)
+    RETURNING id
+  `,
+    ['TEST', marker]
+  );
+  tempGroupId = Number(groupInsertResult.rows[0].id);
+
+  const subjectInsertResult = await pool.query(
+    `
+    INSERT INTO academic_subjects (name)
+    VALUES ($1)
+    RETURNING id
+  `,
+    [`Materia ${marker}`]
+  );
+  tempSubjectId = Number(subjectInsertResult.rows[0].id);
+
+  const studentInsertResult = await pool.query(
+    `
+    INSERT INTO students (first_name, last_name)
+    VALUES ($1, $2)
+    RETURNING id
+  `,
+    ['Alumno', `Partes ${marker}`]
+  );
+  tempLegacyStudentId = Number(studentInsertResult.rows[0].id);
+  assignmentStudentId = tempLegacyStudentId;
+
+  await pool.query('INSERT INTO group_students (group_id, student_id) VALUES ($1, $2)', [tempGroupId, tempLegacyStudentId]);
 
   const assignmentInsertResult = await pool.query(
     `
@@ -88,40 +111,10 @@ test.before(async () => {
     VALUES ($1, $2, $3)
     RETURNING id
   `,
-    [
-      tempCreatorTeacher.id,
-      tempGroupId,
-      Number(baseAssignmentResult.rows[0].subject_id),
-    ]
+    [tempCreatorTeacher.id, tempGroupId, tempSubjectId]
   );
 
   tempAssignmentId = Number(assignmentInsertResult.rows[0].id);
-
-  const tempStudentResult = await pool.query(
-    `
-    SELECT student_id
-    FROM group_students
-    WHERE group_id = $1
-    ORDER BY student_id ASC
-    LIMIT 1
-  `,
-    [tempGroupId]
-  );
-  assignmentStudentId = Number(tempStudentResult.rows[0].student_id);
-
-  const seededAcademicContextResult = await pool.query(
-    `
-    SELECT teaching_assignments.id AS assignment_id, group_students.student_id
-    FROM teaching_assignments
-    INNER JOIN users ON users.id = teaching_assignments.teacher_id
-    INNER JOIN group_students ON group_students.group_id = teaching_assignments.group_id
-    WHERE users.username = 'mlopez'
-    ORDER BY teaching_assignments.id ASC, group_students.student_id ASC
-    LIMIT 1
-  `
-  );
-  seededAcademicAssignmentId = Number(seededAcademicContextResult.rows[0].assignment_id);
-  seededAcademicStudentId = Number(seededAcademicContextResult.rows[0].student_id);
 });
 
 test.after(async () => {
@@ -132,6 +125,22 @@ test.after(async () => {
 
   if (tempAssignmentId) {
     await pool.query('DELETE FROM teaching_assignments WHERE id = $1', [tempAssignmentId]);
+  }
+
+  if (tempGroupId && tempLegacyStudentId) {
+    await pool.query('DELETE FROM group_students WHERE group_id = $1 AND student_id = $2', [tempGroupId, tempLegacyStudentId]);
+  }
+
+  if (tempLegacyStudentId) {
+    await pool.query('DELETE FROM students WHERE id = $1', [tempLegacyStudentId]);
+  }
+
+  if (tempSubjectId) {
+    await pool.query('DELETE FROM academic_subjects WHERE id = $1', [tempSubjectId]);
+  }
+
+  if (tempGroupId) {
+    await pool.query('DELETE FROM academic_groups WHERE id = $1', [tempGroupId]);
   }
 
   if (tempAdmin) {
@@ -156,18 +165,18 @@ test.after(async () => {
 test('muestra el acceso a partes desde la ficha de alumno en academico', async () => {
   const seededTeacher = new SessionClient(baseUrl);
 
-  const loginResponse = await loginAs(seededTeacher, 'mlopez', 'Profesor1234');
+  const loginResponse = await loginAs(seededTeacher, tempCreatorTeacher.username, 'Profesor1234!');
   assert.equal(loginResponse.status, 302);
   await wait(100);
 
   const academicStudentResponse = await seededTeacher.request(
-    `/academico/clases/${seededAcademicAssignmentId}/alumnado/${seededAcademicStudentId}`
+    `/academico/asignaciones/${tempAssignmentId}/alumnado/${assignmentStudentId}`
   );
   assert.equal(academicStudentResponse.status, 200);
   const academicStudentHtml = await academicStudentResponse.text();
   assert.match(
     academicStudentHtml,
-    new RegExp(`/partes/nuevo\\?studentId=${seededAcademicStudentId}&classId=${seededAcademicAssignmentId}`)
+    new RegExp(`/partes/nuevo\\?studentId=${assignmentStudentId}&classId=${tempAssignmentId}`)
   );
 });
 

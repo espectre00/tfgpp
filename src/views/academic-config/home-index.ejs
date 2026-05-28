@@ -72,8 +72,8 @@
   <section class="users-directory-card">
     <div class="users-directory-header">
       <div>
-        <span class="users-section-kicker">Accesos</span>
-        <h3>Módulos de configuración</h3>
+        <span class="users-section-kicker">Flujo principal</span>
+        <h3>Wizard y mantenimiento del curso</h3>
       </div>
       <div class="users-directory-summary">
         <a class="users-secondary-action users-secondary-action-primary" href="/admin/config-academica/wizard">
@@ -83,13 +83,21 @@
       </div>
     </div>
 
+    <div class="users-info-card">
+      <p>
+        El <strong>wizard</strong> es el flujo principal para crear y arrancar un curso nuevo.
+        Los módulos avanzados quedan como mantenimiento, revisión o cierre posterior.
+        Horarios, conflictos y checklist siguen fuera del wizard por diseño.
+      </p>
+    </div>
+
     <div class="users-cards-grid" data-onboarding="config-home-next-step">
       <article class="users-card-option">
         <h4>Cursos</h4>
-        <p>Alta y gestión del ciclo de vida del curso escolar.</p>
+        <p>Mantenimiento del ciclo de vida y edición de cursos ya creados. Las altas nuevas salen del wizard.</p>
         <a class="users-ghost-action" href="/admin/config-academica/cursos">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-          <span>Ir a cursos</span>
+          <span>Ir a mantenimiento</span>
         </a>
       </article>
 
@@ -122,7 +130,7 @@
 
       <article class="users-card-option">
         <h4>Horarios</h4>
-        <p>Franjas, aulas y sesiones semanales.</p>
+        <p>Franjas, aulas y sesiones semanales como sistema independiente de distribución.</p>
         <a class="users-ghost-action" href="/admin/config-academica/horarios<%= selectedCourse ? `?courseId=${selectedCourse.id}` : '' %>">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           <span>Ir a horarios</span>

@@ -144,6 +144,7 @@
       </div>
 
       <form method="post" action="/admin/config-academica/conflictos/recalcular" class="users-filter-actions" data-onboarding="conflicts-recalculate">
+          <%- csrfField %>
         <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
         <button type="submit" class="users-secondary-action users-secondary-action-primary">
           <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
@@ -206,6 +207,7 @@
                   <td class="users-muted-cell"><%= conflict.details %></td>
                   <td>
                     <form method="post" action="/admin/config-academica/conflictos/estado" class="academic-config-table-action-form">
+          <%- csrfField %>
                       <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                       <input type="hidden" name="conflictId" value="<%= conflict.id %>" />
                       <select name="status" aria-label="Estado de conflicto <%= conflict.id %>">

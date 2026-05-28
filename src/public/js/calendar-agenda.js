@@ -9,6 +9,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.body.classList.add('app-body-agenda');
 
+  const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+
+  const getCsrfHeaders = (headers = {}) => {
+    const csrfToken = String(csrfTokenMeta && csrfTokenMeta.getAttribute('content') ? csrfTokenMeta.getAttribute('content') : '').trim();
+
+    if (!csrfToken) {
+      return headers;
+    }
+
+    return {
+      ...headers,
+      'X-CSRF-Token': csrfToken,
+    };
+  };
+
   let config = null;
 
   try {
@@ -96,10 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await window.fetch(config.preferencesUrl, {
         method: 'POST',
-        headers: {
+        headers: getCsrfHeaders({
           'Content-Type': 'application/json',
           Accept: 'application/json',
-        },
+        }),
         credentials: 'same-origin',
         keepalive: true,
         body: JSON.stringify(payload),
@@ -900,9 +915,9 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const response = await window.fetch(config.quickCreateUrl, {
           method: 'POST',
-          headers: {
+          headers: getCsrfHeaders({
             'Content-Type': 'application/json',
-          },
+          }),
           credentials: 'same-origin',
           body: JSON.stringify(payload),
         });

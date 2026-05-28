@@ -157,6 +157,7 @@
         class="form-stack"
         data-onboarding="subjects-catalog-form"
       >
+          <%- csrfField %>
         <div class="users-filter-bar">
           <div class="form-group">
             <label for="subjectCode">Código</label>
@@ -264,6 +265,7 @@
                         <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                       </a>
                       <form method="post" action="/admin/config-academica/asignaturas/<%= subject.id %>/eliminar<%= selectedCourse ? `?courseId=${selectedCourse.id}&section=catalog` : '?section=catalog' %>" onsubmit="return confirm('Se eliminará la asignatura <%= subject.code %> - <%= subject.name %><%= currentOfferingsCount ? `. En el curso visible está ofertada en ${currentOfferingsCount} nivel(es)` : '' %>. ¿Continuar?')">
+          <%- csrfField %>
                         <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar asignatura<%= currentOfferingsCount ? ` · ofertada en ${currentOfferingsCount} nivel(es)` : '' %>">
                           <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                         </button>
@@ -315,6 +317,7 @@
         </div>
 
         <form method="post" action="<%= isEditingOffering ? `/admin/config-academica/asignaturas/ofertas/${editingOfferingId}?section=offerings` : '/admin/config-academica/asignaturas/ofertas?section=offerings' %>" class="form-stack">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
           <p class="users-muted-cell">
@@ -429,6 +432,7 @@
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
                         <form method="post" action="/admin/config-academica/asignaturas/ofertas/<%= offering.id %>/eliminar?section=offerings" onsubmit="return confirm('Se eliminará la oferta anual de <%= offering.subject_code %> - <%= offering.subject_name %> para <%= offering.level_name %>. Las combinaciones ya propagadas a grupos no se eliminarán. ¿Continuar?')">
+          <%- csrfField %>
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar oferta">
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>

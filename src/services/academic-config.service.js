@@ -336,6 +336,18 @@ function getEnrollmentFormValues(input = {}) {
     startDate:
       typeof input.startDate === 'string' ? input.startDate : typeof input.start_date === 'string' ? input.start_date : '',
     endDate: typeof input.endDate === 'string' ? input.endDate : typeof input.end_date === 'string' ? input.end_date : '',
+    movementReason:
+      typeof input.movementReason === 'string'
+        ? input.movementReason.trim()
+        : typeof input.reason === 'string'
+          ? input.reason.trim()
+          : '',
+    movementObservations:
+      typeof input.movementObservations === 'string'
+        ? input.movementObservations.trim()
+        : typeof input.observations === 'string'
+          ? input.observations.trim()
+          : '',
   };
 }
 

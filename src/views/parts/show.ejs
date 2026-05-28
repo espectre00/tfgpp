@@ -129,6 +129,7 @@
             <div class="parts-status-action-grid">
               <% statusOptions.forEach((option) => { %>
                 <form method="post" action="/partes/<%= part.id %>/estado">
+          <%- csrfField %>
                   <input type="hidden" name="status" value="<%= option %>" />
                   <button type="submit" class="parts-status-action <%= part.status === option ? 'is-active' : '' %>" <%= part.status === option ? 'disabled' : '' %>>
                     <span><%= helpers.getPartStatusLabel(option) %></span>

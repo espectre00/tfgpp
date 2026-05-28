@@ -70,10 +70,14 @@ function renderAssignmentView(res, view, options) {
     groupAssignments: options.context.groupAssignments,
     courses: options.context.courses,
     activeTab: options.activeTab,
+    evaluationPeriod: options.context.evaluationPeriod,
+    evaluationHistory: options.context.evaluationHistory,
     categories: options.context.categories,
     tasks: options.context.tasks,
     students: options.context.students,
     grades: options.context.grades,
+    gradeRecoveries: options.context.gradeRecoveries,
+    studentObservations: options.context.studentObservations,
     metrics: options.context.metrics,
     attendanceSessions: options.context.attendanceSessions,
     attendance: options.context.attendance,
@@ -89,7 +93,7 @@ async function loadContextOr404(req, res) {
     return null;
   }
 
-  const context = await academicService.getAssignmentContext(req.session.user.id, classId);
+  const context = await academicService.getAssignmentContext(req.session.user, classId);
 
   if (!context) {
     renderNotFound(res, 'Clase academica no encontrada');
@@ -182,6 +186,10 @@ async function showStudent(req, res, next) {
       activeTab: 'students',
       extra: {
         studentProfile,
+        recoveryValues: academicService.getRecoveryFormValues(studentProfile),
+        recoveryErrors: {},
+        observationValues: academicService.getObservationFormValues(),
+        observationErrors: {},
       },
     });
   } catch (error) {
@@ -709,6 +717,7 @@ async function showSettings(req, res, next) {
         categoryValues: academicService.getCategoryFormValues(),
         categoryErrors: {},
         editingCategoryId: null,
+        evaluationActionErrors: {},
       },
     });
   } catch (error) {
@@ -861,9 +870,144 @@ async function showReports(req, res, next) {
       activeTab: 'reports',
       extra: {
         reportData,
+        evaluationReportExportUrl: `${getClassUrl(context.assignment.id, '/informes/exportar')}`,
       },
     });
   } catch (error) {
+    return next(error);
+  }
+}
+
+async function exportReports(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    const csv = academicService.buildEvaluationReportCsv(context);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="informe-evaluacion-${context.assignment.id}.csv"`);
+    return res.status(200).send(`\uFEFF${csv}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function closeEvaluation(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    await academicService.closeEvaluationPeriod(context, req.session.user);
+    req.flash('success', 'La evaluación se ha cerrado correctamente.');
+    return res.redirect(getClassUrl(context.assignment.id, '/configuracion'));
+  } catch (error) {
+    if (error && error.isValidationError) {
+      req.flash('error', error.message);
+      return res.redirect(getClassUrl(getClassId(req), '/configuracion'));
+    }
+
+    return next(error);
+  }
+}
+
+async function reopenEvaluation(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    await academicService.reopenEvaluationPeriod(context, req.session.user, req.body.reopenReason);
+    req.flash('success', 'La evaluación se ha reabierto correctamente.');
+    return res.redirect(getClassUrl(context.assignment.id, '/configuracion'));
+  } catch (error) {
+    if (error && error.isValidationError) {
+      req.flash('error', error.message);
+      return res.redirect(getClassUrl(getClassId(req), '/configuracion'));
+    }
+
+    return next(error);
+  }
+}
+
+async function createRecovery(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    const studentId = getStudentId(req);
+    if (!studentId) return renderNotFound(res, 'Alumno no encontrado');
+
+    const studentProfile = academicService.buildStudentProfile(context, studentId);
+    if (!studentProfile) return renderNotFound(res, 'Alumno no encontrado');
+
+    await academicService.saveStudentRecovery(context, studentId, req.body, req.session.user);
+    req.flash('success', 'La recuperación se ha guardado correctamente.');
+    return res.redirect(getClassUrl(context.assignment.id, `/alumnado/${studentId}`));
+  } catch (error) {
+    if (error && error.isValidationError) {
+      const context = await loadContextOr404(req, res);
+      if (!context) return;
+      const studentId = getStudentId(req);
+      const studentProfile = academicService.buildStudentProfile(context, studentId);
+      if (!studentProfile) return renderNotFound(res, 'Alumno no encontrado');
+
+      return renderAssignmentView(res.status(422), 'academic/student-show', {
+        pageTitle: 'Ficha de alumno',
+        context,
+        activeTab: 'students',
+        extra: {
+          studentProfile,
+          recoveryValues: academicService.getRecoveryFormValues(studentProfile, req.body),
+          recoveryErrors: {
+            [error.field]: { msg: error.message },
+          },
+          observationValues: academicService.getObservationFormValues(),
+          observationErrors: {},
+        },
+      });
+    }
+
+    return next(error);
+  }
+}
+
+async function createObservation(req, res, next) {
+  try {
+    const context = await loadContextOr404(req, res);
+    if (!context) return;
+
+    const studentId = getStudentId(req);
+    if (!studentId) return renderNotFound(res, 'Alumno no encontrado');
+
+    const studentProfile = academicService.buildStudentProfile(context, studentId);
+    if (!studentProfile) return renderNotFound(res, 'Alumno no encontrado');
+
+    await academicService.createStudentObservation(context, studentId, req.body, req.session.user);
+    req.flash('success', 'La observación se ha registrado correctamente.');
+    return res.redirect(getClassUrl(context.assignment.id, `/alumnado/${studentId}`));
+  } catch (error) {
+    if (error && error.isValidationError) {
+      const context = await loadContextOr404(req, res);
+      if (!context) return;
+      const studentId = getStudentId(req);
+      const studentProfile = academicService.buildStudentProfile(context, studentId);
+      if (!studentProfile) return renderNotFound(res, 'Alumno no encontrado');
+
+      return renderAssignmentView(res.status(422), 'academic/student-show', {
+        pageTitle: 'Ficha de alumno',
+        context,
+        activeTab: 'students',
+        extra: {
+          studentProfile,
+          recoveryValues: academicService.getRecoveryFormValues(studentProfile),
+          recoveryErrors: {},
+          observationValues: academicService.getObservationFormValues(req.body),
+          observationErrors: {
+            [error.field]: { msg: error.message },
+          },
+        },
+      });
+    }
+
     return next(error);
   }
 }
@@ -895,4 +1039,9 @@ module.exports = {
   deleteCategory,
   showSummary,
   showReports,
+  exportReports,
+  closeEvaluation,
+  reopenEvaluation,
+  createRecovery,
+  createObservation,
 };

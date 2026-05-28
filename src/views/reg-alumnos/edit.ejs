@@ -42,6 +42,7 @@
       <% if (fieldErrors.studentId) { %><p class="field-error"><%= fieldErrors.studentId.msg %></p><% } %>
 
       <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>" class="form-stack users-form-stack">
+          <%- csrfField %>
         <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
         <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
         <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />

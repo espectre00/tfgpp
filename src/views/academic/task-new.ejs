@@ -11,6 +11,7 @@
         </div>
       </div>
       <form method="post" action="/academico/clases/<%= assignment.id %>/tareas" class="form-stack academic-form-stack">
+          <%- csrfField %>
         <%- include('./task-form-fields', { values, fieldErrors, categories, taskTypeOptions }) %>
         <div class="academic-card-actions academic-card-actions-end">
           <a class="academic-ghost-action" href="/academico/clases/<%= assignment.id %>/tareas">Cancelar</a>

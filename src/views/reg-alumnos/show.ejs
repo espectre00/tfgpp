@@ -37,6 +37,13 @@
     const endLabel = row.end_date ? helpers.formatDate(row.end_date) : 'Abierta';
     return `${startLabel} - ${endLabel}`;
   };
+  const movementDetailStats = (registryMovements || []).reduce(
+    (accumulator, movement) => {
+      accumulator[movement.movementType] = (accumulator[movement.movementType] || 0) + 1;
+      return accumulator;
+    },
+    {}
+  );
 %>
 
 <div class="users-form-page student-registry-detail-page">
@@ -75,12 +82,15 @@
         </div>
 
         <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>/reactivar" class="student-registry-inline-form">
+          <%- csrfField %>
           <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
           <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
           <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
           <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
           <input type="hidden" name="groupId" value="<%= registryFilters.groupId || '' %>" />
           <input type="hidden" name="returnToStudent" value="1" />
+          <input type="text" name="movementReason" placeholder="Motivo de reactivación (opcional)" />
+          <input type="text" name="movementObservations" placeholder="Observaciones breves (opcional)" />
           <button type="submit" class="users-secondary-action users-secondary-action-primary">
             <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
             <span>Reactivar ficha</span>
@@ -209,6 +219,7 @@
       </div>
     <% } else if (selectedCourse) { %>
       <form method="post" action="/reg-alumnos/matriculas" class="form-stack">
+          <%- csrfField %>
         <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
         <input type="hidden" name="studentId" value="<%= student.id %>" />
         <input type="hidden" name="returnToStudent" value="1" />
@@ -258,6 +269,18 @@
             <input id="enrollmentEndDate" name="endDate" type="date" value="<%= enrollmentValues.endDate %>" />
             <% if (enrollmentErrors.endDate) { %><p class="field-error"><%= enrollmentErrors.endDate.msg %></p><% } %>
           </div>
+
+          <div class="form-group">
+            <label for="enrollmentMovementReason">Motivo administrativo</label>
+            <input id="enrollmentMovementReason" name="movementReason" type="text" value="<%= enrollmentValues.movementReason %>" placeholder="Baja voluntaria, traslado, cambio de grupo..." />
+            <% if (enrollmentErrors.movementReason) { %><p class="field-error"><%= enrollmentErrors.movementReason.msg %></p><% } %>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="enrollmentMovementObservations">Observaciones del movimiento</label>
+            <textarea id="enrollmentMovementObservations" name="movementObservations" rows="3"><%= enrollmentValues.movementObservations %></textarea>
+            <% if (enrollmentErrors.movementObservations) { %><p class="field-error"><%= enrollmentErrors.movementObservations.msg %></p><% } %>
+          </div>
         </div>
 
         <% if (enrollmentErrors.academicYearId) { %><p class="field-error"><%= enrollmentErrors.academicYearId.msg %></p><% } %>
@@ -291,12 +314,15 @@
 
         <% if (selectedCourse) { %>
           <form method="post" action="/reg-alumnos/alumnos/<%= student.id %>/archivar" class="student-registry-inline-form">
+          <%- csrfField %>
             <input type="hidden" name="courseId" value="<%= selectedCourse ? selectedCourse.id : '' %>" />
             <input type="hidden" name="search" value="<%= registryFilters.search || '' %>" />
             <input type="hidden" name="status" value="<%= registryFilters.status || '' %>" />
             <input type="hidden" name="archiveVisibility" value="<%= registryFilters.archiveVisibility || 'operativas' %>" />
             <input type="hidden" name="groupId" value="<%= registryFilters.groupId || '' %>" />
             <input type="hidden" name="returnToStudent" value="1" />
+            <input type="text" name="movementReason" placeholder="Motivo de archivado (opcional)" />
+            <input type="text" name="movementObservations" placeholder="Observaciones breves (opcional)" />
             <button type="submit" class="users-secondary-action">
               <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
               <span>Archivar ficha</span>
@@ -308,6 +334,110 @@
       </div>
     </section>
   <% } %>
+
+  <section class="users-directory-card">
+    <div class="users-directory-header">
+      <div>
+        <span class="users-section-kicker">Auditoría administrativa</span>
+        <h3>Historial administrativo completo</h3>
+        <p>Registro cronológico de alta, bajas, traslados, archivado y reactivación, con actor, motivo y contexto académico asociado.</p>
+      </div>
+    </div>
+
+    <% if (registryMovements && registryMovements.length) { %>
+      <section class="users-stats-grid users-stats-grid-three student-registry-history-stats">
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-primary" aria-hidden="true"><span class="material-symbols-outlined">receipt_long</span></span>
+            <div>
+              <p class="users-stat-label">Eventos</p>
+              <h3><%= registryMovements.length %></h3>
+            </div>
+          </div>
+        </article>
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-secondary" aria-hidden="true"><span class="material-symbols-outlined">sync_alt</span></span>
+            <div>
+              <p class="users-stat-label">Traslados / bajas</p>
+              <h3><%= (movementDetailStats.moved || 0) + (movementDetailStats.withdrawn || 0) %></h3>
+            </div>
+          </div>
+        </article>
+        <article class="users-stat-card">
+          <div class="users-stat-top">
+            <span class="users-stat-icon users-stat-icon-tertiary" aria-hidden="true"><span class="material-symbols-outlined">inventory_2</span></span>
+            <div>
+              <p class="users-stat-label">Archivado / reactivación</p>
+              <h3><%= (movementDetailStats.archived || 0) + (movementDetailStats.reactivated || 0) %></h3>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="student-registry-history-list">
+        <% registryMovements.forEach((movement, index) => { %>
+          <article class="student-registry-history-card">
+            <div class="student-registry-history-topline">
+              <div class="student-registry-history-copy">
+                <span class="users-section-kicker">Evento <%= index + 1 %></span>
+                <h4><%= movement.movementTypeLabel %></h4>
+                <p><%= helpers.formatDate(movement.createdAt) %> · <%= movement.actorName %></p>
+              </div>
+              <div class="student-registry-status-cell">
+                <span class="users-role-badge <%= statusClass(movement.toStatus || movement.fromStatus || 'withdrawn') %>">
+                  <%= movement.toStatus ? statusLabel(movement.toStatus) : movement.movementTypeLabel %>
+                </span>
+              </div>
+            </div>
+
+            <dl class="student-registry-history-grid">
+              <div>
+                <dt>Estado anterior</dt>
+                <dd><%= movement.fromStatus ? statusLabel(movement.fromStatus) : '-' %></dd>
+              </div>
+              <div>
+                <dt>Estado nuevo</dt>
+                <dd><%= movement.toStatus ? statusLabel(movement.toStatus) : '-' %></dd>
+              </div>
+              <div>
+                <dt>Curso anterior</dt>
+                <dd><%= movement.fromAcademicYearName || '-' %></dd>
+              </div>
+              <div>
+                <dt>Curso nuevo</dt>
+                <dd><%= movement.toAcademicYearName || '-' %></dd>
+              </div>
+              <div>
+                <dt>Grupo anterior</dt>
+                <dd><%= movement.fromGroupLabel || '-' %></dd>
+              </div>
+              <div>
+                <dt>Grupo nuevo</dt>
+                <dd><%= movement.toGroupLabel || '-' %></dd>
+              </div>
+              <div>
+                <dt>Motivo</dt>
+                <dd><%= movement.reason || '-' %></dd>
+              </div>
+              <div>
+                <dt>Observaciones</dt>
+                <dd><%= movement.observations || '-' %></dd>
+              </div>
+            </dl>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="users-empty-state">
+        <div class="users-empty-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        </div>
+        <h3>Sin auditoría administrativa todavía</h3>
+        <p>Los próximos movimientos de alta, baja, traslado, archivado o reactivación quedarán registrados aquí.</p>
+      </div>
+    <% } %>
+  </section>
 
   <section class="users-directory-card">
     <div class="users-directory-header">

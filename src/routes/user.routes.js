@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 
 const userController = require('../controllers/user.controller');
+const { multipartCsrfMiddleware } = require('../middleware/csrf.middleware');
 const { requireAdmin } = require('../middleware/role.middleware');
 const { requireAuth } = require('../middleware/auth.middleware');
 const {
@@ -69,7 +70,7 @@ function handleProfilePhotoUpload(req, res, next) {
   });
 }
 
-router.post('/perfil/foto', requireAuth, handleProfilePhotoUpload, userController.updateOwnProfilePhoto);
+router.post('/perfil/foto', requireAuth, handleProfilePhotoUpload, multipartCsrfMiddleware, userController.updateOwnProfilePhoto);
 router.get('/perfil/foto/:id/v/:version', requireAuth, userController.serveProfilePhoto);
 
 router.use('/usuarios', requireAdmin);

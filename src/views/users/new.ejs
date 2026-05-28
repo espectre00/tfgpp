@@ -24,6 +24,7 @@
       </div>
 
       <form method="post" action="/usuarios" class="form-stack users-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: true }) %>
 
         <div class="users-form-actions">

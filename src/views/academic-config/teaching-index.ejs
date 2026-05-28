@@ -187,6 +187,7 @@
         </p>
 
         <form method="post" action="<%= isEditingGroupSubject ? `/admin/config-academica/docencia/grupo-asignaturas/${editingGroupSubjectId}?section=group-subjects` : '/admin/config-academica/docencia/grupo-asignaturas?section=group-subjects' %>" class="form-stack" data-onboarding="teaching-group-subject-form">
+          <%- csrfField %>
           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
           <div class="users-filter-bar">
@@ -309,6 +310,7 @@
                           <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                         </a>
                         <form method="post" action="/admin/config-academica/docencia/grupo-asignaturas/<%= row.id %>/eliminar?section=group-subjects" onsubmit="return confirm('Se eliminará la combinación <%= row.group_name %> · <%= row.subject_code %> - <%= row.subject_name %>. ¿Continuar?')">
+          <%- csrfField %>
                           <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                           <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isGroupSubjectLocked ? `En uso por ${groupSubjectDependencySummary}` : 'Eliminar combinación' %>" <%= isGroupSubjectLocked ? 'disabled' : '' %>>
                             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -361,6 +363,7 @@
           </div>
 
           <form method="post" action="<%= isEditingTeacherAssignment ? `/admin/config-academica/docencia/asignaciones/${editingTeacherAssignmentId}?section=assignments` : '/admin/config-academica/docencia/asignaciones?section=assignments' %>" class="form-stack" data-onboarding="teaching-assignment-form">
+          <%- csrfField %>
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
             <div class="users-filter-bar">
@@ -466,6 +469,7 @@
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
                           <form method="post" action="/admin/config-academica/docencia/asignaciones/<%= row.id %>/eliminar?section=assignments" onsubmit="return confirm('Se eliminará la asignación docente de <%= row.teacher_name %> para <%= row.group_name %> · <%= row.subject_code %>. ¿Continuar?')">
+          <%- csrfField %>
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                             <button type="submit" class="users-icon-action users-icon-action-danger" title="<%= isTeacherAssignmentLocked ? `En uso por ${dependentSessionsCount} sesión(es) de horario` : 'Eliminar asignación docente' %>" <%= isTeacherAssignmentLocked ? 'disabled' : '' %>>
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -519,6 +523,7 @@
           </div>
 
           <form method="post" action="<%= isEditingTutorship ? `/admin/config-academica/docencia/tutorias/${editingTutorshipId}?section=tutorships` : '/admin/config-academica/docencia/tutorias?section=tutorships' %>" class="form-stack" data-onboarding="teaching-tutorship-form">
+          <%- csrfField %>
             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
 
             <div class="users-filter-bar">
@@ -632,6 +637,7 @@
                             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
                           </a>
                           <form method="post" action="/admin/config-academica/docencia/tutorias/<%= row.id %>/eliminar?section=tutorships" onsubmit="return confirm('Se eliminará la tutoría de <%= row.teacher_name %> sobre <%= row.group_name %>. ¿Continuar?')">
+          <%- csrfField %>
                             <input type="hidden" name="academicYearId" value="<%= selectedCourse.id %>" />
                             <button type="submit" class="users-icon-action users-icon-action-danger" title="Eliminar tutoría">
                               <span class="material-symbols-outlined" aria-hidden="true">delete</span>

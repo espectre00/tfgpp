@@ -12,6 +12,7 @@ Este directorio ya está separado entre documentación viva y documentación his
 ### Pendiente
 
 - [Plan consolidado de pendientes](pendiente/PLAN_PENDIENTES.md)
+- [Plan de implementación tras auditoría](pendiente/PLAN_AUDITORIA_DECISIONES_IMPLEMENTACION.md)
 
 ### Visión y siguientes pasos
 
@@ -30,14 +31,40 @@ Este directorio ya está separado entre documentación viva y documentación his
 
 ### Módulos activos con documentación útil
 
+- [Estado actual](estado/ESTADO_ACTUAL.md)
+- [Roadmap](estado/ROADMAP.md)
+- [Variables de entorno](desarrollo/VARIABLES_ENTORNO.md)
+- [Tests](desarrollo/TESTS.md)
+- [Migraciones](desarrollo/MIGRACIONES.md)
+- [Seguridad operativa](seguridad/SEGURIDAD_OPERATIVA.md)
+- [Limpieza preproducción](seguridad/LIMPIEZA_PRE_PRODUCCION.md)
+
 #### Reg. Alumnos
 
 - [Plan de Reg. Alumnos y roles](modulos/reg-alumnos/REG_ALUMNOS_Y_ROLES.md)
 - [Progreso de implementación de Reg. Alumnos](modulos/reg-alumnos/REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md)
+- [Registro de Alumnos](modulos/registro-alumnos.md)
+
+#### Académico
+
+- [Académico](modulos/academico.md)
+
+#### Configuración Académica
+
+- [Configuración académica](modulos/config-academica.md)
+
+#### Incidencias
+
+- [Incidencias](modulos/incidencias.md)
+
+#### Calendario
+
+- [Calendario](modulos/calendario.md)
 
 #### Mensajería
 
 - [Mensajería realtime con Vercel y Pusher](modulos/mensajeria/mensajeria-realtime-vercel-pusher.md)
+- [Mensajería](modulos/mensajeria.md)
 
 ## Documentación Histórica
 

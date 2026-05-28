@@ -35,6 +35,7 @@
       </div>
 
       <form method="post" action="/usuarios/<%= user.id %>" class="form-stack users-form-stack">
+          <%- csrfField %>
         <%- include('./form-fields', { values, fieldErrors, roleOptions, includePassword: false }) %>
 
         <div class="users-form-actions">
@@ -119,6 +120,7 @@
         <p>Define una nueva contraseña para la cuenta. Se almacenara hasheada en la base de datos.</p>
 
         <form method="post" action="/usuarios/<%= user.id %>/reset-password" class="form-stack users-security-form">
+          <%- csrfField %>
           <div class="form-group">
             <label for="newPassword">Nueva contraseña</label>
             <input id="newPassword" name="newPassword" type="password" value="<%= passwordValues.newPassword %>" />

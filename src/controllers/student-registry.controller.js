@@ -295,7 +295,7 @@ async function createStudent(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    await studentRegistryService.createStudentWithEnrollment(data);
+    await studentRegistryService.createStudentWithEnrollment(data, req.session.user.id);
     req.flash('success', 'Alumno registrado y asignado correctamente.');
     return res.redirect(`/reg-alumnos?courseId=${data.academicYearId}`);
   } catch (error) {
@@ -362,7 +362,7 @@ async function createEnrollment(req, res, next) {
     }
 
     const data = matchedData(req, { locations: ['body'] });
-    await academicConfigService.createEnrollment(data);
+    await studentRegistryService.createStudentEnrollmentMovement(data, req.session.user.id);
     req.flash('success', 'Registro de alumno guardado correctamente.');
 
     if (shouldReturnToStudent && studentId) {
@@ -533,7 +533,10 @@ async function archiveStudent(req, res, next) {
       return res.redirect(buildRegistryRedirectPath(selectedCourseId, registryFilters));
     }
 
-    const student = await studentRegistryService.archiveStudent(studentId, selectedCourseId, req.session.user.id);
+    const student = await studentRegistryService.archiveStudent(studentId, selectedCourseId, req.session.user.id, {
+      reason: typeof req.body.movementReason === 'string' ? req.body.movementReason.trim() : '',
+      observations: typeof req.body.movementObservations === 'string' ? req.body.movementObservations.trim() : '',
+    });
     req.flash('success', `Ficha archivada correctamente: ${student.first_name} ${student.last_name}.`);
 
     if (shouldReturnToStudent) {
@@ -577,7 +580,10 @@ async function reactivateStudent(req, res, next) {
       return res.redirect(buildRegistryRedirectPath(selectedCourseId, registryFilters));
     }
 
-    const student = await studentRegistryService.reactivateStudent(studentId);
+    const student = await studentRegistryService.reactivateStudent(studentId, req.session.user.id, {
+      reason: typeof req.body.movementReason === 'string' ? req.body.movementReason.trim() : '',
+      observations: typeof req.body.movementObservations === 'string' ? req.body.movementObservations.trim() : '',
+    });
     req.flash('success', `Ficha reactivada correctamente: ${student.first_name} ${student.last_name}.`);
 
     if (shouldReturnToStudent) {

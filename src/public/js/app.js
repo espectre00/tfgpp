@@ -5,6 +5,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const rootThemeElement = document.documentElement;
   const themeToggleButton = document.querySelector('[data-theme-toggle]');
   const themeToggleIcon = document.querySelector('[data-theme-toggle-icon]');
+  const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+
+  const getCsrfToken = () => String(csrfTokenMeta && csrfTokenMeta.getAttribute('content') ? csrfTokenMeta.getAttribute('content') : '').trim();
+
+  const appendCsrfHeader = (headers = {}) => {
+    const csrfToken = getCsrfToken();
+
+    if (!csrfToken) {
+      return headers;
+    }
+
+    return {
+      ...headers,
+      'X-CSRF-Token': csrfToken,
+    };
+  };
+
+  const ensureCsrfFieldsInForms = (scope = document) => {
+    const csrfToken = getCsrfToken();
+
+    if (!csrfToken || !(scope instanceof Document || scope instanceof HTMLElement)) {
+      return;
+    }
+
+    scope.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
+      if (!(form instanceof HTMLFormElement) || form.querySelector('input[name="_csrf"]')) {
+        return;
+      }
+
+      const hiddenField = document.createElement('input');
+      hiddenField.type = 'hidden';
+      hiddenField.name = '_csrf';
+      hiddenField.value = csrfToken;
+      form.insertBefore(hiddenField, form.firstChild);
+    });
+  };
+
+  ensureCsrfFieldsInForms();
 
   const readStoredTheme = () => {
     try {
@@ -658,7 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       dismissAlertElement(element);
     });
-  }, 5000);
+  }, 8000);
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1017,9 +1055,9 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await window.fetch(saveUrl, {
         method: 'POST',
-        headers: {
+        headers: appendCsrfHeader({
           'Content-Type': 'application/json',
-        },
+        }),
         credentials: 'same-origin',
         body: JSON.stringify(payload),
       });
@@ -2031,9 +2069,9 @@ document.addEventListener('DOMContentLoaded', () => {
           endpoint: '/realtime/auth',
         },
         auth: {
-          headers: {
+          headers: appendCsrfHeader({
             'X-Requested-With': 'XMLHttpRequest',
-          },
+          }),
         },
       });
 
@@ -2121,10 +2159,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const response = await window.fetch(messageComposerForm.action, {
           method: 'POST',
-          headers: {
+          headers: appendCsrfHeader({
             'Content-Type': 'application/json',
             Accept: 'application/json',
-          },
+          }),
           credentials: 'same-origin',
           body: JSON.stringify({
             content: rawContent,

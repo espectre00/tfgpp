@@ -31,10 +31,22 @@ async function login(req, res, next) {
       });
     }
 
-    req.session.user = user;
-    req.session.userVerifiedAt = Date.now();
-    req.flash('success', `Bienvenido, ${user.fullName}.`);
-    return res.redirect('/dashboard');
+    const previousCsrfToken = req.session ? req.session.csrfToken : null;
+
+    return req.session.regenerate((sessionError) => {
+      if (sessionError) {
+        return next(sessionError);
+      }
+
+      if (previousCsrfToken) {
+        req.session.csrfToken = previousCsrfToken;
+      }
+
+      req.session.user = user;
+      req.session.userVerifiedAt = Date.now();
+      req.flash('success', `Bienvenido, ${user.fullName}.`);
+      return res.redirect('/dashboard');
+    });
   } catch (error) {
     return next(error);
   }

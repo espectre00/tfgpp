@@ -580,6 +580,16 @@ async function createQuickAgendaEvent(req, res, next) {
       event: buildFullCalendarEvent(normalizedEvent, req.session.user.role),
     });
   } catch (error) {
+    if (error && error.isValidationError) {
+      return res.status(422).json({
+        ok: false,
+        message: error.message,
+        fieldErrors: {
+          [error.field]: error.message,
+        },
+      });
+    }
+
     return next(error);
   }
 }

@@ -47,6 +47,16 @@ const studentProfileFieldsValidator = [
     .trim()
     .isLength({ max: 1500 })
     .withMessage('Las observaciones no pueden superar 1500 caracteres.'),
+  body('movementReason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage('El motivo administrativo no puede superar 200 caracteres.'),
+  body('movementObservations')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage('Las observaciones del movimiento no pueden superar 2000 caracteres.'),
 ];
 
 const createStudentRegistrationValidator = [
@@ -107,6 +117,16 @@ const reactivateStudentValidator = [
     .trim()
     .isInt({ min: 1 })
     .withMessage('El curso seleccionado no es válido.'),
+  body('movementReason')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage('El motivo administrativo no puede superar 200 caracteres.'),
+  body('movementObservations')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage('Las observaciones del movimiento no pueden superar 2000 caracteres.'),
 ];
 
 module.exports = {

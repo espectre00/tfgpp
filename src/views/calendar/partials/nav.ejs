@@ -23,6 +23,7 @@
 
     <% if (section === 'agenda') { %>
       <form method="post" action="/calendario/preferencias" class="calendar-toggle-inline-form calendar-tabbar-toggle">
+          <%- csrfField %>
         <input type="hidden" name="returnTo" value="<%= agendaReturnToPath %>" />
         <input type="hidden" name="defaultView" value="<%= agendaDefaultView %>" data-calendar-preference-view />
         <input type="hidden" name="showGlobalEvents" value="0" />

@@ -59,6 +59,7 @@
                 <div class="inline-actions table-actions-wrap top-gap-small">
                   <a class="text-link" href="/calendario/horario/<%= block.id %>/editar">Editar</a>
                   <form method="post" action="/calendario/horario/<%= block.id %>/eliminar" onsubmit="return confirm('¿Seguro que quieres eliminar este bloque horario?');">
+          <%- csrfField %>
                     <button type="submit" class="button button-secondary button-small">Eliminar</button>
                   </form>
                 </div>

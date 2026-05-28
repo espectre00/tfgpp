@@ -45,6 +45,7 @@
         <% } %>
 
         <form method="post" action="/login" class="campus-login-form" novalidate>
+          <%- csrfField %>
           <div class="form-group">
             <label for="identity">Usuario o email</label>
             <div class="campus-login-input-wrap">
