@@ -1,0 +1,218 @@
+             NORMAS PARA LA CORRECTA PRESENTACIÓN
+                     DE TRABAJOS ESCRITOS
+
+En general, los trabajos se han de elaborar, redactar y presentar atendiendo a los siguientes
+principios:
+
+Procurar una presentación simple y clara, que facilite en la medida de lo posible la lectura,
+corrección y evaluación por parte del profesor/-a.
+
+I. PRESENTACIÓN
+Los trabajos deberán presentarse en la modalidad elegida por el profesor (impreso o/y en
+soporte digital)
+
+II. CONFIGURACIÓN DE PÁGINA
+        1. Tamaño del papel
+                 DIN A‐4 vertical (podrá utilizarse la presentación horizontal cuando lo exijan
+                 cuadros, gráficos, fotografías, etc.).
+        2. Márgenes
+                 Superior e inferior: 2,5 cm.
+                 Izquierdo y derecho: 3 cm.
+III. FORMATO
+        1. Tipo de letra
+                 Se utilizará preferentemente un único tipo de letra (se recomienda Times New
+                 Roman, Arial, Calibri, Trebuchet) en los siguientes tamaños:
+
+               Título: tamaño 14 negrita
+               Texto: tamaño 12 normal
+
+               Nota al pie y leyenda de tablas y figuras: tamaño 9 normal, o el que corresponda
+               a la letra escogida o establezca la configuración del programa.
+       2. Párrafo
+               Alineación: los párrafos deben estar justificados en los márgenes derecho e
+               izquierdo.
+               Interlineado: espacio sencillo en el cuerpo del párrafo y espacio de 1,5 entre los
+               párrafos.
+               Espaciado: automático o 0 pto.
+
+       3. Numeración de página: en el mismo tipo de letra que se esté utilizando, situado en la
+       parte central o inferior derecha de la página.
+
+       4. Tablas y Figuras: numerados correlativamente con números arábigos. Aunque hayan
+       sido elaboradas con otros programas, se insertarán en Word.
+
+       5. Notas al pie: deberán ser colocadas en la misma página donde son indicadas y con
+       numeración correlativa y arábiga.
+IV. DISPOSICIÓN DEL TRABAJO
+
+      1. Portada
+              El diseño de la portada es libre. Debe ir sin numerar y contener al menos la
+      siguiente información:
+
+      a) Encabezamiento si lo hay.
+      b) Ilustración.
+      c) Título del trabajo.
+      d) Nombre, apellidos y firma del autor o autores del trabajo, curso, especialidad, fecha.
+      e) Nombre de la asignatura.
+      f) nombre del centro
+
+      2. Índice, numerado y paginado.
+
+      3. Introducción
+               Contendrá una explicación general del contenido del trabajo y de sus
+      aportaciones más relevantes.
+
+      4. Cuerpo del trabajo
+               El trabajo será redactado según la configuración de página antes mencionada.
+      Se utilizará la letra redonda, pudiéndose disponer de otros formatos (negrita, cursiva,
+      subrayados…) en títulos, subtítulos y citas.
+
+      5. Citas
+               Una cita es la alusión a palabras que ha dicho o escrito alguien. Un trabajo ha de
+      ser original, es decir del propio autor del trabajo. Los aspectos que no sean originales
+      (textos, imágenes, gráficos, ideas…) deben mencionar su autoría. Las citas constituyen
+      el aparato crítico de un trabajo, que debe presentarse según una norma coherente,
+      ya que ello es un indicador de calidad.
+
+      Las citas pueden ser textuales e implícitas. Las primeras se introducen al hilo de la
+      redacción. Las segundas aluden a las ideas de otro autor, sin reproducir sus palabras.
+      En ambos casos han de presentarse documentadas y siempre tomadas de la fuente
+      original, no a través de la cita de otros autores. En casos muy excepcionales, si la
+      información procede de una fuente secundaria y no se ha podido llegar a la original,
+      mejor ser honestos y mencionarlo.
+       En el caso de las citas textuales, las palabras citadas han de ser transcritas con
+      exactitud y fidelidad.
+      Existen dos procedimientos de mención de la autoría de una cita:
+
+               a) Se alude al nombre del autor en la redacción misma. En este caso después
+      del nombre del autor‐a se incluirá entre paréntesis el año de la publicación a la que
+      pertenece la cita y, antecedida de dos puntos, la página.
+      Ej. Tal como menciona Mar Cantero (2008, p. 9).
+      El lector de la cita podrá identificar la obra en la bibliografía por el año de publicación.
+                 b) Se citan las palabras textualmente y se añade entre paréntesis el nombre del
+        autor, el año y la página, tal como en el ejemplo anterior.
+
+        Las citas textuales de menos de cuatro renglones se incluyen dentro del texto entre
+        comillas, con las mismas características tipográficas del texto, añadiendo entre
+        paréntesis el autor, el año de publicación y la página.
+        Ej. Dice Jorge Guillén que “aquel hombre no tuvo nunca historia” (Guillén, 1998,
+        p. 54).
+        Las citas más largas (más de tres líneas) se presentan en un párrafo aparte, con sangría
+        izquierda, margen derecho justificado y un tamaño de letra dos puntos más pequeños
+        que el del resto del texto. No se precisa el uso comillas.
+        Ej. Coincidimos con Yániz en señalar que la planificación y la evaluación son también
+        criterios esenciales de garantía de calidad
+
+                ninguna acción profesional actual se sostiene en el contraste con las normas de calidad si carece
+                de una planificación minuciosa que expresa la intencionalidad pretendida con la misma, qué
+                estrategias se van a seguir para lograr las metas planteadas, con qué recursos se va hacer este
+                recorrido y cómo se llevará a cabo la evaluación que permita controlar y regular el proceso y
+                verificar el logro de los resultados. (Yániz, 2006, p. 20).
+
+        Citas implícitas, que no reproducen textualmente las palabras de un autor o bien hacen
+        referencia a ideas de otros sin referencia explícita en el texto, también deben incorporar
+        entre paréntesis el apellido del autor, el año y páginas correspondientes.
+
+                Ej. En la actualidad se hace imprescindible propiciar el desarrollo de la
+                creatividad en el ámbito educativo (Ruiz, 2005, p. 8).
+
+        6. Notas:
+
+        Si fuera preciso el uso de notas –para aclaraciones o comentarios que deban situarse
+        fuera del texto‐, podrá hacerse de dos maneras:
+                a) Con un número arábigo de tamaño menor que el texto y situado sobre la
+        línea. Su numeración correlativa y la nota figurará a pie de página.
+
+                Ej. La lectura de estos informes1 nos llevará a la conclusión de que…
+
+        b) Con una numeración correlativa entre corchetes [ ]. Las notas en este caso se
+        situarán al final del trabajo, inmediatamente antes que la bibliografía.
+
+V. ANEXOS
+
+Los anexos son una sección que complementa su contenido y que permite ahondar sobre un
+aspecto puntual. Por ejemplo: fotografías, ilustraciones, linfografías, listado de abreviaturas o
+glosario
+
+Esta parte del trabajo se ubica al final del trabajo, detrás de las conclusiones y no se
+contabilizará en la extensión solicitada del trabajo.
+A grandes rasgos, los anexos se utilizan para facilitar la comprensión del tema abordado.
+A la hora de armar la sección de los anexos, cada uno de ellos debe ser numerado. Además, se
+los debe colocar en el mismo orden de aparición en el trabajo. Para ello, dentro del trabajo se
+coloca “ver anexo” y el número correspondiente.
+
+
+V. BIBLIOGRAFÍA
+. Se citan las fuentes que se han consultado para conseguir información: libros de texto, revistas,
+internet, etc.
+
+        La bibliografía del trabajo, se presentará siguiendo las normas de Vancouver.
+Existe página para hacerlo on line, que se facilita a continuación, aunque también os dejamos
+ejemplos escritos.
+
+https://www.bibguru.com/es/c/generador-citas-vancouver/
+
+Ejemplos de citación más usados en las normas Vancouver
+
+Libro
+La forma de citación es la siguiente:
+Autor/es. Título. Volumen. Edición. Lugar de publicación: Editorial; año.
+Ejemplo:
+Laín Entralgo P. Historia de la medicina. Barcelona: Ediciones científicas y técnicas; 1998.
+
+Capítulo de libro
+La forma de citación es la siguiente:
+Autor/es del capítulo. Título del capítulo. En: Director/Coordinador/Editor literario del libro. Título
+del libro. Edición. Lugar de publicación: Editorial; año. Página inicial del capítulo‐página final del
+capítulo.
+Ejemplo:
+Rader DJ, Hobbs HH. Trastornos del metabolismo de las lipoproteínas. En: Barnes PJ. Longo
+DL, Fauci AS, et al, editores. Harrison principios de medicina interna. Vol 2. 18a ed. México:
+McGraw‐Hill; 2012. p. 3145‐3161.
+
+Artículo de revista
+La forma de citación es la siguiente:
+Autores del artículo (6 aut. máximo et al). Título del artículo. Abreviatura de la revista. Año;
+Volumen (número):páginas.
+Ejemplo:
+Vitoria JC, Bilbao JR. Novedades en enfermedad celíaca. An Pediatr. 2013;78(1):1‐5
+
+Artículo de revista en Internet
+La forma de citación es la siguiente:
+Autores del artículo (6 autores máximo et al). Título del artículo. Abreviatura de la revista
+[Internet]. Año [fecha de consulta]; Volumen (número):páginas. Disponible en: URL del artículo
+Ejemplo:
+Vitoria JC, Bilbao JR. Novedades en enfermedad celíaca. An Pediatr [Internet]. 2013 [citado 14
+Feb 2013];78(1):1‐5. Disponible en:
+http://www.sciencedirect.com/science/article/pii/S1695403312003815
+
+Libro o monografía en Internet
+La forma de citación es la siguiente:
+Autor/es. Título. [Internet]. Volumen. Edición. Lugar de publicación: Editorial; fecha de
+publicación. [fecha de última actualización; fecha de nuestra consulta]. Disponible en: URL
+Ejemplo:
+Patrias K. Citing medicine: the NLM style guide for authors, editors, and publishers [Internet]. 2nd
+ed. Bethesda (MD): National Library of Medicine (US); 2007 [actualizado 15 Sep 2011; citado 5
+abr 2013]. Disponible en: http://www.nlm.nih.gov/citingmedicine
+
+Página web (sede web)
+La forma de citación es la siguiente:
+Sede Web [Internet]. Lugar de publicación: Editor; Fecha de comienzo [fecha de última
+actualización; fecha de nuestra consulta]. Disponible en: URL de la web
+Ejemplo:
+Orpha.net [Internet]. Paris: Orphanet; 2000 [actualizado 14 Feb 2013; citado 4 abr 2013].
+Disponible en: http://www.orpha.net/consor/cgi‐bin/index.php?lng=ES
+
+Página web de una sede web
+La forma de citación es la siguiente:
+Sede Web [Internet]. Lugar de publicación: Editor; Fecha de comienzo [fecha de última
+actualización; fecha de nuestra consulta]. Página web; páginas [o pantallas aproximadas].
+Disponible en: URL de la página web
+Ejemplo:
+FECYT: Fundación Española para la Ciencia y la Tecnología [Internet]. Madrid: FECYT; c2002
+[citado 3 abr 2013]. Curriculum vitae normalizado [aprox. 2 pantallas]. Disponible en:
+https://cvn.fecyt.es/
+
+* De no seguirse estas pautas de realización el trabajo será considerado como NO APTO y
+tendrá que repetirse ajustándose a estos criterios anteriormente mencionados.
+
