@@ -1,0 +1,50 @@
+erDiagram
+    users ||--o{ incidents : "crea"
+    users ||--o{ announcements : "publica"
+    users ||--o{ messages : "envía"
+    users ||--o{ conversation_participants : "participa"
+    conversations ||--o{ messages : "contiene"
+    conversations ||--o{ conversation_participants : "agrupa"
+
+    academic_years ||--o{ academic_stages : "tiene"
+    academic_stages ||--o{ academic_levels : "tiene"
+    academic_levels ||--o{ academic_config_groups : "tiene"
+    academic_config_groups ||--o{ academic_student_enrollments : "matricula"
+    students ||--o{ academic_student_enrollments : "se matricula"
+
+    users ||--o{ teaching_assignments : "imparte"
+    academic_groups ||--o{ teaching_assignments : "recibe"
+    academic_subjects ||--o{ teaching_assignments : "se asigna"
+    teaching_assignments ||--o{ evaluation_categories : "define"
+    evaluation_categories ||--o{ evaluation_tasks : "agrupa"
+    evaluation_tasks ||--o{ student_grades : "califica"
+    students ||--o{ student_grades : "obtiene"
+    teaching_assignments ||--o{ attendance_sessions : "registra"
+    attendance_sessions ||--o{ attendance_records : "incluye"
+    students ||--o{ attendance_records : "asiste"
+
+    users ||--o{ parts : "registra"
+    students ||--o{ parts : "recibe"
+
+    users {
+        int id PK
+        text full_name
+        text username
+        text email
+        text role
+        bool is_active
+        bool can_view_management_dashboard
+    }
+    students {
+        int id PK
+        text first_name
+        text last_name
+    }
+    incidents {
+        int id PK
+        text title
+        text priority
+        text status
+        int created_by FK
+        int assigned_to FK
+    }

@@ -1,0 +1,19 @@
+flowchart TB
+    Cliente["Navegador (cliente)<br/>EJS · Tailwind · JS"]
+    subgraph Servidor["Servidor Node.js + Express"]
+        direction TB
+        MW["Middlewares globales<br/>Helmet · Sesión · CSRF · Flash · Locals"]
+        Rutas["Rutas (por módulo)"]
+        Ctrl["Controladores"]
+        Serv["Servicios (lógica de negocio)"]
+        Mod["Modelos (acceso a datos)"]
+        Adap["Adaptador de BD<br/>consultas parametrizadas · transacciones"]
+        MW --> Rutas --> Ctrl --> Serv --> Mod --> Adap
+    end
+    BD[("PostgreSQL / Supabase")]
+    Pusher{{"Pusher<br/>(tiempo real)"}}
+
+    Cliente -- "HTTP" --> MW
+    Adap --> BD
+    Serv -. "publica eventos" .-> Pusher
+    Pusher -. "websocket" .-> Cliente
