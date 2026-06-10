@@ -2,6 +2,28 @@ const { getDb } = require('../database/connection');
 
 let ensureTablePromise;
 
+// Todas las columnas excepto los BYTEA (brand_logo_data, favicon_data). Esta es la
+// consulta que corre en cada peticion via localsMiddleware: traer los binarios aqui
+// disparaba cientos de KB desde Postgres en cada pagina. Los blobs se piden aparte
+// solo en las rutas /centro/logo y /centro/favicon.
+const CENTER_SETTINGS_LITE_COLUMNS = `
+  id,
+  center_name,
+  sidebar_subtitle,
+  login_brand_label,
+  brand_logo_mime_type,
+  favicon_mime_type,
+  light_bg, light_panel, light_panel_soft, light_text, light_muted, light_line,
+  light_primary, light_primary_dark, light_sidebar, light_sidebar_soft,
+  light_success_bg, light_success_text, light_warning_bg, light_warning_text,
+  light_error_bg, light_error_text,
+  dark_bg, dark_panel, dark_panel_soft, dark_text, dark_muted, dark_line,
+  dark_primary, dark_primary_dark, dark_sidebar, dark_sidebar_soft,
+  dark_success_bg, dark_success_text, dark_warning_bg, dark_warning_text,
+  dark_error_bg, dark_error_text,
+  updated_at
+`;
+
 function isMissingRelationError(error) {
   return Boolean(error && error.code === '42P01');
 }
@@ -66,11 +88,32 @@ async function ensureCenterSettingsTable() {
 
 async function findCenterSettings() {
   const db = await getDb();
+  const sql = `
+    SELECT ${CENTER_SETTINGS_LITE_COLUMNS}
+    FROM center_settings
+    WHERE id = 1
+    LIMIT 1
+  `;
+
+  try {
+    return await db.get(sql);
+  } catch (error) {
+    if (!isMissingRelationError(error)) {
+      throw error;
+    }
+
+    await ensureCenterSettingsTable();
+    return db.get(sql);
+  }
+}
+
+async function findBrandLogoBlob() {
+  const db = await getDb();
 
   try {
     return await db.get(
       `
-      SELECT *
+      SELECT brand_logo_mime_type, brand_logo_data, updated_at
       FROM center_settings
       WHERE id = 1
       LIMIT 1
@@ -81,15 +124,28 @@ async function findCenterSettings() {
       throw error;
     }
 
-    await ensureCenterSettingsTable();
-    return db.get(
+    return null;
+  }
+}
+
+async function findFaviconBlob() {
+  const db = await getDb();
+
+  try {
+    return await db.get(
       `
-      SELECT *
+      SELECT favicon_mime_type, favicon_data, updated_at
       FROM center_settings
       WHERE id = 1
       LIMIT 1
     `
     );
+  } catch (error) {
+    if (!isMissingRelationError(error)) {
+      throw error;
+    }
+
+    return null;
   }
 }
 
@@ -235,5 +291,7 @@ async function upsertCenterSettings(data) {
 
 module.exports = {
   findCenterSettings,
+  findBrandLogoBlob,
+  findFaviconBlob,
   upsertCenterSettings,
 };

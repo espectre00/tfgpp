@@ -1,0 +1,1677 @@
+{
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\data\\sessions\\eR7BvxijKWdWP3cfgyYlP5-6jI4xe79E.json": {
+    "mtime": 1776331077.4383407,
+    "ast_hash": "cd9f1a8fbe5c7b1a9a1d4902e239debb",
+    "semantic_hash": "cd9f1a8fbe5c7b1a9a1d4902e239debb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\eslint.config.js": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "0ff667bdaf4ce2daeec9679a949ebe94",
+    "semantic_hash": "0ff667bdaf4ce2daeec9679a949ebe94"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\build-docx.js": {
+    "mtime": 1780914657.7944143,
+    "ast_hash": "fb630e0f83501748725ed2263b69c1cc",
+    "semantic_hash": "fb630e0f83501748725ed2263b69c1cc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\render-diagramas.js": {
+    "mtime": 1780914658.4417267,
+    "ast_hash": "36115c706daca6c13882b48113587f39",
+    "semantic_hash": "36115c706daca6c13882b48113587f39"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\package.json": {
+    "mtime": 1780914658.4451346,
+    "ast_hash": "09255236e64b1c5f4d34985db03224ef",
+    "semantic_hash": "09255236e64b1c5f4d34985db03224ef"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\scripts\\generar-memoria.js": {
+    "mtime": 1780914658.4451346,
+    "ast_hash": "a21245bcbc97a9c460a5d99112138eb6",
+    "semantic_hash": "a21245bcbc97a9c460a5d99112138eb6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\scripts\\seed-clase-2bach.js": {
+    "mtime": 1780914658.4451346,
+    "ast_hash": "9766f8d0d9aa369cfb1986cf4a8ec983",
+    "semantic_hash": "9766f8d0d9aa369cfb1986cf4a8ec983"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\scripts\\validate-postgres-smoke.js": {
+    "mtime": 1776856020.3390162,
+    "ast_hash": "e4193407ee5fd7740508f6bf7f0150f3",
+    "semantic_hash": "e4193407ee5fd7740508f6bf7f0150f3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\server.js": {
+    "mtime": 1776420575.7739768,
+    "ast_hash": "ffd2e40ee9b65bebf743b308e921807e",
+    "semantic_hash": "ffd2e40ee9b65bebf743b308e921807e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\app.js": {
+    "mtime": 1780914658.4451346,
+    "ast_hash": "64d336146e0e311631cdd5969a78b490",
+    "semantic_hash": "64d336146e0e311631cdd5969a78b490"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\config\\env.js": {
+    "mtime": 1776331082.3580596,
+    "ast_hash": "ce7c2f24882d845173ff9408fa4a92ea",
+    "semantic_hash": "ce7c2f24882d845173ff9408fa4a92ea"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\config\\roles.js": {
+    "mtime": 1777287173.958147,
+    "ast_hash": "41a1213bdeb71458978a5eb05c3f46ac",
+    "semantic_hash": "41a1213bdeb71458978a5eb05c3f46ac"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\config\\session.js": {
+    "mtime": 1780914658.4605265,
+    "ast_hash": "1a7d2465bc30266c78e358b5761420e5",
+    "semantic_hash": "1a7d2465bc30266c78e358b5761420e5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\config\\view-helpers.js": {
+    "mtime": 1780914658.461722,
+    "ast_hash": "184d2aba3ed6b688da920280c302adc6",
+    "semantic_hash": "184d2aba3ed6b688da920280c302adc6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\academic-config-wizard.controller.js": {
+    "mtime": 1777287179.8001032,
+    "ast_hash": "cf21471723cb5b4b6451c70a7d208dba",
+    "semantic_hash": "cf21471723cb5b4b6451c70a7d208dba"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\academic-config.controller.js": {
+    "mtime": 1780914658.461722,
+    "ast_hash": "840b8b62124d793b67402f1ef8ae3c38",
+    "semantic_hash": "840b8b62124d793b67402f1ef8ae3c38"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\academic.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "ffb9ac087233634c3c41e58a6cbcf914",
+    "semantic_hash": "ffb9ac087233634c3c41e58a6cbcf914"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\announcement.controller.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "ddf4fdd2e76e6232729626931e91d30d",
+    "semantic_hash": "ddf4fdd2e76e6232729626931e91d30d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\auth.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "0988a6b88791d142adc3237809392a04",
+    "semantic_hash": "0988a6b88791d142adc3237809392a04"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\calendar.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "8d56cf0933294374bc33253ca797bdcf",
+    "semantic_hash": "8d56cf0933294374bc33253ca797bdcf"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\center-settings.controller.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "fdc145547deab7c199b75885a06803b1",
+    "semantic_hash": "fdc145547deab7c199b75885a06803b1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\chat.controller.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "4149635e3ec274f1195a29b622b1b28c",
+    "semantic_hash": "4149635e3ec274f1195a29b622b1b28c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\dashboard.controller.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "ab43a1a532a761b54d40d96368a67450",
+    "semantic_hash": "ab43a1a532a761b54d40d96368a67450"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\general-calendar.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "fb23d0ac94740f36e3ffc667b3b5950a",
+    "semantic_hash": "fb23d0ac94740f36e3ffc667b3b5950a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\health.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "00f01390dffd766e45f459b56e24664f",
+    "semantic_hash": "00f01390dffd766e45f459b56e24664f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\incident.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "9d42eb56d6821e02399f86ab54c1cdd1",
+    "semantic_hash": "9d42eb56d6821e02399f86ab54c1cdd1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\management-dashboard.controller.js": {
+    "mtime": 1779378329.6444335,
+    "ast_hash": "5d0568c1656625ebceea0676123f75ad",
+    "semantic_hash": "5d0568c1656625ebceea0676123f75ad"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\part.controller.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "8de88e7c6b7471118258641fa0efd5ad",
+    "semantic_hash": "8de88e7c6b7471118258641fa0efd5ad"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\personal-calendar.controller.js": {
+    "mtime": 1780914658.46636,
+    "ast_hash": "ba2de7c22f96aeb8d0974a23f6e6c988",
+    "semantic_hash": "ba2de7c22f96aeb8d0974a23f6e6c988"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\realtime.controller.js": {
+    "mtime": 1777287173.9694765,
+    "ast_hash": "ad68c47f904cf7c90a6cf7c68e8d615a",
+    "semantic_hash": "ad68c47f904cf7c90a6cf7c68e8d615a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\schedule.controller.js": {
+    "mtime": 1776856020.3522594,
+    "ast_hash": "bff8db46b3a4ed97ede19da265c419d6",
+    "semantic_hash": "bff8db46b3a4ed97ede19da265c419d6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\student-registry.controller.js": {
+    "mtime": 1780914658.4752727,
+    "ast_hash": "de05062f342e32177f20b3acf0be3bc5",
+    "semantic_hash": "de05062f342e32177f20b3acf0be3bc5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\controllers\\user.controller.js": {
+    "mtime": 1779378329.6701183,
+    "ast_hash": "0a03ebc9457426a905010967402124d8",
+    "semantic_hash": "0a03ebc9457426a905010967402124d8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\database\\check-admin-academic.js": {
+    "mtime": 1776341267.4799418,
+    "ast_hash": "30bb8045545804102991b6a0dfb135d1",
+    "semantic_hash": "30bb8045545804102991b6a0dfb135d1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\database\\connection.js": {
+    "mtime": 1780914658.4752727,
+    "ast_hash": "449cead514344674aceddf9f67894931",
+    "semantic_hash": "449cead514344674aceddf9f67894931"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\database\\grant-admin-academic.js": {
+    "mtime": 1776341267.4590268,
+    "ast_hash": "94f8f022d9a3cd5c0c90545e495dbe2c",
+    "semantic_hash": "94f8f022d9a3cd5c0c90545e495dbe2c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\database\\make-admin-courses-distinct.js": {
+    "mtime": 1776341267.4775412,
+    "ast_hash": "f31ac478e7782484150382c38f1ff25b",
+    "semantic_hash": "f31ac478e7782484150382c38f1ff25b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\database\\seed.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "be3beb038d56dcb45d478b7c7e67df3a",
+    "semantic_hash": "be3beb038d56dcb45d478b7c7e67df3a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\auth.middleware.js": {
+    "mtime": 1777287179.8157663,
+    "ast_hash": "ad04acd79531c29b9b3ba3e4407a3c54",
+    "semantic_hash": "ad04acd79531c29b9b3ba3e4407a3c54"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\csrf.middleware.js": {
+    "mtime": 1780914658.4774344,
+    "ast_hash": "023f6fe4539ce4161fd9c7dabf7558b9",
+    "semantic_hash": "023f6fe4539ce4161fd9c7dabf7558b9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\error.middleware.js": {
+    "mtime": 1780914658.4780488,
+    "ast_hash": "731fac39cf3e30f29689552042c99b3b",
+    "semantic_hash": "731fac39cf3e30f29689552042c99b3b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\flash.middleware.js": {
+    "mtime": 1776877252.3527195,
+    "ast_hash": "d5bddf5e23924918a34f6bc27f5e1916",
+    "semantic_hash": "d5bddf5e23924918a34f6bc27f5e1916"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\locals.middleware.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "9dae1b97ca788da93b68c4ba33805789",
+    "semantic_hash": "9dae1b97ca788da93b68c4ba33805789"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\not-found.middleware.js": {
+    "mtime": 1777287173.9741526,
+    "ast_hash": "27246936787436199636030fbd835f11",
+    "semantic_hash": "27246936787436199636030fbd835f11"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\middleware\\role.middleware.js": {
+    "mtime": 1779378329.679823,
+    "ast_hash": "d90ff833264d79b2be958bcad21b7e08",
+    "semantic_hash": "d90ff833264d79b2be958bcad21b7e08"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\academic-config.model.js": {
+    "mtime": 1780914658.4780488,
+    "ast_hash": "aef82ff93dafff15c4f89e087b5403f5",
+    "semantic_hash": "aef82ff93dafff15c4f89e087b5403f5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\academic.model.js": {
+    "mtime": 1780914658.4780488,
+    "ast_hash": "dc6453a1ecb999c60fe232ee620ab462",
+    "semantic_hash": "dc6453a1ecb999c60fe232ee620ab462"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\announcement.model.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "6f23d110e695d04b8df9c7ab85ecc27f",
+    "semantic_hash": "6f23d110e695d04b8df9c7ab85ecc27f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\center-settings.model.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "faac7052c699a22fe979fd8bf259d570",
+    "semantic_hash": "faac7052c699a22fe979fd8bf259d570"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\chat.model.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "7713230c3f82750b09577558a4c0d4ab",
+    "semantic_hash": "7713230c3f82750b09577558a4c0d4ab"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\dashboard.model.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "3a430c06a2215f40dc141689699cef3d",
+    "semantic_hash": "3a430c06a2215f40dc141689699cef3d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\general-event.model.js": {
+    "mtime": 1776340851.2488904,
+    "ast_hash": "2e504d8ce368be1788569a12d213e7de",
+    "semantic_hash": "2e504d8ce368be1788569a12d213e7de"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\incident.model.js": {
+    "mtime": 1780914658.4780488,
+    "ast_hash": "133fbef3de9feed191eb91d2090db9b9",
+    "semantic_hash": "133fbef3de9feed191eb91d2090db9b9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\part.model.js": {
+    "mtime": 1777287179.8316193,
+    "ast_hash": "3e354a02496b2e017aed11a11e932a1d",
+    "semantic_hash": "3e354a02496b2e017aed11a11e932a1d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\personal-event.model.js": {
+    "mtime": 1776340851.2488904,
+    "ast_hash": "0dd4e2238fa086dcdcf598718ad8cc6c",
+    "semantic_hash": "0dd4e2238fa086dcdcf598718ad8cc6c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\schedule.model.js": {
+    "mtime": 1776701667.986614,
+    "ast_hash": "5f6672f2b0fdb1f3c91c6fbfcf7c7c31",
+    "semantic_hash": "5f6672f2b0fdb1f3c91c6fbfcf7c7c31"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\user-calendar-preference.model.js": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "53328514470b5658e8256c7921917a10",
+    "semantic_hash": "53328514470b5658e8256c7921917a10"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\models\\user.model.js": {
+    "mtime": 1780914658.4780488,
+    "ast_hash": "f8296769400ba9b5bf817ef22efc3a3d",
+    "semantic_hash": "f8296769400ba9b5bf817ef22efc3a3d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\academic-config-live.js": {
+    "mtime": 1780914658.4996345,
+    "ast_hash": "debf96f3cd12c690f07c3f12429dee6a",
+    "semantic_hash": "debf96f3cd12c690f07c3f12429dee6a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\academic-config-onboarding.js": {
+    "mtime": 1777287173.9813251,
+    "ast_hash": "d32491faf61027fc547bafc327562608",
+    "semantic_hash": "d32491faf61027fc547bafc327562608"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\academic-config-timetable-grid.js": {
+    "mtime": 1777287173.9813251,
+    "ast_hash": "d003f3f02c3f6b039eff0d7058db567e",
+    "semantic_hash": "d003f3f02c3f6b039eff0d7058db567e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\app.js": {
+    "mtime": 1780914658.4996345,
+    "ast_hash": "b61ce5aec5a6ff4156d32098f45b64b3",
+    "semantic_hash": "b61ce5aec5a6ff4156d32098f45b64b3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\calendar-agenda.js": {
+    "mtime": 1780914658.5036705,
+    "ast_hash": "a7db2d98d362523a7c1d94108ac5e31f",
+    "semantic_hash": "a7db2d98d362523a7c1d94108ac5e31f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\calendar-schedule.js": {
+    "mtime": 1776418196.80239,
+    "ast_hash": "f35b904c6e1abf1ef95d2fc43c179e4d",
+    "semantic_hash": "f35b904c6e1abf1ef95d2fc43c179e4d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\center-settings-preview.js": {
+    "mtime": 1777287179.8472908,
+    "ast_hash": "480e370546b904dfee3b01d06e8b37fc",
+    "semantic_hash": "480e370546b904dfee3b01d06e8b37fc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\js\\management-dashboard.js": {
+    "mtime": 1779378329.7112174,
+    "ast_hash": "e79ddb7f566a2381fa0c27a98af9b69a",
+    "semantic_hash": "e79ddb7f566a2381fa0c27a98af9b69a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\academic-config.routes.js": {
+    "mtime": 1777287179.8472908,
+    "ast_hash": "4e6f67befc09f3ddc84187c5f60c93d3",
+    "semantic_hash": "4e6f67befc09f3ddc84187c5f60c93d3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\academic.routes.js": {
+    "mtime": 1780914658.5057774,
+    "ast_hash": "5e85cf3befcbeb2660d4e3f20300c2a1",
+    "semantic_hash": "5e85cf3befcbeb2660d4e3f20300c2a1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\announcement.routes.js": {
+    "mtime": 1776331082.3916993,
+    "ast_hash": "ef03dfe2eeb8a182f77dcb8daddd0468",
+    "semantic_hash": "ef03dfe2eeb8a182f77dcb8daddd0468"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\auth.routes.js": {
+    "mtime": 1776331082.3916993,
+    "ast_hash": "a889da3fbafb7ce200e56d8dd00848b8",
+    "semantic_hash": "a889da3fbafb7ce200e56d8dd00848b8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\calendar.routes.js": {
+    "mtime": 1776418196.80239,
+    "ast_hash": "46d3f3d2a85a4805039c2c8a5fd58b40",
+    "semantic_hash": "46d3f3d2a85a4805039c2c8a5fd58b40"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\center-settings.routes.js": {
+    "mtime": 1780914658.5057774,
+    "ast_hash": "e78023d39d1826d4618b9760560955c1",
+    "semantic_hash": "e78023d39d1826d4618b9760560955c1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\chat.routes.js": {
+    "mtime": 1776873889.3789296,
+    "ast_hash": "61238eb70e437ad26eab1dff81d777c1",
+    "semantic_hash": "61238eb70e437ad26eab1dff81d777c1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\dashboard.routes.js": {
+    "mtime": 1777287179.8472908,
+    "ast_hash": "bca5614e5188d29d5c01ed8f018818a0",
+    "semantic_hash": "bca5614e5188d29d5c01ed8f018818a0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\incident.routes.js": {
+    "mtime": 1776856020.368729,
+    "ast_hash": "8e9fa17a2802b055c89c69179c312be1",
+    "semantic_hash": "8e9fa17a2802b055c89c69179c312be1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\index.routes.js": {
+    "mtime": 1780914658.5057774,
+    "ast_hash": "ee9548fba8ef7673871347ab11447277",
+    "semantic_hash": "ee9548fba8ef7673871347ab11447277"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\management-dashboard.routes.js": {
+    "mtime": 1779378329.7374449,
+    "ast_hash": "499e654f5be9301a89124fb6afc7ef30",
+    "semantic_hash": "499e654f5be9301a89124fb6afc7ef30"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\part.routes.js": {
+    "mtime": 1777287179.8472908,
+    "ast_hash": "9eb55f2341b951a95005a023041e2e7d",
+    "semantic_hash": "9eb55f2341b951a95005a023041e2e7d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\realtime.routes.js": {
+    "mtime": 1776423143.7216885,
+    "ast_hash": "7f64174bac8118e74d2efa3ff87197b3",
+    "semantic_hash": "7f64174bac8118e74d2efa3ff87197b3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\student-registry.routes.js": {
+    "mtime": 1779378329.7465713,
+    "ast_hash": "d1b46b3ffa1d27bea1311151ed3524be",
+    "semantic_hash": "d1b46b3ffa1d27bea1311151ed3524be"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\routes\\user.routes.js": {
+    "mtime": 1780914658.5057774,
+    "ast_hash": "be1764bf9c14ed6740e00d19236fb5e5",
+    "semantic_hash": "be1764bf9c14ed6740e00d19236fb5e5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\academic-config-wizard.service.js": {
+    "mtime": 1777287179.8472908,
+    "ast_hash": "ff481f4323e0592a33453644e2658fd7",
+    "semantic_hash": "ff481f4323e0592a33453644e2658fd7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\academic-config.service.js": {
+    "mtime": 1780914658.5118647,
+    "ast_hash": "81d6bc456305570cf394bd811feef8b4",
+    "semantic_hash": "81d6bc456305570cf394bd811feef8b4"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\academic.service.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "bb5d29ebdf83a22658f0784277082a36",
+    "semantic_hash": "bb5d29ebdf83a22658f0784277082a36"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\announcement.service.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "f8ba34d9857208879b52f29711ca5cb0",
+    "semantic_hash": "f8ba34d9857208879b52f29711ca5cb0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\auth.service.js": {
+    "mtime": 1779378329.7652466,
+    "ast_hash": "81334c188127a6484bccea3245fafbfc",
+    "semantic_hash": "81334c188127a6484bccea3245fafbfc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\calendar.service.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "31de320928acaedeb3213af904af08ad",
+    "semantic_hash": "31de320928acaedeb3213af904af08ad"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\center-settings.service.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "3d715754e4ea6f9b43528237748b34a1",
+    "semantic_hash": "3d715754e4ea6f9b43528237748b34a1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\chat.service.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "74888035078213f5d089d4568a473842",
+    "semantic_hash": "74888035078213f5d089d4568a473842"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\incident.service.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "4873d34e246bba1917bbcd1754b07011",
+    "semantic_hash": "4873d34e246bba1917bbcd1754b07011"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\management-dashboard.service.js": {
+    "mtime": 1779378329.77793,
+    "ast_hash": "069e83320f370935bc287d54e6908b9f",
+    "semantic_hash": "069e83320f370935bc287d54e6908b9f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\navigation.service.js": {
+    "mtime": 1779378329.7859592,
+    "ast_hash": "943a05cd6b6380850c95d60e3dd2a24f",
+    "semantic_hash": "943a05cd6b6380850c95d60e3dd2a24f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\part.service.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "bc470fafa6f7569834cf77c08508a2f0",
+    "semantic_hash": "bc470fafa6f7569834cf77c08508a2f0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\profile-photo.service.js": {
+    "mtime": 1776418196.80239,
+    "ast_hash": "2a2e63a6e85c0bafe886edd080c43a4c",
+    "semantic_hash": "2a2e63a6e85c0bafe886edd080c43a4c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\realtime.service.js": {
+    "mtime": 1776423133.711568,
+    "ast_hash": "77f87881d75dba3448e42d9c86d0a07d",
+    "semantic_hash": "77f87881d75dba3448e42d9c86d0a07d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\student-registry.service.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "73f76a6e1ca91d99987ebc49bf197bad",
+    "semantic_hash": "73f76a6e1ca91d99987ebc49bf197bad"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\services\\user.service.js": {
+    "mtime": 1779378329.8981874,
+    "ast_hash": "5d46b8593ddfd0b55f5813c4ed07cb0a",
+    "semantic_hash": "5d46b8593ddfd0b55f5813c4ed07cb0a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\academic-config.validators.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "448f72b0542ffadb5f81be050de5f958",
+    "semantic_hash": "448f72b0542ffadb5f81be050de5f958"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\academic.validators.js": {
+    "mtime": 1779378329.9578,
+    "ast_hash": "8f66ff31a8244a8fceede524a6c0cafc",
+    "semantic_hash": "8f66ff31a8244a8fceede524a6c0cafc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\announcement.validators.js": {
+    "mtime": 1777287173.9890933,
+    "ast_hash": "e4c204f563fe6015dd54036dc6c04acb",
+    "semantic_hash": "e4c204f563fe6015dd54036dc6c04acb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\auth.validators.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "fc01564071df021d2f250b976db0b696",
+    "semantic_hash": "fc01564071df021d2f250b976db0b696"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\calendar.validators.js": {
+    "mtime": 1777287173.9890933,
+    "ast_hash": "9da600510e8944f0d5d26f79b826d9de",
+    "semantic_hash": "9da600510e8944f0d5d26f79b826d9de"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\chat.validators.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "15e539fec19f28f26627412dd05478c5",
+    "semantic_hash": "15e539fec19f28f26627412dd05478c5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\incident.validators.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "abdb989582cd81d4eb1796368bbf1754",
+    "semantic_hash": "abdb989582cd81d4eb1796368bbf1754"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\part.validators.js": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "33015635d0cca11373db2b7a59ae0468",
+    "semantic_hash": "33015635d0cca11373db2b7a59ae0468"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\student-registry.validators.js": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "900dc626b5885289b7590fa9e8140a1a",
+    "semantic_hash": "900dc626b5885289b7590fa9e8140a1a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\validators\\user.validators.js": {
+    "mtime": 1779378329.9714873,
+    "ast_hash": "b3b43f5dfeff5612bab8606c0c9ed919",
+    "semantic_hash": "b3b43f5dfeff5612bab8606c0c9ed919"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\audit-index.ejs": {
+    "mtime": 1777287179.8630025,
+    "ast_hash": "8a5963d33e888484244f33eb5db57c10",
+    "semantic_hash": "8a5963d33e888484244f33eb5db57c10"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\checklist-index.ejs": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "7559d5c13eccb28336dfba11892d938a",
+    "semantic_hash": "7559d5c13eccb28336dfba11892d938a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\conflicts-index.ejs": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "f195b75dceca8365e0b30b69acb45f73",
+    "semantic_hash": "f195b75dceca8365e0b30b69acb45f73"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\enrollments-index.ejs": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "a1df35ade7c995c297315c9a5e5d0125",
+    "semantic_hash": "a1df35ade7c995c297315c9a5e5d0125"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\home-index.ejs": {
+    "mtime": 1780914658.5147004,
+    "ast_hash": "64197c67772efa4bbf9070c450277786",
+    "semantic_hash": "64197c67772efa4bbf9070c450277786"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\structure-index.ejs": {
+    "mtime": 1780914658.5280902,
+    "ast_hash": "f3caf07e562e52e399718d74b439ab1d",
+    "semantic_hash": "f3caf07e562e52e399718d74b439ab1d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\subjects-index.ejs": {
+    "mtime": 1780914658.5280902,
+    "ast_hash": "6d5e8d9e60f6b66e841d3ab860f4fa68",
+    "semantic_hash": "6d5e8d9e60f6b66e841d3ab860f4fa68"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\teaching-index.ejs": {
+    "mtime": 1780914658.5280902,
+    "ast_hash": "d974f4cab5986425291312e08b7efd60",
+    "semantic_hash": "d974f4cab5986425291312e08b7efd60"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\timetable-index.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "4a779b6478b55bfea7421db18f6e40da",
+    "semantic_hash": "4a779b6478b55bfea7421db18f6e40da"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\wizard.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "b52e73d71ddf9ea826c18ae82a16213c",
+    "semantic_hash": "b52e73d71ddf9ea826c18ae82a16213c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic-config\\years-index.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "40d3d891aa1419f9140b8b5de66088d0",
+    "semantic_hash": "40d3d891aa1419f9140b8b5de66088d0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\attendance-edit.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "3ad0f5626c32d104620a1f1eba5671d4",
+    "semantic_hash": "3ad0f5626c32d104620a1f1eba5671d4"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\attendance-form-fields.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "7460c51ffd57551afcb7d25793aa4523",
+    "semantic_hash": "7460c51ffd57551afcb7d25793aa4523"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\attendance-new.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "fc9b19fcdefb54c6ec7cfcfc6aacffbe",
+    "semantic_hash": "fc9b19fcdefb54c6ec7cfcfc6aacffbe"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\attendance.ejs": {
+    "mtime": 1779378329.981664,
+    "ast_hash": "bafc33a7803625c26d66f5653b4de5ea",
+    "semantic_hash": "bafc33a7803625c26d66f5653b4de5ea"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\course.ejs": {
+    "mtime": 1777287174.006556,
+    "ast_hash": "79322f609d0d4ba7438c9aece19a3ca7",
+    "semantic_hash": "79322f609d0d4ba7438c9aece19a3ca7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\grades.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "6f7efaae6ec5e05fd2a22b5f7bd728e9",
+    "semantic_hash": "6f7efaae6ec5e05fd2a22b5f7bd728e9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\index.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "920f3fa0039f879b3200f72bb6d5568b",
+    "semantic_hash": "920f3fa0039f879b3200f72bb6d5568b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\partials\\assignment-header.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "587833dfec5f4a0bb9ef81aaea402146",
+    "semantic_hash": "587833dfec5f4a0bb9ef81aaea402146"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\partials\\assignment-tabs.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "5cc613b4602ee8a9bf0671612fb8bf97",
+    "semantic_hash": "5cc613b4602ee8a9bf0671612fb8bf97"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\reports.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "338fe28c514d04454ca15176964695b2",
+    "semantic_hash": "338fe28c514d04454ca15176964695b2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\settings.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "5bc400e80d7d236a25a9b3943fdccd3f",
+    "semantic_hash": "5bc400e80d7d236a25a9b3943fdccd3f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\student-show.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "0713a2730c887cf0c9138f6bb552b7d2",
+    "semantic_hash": "0713a2730c887cf0c9138f6bb552b7d2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\students.ejs": {
+    "mtime": 1777287174.0103152,
+    "ast_hash": "a4b6c12f9abbdd3fd49764fe2da861e7",
+    "semantic_hash": "a4b6c12f9abbdd3fd49764fe2da861e7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\summary.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "b98d09cb3808e098de8d7a91928a36ff",
+    "semantic_hash": "b98d09cb3808e098de8d7a91928a36ff"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\task-edit.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "849d18725113bd36f82594552138d5a3",
+    "semantic_hash": "849d18725113bd36f82594552138d5a3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\task-form-fields.ejs": {
+    "mtime": 1779378330.0174854,
+    "ast_hash": "712a33cfe009ac43b001b3e1cfb6ac06",
+    "semantic_hash": "712a33cfe009ac43b001b3e1cfb6ac06"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\task-new.ejs": {
+    "mtime": 1780914658.5322306,
+    "ast_hash": "7626aea96ac0488ca42f66586ec18d80",
+    "semantic_hash": "7626aea96ac0488ca42f66586ec18d80"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\academic\\tasks.ejs": {
+    "mtime": 1780914658.543744,
+    "ast_hash": "431787229a74c48aa9e9d566d320dc50",
+    "semantic_hash": "431787229a74c48aa9e9d566d320dc50"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\announcements\\edit.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "2e753517dd5f20fe67778d2506b18a29",
+    "semantic_hash": "2e753517dd5f20fe67778d2506b18a29"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\announcements\\form-fields.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "69794a22ce5fac3704cdb539680a7e20",
+    "semantic_hash": "69794a22ce5fac3704cdb539680a7e20"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\announcements\\index.ejs": {
+    "mtime": 1777287179.8787715,
+    "ast_hash": "d77a454602806af2530419b3957a6cdc",
+    "semantic_hash": "d77a454602806af2530419b3957a6cdc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\announcements\\new.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "a9a605f032ca718bb66c82ee4e6f4fc6",
+    "semantic_hash": "a9a605f032ca718bb66c82ee4e6f4fc6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\announcements\\show.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "4728f9b5e838e859e143282ed2371f12",
+    "semantic_hash": "4728f9b5e838e859e143282ed2371f12"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\auth\\login.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "0c899ca3f6952b0e3d537f69753d424b",
+    "semantic_hash": "0c899ca3f6952b0e3d537f69753d424b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\agenda\\index.ejs": {
+    "mtime": 1777287179.8944848,
+    "ast_hash": "8df4c73a832879404b594a8b8f1f4dc2",
+    "semantic_hash": "8df4c73a832879404b594a8b8f1f4dc2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\general\\edit.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "54a4f09533729c2e07de85399369b4f3",
+    "semantic_hash": "54a4f09533729c2e07de85399369b4f3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\general\\form-fields.ejs": {
+    "mtime": 1777287174.0103152,
+    "ast_hash": "be9d1abb1e67c1954dc18d5e9f78a4c0",
+    "semantic_hash": "be9d1abb1e67c1954dc18d5e9f78a4c0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\general\\index.ejs": {
+    "mtime": 1777287174.0103152,
+    "ast_hash": "2fcb8a5a7e55552b0dd934fafda8f352",
+    "semantic_hash": "2fcb8a5a7e55552b0dd934fafda8f352"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\general\\new.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "e2e76e86d8c4accf11455a4e3ddf1e9b",
+    "semantic_hash": "e2e76e86d8c4accf11455a4e3ddf1e9b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\general\\show.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "ef48264d9de4219c64e9efbdddcfe802",
+    "semantic_hash": "ef48264d9de4219c64e9efbdddcfe802"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\index.ejs": {
+    "mtime": 1777287174.0279372,
+    "ast_hash": "00beabf13be648be2c95305f44a7df2e",
+    "semantic_hash": "00beabf13be648be2c95305f44a7df2e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\partials\\global-toggle.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "8f4854f02832a05c7b001de2968f58bc",
+    "semantic_hash": "8f4854f02832a05c7b001de2968f58bc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\partials\\nav.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "340e30562306fd08c3cb557c0d224811",
+    "semantic_hash": "340e30562306fd08c3cb557c0d224811"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\personal\\edit.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "add5d4629dd2883fb5248a1e40ee479e",
+    "semantic_hash": "add5d4629dd2883fb5248a1e40ee479e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\personal\\form-fields.ejs": {
+    "mtime": 1777287174.0279372,
+    "ast_hash": "d197275cfb69af13b2cebf8116cb732f",
+    "semantic_hash": "d197275cfb69af13b2cebf8116cb732f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\personal\\index.ejs": {
+    "mtime": 1777287174.0279372,
+    "ast_hash": "8d7121bd59fbe7cc4b903f539adc997c",
+    "semantic_hash": "8d7121bd59fbe7cc4b903f539adc997c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\personal\\new.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "5406d1c625e270021e0f0babeeff805e",
+    "semantic_hash": "5406d1c625e270021e0f0babeeff805e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\personal\\show.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "c5880fe4ee4c86aef58e7002aa7031a4",
+    "semantic_hash": "c5880fe4ee4c86aef58e7002aa7031a4"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\schedule\\edit.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "d2f92d2aaed7becbd80eeb9e5caf961b",
+    "semantic_hash": "d2f92d2aaed7becbd80eeb9e5caf961b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\schedule\\form-fields.ejs": {
+    "mtime": 1776856020.4005616,
+    "ast_hash": "ed698f97dcfaf16d589cd7a7047f5509",
+    "semantic_hash": "ed698f97dcfaf16d589cd7a7047f5509"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\schedule\\index.ejs": {
+    "mtime": 1776856020.401272,
+    "ast_hash": "71c257b55ce1b554cba52c1964c27625",
+    "semantic_hash": "71c257b55ce1b554cba52c1964c27625"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\schedule\\manage.ejs": {
+    "mtime": 1780914658.5446868,
+    "ast_hash": "bb301848df06b3bf3118956f9b6d9bf8",
+    "semantic_hash": "bb301848df06b3bf3118956f9b6d9bf8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\calendar\\schedule\\new.ejs": {
+    "mtime": 1780914658.5603404,
+    "ast_hash": "1ea24ace2be6a647554a86ae9e9abdf2",
+    "semantic_hash": "1ea24ace2be6a647554a86ae9e9abdf2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\center-settings\\index.ejs": {
+    "mtime": 1780914658.561381,
+    "ast_hash": "283aa618e2cf038a94e5f91f4822248a",
+    "semantic_hash": "283aa618e2cf038a94e5f91f4822248a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\dashboard\\index.ejs": {
+    "mtime": 1777287174.030967,
+    "ast_hash": "33ce6efeef48b849ac1a443084227eb1",
+    "semantic_hash": "33ce6efeef48b849ac1a443084227eb1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\errors\\404.ejs": {
+    "mtime": 1777287174.030967,
+    "ast_hash": "9d60aae314cf39652bc27b74353e2be3",
+    "semantic_hash": "9d60aae314cf39652bc27b74353e2be3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\errors\\500.ejs": {
+    "mtime": 1776331082.444863,
+    "ast_hash": "0e9e094831d719c7f1bb8d906a14cf3a",
+    "semantic_hash": "0e9e094831d719c7f1bb8d906a14cf3a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\incidents\\edit.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "25e38a267a5883b347a3f0bf6bb90077",
+    "semantic_hash": "25e38a267a5883b347a3f0bf6bb90077"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\incidents\\form-fields.ejs": {
+    "mtime": 1777287174.030967,
+    "ast_hash": "8d2aa8598e5b6aaf62bee4e4848478be",
+    "semantic_hash": "8d2aa8598e5b6aaf62bee4e4848478be"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\incidents\\index.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "f5a5773d502c81606624d68b63ce998a",
+    "semantic_hash": "f5a5773d502c81606624d68b63ce998a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\incidents\\new.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "e707da413880bedd525ac0a2a4450397",
+    "semantic_hash": "e707da413880bedd525ac0a2a4450397"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\incidents\\show.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "200018f184206472c5689fcbdc5d0b1d",
+    "semantic_hash": "200018f184206472c5689fcbdc5d0b1d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\layouts\\auth.ejs": {
+    "mtime": 1776679682.833398,
+    "ast_hash": "97c2cecd87ef8085a2bd17e476d0d7c5",
+    "semantic_hash": "97c2cecd87ef8085a2bd17e476d0d7c5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\layouts\\main.ejs": {
+    "mtime": 1779378330.0377555,
+    "ast_hash": "00abf8cb1d11b5af6ba0a73c2c7f9038",
+    "semantic_hash": "00abf8cb1d11b5af6ba0a73c2c7f9038"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\management-dashboard\\index.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "3c8168050f1812135a826f394d2d9d11",
+    "semantic_hash": "3c8168050f1812135a826f394d2d9d11"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\messages\\index.ejs": {
+    "mtime": 1780914658.5618238,
+    "ast_hash": "da5f1abc5dfcf5b22cbb360915f4e0a7",
+    "semantic_hash": "da5f1abc5dfcf5b22cbb360915f4e0a7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\messages\\new-group.ejs": {
+    "mtime": 1780914658.570919,
+    "ast_hash": "1a2baa02e92ef70204434ee9cb12415c",
+    "semantic_hash": "1a2baa02e92ef70204434ee9cb12415c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\messages\\new-private.ejs": {
+    "mtime": 1780914658.570919,
+    "ast_hash": "900281d486a31d4a1c16f3b55f260035",
+    "semantic_hash": "900281d486a31d4a1c16f3b55f260035"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\academic-config-flow-header.ejs": {
+    "mtime": 1777287174.0400932,
+    "ast_hash": "7ddcb646b447ddb382d33ab4d6bf922f",
+    "semantic_hash": "7ddcb646b447ddb382d33ab4d6bf922f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\alerts.ejs": {
+    "mtime": 1780914658.570919,
+    "ast_hash": "1221299641f6f01bbb6c5d51acbdb6aa",
+    "semantic_hash": "1221299641f6f01bbb6c5d51acbdb6aa"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\head.ejs": {
+    "mtime": 1780914658.5746408,
+    "ast_hash": "1b48e2c1d955e482af9a28570c239138",
+    "semantic_hash": "1b48e2c1d955e482af9a28570c239138"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\sidebar.ejs": {
+    "mtime": 1780914658.5746408,
+    "ast_hash": "7e21523963100d3e79d03de32eb88440",
+    "semantic_hash": "7e21523963100d3e79d03de32eb88440"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\stat-card.ejs": {
+    "mtime": 1776331082.4528959,
+    "ast_hash": "871aac8df6f472f8f955cd5736e12d0c",
+    "semantic_hash": "871aac8df6f472f8f955cd5736e12d0c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\partials\\topbar.ejs": {
+    "mtime": 1780914658.5746408,
+    "ast_hash": "abbed50a12930a6e89f0976f25c3f314",
+    "semantic_hash": "abbed50a12930a6e89f0976f25c3f314"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\parts\\edit.ejs": {
+    "mtime": 1780914658.5781052,
+    "ast_hash": "8174d732d13c26fcdefccfbe9cc20d86",
+    "semantic_hash": "8174d732d13c26fcdefccfbe9cc20d86"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\parts\\form-fields.ejs": {
+    "mtime": 1777287179.8944848,
+    "ast_hash": "cf3ca07ea4157ef3d22920bf9cfa67ac",
+    "semantic_hash": "cf3ca07ea4157ef3d22920bf9cfa67ac"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\parts\\index.ejs": {
+    "mtime": 1777287179.8944848,
+    "ast_hash": "74aae82938164786ac7727004368da25",
+    "semantic_hash": "74aae82938164786ac7727004368da25"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\parts\\new.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "377399e2de9668f1d7c9de3187d28a73",
+    "semantic_hash": "377399e2de9668f1d7c9de3187d28a73"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\parts\\show.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "9c6808c4f4701b4151963d06e24131ee",
+    "semantic_hash": "9c6808c4f4701b4151963d06e24131ee"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\reg-alumnos\\edit.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "44d67481dea69238d1a4e98a31c213f6",
+    "semantic_hash": "44d67481dea69238d1a4e98a31c213f6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\reg-alumnos\\index.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "c0254826e8751976381cfbeebae8f1e3",
+    "semantic_hash": "c0254826e8751976381cfbeebae8f1e3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\reg-alumnos\\print.ejs": {
+    "mtime": 1779378330.077898,
+    "ast_hash": "892c477b43b786f537594d1a1f7b35d6",
+    "semantic_hash": "892c477b43b786f537594d1a1f7b35d6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\reg-alumnos\\show.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "ac7b5a7ead2a766b5b9f4797d497ef13",
+    "semantic_hash": "ac7b5a7ead2a766b5b9f4797d497ef13"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\users\\edit.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "384c4cef463563baa438dc213b860fa0",
+    "semantic_hash": "384c4cef463563baa438dc213b860fa0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\users\\form-fields.ejs": {
+    "mtime": 1779378330.1064622,
+    "ast_hash": "cf1e634b1f0a64d2bd8822cb41ee4693",
+    "semantic_hash": "cf1e634b1f0a64d2bd8822cb41ee4693"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\users\\index.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "00b298d9634401fbe9b554f973f2b01c",
+    "semantic_hash": "00b298d9634401fbe9b554f973f2b01c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\views\\users\\new.ejs": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "d3311bc8608ce63bf3c8f96bc9c2d7e8",
+    "semantic_hash": "d3311bc8608ce63bf3c8f96bc9c2d7e8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260416133000_initial_schema.sql": {
+    "mtime": 1776339957.4982154,
+    "ast_hash": "8862662f13b551d726a2dfefd1d6594b",
+    "semantic_hash": "8862662f13b551d726a2dfefd1d6594b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260416150000_session_store.sql": {
+    "mtime": 1776340493.8682597,
+    "ast_hash": "007a779fe36f293af9f4f345e47bf3e2",
+    "semantic_hash": "007a779fe36f293af9f4f345e47bf3e2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260416163000_add_profile_photo_to_users.sql": {
+    "mtime": 1776418196.8275065,
+    "ast_hash": "45d897482e4b0d311e4ad1d415a0fd8e",
+    "semantic_hash": "45d897482e4b0d311e4ad1d415a0fd8e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260418120000_academic_config_sprint1.sql": {
+    "mtime": 1776679682.8374107,
+    "ast_hash": "b68cf20b7168e4ddddf39217609b9156",
+    "semantic_hash": "b68cf20b7168e4ddddf39217609b9156"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260418130000_academic_config_sprint2.sql": {
+    "mtime": 1776679682.8384106,
+    "ast_hash": "9ebeb059b4e9fdea4d7f7faedff1d078",
+    "semantic_hash": "9ebeb059b4e9fdea4d7f7faedff1d078"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260418140000_academic_config_sprint3.sql": {
+    "mtime": 1776679682.8393974,
+    "ast_hash": "939b158f240a7482f34e82feb162e6ea",
+    "semantic_hash": "939b158f240a7482f34e82feb162e6ea"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260418160000_academic_config_sprint4.sql": {
+    "mtime": 1776679682.8404446,
+    "ast_hash": "7ee1465c71f72509866b691cc627e5d3",
+    "semantic_hash": "7ee1465c71f72509866b691cc627e5d3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260420120000_add_secretaria_role.sql": {
+    "mtime": 1776856020.4170587,
+    "ast_hash": "708a0fd478e28440dbc7edfa2e231772",
+    "semantic_hash": "708a0fd478e28440dbc7edfa2e231772"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260420123000_expand_students_profile.sql": {
+    "mtime": 1776856020.4170587,
+    "ast_hash": "f54eae8ed18d79f0ea4037c457293acb",
+    "semantic_hash": "f54eae8ed18d79f0ea4037c457293acb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260421110000_hard_delete_academic_year_legacy_sync.sql": {
+    "mtime": 1776856020.4181964,
+    "ast_hash": "5c9737c1d9a5464a4f53312998a70955",
+    "semantic_hash": "5c9737c1d9a5464a4f53312998a70955"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260421232000_incident_assignment_history.sql": {
+    "mtime": 1776856020.4181964,
+    "ast_hash": "d4a16d426dd56c4fe1a9f3648a4cc8e4",
+    "semantic_hash": "d4a16d426dd56c4fe1a9f3648a4cc8e4"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422090000_add_student_archiving.sql": {
+    "mtime": 1776856020.4192011,
+    "ast_hash": "520947db93159301b719351c24a83764",
+    "semantic_hash": "520947db93159301b719351c24a83764"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422114150_messaging_group_management.sql": {
+    "mtime": 1776858312.4219954,
+    "ast_hash": "139c659f9d48c829f970825e0840d263",
+    "semantic_hash": "139c659f9d48c829f970825e0840d263"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422124354_messaging_system_messages.sql": {
+    "mtime": 1776861898.034781,
+    "ast_hash": "4af183ad79ea1b6a9fea9c8370a9b21d",
+    "semantic_hash": "4af183ad79ea1b6a9fea9c8370a9b21d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422125146_messaging_archive_per_user.sql": {
+    "mtime": 1776862406.1193597,
+    "ast_hash": "00cab3f18b74a6392eb38469aeb315a9",
+    "semantic_hash": "00cab3f18b74a6392eb38469aeb315a9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422180156_messaging_group_admins.sql": {
+    "mtime": 1776873818.6161678,
+    "ast_hash": "809b89aad85cb91da65ba61d1d14ffe3",
+    "semantic_hash": "809b89aad85cb91da65ba61d1d14ffe3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422194000_fix_afternoon_timetable_slots.sql": {
+    "mtime": 1776936264.4826832,
+    "ast_hash": "c52a9af57e3a077ba8a658a2e4d1f9df",
+    "semantic_hash": "c52a9af57e3a077ba8a658a2e4d1f9df"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260422201000_calendar_preferences.sql": {
+    "mtime": 1776936264.4826832,
+    "ast_hash": "85557758447d6f8cbfe42ce5d5f8644f",
+    "semantic_hash": "85557758447d6f8cbfe42ce5d5f8644f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260426120000_announcements_read_tracking.sql": {
+    "mtime": 1777287179.8944848,
+    "ast_hash": "3b6978206e9c84b31a945420330f697c",
+    "semantic_hash": "3b6978206e9c84b31a945420330f697c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260426133000_parts_module.sql": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "a2ae14b68a47d250e0e48c116f251f68",
+    "semantic_hash": "a2ae14b68a47d250e0e48c116f251f68"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260426170000_center_settings.sql": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "25ccf4b406d52f1caa2e0535adef4311",
+    "semantic_hash": "25ccf4b406d52f1caa2e0535adef4311"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260501110000_management_dashboard_flag.sql": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "8f1f1a461714b49b662cc61170213602",
+    "semantic_hash": "8f1f1a461714b49b662cc61170213602"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260501123000_student_registry_movements.sql": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "c247f95ea434d3f73f5c79ec1aceb420",
+    "semantic_hash": "c247f95ea434d3f73f5c79ec1aceb420"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260501133000_incidents_sla_urgent_priority.sql": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "a423b9f6e61d6216b60074928144646d",
+    "semantic_hash": "a423b9f6e61d6216b60074928144646d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\supabase\\migrations\\20260501150000_academic_evaluation_closure.sql": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "9da794f58504b7de0bf61b23d1234be7",
+    "semantic_hash": "9da794f58504b7de0bf61b23d1234be7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tailwind.config.js": {
+    "mtime": 1776679682.841399,
+    "ast_hash": "6b40be5bc35914603989de15c2c737c2",
+    "semantic_hash": "6b40be5bc35914603989de15c2c737c2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\helpers\\integration-helpers.js": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "681f4b15ccf6a9fee470a87ee1dac771",
+    "semantic_hash": "681f4b15ccf6a9fee470a87ee1dac771"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-config-courses-crud.test.js": {
+    "mtime": 1776856020.422196,
+    "ast_hash": "1e4808bcbe0d41b0f206d74446a09969",
+    "semantic_hash": "1e4808bcbe0d41b0f206d74446a09969"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-config-deletion-guards.test.js": {
+    "mtime": 1780914658.5784712,
+    "ast_hash": "571d434acc887926f9a9cd77cd0387bf",
+    "semantic_hash": "571d434acc887926f9a9cd77cd0387bf"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-config-permissions.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "9ffe42e6ae732a350573cf689d8e3657",
+    "semantic_hash": "9ffe42e6ae732a350573cf689d8e3657"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-config-structure-deletion-guards.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "1a003f20b5bee3bb86d492fd9e2d9c8f",
+    "semantic_hash": "1a003f20b5bee3bb86d492fd9e2d9c8f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-config-wizard-flow.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "31eec90ba33f559bfbb3caac5ab3615b",
+    "semantic_hash": "31eec90ba33f559bfbb3caac5ab3615b"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\academic-workspace-flows.test.js": {
+    "mtime": 1779378330.134292,
+    "ast_hash": "dbfe7835cb5579f1ad887aa3f06a8d96",
+    "semantic_hash": "dbfe7835cb5579f1ad887aa3f06a8d96"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\announcements.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "c51daa67196fea646bde0facbea76890",
+    "semantic_hash": "c51daa67196fea646bde0facbea76890"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\auth-permissions.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "3c8c2cc2eaa97470509804d222c06022",
+    "semantic_hash": "3c8c2cc2eaa97470509804d222c06022"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\calendar-preferences-persistence.test.js": {
+    "mtime": 1776936264.4826832,
+    "ast_hash": "2d05fa30737e284705d07ca97b521ceb",
+    "semantic_hash": "2d05fa30737e284705d07ca97b521ceb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\calendar-quick-create-permissions.test.js": {
+    "mtime": 1776936264.4826832,
+    "ast_hash": "49b93fa3623b7cf6d3ec75887e8f7d76",
+    "semantic_hash": "49b93fa3623b7cf6d3ec75887e8f7d76"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\center-settings-admin.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "bbeb0803a4a3afa811cec9cc7886d920",
+    "semantic_hash": "bbeb0803a4a3afa811cec9cc7886d920"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\chat-archive-per-user.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "d117c07c7e021c41b9fb084b22b242de",
+    "semantic_hash": "d117c07c7e021c41b9fb084b22b242de"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\chat-groups-management.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "6fe715a19bcc780b8056b7a78a39d31d",
+    "semantic_hash": "6fe715a19bcc780b8056b7a78a39d31d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\chat-search-filters.test.js": {
+    "mtime": 1776877408.9397302,
+    "ast_hash": "b8b9899464fb26f2c4620eb19b51b0ea",
+    "semantic_hash": "b8b9899464fb26f2c4620eb19b51b0ea"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\dashboard-notifications-endpoint.test.js": {
+    "mtime": 1777287179.912632,
+    "ast_hash": "72954bc758f7e356fa7a5ce094e16b5d",
+    "semantic_hash": "72954bc758f7e356fa7a5ce094e16b5d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\form-validations.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "dd3daff1049af212c38c96fb9f48ad1f",
+    "semantic_hash": "dd3daff1049af212c38c96fb9f48ad1f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\incidents-permissions-history.test.js": {
+    "mtime": 1776936264.4826832,
+    "ast_hash": "e05ad75c6ced2000d8ce588324b2c76c",
+    "semantic_hash": "e05ad75c6ced2000d8ce588324b2c76c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\management-dashboard-permissions.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "bf5b04491beed3099528b818a5cd2ee7",
+    "semantic_hash": "bf5b04491beed3099528b818a5cd2ee7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\parts-workflow.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "925a218ce3b29764e0a0c4582dc25f3d",
+    "semantic_hash": "925a218ce3b29764e0a0c4582dc25f3d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\student-registry-happy-path.test.js": {
+    "mtime": 1780914658.5947433,
+    "ast_hash": "144bfd9441a25fb799c98353e07e28b7",
+    "semantic_hash": "144bfd9441a25fb799c98353e07e28b7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\integration\\user-management-direction-flag.test.js": {
+    "mtime": 1779378330.1652093,
+    "ast_hash": "1a6fed2446411a132e2cd959a91736ac",
+    "semantic_hash": "1a6fed2446411a132e2cd959a91736ac"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\tests\\run-integration-suite.js": {
+    "mtime": 1779378330.179855,
+    "ast_hash": "baee47ffbd79ff2c9221dd3cdbdf5e38",
+    "semantic_hash": "baee47ffbd79ff2c9221dd3cdbdf5e38"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\Normas-de-trabajo-escrito.txt": {
+    "mtime": 1780914657.6621454,
+    "ast_hash": "ab8e1be195456e1bf86d65068dfa17ed",
+    "semantic_hash": "ab8e1be195456e1bf86d65068dfa17ed"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\README.md": {
+    "mtime": 1780914657.6621454,
+    "ast_hash": "07500d7f3ded169208af26fa88c78d42",
+    "semantic_hash": "07500d7f3ded169208af26fa88c78d42"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\ANALISIS_COMPETENCIA_FUNCIONAL.md": {
+    "mtime": 1779378329.558705,
+    "ast_hash": "8665ac0b55040a3b047f0842d10d08e5",
+    "semantic_hash": "8665ac0b55040a3b047f0842d10d08e5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\AUDITORIA_UX_UI_BACKOFFICE.md": {
+    "mtime": 1777287179.8001032,
+    "ast_hash": "54fcd4d12201c50dc6806c2aff742b8e",
+    "semantic_hash": "54fcd4d12201c50dc6806c2aff742b8e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\CONTINUACION.md": {
+    "mtime": 1780914657.678619,
+    "ast_hash": "83d991f42f48e66ef8518cf059f2d398",
+    "semantic_hash": "83d991f42f48e66ef8518cf059f2d398"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\MEJORAS_RECOMENDADAS_SISTEMA.md": {
+    "mtime": 1779378329.558705,
+    "ast_hash": "e82fda49f26b08f2a7bbc2c0395d0234",
+    "semantic_hash": "e82fda49f26b08f2a7bbc2c0395d0234"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\README.md": {
+    "mtime": 1780914657.678619,
+    "ast_hash": "036405b4fc2e8f6450e5f8bcebe589fc",
+    "semantic_hash": "036405b4fc2e8f6450e5f8bcebe589fc"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\REVIEW_ACIDA_Y_MIGRACION_ANGULAR.md": {
+    "mtime": 1779376921.8431275,
+    "ast_hash": "81a6c54dc6680b02b4c41387d67b0d92",
+    "semantic_hash": "81a6c54dc6680b02b4c41387d67b0d92"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\README.md": {
+    "mtime": 1777287179.8001032,
+    "ast_hash": "532ab6a43e44046c9a72806487ac58d6",
+    "semantic_hash": "532ab6a43e44046c9a72806487ac58d6"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\analisis\\BACKLOG_PRIORIZADO_PROYECTO.md": {
+    "mtime": 1776936264.4057553,
+    "ast_hash": "f61ee52d26e1d3d5706a5f7d87df8544",
+    "semantic_hash": "f61ee52d26e1d3d5706a5f7d87df8544"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\analisis\\PROPUESTAS_SIGUIENTES_IMPLEMENTACIONES.md": {
+    "mtime": 1776936264.4057553,
+    "ast_hash": "aae409928c709ee8bbbdc81d95bfcea7",
+    "semantic_hash": "aae409928c709ee8bbbdc81d95bfcea7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_CHECKLIST_EJECUCION.md": {
+    "mtime": 1777287179.8001032,
+    "ast_hash": "d8cdb059ca2ee2c433110fbd3b47fbc8",
+    "semantic_hash": "d8cdb059ca2ee2c433110fbd3b47fbc8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_EVIDENCIAS_SPRINT_2.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "c48ab6cbc623da09619a431360cf550d",
+    "semantic_hash": "c48ab6cbc623da09619a431360cf550d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_PRESENTACION_TFG.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "658b476fda065eb7e913c3e47806ee63",
+    "semantic_hash": "658b476fda065eb7e913c3e47806ee63"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_ROADMAP_SPRINTS.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "31171dddc03d0264375a172901a2dc07",
+    "semantic_hash": "31171dddc03d0264375a172901a2dc07"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_UX_IMPLEMENTACION_EJECUTABLE.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "a16275a84d4713608f781aea7d1cb338",
+    "semantic_hash": "a16275a84d4713608f781aea7d1cb338"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\config-academica\\CONFIGURACION_ACADEMICA_UX_REDISENO_FLUJO.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "69773333c4132cd2bb77946fb747baa1",
+    "semantic_hash": "69773333c4132cd2bb77946fb747baa1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\diseno\\colors.md": {
+    "mtime": 1776936264.4077632,
+    "ast_hash": "d7a569a9f3a857be8a0ec0d3e20d6aa0",
+    "semantic_hash": "d7a569a9f3a857be8a0ec0d3e20d6aa0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\infraestructura\\migration-supabase.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "ec93d6f9f33eb3fa6add0be9913d1caa",
+    "semantic_hash": "ec93d6f9f33eb3fa6add0be9913d1caa"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\modulos\\academico\\ACADEMICO_REDISENO.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "456f8864c091d423756f45fc2eb6417f",
+    "semantic_hash": "456f8864c091d423756f45fc2eb6417f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\modulos\\calendario\\CALENDARIO_BACKLOG_MVP.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "78997c8723e0400141fc09cb632ac042",
+    "semantic_hash": "78997c8723e0400141fc09cb632ac042"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\modulos\\calendario\\CALENDARIO_HORARIO_PLAN.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "056601d4df6c79a845f63b50dec14605",
+    "semantic_hash": "056601d4df6c79a845f63b50dec14605"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\archivados\\modulos\\calendario\\CALENDARIO_REDISENO.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "5f88967a3d22233c1045a86160c195d7",
+    "semantic_hash": "5f88967a3d22233c1045a86160c195d7"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\desarrollo\\MIGRACIONES.md": {
+    "mtime": 1780914657.678619,
+    "ast_hash": "73ee2e671905cb6c6fe6bfaf46f4ca5d",
+    "semantic_hash": "73ee2e671905cb6c6fe6bfaf46f4ca5d"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\desarrollo\\TESTS.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "fb4173708fd28bf9d8df7bb3594dbfed",
+    "semantic_hash": "fb4173708fd28bf9d8df7bb3594dbfed"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\desarrollo\\VARIABLES_ENTORNO.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "50ab93bc3866e91869039f345c5b0e70",
+    "semantic_hash": "50ab93bc3866e91869039f345c5b0e70"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\diseno\\PLAN_MIGRACION_STYLES_CSS.md": {
+    "mtime": 1776936264.4366338,
+    "ast_hash": "74b8fa87680c9f1c0cecd3574de505ac",
+    "semantic_hash": "74b8fa87680c9f1c0cecd3574de505ac"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\diseno\\system_design.md": {
+    "mtime": 1776856020.3158882,
+    "ast_hash": "c642e100980f0bf7270617cff6e8e3cb",
+    "semantic_hash": "c642e100980f0bf7270617cff6e8e3cb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\estado\\ESTADO_ACTUAL.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "3f98bcda192a58c62321f9619c76403c",
+    "semantic_hash": "3f98bcda192a58c62321f9619c76403c"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\estado\\ROADMAP.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "9e6de5b269bcbe2505d4f20e53f6f7bf",
+    "semantic_hash": "9e6de5b269bcbe2505d4f20e53f6f7bf"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\infraestructura\\vps-plan.md": {
+    "mtime": 1776856020.319978,
+    "ast_hash": "6c624d07d886f560143a6e44c2564107",
+    "semantic_hash": "6c624d07d886f560143a6e44c2564107"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\academico.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "f9632a3816c3537e0b3dde7964735f9a",
+    "semantic_hash": "f9632a3816c3537e0b3dde7964735f9a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\calendario.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "67cc2dd0dfb2b8815cc2ccae24da12e9",
+    "semantic_hash": "67cc2dd0dfb2b8815cc2ccae24da12e9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\config-academica.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "67d4957df367370d5d701f97d6fa3613",
+    "semantic_hash": "67d4957df367370d5d701f97d6fa3613"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\incidencias.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "0795afdc9b9f43a153edf6a4f14fb2bb",
+    "semantic_hash": "0795afdc9b9f43a153edf6a4f14fb2bb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\mensajeria.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "289d75d393dae6eb0879e799966c128e",
+    "semantic_hash": "289d75d393dae6eb0879e799966c128e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\mensajeria\\mensajeria-realtime-vercel-pusher.md": {
+    "mtime": 1776856020.3260636,
+    "ast_hash": "e65dff9a943895403b9caf413f700995",
+    "semantic_hash": "e65dff9a943895403b9caf413f700995"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\reg-alumnos\\REG_ALUMNOS_PROGRESO_IMPLEMENTACION.md": {
+    "mtime": 1779378329.5755394,
+    "ast_hash": "7b57d259ee03f08df494fceae150c3a5",
+    "semantic_hash": "7b57d259ee03f08df494fceae150c3a5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\reg-alumnos\\REG_ALUMNOS_Y_ROLES.md": {
+    "mtime": 1776856020.3390162,
+    "ast_hash": "03538853ca04348fb4812ea478222288",
+    "semantic_hash": "03538853ca04348fb4812ea478222288"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\modulos\\registro-alumnos.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "27dfe66598cc3cd67dcb1276ec50ac5e",
+    "semantic_hash": "27dfe66598cc3cd67dcb1276ec50ac5e"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\pendiente\\PLAN_AUDITORIA_DECISIONES_IMPLEMENTACION.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "ab6b49c0f2813a7a08ac4b9096f0e9d1",
+    "semantic_hash": "ab6b49c0f2813a7a08ac4b9096f0e9d1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\pendiente\\PLAN_PENDIENTES.md": {
+    "mtime": 1779378329.5920494,
+    "ast_hash": "ffcaaa7e02fc9132523c81cdc66d33e5",
+    "semantic_hash": "ffcaaa7e02fc9132523c81cdc66d33e5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\seguridad\\LIMPIEZA_PRE_PRODUCCION.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "af96e0b848b7ac5cbbac79a14d11d278",
+    "semantic_hash": "af96e0b848b7ac5cbbac79a14d11d278"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\docs\\seguridad\\SEGURIDAD_OPERATIVA.md": {
+    "mtime": 1780914657.6818304,
+    "ast_hash": "1b5398cfcc3f50862e53d30e7044cec3",
+    "semantic_hash": "1b5398cfcc3f50862e53d30e7044cec3"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\00-portada.md": {
+    "mtime": 1780914658.3043046,
+    "ast_hash": "91e5af6ab133f03e52728902d4e4f0a2",
+    "semantic_hash": "91e5af6ab133f03e52728902d4e4f0a2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\01-resumen.md": {
+    "mtime": 1780914658.311574,
+    "ast_hash": "71c0decaa8bfd5362362006df800d117",
+    "semantic_hash": "71c0decaa8bfd5362362006df800d117"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\02-introduccion.md": {
+    "mtime": 1780914658.3173132,
+    "ast_hash": "97408d08b83fc55bf2efadda860843a9",
+    "semantic_hash": "97408d08b83fc55bf2efadda860843a9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\03-objetivos.md": {
+    "mtime": 1780914658.330743,
+    "ast_hash": "1876e1ba5896a19c538f1940f68c67ab",
+    "semantic_hash": "1876e1ba5896a19c538f1940f68c67ab"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\04-analisis.md": {
+    "mtime": 1780914658.344884,
+    "ast_hash": "f35c7e6a3cde4785c89011c15e29f065",
+    "semantic_hash": "f35c7e6a3cde4785c89011c15e29f065"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\05-tecnologias.md": {
+    "mtime": 1780914658.344884,
+    "ast_hash": "a1dec33b8821605edc6015d2b472122f",
+    "semantic_hash": "a1dec33b8821605edc6015d2b472122f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\06-arquitectura.md": {
+    "mtime": 1780914658.3616555,
+    "ast_hash": "072e79f5fcfb26b64f8e2e4b20d8ff29",
+    "semantic_hash": "072e79f5fcfb26b64f8e2e4b20d8ff29"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\07-modulos.md": {
+    "mtime": 1780914658.3616555,
+    "ast_hash": "62cd06aabbeea81f4d4a3c583296ed65",
+    "semantic_hash": "62cd06aabbeea81f4d4a3c583296ed65"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\08-seguridad.md": {
+    "mtime": 1780914658.377928,
+    "ast_hash": "8849823a30b4130e32d47bb107ae017a",
+    "semantic_hash": "8849823a30b4130e32d47bb107ae017a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\09-pruebas.md": {
+    "mtime": 1780914658.377928,
+    "ast_hash": "37294da0a433e9deae72a85f359c1083",
+    "semantic_hash": "37294da0a433e9deae72a85f359c1083"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\10-despliegue.md": {
+    "mtime": 1780914658.3950121,
+    "ast_hash": "21b2c09bfa6025285217c3b9d81f82f9",
+    "semantic_hash": "21b2c09bfa6025285217c3b9d81f82f9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\11-conclusiones.md": {
+    "mtime": 1780914658.3950121,
+    "ast_hash": "9fba66af9899461bca2fb272e0fae206",
+    "semantic_hash": "9fba66af9899461bca2fb272e0fae206"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\12-anexos.md": {
+    "mtime": 1780914658.411268,
+    "ast_hash": "ded50f377948422a4a738fea31aaddd9",
+    "semantic_hash": "ded50f377948422a4a738fea31aaddd9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\md\\13-bibliografia.md": {
+    "mtime": 1780914658.4278896,
+    "ast_hash": "4139ec9cf33b9e55f417c81c79adccec",
+    "semantic_hash": "4139ec9cf33b9e55f417c81c79adccec"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\Normas de trabajo escrito.pdf": {
+    "mtime": 1780914657.7777047,
+    "ast_hash": "e58a152a6e91a99e351d222de53a7ead",
+    "semantic_hash": "e58a152a6e91a99e351d222de53a7ead"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\R\u00fabrica de Evaluaci\u00f3n del Proyecto Final de Ciclo.pdf": {
+    "mtime": 1780914657.7881336,
+    "ast_hash": "2d53803d276362eb27c8a5195acc7ccb",
+    "semantic_hash": "2d53803d276362eb27c8a5195acc7ccb"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\imagenes-de-referencia\\muestratabla.png": {
+    "mtime": 1776331077.4561608,
+    "ast_hash": "3a1f3aa7c36248e45b2d8beabf743867",
+    "semantic_hash": "3a1f3aa7c36248e45b2d8beabf743867"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\imagenes-de-referencia\\topbarcorregido.png": {
+    "mtime": 1776331077.458167,
+    "ast_hash": "b21e5ac4bb6fbbdfc35a6d5f6e93892f",
+    "semantic_hash": "b21e5ac4bb6fbbdfc35a6d5f6e93892f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\imagenes-de-referencia\\topbarmal.png": {
+    "mtime": 1776331077.4601734,
+    "ast_hash": "4d2d9738be6e2fbc331b6fdf6aa0c769",
+    "semantic_hash": "4d2d9738be6e2fbc331b6fdf6aa0c769"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\diagramas\\arquitectura.png": {
+    "mtime": 1780914657.820886,
+    "ast_hash": "027c71248a0328f906b0caba65636727",
+    "semantic_hash": "027c71248a0328f906b0caba65636727"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\diagramas\\modelo-er.png": {
+    "mtime": 1780914657.8458085,
+    "ast_hash": "635eecf4f02ee7300652713aa8771855",
+    "semantic_hash": "635eecf4f02ee7300652713aa8771855"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\diagramas\\peticion.png": {
+    "mtime": 1780914657.86242,
+    "ast_hash": "d8119c33d012eb766b74a670558bf1b9",
+    "semantic_hash": "d8119c33d012eb766b74a670558bf1b9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-agenda.png": {
+    "mtime": 1780914657.86242,
+    "ast_hash": "91c59cf7bebc50b10a3ff2a9819e7b15",
+    "semantic_hash": "91c59cf7bebc50b10a3ff2a9819e7b15"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-alumnado.png": {
+    "mtime": 1780914657.8774762,
+    "ast_hash": "2215779b6998c0ea481cad9e4a7a3999",
+    "semantic_hash": "2215779b6998c0ea481cad9e4a7a3999"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-asistencia.png": {
+    "mtime": 1780914657.8945606,
+    "ast_hash": "4113ed2905ef5774923f7d4cabcbb824",
+    "semantic_hash": "4113ed2905ef5774923f7d4cabcbb824"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-calificaciones.png": {
+    "mtime": 1780914657.9107642,
+    "ast_hash": "21a0bad7739732fe8b178d914e1c6b28",
+    "semantic_hash": "21a0bad7739732fe8b178d914e1c6b28"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-centro.png": {
+    "mtime": 1780914657.9265966,
+    "ast_hash": "49c3bb9b97cd8bcf9f6bc2f08e606ae4",
+    "semantic_hash": "49c3bb9b97cd8bcf9f6bc2f08e606ae4"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-comunicados.png": {
+    "mtime": 1780914657.9288268,
+    "ast_hash": "292ec9a50083bba7cb56ff7d71397b30",
+    "semantic_hash": "292ec9a50083bba7cb56ff7d71397b30"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-dashboard.png": {
+    "mtime": 1780914657.944613,
+    "ast_hash": "05cd197c40beb617756d2833bc76c19f",
+    "semantic_hash": "05cd197c40beb617756d2833bc76c19f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-direccion.png": {
+    "mtime": 1780914657.9608512,
+    "ast_hash": "7bbb6525ee5d62fc2d6aa7035e619db5",
+    "semantic_hash": "7bbb6525ee5d62fc2d6aa7035e619db5"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-horarios.png": {
+    "mtime": 1780914657.962816,
+    "ast_hash": "15a958b454e5d484f646c3d487042772",
+    "semantic_hash": "15a958b454e5d484f646c3d487042772"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-incidencia.png": {
+    "mtime": 1780914657.9832442,
+    "ast_hash": "daf0195567ab8de27d2613d52463f0b0",
+    "semantic_hash": "daf0195567ab8de27d2613d52463f0b0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-login.png": {
+    "mtime": 1780914658.0024786,
+    "ast_hash": "e8772dafd8d1a9665e052de245d0361f",
+    "semantic_hash": "e8772dafd8d1a9665e052de245d0361f"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-mensajeria.png": {
+    "mtime": 1780914658.0128686,
+    "ast_hash": "05b2365e46e69ea02f581f266eb6769a",
+    "semantic_hash": "05b2365e46e69ea02f581f266eb6769a"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-notificaciones.png": {
+    "mtime": 1780914658.0275064,
+    "ast_hash": "923503d0143daadc01a6b963fd2b18a9",
+    "semantic_hash": "923503d0143daadc01a6b963fd2b18a9"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-parte.png": {
+    "mtime": 1780914658.0974045,
+    "ast_hash": "29a06a922fdcd729e62706aa8fde82c1",
+    "semantic_hash": "29a06a922fdcd729e62706aa8fde82c1"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-usuario-form.png": {
+    "mtime": 1780914658.1190193,
+    "ast_hash": "fc4910c016ca3459c5926a9e0b9a4830",
+    "semantic_hash": "fc4910c016ca3459c5926a9e0b9a4830"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-usuarios-lista.png": {
+    "mtime": 1780914658.135977,
+    "ast_hash": "240c31e00cf62f7df23e9ce6150f8d60",
+    "semantic_hash": "240c31e00cf62f7df23e9ce6150f8d60"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\captura-wizard.png": {
+    "mtime": 1780914658.1444013,
+    "ast_hash": "cc11a6b9d0fa1531827d41a886dddce2",
+    "semantic_hash": "cc11a6b9d0fa1531827d41a886dddce2"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-csrf.png": {
+    "mtime": 1780914658.161385,
+    "ast_hash": "7b0315b8c91b53ddb5cf51163e064dac",
+    "semantic_hash": "7b0315b8c91b53ddb5cf51163e064dac"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-login.png": {
+    "mtime": 1780914658.18642,
+    "ast_hash": "b56cb9eb2b2bb2b8062e48eee08f3917",
+    "semantic_hash": "b56cb9eb2b2bb2b8062e48eee08f3917"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-middlewares.png": {
+    "mtime": 1780914658.2043023,
+    "ast_hash": "51dbeedfdad76c8a6a909de1356eec14",
+    "semantic_hash": "51dbeedfdad76c8a6a909de1356eec14"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-realtime.png": {
+    "mtime": 1780914658.223822,
+    "ast_hash": "57d7353c1b9845ea4ccabd41d98f89f0",
+    "semantic_hash": "57d7353c1b9845ea4ccabd41d98f89f0"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-roles.png": {
+    "mtime": 1780914658.2445471,
+    "ast_hash": "b727ef119f75b55b75a26b79dc6513a8",
+    "semantic_hash": "b727ef119f75b55b75a26b79dc6513a8"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\codigo-transaccion.png": {
+    "mtime": 1780914658.2615657,
+    "ast_hash": "eb8feba881aeca27b8cac3f412873808",
+    "semantic_hash": "eb8feba881aeca27b8cac3f412873808"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\memoria\\img\\estructura.png": {
+    "mtime": 1780914658.2935715,
+    "ast_hash": "13018a75e6271086619568d319f2f8cf",
+    "semantic_hash": "13018a75e6271086619568d319f2f8cf"
+  },
+  "C:\\Users\\Practicas\\Documents\\tfgpp\\src\\public\\img\\navbar-logo.png": {
+    "mtime": 1776331082.3896918,
+    "ast_hash": "c105c61e12148ef9adfe36b91a406f62",
+    "semantic_hash": "c105c61e12148ef9adfe36b91a406f62"
+  }
+}

@@ -1726,7 +1726,119 @@ async function createStudentObservation(data) {
   );
 }
 
+let ensureWorkspaceSyncStatePromise;
+
+async function ensureAcademicWorkspaceSyncStateTable() {
+  if (!ensureWorkspaceSyncStatePromise) {
+    ensureWorkspaceSyncStatePromise = (async () => {
+      const db = await getDb();
+      await db.exec(`
+        CREATE TABLE IF NOT EXISTS public.academic_workspace_sync_state (
+          teacher_id integer primary key references public.users (id) on delete cascade,
+          config_fingerprint text not null,
+          synced_at timestamptz not null default now()
+        )
+      `);
+    })().catch((error) => {
+      ensureWorkspaceSyncStatePromise = null;
+      throw error;
+    });
+  }
+
+  return ensureWorkspaceSyncStatePromise;
+}
+
+// Firma barata de la configuracion academica relevante para un profesor: combina el
+// MAX(updated_at) y el COUNT de las tablas de config que alimentan el sync del workspace.
+// El count detecta borrados (que updated_at por si solo no captaria). Una sola consulta
+// indexada por teacher_id/year, frente a las ~150 idas-y-vueltas del sync completo.
+async function getTeacherAcademicConfigFingerprint(teacherId) {
+  const db = await getDb();
+  const row = await db.get(
+    `
+    WITH ta AS (
+      SELECT id, group_subject_id, academic_year_id, updated_at
+      FROM academic_teacher_assignments
+      WHERE teacher_id = ?
+    )
+    SELECT
+      COALESCE(MAX(fingerprint_at), TIMESTAMPTZ 'epoch') AS max_updated_at,
+      COALESCE(SUM(row_count), 0) AS total_rows
+    FROM (
+      SELECT MAX(updated_at) AS fingerprint_at, COUNT(*) AS row_count FROM ta
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_group_subjects
+        WHERE id IN (SELECT group_subject_id FROM ta)
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_years
+        WHERE id IN (SELECT academic_year_id FROM ta)
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_timetable_sessions
+        WHERE teacher_assignment_id IN (SELECT id FROM ta)
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_student_enrollments
+        WHERE academic_year_id IN (SELECT academic_year_id FROM ta)
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_config_groups
+        WHERE id IN (
+          SELECT group_id FROM academic_group_subjects
+          WHERE id IN (SELECT group_subject_id FROM ta)
+        )
+      UNION ALL
+      SELECT MAX(updated_at), COUNT(*) FROM academic_catalog_subjects
+        WHERE id IN (
+          SELECT subject_id FROM academic_group_subjects
+          WHERE id IN (SELECT group_subject_id FROM ta)
+        )
+    ) fingerprints
+  `,
+    [teacherId]
+  );
+
+  if (!row) {
+    return null;
+  }
+
+  const maxUpdatedMs = row.max_updated_at ? new Date(row.max_updated_at).getTime() : 0;
+  const totalRows = Number(row.total_rows) || 0;
+  return `${Number.isFinite(maxUpdatedMs) ? maxUpdatedMs : 0}:${totalRows}`;
+}
+
+async function getStoredWorkspaceSyncFingerprint(teacherId) {
+  await ensureAcademicWorkspaceSyncStateTable();
+  const db = await getDb();
+  const row = await db.get(
+    `
+    SELECT config_fingerprint
+    FROM academic_workspace_sync_state
+    WHERE teacher_id = ?
+    LIMIT 1
+  `,
+    [teacherId]
+  );
+
+  return row ? row.config_fingerprint : null;
+}
+
+async function saveWorkspaceSyncFingerprint(teacherId, fingerprint) {
+  await ensureAcademicWorkspaceSyncStateTable();
+  const db = await getDb();
+  await db.run(
+    `
+    INSERT INTO academic_workspace_sync_state (teacher_id, config_fingerprint, synced_at)
+    VALUES (?, ?, now())
+    ON CONFLICT (teacher_id)
+    DO UPDATE SET config_fingerprint = excluded.config_fingerprint, synced_at = now()
+  `,
+    [teacherId, fingerprint]
+  );
+}
+
 module.exports = {
+  ensureAcademicWorkspaceSyncStateTable,
+  getTeacherAcademicConfigFingerprint,
+  getStoredWorkspaceSyncFingerprint,
+  saveWorkspaceSyncFingerprint,
   findAcademicGroupByLevelAndSection,
   findAcademicGroupBySourceConfigGroupId,
   createAcademicGroup,

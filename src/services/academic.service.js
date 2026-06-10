@@ -933,7 +933,52 @@ async function purgeAcademicConfigYearFromAcademicWorkspace(academicYearId, teac
   }
 }
 
+function buildSkippedSyncResult() {
+  return {
+    academicYearId: null,
+    synchronizedAssignments: 0,
+    synchronizedScheduleBlocks: 0,
+    synchronizedGroups: 0,
+    skipped: true,
+  };
+}
+
+// El sync es una resincronizacion destructiva cara (decenas de consultas en bucle).
+// Antes corria en CADA carga de pagina academica. Ahora un guard por firma de config
+// salta el trabajo pesado cuando la configuracion del profesor no ha cambiado desde el
+// ultimo sync. Pasar { force: true } lo fuerza (accion manual de "sincronizar").
+// Cualquier error del guard hace fallback al sync completo (comportamiento previo).
 async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
+  const force = options.force === true;
+  let configFingerprint = null;
+
+  try {
+    configFingerprint = await academicModel.getTeacherAcademicConfigFingerprint(teacherId);
+
+    if (!force && configFingerprint) {
+      const storedFingerprint = await academicModel.getStoredWorkspaceSyncFingerprint(teacherId);
+
+      if (storedFingerprint && storedFingerprint === configFingerprint) {
+        return buildSkippedSyncResult();
+      }
+    }
+  } catch (_error) {
+    configFingerprint = null;
+  }
+
+  const persistFingerprint = async () => {
+    if (!configFingerprint) {
+      return;
+    }
+
+    try {
+      await academicModel.saveWorkspaceSyncFingerprint(teacherId, configFingerprint);
+    } catch (_error) {
+      // El sync ya se completo; no poder cachear la firma solo implica resincronizar
+      // la proxima vez. No es un fallo de cara al usuario.
+    }
+  };
+
   await academicModel.relinkOrDeleteStaleSynchronizedTeachingAssignments(teacherId);
 
   const configAssignments = await academicModel.listTeacherAcademicConfigAssignments(teacherId);
@@ -945,6 +990,7 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
     await academicModel.deleteSourceLinkedAcademicGroupsWithoutAssignments();
     await academicModel.deleteSourceLinkedAcademicSubjectsWithoutAssignments();
     await scheduleModel.deleteScheduleBlocksByUser(teacherId);
+    await persistFingerprint();
 
     return {
       academicYearId: hasPreferredAcademicYearId ? preferredAcademicYearId : null,
@@ -1046,6 +1092,8 @@ async function syncAcademicConfigToAcademicWorkspace(teacherId, options = {}) {
     });
     synchronizedScheduleBlocks += 1;
   }
+
+  await persistFingerprint();
 
   return {
     academicYearId: selectedAcademicYearId,

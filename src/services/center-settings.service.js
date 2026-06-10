@@ -124,8 +124,10 @@ function mapRowToCenterSettings(row) {
 
   const updatedAt = row.updated_at || null;
   const version = getUpdatedAtVersion(updatedAt);
-  const hasBrandLogo = Boolean(row.brand_logo_data && row.brand_logo_mime_type);
-  const hasFavicon = Boolean(row.favicon_data && row.favicon_mime_type);
+  // El mime_type solo esta presente cuando hay imagen subida, asi que basta para
+  // saber si existe sin tener que traer el BYTEA en la consulta caliente.
+  const hasBrandLogo = Boolean(row.brand_logo_mime_type);
+  const hasFavicon = Boolean(row.favicon_mime_type);
 
   return {
     centerName: row.center_name || DEFAULT_CENTER_SETTINGS.centerName,
@@ -521,13 +523,36 @@ body.auth-body {
   ].join('\n\n');
 }
 
+// getCenterSettings corre en cada peticion (localsMiddleware). Cacheamos en memoria
+// para no golpear Postgres ni reconstruir el CSS cada vez. TTL corto para que, en
+// serverless, las instancias que no procesaron el update se auto-refresquen.
+let cachedCenterSettings = null;
+let cachedCenterSettingsAt = 0;
+const CENTER_SETTINGS_CACHE_TTL_MS = Math.max(Number(process.env.CENTER_SETTINGS_CACHE_TTL_MS) || 60000, 0);
+
+function clearCenterSettingsCache() {
+  cachedCenterSettings = null;
+  cachedCenterSettingsAt = 0;
+}
+
 async function getCenterSettings() {
+  const isFresh =
+    cachedCenterSettings &&
+    CENTER_SETTINGS_CACHE_TTL_MS > 0 &&
+    Date.now() - cachedCenterSettingsAt < CENTER_SETTINGS_CACHE_TTL_MS;
+
+  if (isFresh) {
+    return cachedCenterSettings;
+  }
+
   const row = await centerSettingsModel.findCenterSettings();
   const settings = mapRowToCenterSettings(row);
-  return {
+  cachedCenterSettings = {
     ...settings,
     cssText: buildCenterSettingsCss(settings),
   };
+  cachedCenterSettingsAt = Date.now();
+  return cachedCenterSettings;
 }
 
 function getCenterSettingsThemeGroups() {
@@ -590,36 +615,50 @@ function validateCenterSettingsInput(input, files = {}, currentSettings = DEFAUL
 
 async function updateCenterSettings(input, files = {}) {
   const currentSettings = await getCenterSettings();
-  const payload = validateCenterSettingsInput(input, files, currentSettings);
+  // getCenterSettings ya no trae los BYTEA; los recuperamos aparte para poder
+  // preservar el logo/favicon existente cuando el admin edita otros campos.
+  const [brandLogoBlob, faviconBlob] = await Promise.all([
+    centerSettingsModel.findBrandLogoBlob(),
+    centerSettingsModel.findFaviconBlob(),
+  ]);
+  const currentSettingsWithAssets = {
+    ...currentSettings,
+    brandLogoMimeType: (brandLogoBlob && brandLogoBlob.brand_logo_mime_type) || null,
+    brandLogoData: (brandLogoBlob && brandLogoBlob.brand_logo_data) || null,
+    faviconMimeType: (faviconBlob && faviconBlob.favicon_mime_type) || null,
+    faviconData: (faviconBlob && faviconBlob.favicon_data) || null,
+  };
+  const payload = validateCenterSettingsInput(input, files, currentSettingsWithAssets);
   const updatedRow = await centerSettingsModel.upsertCenterSettings(payload);
+  clearCenterSettingsCache();
   return mapRowToCenterSettings(updatedRow);
 }
 
 async function getBrandLogoResponse() {
-  const settings = await getCenterSettings();
+  const row = await centerSettingsModel.findBrandLogoBlob();
 
-  if (!settings.hasBrandLogo || !settings.brandLogoMimeType || !settings.brandLogoData) {
+  if (!row || !row.brand_logo_mime_type || !row.brand_logo_data) {
     return null;
   }
 
   return {
-    mimeType: settings.brandLogoMimeType,
-    buffer: settings.brandLogoData,
-    updatedAt: settings.updatedAt,
+    mimeType: row.brand_logo_mime_type,
+    buffer: row.brand_logo_data,
+    updatedAt: row.updated_at || null,
   };
 }
 
 async function getFaviconResponse() {
-  const settings = await getCenterSettings();
+  const row = await centerSettingsModel.findFaviconBlob();
 
-  if (!settings.hasFavicon || !settings.faviconMimeType || !settings.faviconData) {
+  if (!row || !row.favicon_mime_type || !row.favicon_data) {
     return null;
   }
 
   return {
-    mimeType: settings.faviconMimeType,
-    buffer: settings.faviconData,
-    updatedAt: settings.updatedAt,
+    mimeType: row.favicon_mime_type,
+    buffer: row.favicon_data,
+    updatedAt: row.updated_at || null,
   };
 }
 
@@ -629,6 +668,7 @@ module.exports = {
   HEX_COLOR_PATTERN,
   getBrandAssetFallbackUrl,
   getCenterSettings,
+  clearCenterSettingsCache,
   getCenterSettingsThemeGroups,
   buildCenterSettingsCss,
   buildFormValues,
