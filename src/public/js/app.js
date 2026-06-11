@@ -2067,8 +2067,6 @@ document.addEventListener('DOMContentLoaded', () => {
         cluster: realtimeCluster,
         channelAuthorization: {
           endpoint: '/realtime/auth',
-        },
-        auth: {
           headers: appendCsrfHeader({
             'X-Requested-With': 'XMLHttpRequest',
           }),

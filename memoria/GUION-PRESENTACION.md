@@ -1,8 +1,13 @@
 # Guion de la defensa — Gestor Integral de Centro Educativo
 
 Ponentes: **José Hidalgo** y **Héctor Herrera**. Duración objetivo ≈ 15 min
-(≈ 5 min diapositivas + ≈ 7 min demo + ≈ 2 min cierre). El reparto de voces es
+(≈ 5 min diapositivas + ≈ 6 min demo + ≈ 2 min cierre). El reparto de voces es
 una propuesta: cambiadlo si os encaja mejor. No leáis; son apuntes.
+
+> **Regla de oro de la demo:** *enseñar, no operar.* Con los datos demo ya cargados
+> no se crea nada en directo (ni se rellena el asistente, ni se pasa lista entera,
+> ni se edita celda a celda). Se **navega y se señala**. Un clic, una frase, siguiente.
+> Si os apetece teclear algo, **un solo dato** como muestra y a otra cosa.
 
 ---
 
@@ -60,23 +65,32 @@ una propuesta: cambiadlo si os encaja mejor. No leáis; son apuntes.
   a medias."
 → *"Pero lo mejor es verlo funcionando. Vamos con la demo."*
 
-## 8 · DEMO EN VIVO — *ambos* · ~6–7 min
+## 8 · DEMO EN VIVO — *ambos* · ~6 min (cronometrada)
 > Esta diapositiva ("Demo · La app en funcionamiento") se queda de fondo mientras
-> mostráis la app real. Recorrido sugerido:
+> mostráis la app real. **Recorrido cerrado y cronometrado** — si un paso se alarga,
+> se corta y se sigue. El objetivo es **enseñar las pantallas**, no demostrar que
+> sabéis rellenarlas.
 
-1. **Login y roles** *(Héctor)* — entrar como administración y como profesorado;
-   enseñar que **el menú cambia** según el rol.
-2. **Configurar el curso con el asistente** *(Héctor)* — crear etapas, grupos y
-   asignaturas paso a paso; mencionar la **detección de conflictos** y que todo se
-   guarda al final en una sola transacción.
-3. **Académico: notas y asistencia** *(José)* — abrir una clase, enseñar la
-   **rejilla de notas** (edición celda a celda) y **pasar lista**.
-4. **Comunicación en tiempo real** *(José)* — enviar un mensaje y verlo **llegar al
-   instante** (ideal: dos ventanas/sesiones abiertas a la vez).
-5. **Panel de dirección** *(cualquiera)* — los **indicadores y gráficos** del centro.
+1. **Login y roles** *(Héctor) · 60 s* — entrar como administración y como
+   profesorado; única idea: **el menú cambia** según el rol. No tocar nada más.
+2. **El curso ya configurado** *(Héctor) · 75 s* — **no rellenéis el asistente en
+   vivo.** Abrid el asistente, enseñad **la primera pantalla** para que se vea cómo
+   guía paso a paso, decid de palabra *"detecta conflictos y guarda todo en una sola
+   transacción"*, y mostrad el **resultado ya hecho** (etapas, grupos y asignaturas
+   listados). Salir.
+3. **Académico: notas y asistencia** *(José) · 90 s* — abrir **una** clase. En la
+   **rejilla de notas**, editar **una sola celda** para que se vea que se puede, y
+   parar. En **asistencia**, marcar **un** alumno y enseñar la pantalla. Nada más.
+4. **Comunicación en tiempo real** *(José) · 60 s* — dos ventanas ya abiertas;
+   enviar **un** mensaje y que se vea **llegar al instante** en la otra. Ese es el
+   "wow", no os entretengáis después.
+5. **Panel de dirección** *(cualquiera) · 45 s* — abrir el panel, señalar
+   **indicadores y gráficos** con la mano, una frase de cierre. Fin.
 
-**Antes de empezar:** sesión ya iniciada, datos demo cargados (`npm run seed`),
-servidor levantado y **dos ventanas** preparadas para el tiempo real. Si algo falla,
+**Antes de empezar (imprescindible):** sesión iniciada o **pestañas ya abiertas en
+cada pantalla** (login, asistente-resultado, clase, chat ×2, dirección) para saltar
+de una a otra sin cargar ni buscar; datos demo cargados (`npm run seed`); servidor
+levantado. Cuanto menos naveguéis en vivo, menos tiempo perdéis. Si algo falla,
 tiráis del **Anexo de capturas** del final.
 → *"Volvemos a las diapositivas para terminar."*
 
