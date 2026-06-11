@@ -72,6 +72,44 @@ function formatDateOnly(value) {
   }).format(date);
 }
 
+function getGmtPlusOneDate(value) {
+  if (value instanceof Date) {
+    return value;
+  }
+
+  const rawValue = String(value || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawValue)) {
+    return new Date(`${rawValue}T00:00:00+01:00`);
+  }
+
+  return new Date(rawValue);
+}
+
+function formatAttendanceSessionDate(value) {
+  if (!value) {
+    return '-';
+  }
+
+  const date = getGmtPlusOneDate(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+
+  const parts = new Intl.DateTimeFormat('es-ES', {
+    timeZone: 'Etc/GMT-1',
+    weekday: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const getPart = (type) => (parts.find((part) => part.type === type) || {}).value || '';
+
+  return `${getPart('weekday')} ${getPart('day')} ${getPart('hour')}:${getPart('minute')}`.trim();
+}
+
 function getStatusLabel(status) {
   return STATUS_LABELS[status] || status;
 }
@@ -99,6 +137,7 @@ function getWeekdayLabel(day) {
 module.exports = {
   viewHelpers: {
     formatDate,
+    formatAttendanceSessionDate,
     formatDateOnly,
     getStatusLabel,
     getPriorityLabel,

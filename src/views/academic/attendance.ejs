@@ -63,7 +63,7 @@
           <tbody>
             <% attendanceSessions.forEach((session) => { %>
               <tr>
-                <td><strong><%= session.session_date %></strong></td>
+                <td><strong><%= helpers.formatAttendanceSessionDate(session.session_date) %></strong></td>
                 <td><%= session.present_count || 0 %></td>
                 <td><%= session.absent_count || 0 %></td>
                 <td><%= session.late_count || 0 %></td>
